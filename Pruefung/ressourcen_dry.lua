@@ -967,6 +967,70 @@ do
                 nahe("9g zurück ist der Punkt nicht wieder so breit",
                     lS.punkte[1]:GetWidth(), pW)
 
+                -- 9h (0.93.1) DAS EIGENE MASS EINES PUNKTES, für alle
+                -- gemeinsam. Gemeldet am Bild: senkrecht standen die
+                -- Balken hochkant übereinander -- gewollt ist ein Stapel
+                -- BREITER Balken.
+                do
+                    local bW0, hW0 = lS:GetWidth(), lS:GetHeight()
+                    local nP = lS.anzahl
+                    V.Setzen("spieler", "probepunkte", "punkteSenkrecht", true)
+                    pruefe("9h punktBreite lässt sich nicht setzen",
+                        V.Setzen("spieler", "probepunkte", "punktBreite", 30), true)
+                    pruefe("9h punktHoehe lässt sich nicht setzen",
+                        V.Setzen("spieler", "probepunkte", "punktHoehe", 8), true)
+                    Punkte()
+                    FrischP()
+                    for i = 1, nP do
+                        nahe("9h Punkt " .. i .. " ist nicht 30 breit",
+                            lS.punkte[i]:GetWidth(), 30, 1)
+                        nahe("9h Punkt " .. i .. " ist nicht 8 hoch",
+                            lS.punkte[i]:GetHeight(), 8, 1)
+                        -- Ein BREITER Balken lädt von links, auch im Stapel.
+                        pruefe("9h Punkt " .. i .. " füllt nicht waagerecht",
+                            lS.punkte[i]:GetOrientation(), "HORIZONTAL")
+                    end
+                    nahe("9h der Schritt im Stapel ist nicht 8 + 2",
+                        Unten(lS.punkte[2]) - Unten(lS.punkte[1]), 10, 1)
+                    nahe("9h die Punkte stehen nicht übereinander",
+                        Links(lS.punkte[2]) - Links(lS.punkte[1]), 0)
+                    nahe("9h der Stapel ist nicht so breit wie ein Punkt",
+                        lS:GetWidth(), 30, 1)
+                    nahe("9h der Stapel ist nicht so hoch wie seine Punkte",
+                        lS:GetHeight(), nP * 8 + (nP - 1) * 2, 2)
+
+                    -- Dieselben Maße waagerecht: eine Reihe.
+                    V.Setzen("spieler", "probepunkte", "punkteSenkrecht", false)
+                    Punkte()
+                    FrischP()
+                    nahe("9h waagerecht ist der Punkt nicht 30 breit",
+                        lS.punkte[1]:GetWidth(), 30, 1)
+                    nahe("9h waagerecht ist der Schritt nicht 30 + 2",
+                        Links(lS.punkte[2]) - Links(lS.punkte[1]), 32, 1)
+                    nahe("9h waagerecht ist die Leiste nicht so breit wie"
+                        .. " ihre Punkte", lS:GetWidth(), nP * 30 + (nP - 1) * 2, 2)
+                    nahe("9h waagerecht ist die Leiste nicht 8 hoch",
+                        lS:GetHeight(), 8, 1)
+
+                    -- Ein hoher Punkt lädt von unten.
+                    V.Setzen("spieler", "probepunkte", "punktBreite", 8)
+                    V.Setzen("spieler", "probepunkte", "punktHoehe", 30)
+                    Punkte()
+                    FrischP()
+                    pruefe("9h ein hoher Punkt füllt nicht senkrecht",
+                        lS.punkte[1]:GetOrientation(), "VERTICAL")
+
+                    -- Und 0 heißt wieder "teilen".
+                    V.Setzen("spieler", "probepunkte", "punktBreite", 0)
+                    V.Setzen("spieler", "probepunkte", "punktHoehe", 0)
+                    Punkte()
+                    FrischP()
+                    nahe("9h mit 0 ist die Leiste nicht wieder so breit",
+                        lS:GetWidth(), bW0)
+                    nahe("9h mit 0 ist die Leiste nicht wieder so hoch",
+                        lS:GetHeight(), hW0)
+                end
+
                 -- 9e (0.92.0) DAS ABBILD IM DESIGNER ZEIGT DASSELBE:
                 -- runde Kästchen mit Kreismaske, und eckig wieder ohne.
                 if A9.KannRunden() then

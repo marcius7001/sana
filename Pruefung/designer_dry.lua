@@ -1088,6 +1088,7 @@ local NAMEN = {
     -- Rund und eigene Farbe der Punkte (0.92.0).
     ["punkteForm"] = {"Runde Punkte", "Eigene Punktfarbe"},
     ["punkteFarbe"] = {"Senkrecht stapeln", "Punktfarbe"},
+    ["punktMasse"] = {"Breite eines Punktes", "Höhe eines Punktes"},
     ["punkteHinweis"] = {"Hinweis Punkte", nil},
     -- Die sechs Reihen der zehnten Art (0.54.0). Der Lebensbalken war
     -- bis 0.53.0 ein fester Teil des Knopfes; seine acht
@@ -1115,7 +1116,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 73)  -- 73 seit 0.93.0: "punkteHinweis"
+pruefe("5 Zahl der Reihen", #D.reihen, 74)  -- 74 seit 0.93.1: "punktMasse"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --

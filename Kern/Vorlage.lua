@@ -439,6 +439,11 @@ V.FELDER = {
     -- Die Leiste um 90 Grad gedreht (0.93.0): die Punkte als Stapel
     -- neben oder im Unitframe. Rechnung in I.PunkteLage.
     {name = "punkteSenkrecht", art = "auswahl", werte = {true, false}},
+    -- DAS MASS EINES PUNKTES (0.93.1), für alle Punkte gemeinsam.
+    -- 0 heißt "wie bisher": die Punkte teilen sich Breite und Höhe
+    -- des Indikators. Rechnung in I.PunkteLage.
+    {name = "punktBreite", art = "zahl", min = 0, max = 200},
+    {name = "punktHoehe",  art = "zahl", min = 0, max = 200},
 
     -------------------------------------------------
     -- UND EINS FUER DIE SIEBTE ART, das erst mit der zehnten nötig
@@ -683,6 +688,8 @@ local function NeuerEintrag(kennung)
         eigenfarbe = false,
         punkteRund = false,
         punkteSenkrecht = false,
+        punktBreite = 0,
+        punktHoehe = 0,
         -- Welcher Lebensbalken die Heilvorschau trägt: die KENNUNG
         -- eines Eintrags der Art "lebensbalken" im selben Rahmen.
         -- Leer heißt "der erste, den es gibt" -- so bleibt eine

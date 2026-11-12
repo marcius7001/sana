@@ -1334,44 +1334,69 @@ end
 --   pb, ph          ein Punkt
 --   sx, sy          der Schritt von Punkt zu Punkt (ab BOTTOMLEFT)
 --   senkrecht       die Punkte stehen übereinander
+--   fuellt          "HORIZONTAL" oder "VERTICAL"
 --
--- WAAGERECHT UND ECKIG ist es I.PunkteMasse unverändert.
+-- OHNE EIGENE PUNKTMASSE teilen sich die Punkte die Leiste, wie seit
+-- 0.5.0 (I.PunkteMasse). SENKRECHT ist dieselbe Leiste um 90 Grad
+-- gedreht, der erste Punkt unten: "Breite" ist dann die LÄNGE des
+-- Stapels, "Höhe" seine Dicke, und Breite 0 heißt die Höhe des
+-- Knopfes, so wie sie waagerecht seine Breite heißt.
 --
--- RUND: der Durchmesser ist die Höhe des Eintrags, und die Kreise
--- stehen im ABSTAND nebeneinander -- die Breite gilt dann nicht mehr.
--- 0.92.0 verteilte die Kreise auf die Breite; verlangt war danach "die
--- Punkte müssen enger zusammenrückbar sein", und das geht nur, wenn
--- der Abstand den Abstand bestimmt.
+-- MIT EIGENEN PUNKTMASSEN (0.93.1, punktBreite/punktHoehe > 0) hat
+-- jeder Punkt genau dieses Maß, in BEIDEN Lagen -- so wird aus fünf
+-- breiten, flachen Balken ein Stapel, statt aus fünf schmalen, hohen
+-- eine Säule. Gemeldet am Bild: senkrecht standen die Balken hochkant
+-- übereinander. Die Leiste ist dann so groß wie ihre Punkte samt
+-- Abständen; Breite und Höhe des Indikators gelten für die Achse
+-- nicht mehr, deren Punktmaß gesetzt ist.
 --
--- SENKRECHT: dieselbe Leiste um 90 Grad gedreht, der erste Punkt
--- unten, wie ein Stapel. "Breite" ist dann die LÄNGE des Stapels und
--- "Höhe" seine Dicke; Breite 0 heißt die Höhe des Knopfes, so wie sie
--- waagerecht seine Breite heißt.
+-- RUND: ein Kreis, Durchmesser die kleinere Kante des Punktes; die
+-- Kreise stehen im ABSTAND (verlangt: "enger zusammenrückbar").
+--
+-- GEFÜLLT WIRD ENTLANG DER LÄNGEREN KANTE des Punktes -- ein breiter
+-- Balken lädt von links, ein hoher von unten. Bei gleichen Kanten
+-- entscheidet die Lage der Leiste.
 function I.PunkteLage(eintrag, bezug, anzahl)
-    local senkrecht = type(eintrag) == "table"
-        and eintrag.punkteSenkrecht == true
-    local rund = type(eintrag) == "table" and eintrag.punkteRund == true
+    local e = type(eintrag) == "table" and eintrag or {}
+    local senkrecht = e.punkteSenkrecht == true
+    local rund = e.punkteRund == true
     local einzeln, dicke, laenge, abstand =
         I.PunkteMasse(eintrag, bezug, anzahl)
     local n = (type(anzahl) == "number" and anzahl >= 1)
         and math.floor(anzahl) or 1
-    if senkrecht and Mass(eintrag.breite) <= 0 then
+    if senkrecht and Mass(e.breite) <= 0 then
         local h = bezug and W.Zahl(bezug:GetHeight()) or nil
         if type(h) ~= "number" or h <= 0 then h = MASS_RUECKFALL end
         laenge = h
         einzeln = math.max(1, (laenge - abstand * (n - 1)) / n)
     end
+
+    -- Ein Punkt in Bildschirmachsen, erst geteilt, dann das eigene Maß.
+    local pb, ph = einzeln, dicke
+    if senkrecht then pb, ph = dicke, einzeln end
+    local eb, eh = Mass(e.punktBreite), Mass(e.punktHoehe)
+    local eigen = eb > 0 or eh > 0
+    if eb > 0 then pb = eb end
+    if eh > 0 then ph = eh end
     if rund then
-        einzeln = dicke
-        laenge = n * dicke + (n - 1) * abstand
+        local d = math.min(pb, ph)
+        pb, ph = d, d
     end
-    local schritt = einzeln + abstand
+
+    local fuellt = "HORIZONTAL"
+    if ph > pb or (ph == pb and senkrecht) then fuellt = "VERTICAL" end
+
     if senkrecht then
-        return {breite = dicke, hoehe = laenge, pb = dicke, ph = einzeln,
-                sx = 0, sy = schritt, senkrecht = true}
+        local hoehe = laenge
+        if eigen or rund then hoehe = n * ph + (n - 1) * abstand end
+        return {breite = pb, hoehe = hoehe, pb = pb, ph = ph,
+                sx = 0, sy = ph + abstand, senkrecht = true,
+                fuellt = fuellt}
     end
-    return {breite = laenge, hoehe = dicke, pb = einzeln, ph = dicke,
-            sx = schritt, sy = 0, senkrecht = false}
+    local breite = laenge
+    if eigen or rund then breite = n * pb + (n - 1) * abstand end
+    return {breite = breite, hoehe = ph, pb = pb, ph = ph,
+            sx = pb + abstand, sy = 0, senkrecht = false, fuellt = fuellt}
 end
 
 -- Die Farbe des Ressourcenabbilds. ABSICHTLICH NICHT eintrag.farbe:

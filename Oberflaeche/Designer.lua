@@ -4752,12 +4752,22 @@ local function RechtsBauen()
         rechts = FarbFeld(rechtsFach, "Punktfarbe", "farbe", Halb),
         rechtsGilt = IstPunkte})
 
-    -- Zwei Lesarten, die sonst niemand errät: was die Breite bei
-    -- runden Punkten und im Stapel bedeutet.
+    -- DAS MASS EINES PUNKTES (0.93.1), für alle gemeinsam. 0 heißt:
+    -- die Punkte teilen sich Breite und Höhe des Indikators.
+    Reihe("punktMasse", {hoehe = 46,
+        links = ZahlRegler(rechtsFach, "Breite eines Punktes",
+            "punktBreite", Halb),
+        linksGilt = IstPunkte,
+        rechts = ZahlRegler(rechtsFach, "Höhe eines Punktes",
+            "punktHoehe", Halb),
+        rechtsGilt = IstPunkte})
+
+    -- Was sonst niemand errät: was 0 heißt und woher der Kreis sein
+    -- Maß nimmt.
     Reihe("punkteHinweis", {hoehe = 32,
         links = Hinweis(rechtsFach,
-            "Rund: Durchmesser ist die Höhe, die Breite gilt nicht."
-            .. " Senkrecht: Breite ist die Länge des Stapels.",
+            "Punktmaß 0: die Punkte teilen sich Breite und Höhe."
+            .. " Rund: Durchmesser ist die kleinere Kante.",
             RechtsInhalt),
         linksGilt = IstPunkte})
 

@@ -13650,3 +13650,31 @@ und 9g (Stapel: Maße, Reihenfolge, Füllrichtung, Breite 0, rund und
 senkrecht zusammen, zurück), mit fünf Gegenproben.
 
 Im Spiel ungeprüft.
+
+## 0.93.1 — Klassenressourcen: das Maß eines Punktes
+
+Gemeldet am Bild: senkrecht gestapelt standen die Balken hochkant
+übereinander, eine schmale Säule. Verlangt: „die einzelnen Balken müssten
+auch gedreht, oder besser wäre, wenn sie einen eigenen Breite/Höhe-Regler
+bekommen, der dann die fünf Balken gemeinsam ändert".
+
+### Was sich ändert
+
+- **„Breite eines Punktes" und „Höhe eines Punktes"**, zwei Regler für
+  alle Punkte gemeinsam. So wird aus fünf breiten, flachen Balken ein
+  Stapel -- oder eine Reihe, wenn „Senkrecht stapeln" aus ist.
+- **0 heißt wie bisher:** die Punkte teilen sich Breite und Höhe des
+  Indikators. Ist ein Punktmaß gesetzt, ist die Leiste so groß wie ihre
+  Punkte samt Abständen.
+- **Gefüllt wird entlang der längeren Kante:** ein breiter Balken lädt
+  von links, ein hoher von unten -- gleich in welcher Lage die Leiste
+  steht.
+- **Rund:** der Durchmesser ist die kleinere Kante des Punktes.
+- Englisch: Point Width, Point Height, dazu der Hinweis.
+
+### Geprüft
+
+`ressourcen_dry` 9h (Maße im Stapel und in der Reihe, Schritt,
+Leistengröße, Füllrichtung, 0 stellt zurück), mit vier Gegenproben.
+
+Im Spiel ungeprüft.

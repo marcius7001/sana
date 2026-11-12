@@ -585,11 +585,10 @@ local function LeisteStellen(leiste, eintrag, knopf)
         W.Zahl(eintrag and eintrag.y) or 0)
     P.Groesse(leiste, lage.breite, lage.hoehe)
 
-    -- Rund, senkrecht und der Schritt kommen aus I.PunkteLage (dort
-    -- die Begründung). SENKRECHT FÜLLT SICH AUCH SENKRECHT: eine Rune
-    -- im Stapel lädt von unten nach oben.
+    -- Rund, senkrecht, Schritt und Füllrichtung kommen aus
+    -- I.PunkteLage (dort die Begründung).
     local rund = eintrag and eintrag.punkteRund == true
-    local richtung = lage.senkrecht and "VERTICAL" or "HORIZONTAL"
+    local richtung = lage.fuellt
     for i = 1, n do
         local punkt = leiste.punkte[i]
         punkt:ClearAllPoints()
