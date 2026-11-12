@@ -224,6 +224,10 @@ local LEISTE_SPALT = 10     -- Luft zwischen Leiste und Inhalt
 local GRIFF_UEBER = 600
 
 local TITELBAND = 18
+-- Das Logo an der linken oberen Ecke (siehe beim Fenstertitel).
+local LOGO = "Interface\\AddOns\\Sana\\Media\\Logo\\Sana"
+local LOGO_GROESSE, LOGO_X, LOGO_Y = 36, -8, 10
+F.LOGO = LOGO
 
 -- Kopfzeile über dem Inhalt. Blizzards SettingsListTemplate.Header ist
 -- 50 hoch (Blizzard_SettingsList.xml:7) und trägt nur den Titel; Sana
@@ -4934,6 +4938,19 @@ Bauen = function()
     end
     titel:SetText(S.NAME .. " " .. (S.VERSION or ""))
     f.sanaTitel = titel
+
+    -- DAS LOGO OBEN LINKS (0.91.5), über die Ecke hinaus wie die
+    -- Portraits an Blizzards Fenstern. Eine Fläche des GRIFFS und kein
+    -- eigener Rahmen: so liegt sie über den Kindern der Vorlage, nimmt
+    -- aber keine Maus -- gezogen wird das Fenster auch am Logo. Unten
+    -- endet sie 26 unter der Oberkante; der Seitentitel beginnt erst
+    -- bei 40 (TITELBAND + 22).
+    local logo = W.Ruf(kopf.CreateTexture, kopf, nil, "OVERLAY")
+    if logo and W.Gelingt(logo.SetTexture, logo, LOGO) then
+        P.Groesse(logo, LOGO_GROESSE, LOGO_GROESSE)
+        P.Punkt(logo, "TOPLEFT", f, "TOPLEFT", LOGO_X, LOGO_Y)
+        f.sanaLogo = logo
+    end
 
     -- Der Schliessknopf der Vorlage ist ein UIPanelCloseButton und ruft
     -- von sich aus UIPanelCloseButton_OnClick -> HideUIPanel(parent)

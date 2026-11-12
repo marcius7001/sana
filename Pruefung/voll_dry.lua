@@ -5165,6 +5165,30 @@ do
     end
 end
 
+-- 7c' (0.91.5) DAS LOGO OBEN LINKS: eine Fläche des Griffs, mit Sanas
+-- eigener Datei, über die Ecke hinaus und oberhalb des Seitentitels.
+do
+    local lg = fR and fR.sanaLogo
+    wahr("7c kein Logo am Fenster", type(lg) == "table")
+    if type(lg) == "table" then
+        local Fm = S.oberflaeche.fenster
+        pruefe("7c das Logo trägt nicht die Logodatei", lg:GetTexture(), Fm.LOGO)
+        pruefe("7c das Logo ist nicht am Griff", lg:GetParent(), fR.sanaGriff)
+        pruefe("7c das Logo nimmt die Maus", lg.EnableMouse and lg:IsMouseEnabled() or false, false)
+        local pt = lg._punkte and lg._punkte[1]
+        pruefe("7c das Logo hängt nicht an der linken oberen Ecke",
+            pt and (pt[1] .. ">" .. tostring(pt[3])), "TOPLEFT>TOPLEFT")
+        wahr("7c das Logo steht nicht über die Ecke hinaus",
+            pt and pt[4] < 0 and pt[5] > 0)
+        -- Unterkante über dem Seitentitel (TITELBAND 18 + 22 = 40).
+        wahr("7c das Logo reicht in den Seitentitel",
+            pt and (lg:GetHeight() - pt[5]) < 40)
+        local f = io.open((os.getenv("SANA") or "..") .. "/Media/Logo/Sana.tga", "rb")
+        wahr("7c Media/Logo/Sana.tga fehlt", f ~= nil)
+        if f then f:close() end
+    end
+end
+
 local nineSlice = fR and fR.NineSlice
 wahr("7c kein NineSlice aus der Vorlage", type(nineSlice) == "table")
 if type(nineSlice) == "table" then

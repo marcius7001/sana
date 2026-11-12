@@ -13571,3 +13571,21 @@ liegt im Paket), mit Gegenprobe. `gerippe_dry` 4e: beide TOC nennen das
 Logo, beide Dateien sind unkomprimierte 32-Bit-TGA mit Zweierpotenz.
 
 Im Spiel ungeprüft: wie das Logo im Ring und in der Addon-Liste sitzt.
+
+## 0.91.5 — Das Logo am Optionsfenster
+
+Verlangt: das Logo auch oben links in das Optionsfenster.
+
+### Was sich ändert
+
+- **Das Fenster trägt das Logo an der linken oberen Ecke,** 36 groß und
+  ein Stück über die Ecke hinaus, wie die Portraits an Blizzards
+  Fenstern. Es ist eine Fläche des Griffs: das Fenster lässt sich auch
+  am Logo ziehen.
+
+### Geprüft
+
+`voll_dry` 7c: Datei, Lage über der Ecke, oberhalb des Seitentitels,
+nimmt keine Maus; mit Gegenprobe.
+
+Im Spiel ungeprüft: wie es auf dem Rahmen der Vorlage sitzt.
