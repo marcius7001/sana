@@ -347,6 +347,11 @@ G.NachRollen = NachRollen
 -------------------------------------------------
 G.VORSCHAU_STUFEN = {5, 10, 15, 20, 25, 30, 35, 40}
 local vorschau = 0
+-- Wie viele der Charaktere ECHT sind -- alles dahinter ist Auffüllung.
+-- Gemerkt in G.Charaktere, der einen Stelle, an der die Liste entsteht;
+-- Module/Gruppenprobe belebt genau die Knöpfe dahinter (0.98.0).
+local echte = 0
+function G.Echte() return echte end
 
 function G.Vorschau()
     return vorschau
@@ -396,6 +401,7 @@ function G.Charaktere()
     -- nach Rollen liest UnitGroupRolesAssigned("player") für jeden
     -- von ihnen und wuerfe sie alle in denselben Korb.
     liste = NachRollen(liste)
+    echte = #liste
     for i = #liste + 1, vorschau do liste[i] = "player" end
     return liste
 end

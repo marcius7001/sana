@@ -46,6 +46,9 @@ Den Ordner `Sana` nach `Interface/AddOns/` kopieren. Keine Fremdbibliotheken.
 - **Bufftracker**: außerhalb des Kampfes zeigt eine kleine Liste, wem in der
   Gruppe einer der ausgewählten Dauerbuffs fehlt; ein Klick auf das Symbol
   gibt den Buff dem Nächsten, dem er fehlt
+- **Lebendige Gruppenvorschau**: füllt die Gruppe mit erfundenen Mitgliedern,
+  deren Leben sich bewegt, die Buffs, Fluch oder Gift bekommen, sterben und
+  wiederkommen: das eigene Layout bei der Arbeit sehen, ohne Schlachtzug
 - **Einstellungen je Unitframe**, mit lebendiger Vererbung zwischen ihnen
 - **Profile je Charakter** — Einstellungen und Klickbelegung haben je ein
   eigenes — mit Import und Export als Text, dazu ein mitgeliefertes Preset

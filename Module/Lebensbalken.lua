@@ -258,6 +258,26 @@ local STUETZEN = {
     {1.00, 0.20, 0.75, 0.25},
 }
 
+-- Die Verlaufsfarbe zu einem ANTEIL (0 bis 1), aus denselben Stützen
+-- gerechnet, aus denen die Kurven entstehen. Der echte Balken braucht
+-- das nicht -- sein Wert ist geheim, und die Kurve wertet der Client
+-- aus. Module/Gruppenprobe hat einen erfundenen, lesbaren Wert und
+-- soll trotzdem dieselbe Farbe zeigen (0.98.0).
+function M.VerlaufFarbe(anteil)
+    local a = W.Zahl(anteil) or 1
+    if a < 0 then a = 0 elseif a > 1 then a = 1 end
+    for i = 2, #STUETZEN do
+        local u, o = STUETZEN[i - 1], STUETZEN[i]
+        if a <= o[1] then
+            local t = (o[1] > u[1]) and (a - u[1]) / (o[1] - u[1]) or 0
+            return u[2] + (o[2] - u[2]) * t, u[3] + (o[3] - u[3]) * t,
+                u[4] + (o[4] - u[4]) * t
+        end
+    end
+    local l = STUETZEN[#STUETZEN]
+    return l[2], l[3], l[4]
+end
+
 local function KurvenBauen(skala)
     local erzeuger = C_CurveUtil and C_CurveUtil.CreateCurve
     if type(erzeuger) ~= "function" then

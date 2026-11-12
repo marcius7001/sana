@@ -44,6 +44,9 @@ Copy the `Sana` folder to `Interface/AddOns/`. No third-party libraries.
 - **Buff tracker**: out of combat, a small list shows who in the group is
   missing one of the long buffs you chose to track; a click on the buff's
   icon casts it on the next member missing it
+- **Living group preview**: fills the group with invented members whose
+  health moves, who get buffs, a curse or poison, die and come back, so
+  you can see your layout at work without a raid
 - **Settings per unit frame**, with live inheritance between them
 - **Profiles per character** — settings and click bindings each have their
   own — with import and export as text, plus a bundled starter preset

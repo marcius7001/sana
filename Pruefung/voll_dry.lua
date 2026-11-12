@@ -82,7 +82,7 @@ end
 -- 42 seit 0.81.0: Kern/Preset.lua, das mitgelieferte Anfangsprofil.
 -- 44 seit 0.83.0: Kern/Sprache.lua und Sprache/Englisch.lua.
 -- 45 seit 0.87.0: Module/Portrait3D.lua.
-pruefe("0 Dateizahl aus der TOC", #DATEIEN, 46)  -- 46 seit 0.96.0: Module/Bufftracker.lua
+pruefe("0 Dateizahl aus der TOC", #DATEIEN, 47)  -- 47 seit 0.98.0: Module/Gruppenprobe.lua
 wahr("0 S.kern.aussehen fehlt", S.kern.aussehen ~= nil)
 wahr("0 S.oberflaeche.stil fehlt", S.oberflaeche.stil ~= nil)
 wahr("0 S.module.leben fehlt", S.module.leben ~= nil)

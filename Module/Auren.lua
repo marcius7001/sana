@@ -1515,7 +1515,10 @@ local function Aufbauen(knopf)
         if b then
             zahl = zahl + 1
             Geometrie(b)
-            Schalten(b, true)
+            -- Ein Knopf der Gruppenprobe zeigt erfundene Auren; seine
+            -- Behälter bleiben aus, sonst lägen die echten Auren des
+            -- Spielers darunter (siehe M.ScheinSchalten).
+            Schalten(b, not knopf.schein)
             -- Die Einheit nachziehen: ein Behälter, der nach dem
             -- Kampf entsteht, hat sie noch nicht gesehen.
             local charakter = knopf.zustand and knopf.zustand.charakter
@@ -1613,6 +1616,19 @@ end
 
 K.ModulAnmelden("auren", Anlegen, Auffrischen)
 
+-- Die Behälter EINES Knopfes für die Gruppenprobe aus- und wieder
+-- einschalten (0.98.0). Ein aufgefüllter Knopf steht auf "player" und
+-- zeigte sonst dessen echte Auren unter den erfundenen. Durch
+-- Kern/Kampf: schalten ist am geschützten Knopf im Kampf gesperrt.
+function M.ScheinSchalten(knopf, schein)
+    local satz = behaelter[knopf]
+    if type(satz) ~= "table" then return false end
+    Kampf.Aufschieben(Schluessel(knopf) .. ":schein", function()
+        for _, b in pairs(satz) do Schalten(b, not schein) end
+    end)
+    return true
+end
+
 -------------------------------------------------
 -- Die drei Quellen anmelden
 --
@@ -1658,30 +1674,22 @@ K.ModulAnmelden("auren", Anlegen, Auffrischen)
 -- (Zeile 120-122 dort). Diese Funktion laeuft ausschliesslich in der
 -- Designer-Vorschau; am echten Knopf faerbt Blizzard ueber
 -- AddDispelTypeTexture.
-local function VorschauFuellen(teil, eintrag, charakter)
-    if type(teil) ~= "table" then return end
-    if type(eintrag) ~= "table" then return end
-    if eintrag.quelle ~= "aurenEntfernbar" then return end
+-- Das Dispelbild EINER Art in das erste Kästchen eines Vorschauteils.
+-- Herausgezogen (0.98.0), weil Module/Gruppenprobe dasselbe Bild mit
+-- einer Art legt, die sie selbst bestimmt -- und es nicht eine zweite
+-- Stelle geben soll, die weiß, wie ein Dispelbild aussieht.
+local function DispelbildLegen(teil, eintrag, art)
+    if type(teil) ~= "table" or type(eintrag) ~= "table" then return false end
     local vorrat = teil.kaestchen
-    if type(vorrat) ~= "table" or not vorrat[1] then return end
-
+    if type(vorrat) ~= "table" or not vorrat[1] then return false end
     local D = Dispelmodul()
-    if not D or type(D.Datei) ~= "function" then return end
-
-    -- WELCHE ART: das sagt Module/Dispelprobe, nicht diese Datei. Der
-    -- Zustand gehoert dorthin, wo "die Entfernarten sehen" zu Hause
-    -- ist; hier zu entscheiden hiesse, ihn zweimal zu fuehren.
-    local P = S.module and S.module.dispelprobe
-    local art = nil
-    if P and type(P.VorschauArt) == "function" then
-        art = W.Ruf(P.VorschauArt, eintrag)
-    end
+    if not D or type(D.Datei) ~= "function" then return false end
     if type(art) ~= "string" or art == "" then art = "Magic" end
 
     local groesse = Zahl(eintrag.symbolGroesse,
         Vorgabe("symbolGroesse", 18), 8, 64)
     local pfad = D.Datei(art, groesse)
-    if type(pfad) ~= "string" then return end
+    if type(pfad) ~= "string" then return false end
 
     local k = vorrat[1]
     -- SetTexture ueberschreibt das SetColorTexture aus AurenStellen --
@@ -1692,6 +1700,24 @@ local function VorschauFuellen(teil, eintrag, charakter)
         local r, g, b = D.FarbeVon(art)
         if r then W.Gelingt(k.SetVertexColor, k, r, g, b, 1) end
     end
+    return true
+end
+M.DispelbildLegen = DispelbildLegen
+
+local function VorschauFuellen(teil, eintrag, charakter)
+    if type(teil) ~= "table" then return end
+    if type(eintrag) ~= "table" then return end
+    if eintrag.quelle ~= "aurenEntfernbar" then return end
+
+    -- WELCHE ART: das sagt Module/Dispelprobe, nicht diese Datei. Der
+    -- Zustand gehoert dorthin, wo "die Entfernarten sehen" zu Hause
+    -- ist; hier zu entscheiden hiesse, ihn zweimal zu fuehren.
+    local P = S.module and S.module.dispelprobe
+    local art = nil
+    if P and type(P.VorschauArt) == "function" then
+        art = W.Ruf(P.VorschauArt, eintrag)
+    end
+    DispelbildLegen(teil, eintrag, art)
 end
 
 local function AnmeldenQuellen()

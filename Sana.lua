@@ -112,6 +112,7 @@ local function HilfeEnglisch()
     print(b .. "minimap        -- minimap button; also: on, off")
     print(b .. "range          -- which spell measures range; also: on, off, page")
     print(b .. "buffs          -- buff tracker: who is missing a long buff; also: on, off, page")
+    print(b .. "simulate       -- living group preview: health, buffs, curse, poison, death; also: on, off, a number")
     print(b .. "opacity        -- fading; also a number in seconds (0 = hard)")
     print(b .. "dispel         -- dispel types; also: style, test")
     print("  Reports (in German): can, blizz, fonts, texts, textures,")
@@ -165,6 +166,8 @@ local function Hilfe(sprache)
         .. " und Klassensymbol")
     print("  /" .. S.BEFEHL .. " bufftracker  -- wem ein Dauerbuff fehlt;"
         .. " auch: an, aus, seite")
+    print("  /" .. S.BEFEHL .. " gruppenprobe -- lebendige Gruppenvorschau:"
+        .. " Leben, Buffs, Fluch, Gift, Tod; auch: an, aus, eine Zahl")
     print("  /" .. S.BEFEHL .. " reichweite   -- welcher Zauber je Art"
         .. " gemessen wird; dazu: an, aus, seite")
     print("  /" .. S.BEFEHL .. " deckkraft    -- wie abgeblendet wird;"
@@ -234,7 +237,7 @@ local BEFEHL_EN = {
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
-    buffs = "bufftracker",
+    buffs = "bufftracker", simulate = "gruppenprobe",
 }
 local WORT_EN = {
     -- Zusatzwörter
@@ -421,6 +424,26 @@ SlashCmdList["SANA"] = function(eingabe)
             if f then f.Oeffnen("bufftracker") end
         else
             Zeilen("Bufftracker", B.Bericht)
+        end
+
+    elseif befehl == "gruppenprobe" then
+        -- an, aus, oder eine Zahl: so groß wird die Vorschau, und die
+        -- Probe läuft. Ohne Zusatz der Bericht.
+        local Gp = S.module.gruppenprobe
+        local G = S.rahmen and S.rahmen.gruppe
+        local zahl = tonumber(rest)
+        if type(Gp) ~= "table" then
+            print("|cff66ccff" .. S.NAME .. "|r Gruppenprobe nicht geladen")
+        elseif rest == "an" or rest == "aus" or zahl then
+            if zahl and G and type(G.VorschauStellen) == "function" then
+                G.VorschauStellen(zahl)
+            end
+            local an, grund = Gp.Schalten(rest ~= "aus")
+            print("|cff66ccff" .. S.NAME .. "|r Gruppenprobe "
+                .. (an and "an" or "aus")
+                .. (grund == "kampf" and " -- im Kampf nicht möglich" or ""))
+        else
+            Zeilen("Gruppenprobe", Gp.Bericht)
         end
 
     elseif befehl == "reichweite" then

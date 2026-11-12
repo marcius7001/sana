@@ -268,6 +268,7 @@ L.Lade("en", {
     ["Preset laden"] = "Load Preset",
     ["Probe auf dem Unitframe"] = "Test on the Unit Frame",
     ["Probe beenden"] = "End Test",
+    ["Probegruppe beleben (Leben, Buffs, Fluch, Gift, Tod)"] = "Bring Test Group to Life (Health, Buffs, Curse, Poison, Death)",
     ["Profil wählen"] = "Choose Profile",
     ["Profile"] = "Profiles",
     ["Pulsieren"] = "Pulse",

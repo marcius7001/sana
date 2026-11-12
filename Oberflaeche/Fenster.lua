@@ -6719,11 +6719,27 @@ F.Seite("anordnen", W.Clienttext("HUD_EDIT_MODE_MENU", "Bearbeitungsmodus"),
                     return e
                 end,
                 function() return G.Vorschau() end,
-                function(wert) G.VorschauStellen(wert) end)
+                function(wert)
+                    G.VorschauStellen(wert)
+                    F.Alles(inhalt)
+                end)
+        end
+        -- DIE GRUPPENPROBE (0.98.0): die aufgefüllten Knöpfe leben.
+        -- Der Haken stellt die Vorschau selbst auf fünf, wenn sie aus
+        -- war -- darum danach F.Alles, damit die Liste das zeigt.
+        local Gp = S.module and S.module.gruppenprobe
+        if type(Gp) == "table" and type(Gp.Schalten) == "function" then
+            F.Haken(inhalt, "Probegruppe beleben (Leben, Buffs, Fluch, Gift, Tod)",
+                function() return Gp.Laeuft() end,
+                function(wert)
+                    W.Ruf(Gp.Schalten, wert and true or false)
+                    F.Alles(inhalt)
+                end)
         end
     end
 
-    F.Trenner(inhalt)
+    -- (Der Trenner, der hier stand, ist dem Haken darüber gewichen:
+    -- die Seite steht sonst über der nutzbaren Höhe.)
 
     local hinweis = F.Hinweis(inhalt, function()
         if not (Kampf and type(Kampf.Frei) == "function") then

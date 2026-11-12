@@ -14070,3 +14070,49 @@ vertikal eingestellt wurde".
 Nachgestellt mit der gespeicherten Datei vom 12.11.: Zeilenmaß am
 Spielerknopf vorher 40, jetzt 96. Neuer Lauf `aurenmass_dry` mit
 Gegenprobe. Im Spiel ungeprüft.
+
+## 0.98.0 -- Die Gruppenvorschau lebt
+
+Verlangt: „ich hätte gern eine Gruppenvorschau die eine lebendige Gruppe
+simuliert mit Buffs, lebenden Lebensbalken, Fluch, Gift, Tot".
+
+- **Haken „Probegruppe beleben"** auf der Seite Bearbeitungsmodus, unter
+  „Gruppe zur Probe". War die Vorschau aus, stellt er sie auf fünf.
+- **Jeder aufgefüllte Knopf bekommt ein erfundenes Mitglied:** eigener
+  Name, eigene Klasse. Die echten Mitglieder und der eigene Charakter
+  bleiben, wie sie sind.
+- **Lebensbalken** bewegen sich: Schaden, Heilung, mit derselben
+  Glättung wie im Spiel. Klassenfarbe nach der erfundenen Klasse,
+  Verlauf nach dem erfundenen Leben.
+- **Tod:** der Balken ist leer, der Status-Indikator erscheint, die
+  Buffs sind weg; nach einigen Sekunden steht das Mitglied wieder auf.
+- **Fluch und Gift:** der Platz „Auren: Entfernbar" zeigt Sanas
+  Dispelbild der Art, der Debuff-Indikator ein Symbol; nach einigen
+  Sekunden ist es „entfernt".
+- **Buffs:** Dauerbuffs mit den Symbolen der gelernten, der
+  Buff-Indikator mit Heilzaubern, die kommen und ablaufen. Sie liegen
+  genau dort, wo der Designer den Indikator zeigt -- auch senkrecht.
+- **Nur außerhalb des Kampfes;** mit Kampfbeginn ist sie aus. Sie wird
+  nicht gespeichert.
+- Befehl `/sana gruppenprobe` (englisch `/sana simulate`): an, aus oder
+  eine Zahl für die Größe; ohne Zusatz der Bericht.
+
+### Was sie nicht ist
+
+Keine Aura geht durch einen Aurenbehälter: keine Laufzeit, kein Stapel,
+kein „Rahmen einfärben", höchstens drei Symbole je Indikator. Mana,
+Reichweite, Aggro und Heilvorschau bleiben die des eigenen Charakters.
+Sie zeigt, wie es aussieht -- nicht, ob ein Filter im Ernstfall greift.
+
+### Dazu
+
+- `Rahmen/Gruppe`: G.Echte(), die Zahl der echten Mitglieder.
+- `Module/Lebensbalken`: VerlaufFarbe(anteil).
+- `Module/Auren`: DispelbildLegen und ScheinSchalten; ein Neuaufbau
+  lässt die Behälter eines belebten Knopfes aus.
+- Seite Bearbeitungsmodus: der Trenner ist dem Haken gewichen.
+
+### Geprüft
+
+Neuer Lauf `gruppenprobe_dry`, dreizehn Abschnitte (einer mit 400
+Takten echtem Zufall), acht Gegenproben. Im Spiel ungeprüft.
