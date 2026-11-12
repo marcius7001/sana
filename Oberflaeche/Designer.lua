@@ -894,7 +894,7 @@ local KATALOG = {
     {name = "Dauerbuffs", vorgabe = {kennung = "aurendauerbuffs",
         art = "auren", quelle = "aurenBuffs", anker = "BOTTOMLEFT",
         x = 2, y = 2, symbolGroesse = 14, abstand = 2,
-        nurEigene = false, laufzeit = false}},
+        nurEigene = false, laufzeit = false, dauerbuffs = true}},
     -- DER FAEHIGKEITENBALKEN, seit 0.43.0. Uebernommen aus dem
     -- eigenen Vorgänger, wo er über ein Jahr gewachsen ist.
     --
@@ -4933,6 +4933,14 @@ local function RechtsBauen()
         rechtsGilt = AurenReihe("filter", "aurenBuffs", "aurenDebuffs",
             "aurenDefensiv", "aurenExtern")})
 
+    -- NUR DAUERBUFFS (0.95.0): gelernt, nicht getippt -- siehe
+    -- Module/Auren. Die Zahl steht in der Beschriftung, weil sie die
+    -- ganze Regel ist.
+    Reihe("aurenDauer", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Nur Dauerbuffs (ab 5 Minuten)",
+            "dauerbuffs", RechtsInhalt),
+        linksGilt = AurenReihe("filter", "aurenBuffs")})
+
     -- ZWEI FELDER UND NICHT EINES, jedes dort, wo seine Karte erlaubt
     -- ist: includeSpellIDs taugt nur auf hilfreichen Auren,
     -- excludeSpellIDs auch auf Schwaechungen (aber nur für
@@ -4954,7 +4962,7 @@ local function RechtsBauen()
     -- Einzeilig: ein Hinweis bricht jenseits von sechzig Zeichen um.
     Reihe("aurenKennungenHinweis", {hoehe = 20,
         links = Hinweis(rechtsFach,
-            "Dauerbuffs stehen hinten — dafür ein eigener Indikator.",
+            "Dauerbuffs werden außerhalb des Kampfes von selbst gelernt.",
             RechtsInhalt),
         linksGilt = AurenReihe("filter", "aurenBuffs")})
 

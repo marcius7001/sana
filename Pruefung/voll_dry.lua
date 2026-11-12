@@ -2207,6 +2207,108 @@ if type(satz) == "table" then
             Filter(KB).excludeSpellIDs, nil)
     end
 
+    -- h5) (0.95.0) DAUERBUFFS WERDEN GELERNT, NICHT GETIPPT. Gemeldet:
+    -- mit getippten Kennungen "erscheint immer noch" -- niemand pflegt
+    -- eine Liste je Rang. Außerhalb des Kampfes liest das Modul die
+    -- Gesamtdauer; was ab fünf Minuten läuft, ist ein Dauerbuff.
+    do
+        local function Filter(k)
+            local o = Gr(k)["buffs"] and Gr(k)["buffs"].optionen or {}
+            return o.candidateFilters or {}
+        end
+        local function Zahl(t2) local n = 0 for _ in pairs(t2 or {}) do n = n + 1 end return n end
+        local MAL, HOT, FORM, KURZ = 5232, 774, 768, 6346
+        u.SanaProfile = u.SanaProfile or {}
+        u.SanaProfile.dauerbuffs = nil
+        local KDAUER = "aurendauerbuffs"
+        -- WIE EIN ALTER EINTRAG AUS 0.94.5: ohne das Feld "dauerbuffs",
+        -- ohne Kennungen. V.Richten macht daraus "nur Dauerbuffs".
+        local alt = {{kennung = KDAUER, art = "auren", quelle = "aurenBuffs"},
+                     {kennung = "aurenbuffs", art = "auren", quelle = "aurenBuffs"},
+                     {kennung = "aurendauerbuffs2", art = "auren",
+                      quelle = "aurenBuffs", kennungen = "17"}}
+        V.Richten(alt)
+        pruefe("4h5 der alte Dauerbuff-Eintrag ist nicht umgezogen",
+            alt[1].dauerbuffs, true)
+        pruefe("4h5 ein gewöhnlicher Buff-Eintrag wurde umgezogen",
+            alt[2].dauerbuffs, nil)
+        pruefe("4h5 ein Eintrag mit eigenen Kennungen wurde umgezogen",
+            alt[3].dauerbuffs, nil)
+
+        local neu = V.Hinzufuegen("gruppe", {kennung = KDAUER, art = "auren",
+            quelle = "aurenBuffs", anker = "BOTTOMLEFT", x = 2, y = 2,
+            symbolGroesse = 14, abstand = 2, nurEigene = false,
+            laufzeit = false, dauerbuffs = true})
+        wahr("4h5 der Dauerbuff-Indikator lässt sich nicht anlegen", neu ~= nil)
+        laeuft("4h5 anwenden", AU.Anwenden, knopf)
+
+        -- NICHTS GELERNT: der Dauerbuff-Indikator zeigt NICHTS (leere
+        -- Einschlussliste), nicht alles -- das war der gemeldete Fehler.
+        local ein0 = Filter(KDAUER).includeSpellIDs
+        wahr("4h5 OHNE GELERNTES ZEIGT DER DAUERBUFF-INDIKATOR ALLES",
+            type(ein0) == "table" and Zahl(ein0) == 0)
+        pruefe("4h5 ohne Gelerntes schließen die Buffs schon aus",
+            Filter(KB).excludeSpellIDs, nil)
+
+        -- IM KAMPF WIRD NICHT GELERNT: die Felder sind geheim.
+        welt.buffs = {["player"] = {
+            {spellId = MAL, duration = 1800}, {spellId = HOT, duration = 12},
+            {spellId = FORM, duration = 0}, {spellId = KURZ, duration = 299}}}
+        welt.kampf = true
+        pruefe("4h5 im Kampf wurde gelernt", AU.Lernen("player"), 0)
+        welt.kampf = false
+
+        -- AUSSERHALB: genau der eine mit dreißig Minuten.
+        pruefe("4h5 außerhalb des Kampfes wurde nicht genau einer gelernt",
+            AU.Lernen("player"), 1)
+        local karte = AU.DauerKarte()
+        pruefe("4h5 Mal der Wildnis ist nicht gelernt", karte[MAL], true)
+        pruefe("4h5 ein HoT gilt als Dauerbuff", karte[HOT], nil)
+        pruefe("4h5 eine Aura ohne Laufzeit gilt als Dauerbuff", karte[FORM], nil)
+        pruefe("4h5 knapp unter fünf Minuten gilt als Dauerbuff", karte[KURZ], nil)
+        pruefe("4h5 ein zweiter Lauf lernt dasselbe noch einmal",
+            AU.Lernen("player"), 0)
+        pruefe("4h5 die Liste steht nicht kontoweit in SanaProfile",
+            u.SanaProfile.dauerbuffs, karte)
+
+        laeuft("4h5 anwenden", AU.Anwenden, knopf)
+        local ein = Filter(KDAUER).includeSpellIDs
+        wahr("4h5 DER DAUERBUFF-INDIKATOR ZEIGT DAS GELERNTE NICHT",
+            type(ein) == "table" and ein[MAL] == true and Zahl(ein) == 1)
+        local aus = Filter(KB).excludeSpellIDs
+        wahr("4h5 DIE BUFFS LASSEN DAS GELERNTE NICHT AUS",
+            type(aus) == "table" and aus[MAL] == true and Zahl(aus) == 1)
+
+        -- DER WEG ÜBER DAS EREIGNIS: UNIT_AURA lernt und zieht nach.
+        welt.buffs["player"][5] = {spellId = 1243, duration = 1800}
+        welt.zeit = (welt.zeit or 1000) + 5
+        Feuern(u, welt, "UNIT_AURA", "player")
+        pruefe("4h5 UNIT_AURA hat den neuen Dauerbuff nicht gelernt",
+            karte[1243], true)
+        local ein2 = Filter(KDAUER).includeSpellIDs
+        wahr("4h5 nach UNIT_AURA sind die Filter nicht nachgezogen",
+            type(ein2) == "table" and ein2[1243] == true)
+
+        -- VON HAND DAZU geht weiter: getippte Kennungen kommen obendrauf.
+        V.Setzen("gruppe", KDAUER, "kennungen", "17")
+        laeuft("4h5 anwenden", AU.Anwenden, knopf)
+        local ein3 = Filter(KDAUER).includeSpellIDs
+        wahr("4h5 getippte Kennungen fehlen im Dauerbuff-Indikator",
+            type(ein3) == "table" and ein3[17] == true and ein3[MAL] == true)
+        V.Setzen("gruppe", KDAUER, "kennungen", "")
+
+        -- OHNE DEN INDIKATOR IST ALLES WIE VORHER: die gelernte Liste
+        -- geht nur in die Filter, wenn jemand "nur Dauerbuffs" zeigt.
+        V.Setzen("gruppe", KDAUER, "an", false)
+        laeuft("4h5 anwenden", AU.Anwenden, knopf)
+        pruefe("4h5 ohne Dauerbuff-Indikator lassen die Buffs noch aus",
+            Filter(KB).excludeSpellIDs, nil)
+        V.Entfernen("gruppe", KDAUER)
+        laeuft("4h5 anwenden", AU.Anwenden, knopf)
+        welt.buffs = nil
+        u.SanaProfile.dauerbuffs = nil
+    end
+
     -- i) EIN AUSGESCHALTETER INDIKATOR schaltet seinen Teil ab -- und
     -- nur seinen.
     laeuft("4 Buffs aus", V.Setzen, "gruppe", KB, "an", false)

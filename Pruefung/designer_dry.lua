@@ -1020,6 +1020,7 @@ local NAMEN = {
     ["aurenMasse"] = {"Symbolgröße", "Abstand"},
     ["aurenFilterKopf"] = {"Überschrift Filter", nil},
     ["aurenGrenzen"] = {"Nur eigene", "Höchstzahl"},
+    ["aurenDauer"] = {"Nur Dauerbuffs", nil},
     ["aurenKennungen"] = {"Kennungen", nil},
     -- Der Satz, der sagt, wofuer das Kennungsfeld gut ist (0.51.0):
     -- Dauerbuffs sortieren hinten, dafür ein eigener Indikator.
@@ -1118,7 +1119,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 75)  -- 75 seit 0.94.0: "senkrecht"
+pruefe("5 Zahl der Reihen", #D.reihen, 76)  -- 76 seit 0.95.0: "aurenDauer"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --

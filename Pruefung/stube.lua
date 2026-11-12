@@ -3356,6 +3356,22 @@ function Stube.Umgebung(welt)
             end,
         },
 
+        -- C_UnitAuras.GetAuraDataByIndex(unit, index, filter): die
+        -- Auren stehen in welt.buffs[einheit] als Liste von
+        -- {spellId = , duration = }. Im Kampf sind die Felder geheim --
+        -- nachgestellt mit der Marke "GEHEIM", die W.Lesbar kennt.
+        C_UnitAuras = {
+            GetAuraDataByIndex = function(einheit, i, filter)
+                welt.aurenGelesen = (welt.aurenGelesen or 0) + 1
+                local liste = welt.buffs and welt.buffs[einheit]
+                local a = type(liste) == "table" and liste[i] or nil
+                if not a then return nil end
+                if welt.kampf then
+                    return {spellId = "GEHEIM", duration = "GEHEIM"}
+                end
+                return {spellId = a.spellId, duration = a.duration}
+            end,
+        },
         C_Secrets = {
             HasSecretRestrictions = function() return welt.geheimAn and true or false end,
             ShouldAurasBeSecret = function() return welt.kampf and true or false end,

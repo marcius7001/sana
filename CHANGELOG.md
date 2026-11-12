@@ -13848,3 +13848,46 @@ Forever nicht gemessen.
 `voll_dry` 4h4: Ausschluss der Nachbarkennungen, Nachbar behält seine
 Liste, Debuffs unberührt, ausgeschaltet und entfernt hebt es auf; mit
 drei Gegenproben.
+
+## 0.95.0 — Dauerbuffs werden gelernt, nicht getippt
+
+Gemeldet nach 0.94.5: „erscheint immer noch". Der Dauerbuff-Indikator
+wartete auf von Hand getippte Kennungen, und ohne sie zeigte er alle
+Buffs -- also stand Mal der Wildnis in beiden Indikatoren.
+
+### Gemessen
+
+- `/run ... GetAuraDataByIndex("player",i,"HELPFUL")` nennt die Kennung
+  (5232 für Mal der Wildnis, Rang 2) -- außerhalb des Kampfes ist eine
+  Aura lesbar.
+- Dasselbe mit dem Filter `HELPFUL|RAID_IN_COMBAT`: keine Ausgabe. Der
+  Filter, mit dem der Client Kampfbuffs von Dauerbuffs trennen soll,
+  liefert auf Forever nichts.
+
+### Was sich ändert
+
+- **Sana lernt Dauerbuffs selbst.** Außerhalb des Kampfes liest das Modul
+  die hilfreichen Auren der Einheiten an seinen Unitframes; was eine
+  Gesamtdauer ab fünf Minuten hat, kommt in eine Liste. Die Liste gilt
+  auch im Kampf und liegt kontoweit (`SanaProfile.dauerbuffs`).
+- **„Nur Dauerbuffs (ab 5 Minuten)"**, ein neuer Haken bei Buff-
+  Indikatoren (Lasche Filter). Der Katalogeintrag „Dauerbuffs" hat ihn
+  gesetzt; bestehende Dauerbuff-Indikatoren ohne getippte Kennungen
+  bekommen ihn beim Laden.
+- **Der Dauerbuff-Indikator zeigt nur das Gelernte** (plus getippte
+  Kennungen), und solange nichts gelernt ist, nichts.
+- **Der allgemeine Buff-Indikator lässt das Gelernte aus,** sobald auf
+  demselben Unitframe ein Dauerbuff-Indikator eingeschaltet ist. Ohne
+  einen solchen bleibt alles wie vorher.
+- Auren ohne Laufzeit (Gestalten, Auren, Reittiere) zählen nicht.
+- Englisch: der Indikator heißt jetzt „Long Buffs", der Haken „Long
+  Buffs Only (5 Minutes or More)".
+
+### Geprüft
+
+`voll_dry` 4h5: Umzug alter Einträge, leerer Indikator zeigt nichts, im
+Kampf wird nicht gelernt, die Grenze von fünf Minuten, nichts doppelt,
+kontoweit, beide Filter, der Weg über `UNIT_AURA`, getippte Kennungen
+obendrauf, ohne Indikator wie vorher; mit sieben Gegenproben.
+
+Im Spiel ungeprüft.

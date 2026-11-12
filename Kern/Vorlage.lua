@@ -441,6 +441,11 @@ V.FELDER = {
     -- von UNTEN. Ein Feld für alle Arten (Regel 11); bis 0.93.1 hieß
     -- es "punkteSenkrecht" -- Richten() zieht alte Einträge um.
     {name = "senkrecht", art = "auswahl", werte = {true, false}},
+    -- NUR DAUERBUFFS (0.95.0): ein Buff-Indikator zeigt nur, was
+    -- Module/Auren als Dauerbuff GELERNT hat (Gesamtdauer ab fünf
+    -- Minuten), und der allgemeine Buff-Indikator daneben lässt genau
+    -- das aus. Begründung dort.
+    {name = "dauerbuffs", art = "auswahl", werte = {true, false}},
     -- DAS MASS EINES PUNKTES (0.93.1), für alle Punkte gemeinsam.
     -- 0 heißt "wie bisher": die Punkte teilen sich Breite und Höhe
     -- des Indikators. Rechnung in I.PunkteLage.
@@ -690,6 +695,7 @@ local function NeuerEintrag(kennung)
         eigenfarbe = false,
         punkteRund = false,
         senkrecht = false,
+        dauerbuffs = false,
         punktBreite = 0,
         punktHoehe = 0,
         -- Welcher Lebensbalken die Heilvorschau trägt: die KENNUNG
@@ -762,6 +768,16 @@ local function Richten(liste)
         -- UMZUG (0.94.0): "punkteSenkrecht" heißt "senkrecht". Der
         -- alte Schlüssel verschwindet, sonst trüge ein Eintrag zwei
         -- Stände derselben Sache.
+        -- UMZUG (0.95.0): der Katalogeintrag "Dauerbuffs" war bis
+        -- 0.94.5 ein gewöhnlicher Buff-Indikator, der auf getippte
+        -- Kennungen wartete. Wer ihn so angelegt und nichts eingetragen
+        -- hat, meinte "nur Dauerbuffs" -- das Feld gab es nur noch nicht.
+        if e.dauerbuffs == nil and e.quelle == "aurenBuffs"
+            and type(e.kennung) == "string"
+            and e.kennung:find("^aurendauerbuffs")
+            and (e.kennungen == nil or e.kennungen == "") then
+            e.dauerbuffs = true
+        end
         if e.punkteSenkrecht ~= nil then
             if e.punkteSenkrecht == true then e.senkrecht = true end
             e.punkteSenkrecht = nil

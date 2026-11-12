@@ -1036,22 +1036,122 @@ end
 
 -- Die Filterkarte je Quelle. Hier und nur hier steht, welches
 -- Kennungsfeld wohin geht -- siehe die Regel im Kopfkommentar.
+
+-------------------------------------------------
+-- DAUERBUFFS LERNEN (0.95.0)
 --
--- WAS EIN NACHBAR AUSDRÜCKLICH ZEIGT, LÄSST DER ALLGEMEINE WEG (0.94.5).
 -- Gemeldet: "wir haben Buffs und Dauerbuffs -- lege ich Mal der
--- Wildnis auf mich, sehe ich es in beiden Indikatoren". Ein
--- Buff-Indikator OHNE eigene Kennungen zeigt alle Buffs, also auch den,
--- für den daneben ein eigener Indikator mit Kennungen liegt.
+-- Wildnis auf mich, sehe ich es in beiden Indikatoren", und nach
+-- 0.94.5, das Kennungen von Hand verlangte: "erscheint immer noch".
+-- Zu Recht: jeder Rang hat seine eigene Kennung, und niemand pflegt
+-- solche Listen.
 --
--- Darum: hat ein Buff-Indikator keine eigenen Kennungen, schließt er
--- die Kennungen aller ANDEREN eingeschalteten Buff-Indikatoren
--- desselben Rahmens aus. excludeSpellIDs ist auf hilfreichen Auren
--- eines Gruppenmitglieds erlaubt (Blizzard_AuraContainerUtil.lua:69-72:
--- "Filtering helpful spells on the active player / any group members
--- ... is always allowed").
+-- WAS NICHT GEHT. Der Client hat einen Filter, der Kampfbuffs von
+-- Dauerbuffs trennen soll (RAID_IN_COMBAT, AuraUtil.lua:283). Auf
+-- Forever liefert er nichts -- gemessen am 12.11.2026 mit dem Befehl
+-- aus dem Changelog. Und die Restlaufzeit einer Aura darf ein Addon im
+-- Kampf nicht lesen.
 --
--- Ein Indikator MIT Kennungen bleibt, wie er ist: wer zwei Listen
--- führt, hat gesagt, was wo stehen soll.
+-- WAS GEHT. AUSSERHALB des Kampfes ist eine Aura lesbar
+-- (C_Secrets.ShouldAurasBeSecret), samt Kennung und Gesamtdauer. Also
+-- wird dort GELERNT: jede hilfreiche Aura mit einer Gesamtdauer ab
+-- DAUER_AB Sekunden kommt in eine Liste von Kennungen. Die Liste ist
+-- gewöhnliche Daten und gilt auch im Kampf -- der Behälter filtert mit
+-- ihr über includeSpellIDs / excludeSpellIDs, wie mit einer von Hand
+-- getippten.
+--
+-- AB FÜNF MINUTEN, UND OHNE DIE EWIGEN. Ein HoT läuft Sekunden, ein
+-- Klassenbuff eine halbe Stunde -- dazwischen liegt nichts, was ein
+-- Heiler verwechselt. Auren OHNE Laufzeit (Gestalten, Paladin-Auren,
+-- Reittiere) bleiben draußen: die will niemand als "Buff, der noch
+-- drauf ist" am Unitframe sehen.
+--
+-- KONTOWEIT in SanaProfile.dauerbuffs: was ein Dauerbuff ist, hängt
+-- nicht am Profil und nicht am Charakter.
+-------------------------------------------------
+local DAUER_AB = 300
+M.DAUER_AB = DAUER_AB
+
+local function DauerKarte()
+    local db = _G.SanaProfile
+    if type(db) ~= "table" then return nil end
+    if type(db["dauerbuffs"]) ~= "table" then db["dauerbuffs"] = {} end
+    return db["dauerbuffs"]
+end
+M.DauerKarte = DauerKarte
+
+local function AurenLesbar()
+    local cs = C_Secrets
+    if type(cs) == "table" and type(cs.ShouldAurasBeSecret) == "function" then
+        local geheim = W.Ruf(cs.ShouldAurasBeSecret)
+        if not W.Lesbar(geheim) then return false end
+        return not geheim
+    end
+    return Kampf.Frei() and true or false
+end
+
+-- Die hilfreichen Auren EINER Einheit durchgehen. Gibt zurück, wie
+-- viele Kennungen NEU gelernt wurden.
+local function Lernen(einheit)
+    if type(einheit) ~= "string" then return 0 end
+    local cu = C_UnitAuras
+    if type(cu) ~= "table" or type(cu.GetAuraDataByIndex) ~= "function" then
+        return 0
+    end
+    if not AurenLesbar() then return 0 end
+    local karte = DauerKarte()
+    if not karte then return 0 end
+    local neu = 0
+    for i = 1, 40 do
+        local a = W.Ruf(cu.GetAuraDataByIndex, einheit, i, "HELPFUL")
+        if type(a) ~= "table" then break end
+        local id, dauer = a.spellId, a.duration
+        if W.Lesbar(id) and W.Lesbar(dauer)
+            and type(id) == "number" and type(dauer) == "number"
+            and dauer >= DAUER_AB and not karte[id] then
+            karte[id] = true
+            neu = neu + 1
+        end
+    end
+    return neu
+end
+M.Lernen = Lernen
+
+-- Zeigt dieser Rahmen irgendwo "nur Dauerbuffs"? Nur dann geht die
+-- gelernte Liste in die Filter -- wer keinen solchen Indikator hat,
+-- bekommt genau das Verhalten von vorher.
+local function HatDauerIndikator(rahmen, ausser)
+    local V = Vorlage()
+    if type(V) ~= "table" or type(V.Indikatoren) ~= "function"
+        or type(rahmen) ~= "string" then
+        return false
+    end
+    for _, e in ipairs(V.Indikatoren(rahmen)) do
+        if type(e) == "table" and e.art == "auren"
+            and e.quelle == "aurenBuffs" and e.an ~= false
+            and e.dauerbuffs == true
+            and (not ausser or e.kennung ~= ausser.kennung) then
+            return true
+        end
+    end
+    return false
+end
+
+--
+-- WAS EIN NACHBAR ZEIGT, LÄSST DER ALLGEMEINE WEG (0.94.5, 0.95.0).
+-- Ein Buff-Indikator OHNE eigene Kennungen zeigt alle Buffs -- also
+-- auch den, für den daneben ein eigener Indikator liegt. Darum schließt
+-- er aus:
+--
+--   * die Kennungen aller ANDEREN eingeschalteten Buff-Indikatoren
+--     desselben Rahmens, und
+--   * die gelernten Dauerbuffs, wenn einer dieser Nachbarn "nur
+--     Dauerbuffs" zeigt.
+--
+-- excludeSpellIDs ist auf hilfreichen Auren eines Gruppenmitglieds
+-- erlaubt (Blizzard_AuraContainerUtil.lua:69-72: "Filtering helpful
+-- spells on the active player / any group members ... is always
+-- allowed").
 local function NachbarKennungen(eintrag, rahmen)
     local V = Vorlage()
     if type(V) ~= "table" or type(V.Indikatoren) ~= "function"
@@ -1059,19 +1159,21 @@ local function NachbarKennungen(eintrag, rahmen)
         return nil
     end
     local aus, zahl = {}, 0
+    local function Dazu(ids)
+        if type(ids) ~= "table" then return end
+        for id in pairs(ids) do
+            if not aus[id] then zahl = zahl + 1 end
+            aus[id] = true
+        end
+    end
     for _, e in ipairs(V.Indikatoren(rahmen)) do
         if e ~= eintrag and type(e) == "table" and e.art == "auren"
             and e.quelle == "aurenBuffs" and e.an ~= false
             and e.kennung ~= eintrag.kennung then
-            local ids = Kennungen(e.kennungen)
-            if ids then
-                for id in pairs(ids) do
-                    if not aus[id] then zahl = zahl + 1 end
-                    aus[id] = true
-                end
-            end
+            Dazu((Kennungen(e.kennungen)))
         end
     end
+    if HatDauerIndikator(rahmen, eintrag) then Dazu(DauerKarte()) end
     if zahl == 0 then return nil end
     return aus, zahl
 end
@@ -1081,7 +1183,17 @@ local function Filterkarte(eintrag, mitRichtlinie, rahmen)
     local karte = {}
     if eintrag.quelle == "aurenBuffs" then
         local ids = Kennungen(eintrag.kennungen)
-        if ids then
+        if eintrag.dauerbuffs == true then
+            -- NUR DAUERBUFFS: die gelernten und, was von Hand dazu
+            -- getippt ist. IMMER eine Tabelle, auch eine leere -- eine
+            -- leere Einschlussliste heißt "zeige nichts", und genau das
+            -- soll ein Dauerbuff-Indikator tun, solange nichts gelernt
+            -- ist. Ohne Liste zeigte er ALLE Buffs: der gemeldete Fehler.
+            local ein = {}
+            for id in pairs(DauerKarte() or {}) do ein[id] = true end
+            for id in pairs(ids or {}) do ein[id] = true end
+            karte.includeSpellIDs = ein
+        elseif ids then
             karte.includeSpellIDs = ids
         else
             local aus = NachbarKennungen(eintrag, rahmen)
@@ -1652,11 +1764,50 @@ HorchenAnmelden()
 
 -- Erst zu PLAYER_LOGIN: vorher gibt es SanaDB nicht, und
 -- Kern/Vorlage.lua richtet seine Listen ebenfalls erst dort.
+--
+-- UND DAS LERNEN DER DAUERBUFFS (0.95.0): UNIT_AURA für jede Einheit,
+-- die an einem Sana-Knopf steht, dazu der Spieler beim Anmelden und
+-- nach jedem Kampf. Höchstens einmal je Sekunde und Einheit -- gelesen
+-- wird nur außerhalb des Kampfes, und dort drängt nichts. Lernt ein
+-- Lauf etwas Neues, ziehen alle Behälter ihre Filter nach.
+local zuletzt = {}
+local function LernenUndNachziehen(einheit)
+    if not W.Lesbar(einheit) or type(einheit) ~= "string" then return 0 end
+    local jetzt = W.Zahl(W.Ruf(GetTime)) or 0
+    if zuletzt[einheit] and jetzt - zuletzt[einheit] < 1 then return 0 end
+    zuletzt[einheit] = jetzt
+    local neu = Lernen(einheit)
+    if neu > 0 then M.Anwenden() end
+    return neu
+end
+M.LernenUndNachziehen = LernenUndNachziehen
+
 local lauscher = CreateFrame("Frame")
 lauscher:RegisterEvent("PLAYER_LOGIN")
-lauscher:SetScript("OnEvent", function()
-    HorchenAnmelden()
-    VorgabeLegen()
+for _, name in ipairs({"UNIT_AURA", "PLAYER_REGEN_ENABLED",
+    "PLAYER_ENTERING_WORLD"}) do
+    local kann = S.kern.kann
+    if type(kann) ~= "table" or type(kann.EreignisGilt) ~= "function"
+        or W.Bool(W.Ruf(kann.EreignisGilt, name), false) then
+        W.Gelingt(lauscher.RegisterEvent, lauscher, name)
+    end
+end
+lauscher:SetScript("OnEvent", function(_, ereignis, einheit)
+    if ereignis == "PLAYER_LOGIN" then
+        HorchenAnmelden()
+        VorgabeLegen()
+        return
+    end
+    if ereignis == "UNIT_AURA" then
+        if not W.Lesbar(einheit) or type(einheit) ~= "string" then return end
+        if einheit ~= "player"
+            and #(K.AlleZuEinheit and K.AlleZuEinheit(einheit) or {}) == 0 then
+            return
+        end
+        LernenUndNachziehen(einheit)
+        return
+    end
+    LernenUndNachziehen("player")
 end)
 
 -------------------------------------------------
