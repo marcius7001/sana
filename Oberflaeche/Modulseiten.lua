@@ -651,6 +651,11 @@ F.Seite("bufftracker", "Bufftracker",
             F.Alles(inhalt)
         end)
 
+    F.Regler(inhalt, "Größe von Schrift und Symbolen",
+        B.GROESSE_MIN, B.GROESSE_MAX, B.GROESSE_SCHRITT,
+        function() return B.Groesse() end,
+        function(wert) W.Ruf(B.GroesseStellen, wert) end)
+
     -- "" steht für "nichts gewählt" und nur in der Liste, nie im
     -- Profil: B.Waehlen weist einen leeren Namen ab.
     local KEINER = ""

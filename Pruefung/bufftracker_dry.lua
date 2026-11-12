@@ -18,6 +18,7 @@ Dauerbuffs, als eigene Liste, im Kampf ausgeblendet.
  11. Der Anstoß sammelt: mehrere Ereignisse, EINE Prüfung nach dem Takt.
  12. Ein Knopf je Buff: Zauber, Ziel, Symbol; in Reichweite zuerst;
      im Kampf wird nichts angefasst.
+ 13. Die Größe: skaliert das Fenster, die Lage bleibt, Grenzen, Kampf.
 
 WAS DIE ATTRAPPE NICHT KANN: wissen, ob die Auren eines
 Gruppenmitglieds außerhalb des Kampfes auf diesem Client wirklich alle
@@ -359,6 +360,53 @@ do
     end
     welt.buffs, welt.inReichweite = alt, nil
     B.Auffrischen()
+end
+
+-------------------------------------------------
+-- 13. Die Größe
+-------------------------------------------------
+do
+    local f = B.Fenster()
+    local t = B.Einstellung()
+    pruefe("13 die Vorgabe ist nicht 1", B.Groesse(), 1)
+    t["x"], t["y"] = 100, 160
+    pruefe("13 lässt sich nicht stellen", B.GroesseStellen(2), true)
+    pruefe("13 steht nicht im Profil", t["groesse"], 2)
+    pruefe("13 das Fenster ist nicht skaliert", f:GetScale(), 2)
+    -- Die Lage bleibt: der Versatz zählt in der Skala des Fensters.
+    local p = f._punkte and f._punkte[#f._punkte] or {}
+    local vx, vy = p[4], p[5]
+    if vx == nil then _, _, _, vx, vy = f:GetPoint(1) end
+    pruefe("13 DAS FENSTER WANDERT MIT DER GRÖSSE (x)", vx, 50)
+    pruefe("13 das Fenster wandert mit der Größe (y)", vy, 80)
+    -- Ziehen bei Größe 2: gemerkt wird in Einheiten von UIParent.
+    f.GetCenter = function() return 300, 200 end
+    u.UIParent.GetCenter = function() return 500, 350 end
+    f._skripte.OnDragStop(f)
+    pruefe("13 nach dem Ziehen die falsche Lage (x)", t["x"], 100)
+    pruefe("13 nach dem Ziehen die falsche Lage (y)", t["y"], 50)
+    f.GetCenter = nil
+    -- Grenzen.
+    B.GroesseStellen(99)
+    pruefe("13 nach oben nicht begrenzt", B.Groesse(), B.GROESSE_MAX)
+    B.GroesseStellen(0)
+    pruefe("13 nach unten nicht begrenzt", B.Groesse(), B.GROESSE_MIN)
+    pruefe("13 Unsinn lässt sich stellen", B.GroesseStellen("x"), false)
+    -- Im Kampf: vorgemerkt, nicht gestellt; danach nachgeholt.
+    B.GroesseStellen(1)
+    welt.kampf = true
+    B.GroesseStellen(1.5)
+    pruefe("13 IM KAMPF AM GESCHÜTZTEN FENSTER SKALIERT", f:GetScale(), 1)
+    welt.kampf = false
+    S.kern.kampf.Nachholen()
+    pruefe("13 nach dem Kampf nicht nachgeholt", f:GetScale(), 1.5)
+    B.GroesseStellen(1)
+    t["x"], t["y"] = 0, 160
+    -- Der Regler steht auf der Seite.
+    local q = io.open(WURZEL .. "/Oberflaeche/Modulseiten.lua", "rb")
+    local text = q:read("*a") q:close()
+    wahr("13 kein Regler auf der Seite",
+        text:find('F.Regler(inhalt, "Größe von Schrift und Symbolen"', 1, true) ~= nil)
 end
 
 -------------------------------------------------

@@ -84,6 +84,12 @@ local ZEILE = 16            -- die Kopfzeile
 local REIHE = 20            -- eine Zeile je Buff, mit Knopf
 local SYMBOL = 18
 local RAND = 6
+-- Die Größe des Fensters (0.97.1): EIN Maß für Schrift und Symbole,
+-- über SetScale. So wachsen auch Breite und Abstände mit, und es gibt
+-- nichts, das auseinanderlaufen kann.
+local GROESSE_MIN, GROESSE_MAX, GROESSE_SCHRITT = 0.5, 2.5, 0.05
+M.GROESSE_MIN, M.GROESSE_MAX, M.GROESSE_SCHRITT =
+    GROESSE_MIN, GROESSE_MAX, GROESSE_SCHRITT
 local FRAGEZEICHEN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local TAKT = 0.5            -- so lange sammelt ein Anstoß weitere
 
@@ -108,6 +114,12 @@ M.Einstellung = Einstellung
 function M.An()
     local t = Einstellung()
     return type(t) == "table" and t["an"] ~= false
+end
+
+function M.Groesse()
+    local t = Einstellung()
+    local g = W.Zahl(t and t["groesse"]) or 1
+    return math.max(GROESSE_MIN, math.min(GROESSE_MAX, g))
 end
 
 -- Die ausgewählten Buffnamen, sortiert.
@@ -305,12 +317,30 @@ M.zustand = zustand
 -- Für den Bericht und die Prüfung: das Fenster, wenn es schon gebaut ist.
 function M.Fenster() return fenster end
 
+-- Größe und Lage gehören zusammen: der Versatz eines SetPoint zählt in
+-- den Einheiten des Rahmens, der verankert wird -- also in seiner
+-- eigenen Skala. Gemerkt ist die Lage in den Einheiten von UIParent;
+-- darum geteilt durch die Größe, sonst wanderte das Fenster mit jedem
+-- Rastpunkt des Reglers.
 local function LageSetzen()
     local t = Einstellung()
     local x = W.Zahl(t and t["x"]) or 0
     local y = W.Zahl(t and t["y"]) or 160
+    local g = M.Groesse()
+    W.Gelingt(fenster.SetScale, fenster, g)
     fenster:ClearAllPoints()
-    fenster:SetPoint("CENTER", UIParent, "CENTER", x, y)
+    fenster:SetPoint("CENTER", UIParent, "CENTER", x / g, y / g)
+end
+
+-- Das Fenster ist geschützt; im Kampf wird die Größe vorgemerkt und
+-- danach nachgeholt (Kern/Kampf).
+function M.GroesseStellen(wert)
+    local t = Einstellung()
+    local g = W.Zahl(wert)
+    if type(t) ~= "table" or not g then return false end
+    t["groesse"] = math.max(GROESSE_MIN, math.min(GROESSE_MAX, g))
+    if fenster then Kampf.Aufschieben("bufftracker-groesse", LageSetzen) end
+    return true
 end
 
 local function Bauen()
@@ -377,7 +407,10 @@ local function Bauen()
         local ux, uy = W.Ruf(UIParent.GetCenter, UIParent)
         if type(t) == "table" and type(mx) == "number" and type(my) == "number"
             and type(ux) == "number" and type(uy) == "number" then
-            t["x"], t["y"] = mx - ux, my - uy
+            -- GetCenter zählt in der Skala des Fensters; mal Größe
+            -- sind es die Einheiten von UIParent.
+            local g = M.Groesse()
+            t["x"], t["y"] = mx * g - ux, my * g - uy
         end
     end)
 
@@ -494,6 +527,7 @@ function M.Bericht()
     z[#z + 1] = "Bufftracker: " .. (M.An() and "an" or "aus")
         .. "   Auren lesbar: " .. (AurenLesbar() and "ja" or "nein (Kampf)")
     local gewaehlt = M.Gewaehlt()
+    z[#z + 1] = string.format("Größe: %.2f", M.Groesse())
     z[#z + 1] = "Überwacht (" .. #gewaehlt .. "): "
         .. (#gewaehlt > 0 and table.concat(gewaehlt, ", ") or "nichts")
     z[#z + 1] = "Gelernte Dauerbuffs: " .. #(M.Bekannt())

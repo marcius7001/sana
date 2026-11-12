@@ -14030,3 +14030,18 @@ Nachgelesen in Blizzards SecureTemplates.lua (Forever-Baum):
 SECURE_ACTIONS.spell und SecureActionButton_OnClick.
 
 Im Spiel ungeprüft -- die Attrappe zaubert nicht.
+
+## 0.97.1 -- Bufftracker: Größe einstellbar
+
+Verlangt: „das Bufftrackerfenster bitte größenveränderbar machen für
+Schrift und Icons".
+
+- **Ein Regler „Größe von Schrift und Symbolen"** auf der Seite
+  Bufftracker, von 0,50 bis 2,50. Er skaliert das ganze Fenster: Schrift,
+  Symbole, Breite und Abstände wachsen zusammen.
+- Das Fenster bleibt dabei an seinem Platz; die Größe liegt im Profil.
+- Im Kampf gestellt, wird die Größe nach dem Kampf nachgeholt.
+
+### Geprüft
+
+`bufftracker_dry` Abschnitt 13, mit drei Gegenproben. Im Spiel ungeprüft.

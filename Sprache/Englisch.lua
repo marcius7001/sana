@@ -166,6 +166,7 @@ L.Lade("en", {
     ["Gruppennummer"] = "Group Number",
     ["Größe"] = "Size",
     ["Größe und Deckkraft aller Unitframes"] = "Size and Opacity of All Unit Frames",
+    ["Größe von Schrift und Symbolen"] = "Size of Text and Icons",
     ["Grün"] = "Green",
     ["Heilabsorption"] = "Heal Absorb",
     ["Heilabsorption zeigen"] = "Show Heal Absorb",

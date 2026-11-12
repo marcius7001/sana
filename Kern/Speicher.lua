@@ -791,6 +791,8 @@ local VORGABEN = {
         ["buffs"] = {},
         ["x"] = 0,
         ["y"] = 160,
+        -- 0.97.1: Größe des Fensters, Schrift und Symbole zusammen.
+        ["groesse"] = 1,
     },
     ["reichweite"] = {
         ["an"] = true,
