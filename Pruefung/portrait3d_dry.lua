@@ -1,0 +1,364 @@
+--[[
+portrait3d_dry: der Kopf als 3D-Modell (Module/Portrait3D.lua).
+
+Verlangt (0.87.0): "einen Portraitindikator bitte noch mit dem 3D
+animierten Bild des Charakters (Kopf)".
+
+  1. Angemeldet, in beiden Ladedateien, im Katalog.
+  2. Am Knopf: ein PlayerModel über der Fläche, die Einheit gesetzt,
+     die Kamera auf dem Kopf, das flache Bild darunter weg.
+  3. Die Ereignisse bringen es.
+  4. DER RÜCKFALL: unsichtbare Einheit, leeres Modell, werfendes
+     SetUnit, Client ohne PlayerModel -- überall steht das flache Bild.
+  5. EIN Modell je Teil, nicht je Auffrischen.
+  6. Der Vorrat: nach dem Lösen ist das Modell weg und die Fläche da.
+  7. Der Designer zeigt die Portraitreihen für diese Quelle nicht.
+  8. Der Bericht.
+
+WAS DIE ATTRAPPE NICHT KANN: zeichnen. Ob der Kopf gut im Bild sitzt,
+ob er sich bewegt, wie er über dem Knopf liegt -- das zeigt nur das
+Spiel.
+]]
+local WURZEL = os.getenv("SANA") or ".."
+local Stube = dofile(WURZEL .. "/Pruefung/stube.lua")
+local TOC = os.getenv("TOC") or "Sana.toc"
+local KARG = os.getenv("KARG") == "1"
+local DATEIEN = Stube.AusToc(WURZEL, TOC)
+
+local fehler = 0
+local function melde(t) print("FEHLER: " .. t) fehler = fehler + 1 end
+local function pruefe(t, ist, soll)
+    if ist ~= soll then
+        melde(t .. " -> " .. tostring(ist) .. ", erwartet " .. tostring(soll))
+    end
+end
+local function wahr(t, ist) if not ist then melde(t) end end
+
+local function FeuernIn(w, ereignis, ...)
+    local n = 0
+    for _, f in ipairs(w.rahmen or {}) do
+        if f._ereignisse and f._ereignisse[ereignis] and f._skripte
+            and f._skripte.OnEvent then
+            local ok, err = pcall(f._skripte.OnEvent, f, ereignis, ...)
+            if not ok then melde(ereignis .. " wirft: " .. tostring(err)) end
+            n = n + 1
+        end
+    end
+    return n
+end
+
+-- Eine Welt mit EINEM 3D-Portrait in der Gruppenvorlage.
+local function Welt(zusatz)
+    local w = {print = function() end, gruppe = 5, leben = 70,
+        lebenMax = 100, name = "Nolaf", klasse = "PRIEST", kraftTyp = 0,
+        kraftToken = "MANA", zeiger = {0, 0}, keineVorlagen = KARG,
+        verbunden = true, rolle = "HEALER"}
+    for k, v in pairs(zusatz or {}) do w[k] = v end
+    local S, u = Stube.Laden(WURZEL, DATEIEN, w)
+    FeuernIn(w, "PLAYER_LOGIN")
+    FeuernIn(w, "PLAYER_ENTERING_WORLD")
+    local V, MI = S.kern.vorlage, S.module.indikatoren
+    local neu = V.Hinzufuegen("gruppe", {
+        kennung = "p3d", art = "symbol", quelle = "portrait3d",
+        anker = "TOPLEFT", x = 2, y = -2, breite = 40, hoehe = 40,
+        farbe = {1, 1, 1, 1}, an = true, wert = "",
+    })
+    local kennung = type(neu) == "table" and neu.kennung or nil
+    pcall(MI.LauscherStellen)
+    FeuernIn(w, "PORTRAITS_UPDATED")
+    local function Teil(nr)
+        local k = S.rahmen.gruppe.knoepfe[nr or 1]
+        for _, e in ipairs((k and k.teile.indikatoren) or {}) do
+            if e.eintrag and e.eintrag.kennung == kennung then return e.teil, k end
+        end
+        return nil, k
+    end
+    return S, u, w, Teil, neu
+end
+
+-------------------------------------------------
+-- 1. Angemeldet
+-------------------------------------------------
+for _, toc in ipairs({"Sana.toc", "Sana_Camelot.toc"}) do
+    local f = assert(io.open(WURZEL .. "/" .. toc))
+    local t = f:read("*a")
+    f:close()
+    wahr("1 Module/Portrait3D.lua steht nicht in " .. toc,
+        t:find("Module\\Portrait3D.lua", 1, true) ~= nil)
+    -- NACH Portrait.lua: der Rückfall ruft dessen Füllfunktion.
+    local a = t:find("Module\\Portrait.lua", 1, true)
+    local b = t:find("Module\\Portrait3D.lua", 1, true)
+    wahr("1 " .. toc .. ": Portrait3D lädt vor Portrait", a and b and a < b)
+end
+
+local S, u, welt, Teil, eintrag = Welt()
+local I = S.rahmen.indikator
+local M = S.module.portrait3d
+local P = S.module.portrait
+wahr("1 Module/Portrait3D.lua nicht geladen", type(M) == "table")
+if type(M) ~= "table" then
+    print("---- portrait3d_dry: " .. fehler .. " Fehler")
+    os.exit(1)
+end
+pruefe("1 die Quelle heißt nicht portrait3d", M.QUELLE, "portrait3d")
+wahr("1 der Eintrag ist nicht angelegt", type(eintrag) == "table")
+pruefe("1 die Quelle ist auf fest zurückgefallen",
+    type(eintrag) == "table" and eintrag.quelle, "portrait3d")
+do
+    local inListe = false
+    for _, q in ipairs(I.QUELLEN) do if q == "portrait3d" then inListe = true end end
+    wahr("1 nicht in I.QUELLEN", inListe)
+    local arten = I.QuellenArten("portrait3d") or {}
+    pruefe("1 trägt die Art symbol nicht", arten["symbol"], true)
+    pruefe("1 trägt die Art text", arten["text"], nil)
+    -- NICHT in der Liste der flachen: sonst zeigte der Designer Form,
+    -- Zoom und Grau, und nichts davon wirkte.
+    for _, q in ipairs(P.ORDNUNG) do
+        wahr("1 portrait3d steht in Module/Portrait.ORDNUNG", q ~= "portrait3d")
+    end
+    -- Der Katalog.
+    local D = S.oberflaeche and S.oberflaeche.designer
+    local gefunden
+    for _, e in ipairs((D and D.KATALOG) or {}) do
+        if type(e.vorgabe) == "table" and e.vorgabe.quelle == "portrait3d" then
+            gefunden = e
+        end
+    end
+    wahr("1 kein Katalogeintrag", gefunden ~= nil)
+    if gefunden then
+        pruefe("1 der Katalogname", gefunden.name, "Port" .. "r\195\164t (3D)")
+        pruefe("1 die Art im Katalog", gefunden.vorgabe.art, "symbol")
+    end
+    -- Angemeldete Ereignisse.
+    local function Angemeldet(ereignis)
+        for _, f in ipairs(welt.rahmen or {}) do
+            if f._ereignisse and f._ereignisse[ereignis] then return true end
+        end
+        return false
+    end
+    for _, e in ipairs({"UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "PORTRAITS_UPDATED"}) do
+        wahr("1 " .. e .. " ist nicht angemeldet", Angemeldet(e))
+    end
+end
+
+-------------------------------------------------
+-- 2. Am Knopf
+-------------------------------------------------
+local teil, knopf = Teil(1)
+wahr("2 kein Teil am Knopf", teil ~= nil)
+if not teil then
+    print("---- portrait3d_dry: " .. fehler .. " Fehler")
+    os.exit(1)
+end
+local m = teil._sanaModell
+wahr("2 kein Modell am Teil", type(m) == "table")
+if type(m) == "table" then
+    pruefe("2 kein PlayerModel", m._art, "PlayerModel")
+    pruefe("2 das Modell hängt nicht am Knopf", m._eltern, teil.eltern)
+    pruefe("2 die Einheit ist nicht gesetzt", m._einheit, "player")
+    pruefe("2 die Kamera sitzt nicht auf dem Kopf", m._zoom, 1)
+    pruefe("2 das Modell ist nicht gezeigt", m._gezeigt, true)
+    pruefe("2 das flache Bild scheint darunter durch", teil.region._alpha, 0)
+    -- Die Kamera kommt NACH SetUnit: ein neues Modell stellt sie zurück.
+    m._zoom = nil
+    m._skripte.OnShow(m)
+    pruefe("2 OnShow stellt die Kamera nicht", m._zoom, 1)
+    m._zoom = nil
+    m._skripte.OnSizeChanged(m)
+    pruefe("2 OnSizeChanged stellt die Kamera nicht", m._zoom, 1)
+    -- Das flache Bild ist trotzdem GEFUELLT -- es ist der Rückfall.
+    pruefe("2 das flache Bild darunter fehlt",
+        teil.region._portrait and teil.region._portrait[1], "player")
+end
+-- JEDER Knopf der Gruppe, mit seiner eigenen Einheit.
+do
+    local einheiten = {}
+    for nr = 1, 5 do
+        local t = Teil(nr)
+        local mm = t and t._sanaModell
+        if mm and mm._einheit then einheiten[mm._einheit] = true end
+    end
+    local n = 0
+    for _ in pairs(einheiten) do n = n + 1 end
+    wahr("2 nicht jeder Knopf zeigt seine eigene Einheit (" .. n .. ")", n >= 5)
+end
+
+-------------------------------------------------
+-- 3. Die Ereignisse bringen es
+-------------------------------------------------
+if type(m) == "table" then
+    for _, fall in ipairs({{"UNIT_MODEL_CHANGED", "player"},
+                           {"UNIT_PORTRAIT_UPDATE", "player"},
+                           {"PORTRAITS_UPDATED"}}) do
+        m._einheit, m._zoom = nil, nil
+        wahr("3 " .. fall[1] .. " erreicht niemanden",
+            FeuernIn(welt, fall[1], fall[2]) > 0)
+        pruefe("3 " .. fall[1] .. " setzt die Einheit nicht", m._einheit, "player")
+        pruefe("3 " .. fall[1] .. " stellt die Kamera nicht", m._zoom, 1)
+    end
+end
+
+-------------------------------------------------
+-- 5. EIN Modell je Teil
+-------------------------------------------------
+do
+    local vorher = #(welt.modelle or {})
+    for _ = 1, 4 do FeuernIn(welt, "PORTRAITS_UPDATED") end
+    pruefe("5 je Auffrischen entsteht ein neues Modell", #(welt.modelle or {}), vorher)
+    pruefe("5 das Teil hat sein Modell gewechselt", Teil(1)._sanaModell, m)
+end
+
+-------------------------------------------------
+-- 4. Der Rückfall
+-------------------------------------------------
+-- a) Eine Einheit, die der Client nicht darstellt.
+if type(m) == "table" then
+    welt.unsichtbar = {player = true}
+    local gesetzt = m._gesetzt
+    FeuernIn(welt, "PORTRAITS_UPDATED")
+    pruefe("4a unsichtbar: das Modell steht noch da", m._gezeigt, false)
+    pruefe("4a unsichtbar: das flache Bild ist weg", teil.region._alpha, 1)
+    pruefe("4a unsichtbar: SetUnit wird trotzdem gerufen", m._gesetzt, gesetzt)
+    welt.unsichtbar = nil
+    FeuernIn(welt, "PORTRAITS_UPDATED")
+    pruefe("4a wieder sichtbar: das Modell kommt nicht zurück", m._gezeigt, true)
+    pruefe("4a wieder sichtbar: das flache Bild bleibt", teil.region._alpha, 0)
+
+    -- b) SetUnit gelingt, aber es lädt nichts.
+    welt.modellLeer = {player = true}
+    FeuernIn(welt, "PORTRAITS_UPDATED")
+    pruefe("4b leer: das Modell steht noch da", m._gezeigt, false)
+    pruefe("4b leer: das flache Bild ist weg", teil.region._alpha, 1)
+    welt.modellLeer = nil
+    -- ERST WIEDER ZEIGEN: sonst stuende das Modell aus b) schon
+    -- versteckt da, und "c) versteckt es" waere ohne Zutun wahr.
+    FeuernIn(welt, "PORTRAITS_UPDATED")
+    pruefe("4c Ausgangslage: das Modell ist nicht gezeigt", m._gezeigt, true)
+
+    -- c) SetUnit wirft.
+    welt.modellWirft = true
+    FeuernIn(welt, "PORTRAITS_UPDATED")
+    pruefe("4c wirft: das Modell steht noch da", m._gezeigt, false)
+    pruefe("4c wirft: das flache Bild ist weg", teil.region._alpha, 1)
+    welt.modellWirft = nil
+    FeuernIn(welt, "PORTRAITS_UPDATED")
+    pruefe("4d Ausgangslage: das Modell ist nicht gezeigt", m._gezeigt, true)
+
+    -- d) UnitIsVisible ist nicht zu lesen: dann WIRD es versucht.
+    welt.sichtbarWirft = true
+    FeuernIn(welt, "PORTRAITS_UPDATED")
+    pruefe("4d unlesbar: es wird nicht versucht", m._gezeigt, true)
+    welt.sichtbarWirft = nil
+    FeuernIn(welt, "PORTRAITS_UPDATED")
+end
+-- e) Ein Client ohne PlayerModel: das flache Bild, kein Fehler.
+do
+    local S2, u2, w2, Teil2 = Welt({ohneModell = true})
+    local t2 = Teil2(1)
+    wahr("4e ohne PlayerModel: kein Teil", t2 ~= nil)
+    if t2 then
+        pruefe("4e ohne PlayerModel: ein Modell am Teil", t2._sanaModell, false)
+        pruefe("4e ohne PlayerModel: das flache Bild fehlt",
+            t2.region._portrait and t2.region._portrait[1], "player")
+        pruefe("4e ohne PlayerModel: die Fläche ist unsichtbar", t2.region._alpha, 1)
+    end
+    -- Und es wird nicht bei jedem Auffrischen neu versucht.
+    FeuernIn(w2, "PORTRAITS_UPDATED")
+    pruefe("4e ohne PlayerModel: neu versucht", t2 and t2._sanaModell, false)
+end
+-- f) Ein Client, dem SetPortraitZoom fehlt: kein halbes Modell.
+do
+    local S3, u3, w3, Teil3 = Welt({ohneMethode = {SetPortraitZoom = true}})
+    local t3 = Teil3(1)
+    if t3 then
+        pruefe("4f ohne SetPortraitZoom: ein Modell am Teil", t3._sanaModell, false)
+        pruefe("4f ohne SetPortraitZoom: die Fläche ist unsichtbar", t3.region._alpha, 1)
+    end
+end
+
+-------------------------------------------------
+-- 6. Der Vorrat
+-------------------------------------------------
+do
+    local halter = u.CreateFrame("Frame", nil, u.UIParent)
+    local e1 = {kennung = "vorrat3d", art = "symbol", quelle = "portrait3d",
+        anker = "TOPLEFT", x = 0, y = 0, breite = 40, hoehe = 40,
+        farbe = {1, 1, 1, 1}, an = true, wert = "", ebene = "ueber"}
+    local t = I.Vorschau(halter, e1, halter, "gruppe")
+    wahr("6 keine Vorschau", t ~= nil)
+    if t then
+        local mm = t._sanaModell
+        -- DIE VORSCHAU DES DESIGNERS zeigt den echten Kopf (seit 0.42.0
+        -- fasst sie den Charakter an, den die Vorlagenart meint).
+        wahr("6 die Vorschau hat kein Modell", type(mm) == "table")
+        if type(mm) == "table" then
+            pruefe("6 die Vorschau zeigt nicht den Spieler", mm._einheit, "player")
+            pruefe("6 die Vorschau zeigt das Modell nicht", mm._gezeigt, true)
+            I.Loesen(t)
+            pruefe("6 nach dem Lösen steht das Modell noch", mm._gezeigt, false)
+            pruefe("6 nach dem Lösen trägt es noch die Einheit", mm._einheit, nil)
+            pruefe("6 nach dem Lösen bleibt die Fläche unsichtbar", t.region._alpha, 1)
+            -- Dasselbe Teil, jetzt als FLACHES Portrait: kein Modell darüber.
+            local e2 = {kennung = "vorrat2d", art = "symbol", quelle = "portrait",
+                anker = "TOPLEFT", x = 0, y = 0, breite = 26, hoehe = 26,
+                farbe = {1, 1, 1, 1}, an = true, wert = "", ebene = "ueber"}
+            local t2 = I.Vorschau(halter, e2, halter, "gruppe")
+            pruefe("6 der Vorrat gibt ein anderes Teil heraus", t2, t)
+            if t2 then
+                pruefe("6 über dem flachen Portrait steht das Modell", mm._gezeigt, false)
+                pruefe("6 das flache Portrait ist unsichtbar", t2.region._alpha, 1)
+                I.Loesen(t2)
+            end
+            -- Und zurück auf 3D: DASSELBE Modell, kein zweites.
+            local vorher = #(welt.modelle or {})
+            local t3 = I.Vorschau(halter, e1, halter, "gruppe")
+            if t3 == t then
+                pruefe("6 beim zweiten Mal entsteht ein neues Modell",
+                    #(welt.modelle or {}), vorher)
+                pruefe("6 beim zweiten Mal kommt das Modell nicht", mm._gezeigt, true)
+            end
+            if t3 then I.Loesen(t3) end
+        end
+    end
+end
+
+-------------------------------------------------
+-- 7. Der Designer zeigt die Portraitreihen nicht
+-------------------------------------------------
+do
+    local q = assert(io.open(WURZEL .. "/Oberflaeche/Designer.lua")):read("*a")
+    -- Die Reihen hängen an P.ORDNUNG und P.EINHEIT -- und dort steht
+    -- die Quelle nicht (Abschnitt 1). Hier nur, dass niemand sie im
+    -- Designer von Hand dazugeschrieben hat.
+    local stelle = q:find("local function IstPortrait()", 1, true)
+    wahr("7 IstPortrait nicht gefunden -- nichts geprüft", stelle ~= nil)
+    if stelle then
+        local rumpf = q:sub(stelle, stelle + 400)
+        wahr("7 IstPortrait nennt portrait3d", rumpf:find("portrait3d", 1, true) == nil)
+    end
+end
+
+-------------------------------------------------
+-- 8. Der Bericht
+-------------------------------------------------
+do
+    local ok, z = pcall(M.Bericht)
+    wahr("8 der Bericht wirft", ok)
+    if ok then
+        local text = table.concat(z, "\n")
+        wahr("8 der Bericht sagt nicht angemeldet", text:find("angemeldet", 1, true) ~= nil
+            and text:find("NICHT", 1, true) == nil)
+        local n = tonumber(text:match("Modelle (%d+)"))
+        wahr("8 der Bericht zählt keine Modelle", (n or 0) >= 5)
+        local g = tonumber(text:match("gezeigt (%d+)"))
+        wahr("8 der Bericht zählt keine gezeigten", (g or 0) >= 5)
+    end
+    local gesagt = {}
+    welt.print = function(...) gesagt[#gesagt + 1] = tostring((...)) end
+    local okB, err = pcall(u.SlashCmdList["SANA"], "portrait")
+    wahr("8 /sana portrait wirft: " .. tostring(err), okB)
+end
+
+print("---- portrait3d_dry" .. (KARG and " (karg)" or "") .. ": "
+    .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
+os.exit(fehler > 0 and 1 or 0)

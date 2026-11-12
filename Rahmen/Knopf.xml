@@ -1,0 +1,91 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!--
+        Die Vorlage fuer jeden Einheitenknopf.
+
+        SecureUnitButtonTemplate bringt den geschuetzten OnClick mit, der
+        die Attribute type1/spell1/unit auswertet: genau das, was
+        Klick-Zaubern braucht.
+
+        SecureHandlerEnterLeaveTemplate kommt seit 0.68.0 dazu, fuer
+        Mausrad und Tastatur als Klickzauber. Es reicht OnEnter und
+        OnLeave in die eingeschraenkte Umgebung weiter
+        (SecureHandlerTemplates.xml:90-104) – dort legt
+        Klick/Klickzauber.lua die Bindungen, solange die Maus auf dem
+        Knopf steht. Eine Bindung ist noetig, weil RegisterForClicks
+        weder das Rad noch eine Taste annimmt.
+
+        SecureHandlerShowHideTemplate STAND HIER AUCH, VON 0.68.0 BIS
+        0.70.0, UND WAR EIN FEHLER. Gemeldet wurde: "sobald ein
+        Gruppenmitglied aufgenommen wird funktionieren die Klickzauber
+        nicht mehr, ein reload behebt den Fehler".
+
+        Die Kette: G.Aufbauen gibt ueberzaehligen Knoepfen
+        K.Charakter(knopf, nil), und das ruft knopf:Hide() – aus
+        gewoehnlichem Addon-Lua. Mit dieser Vorlage loeste das
+        OnHide-Skript (SecureHandlerTemplates.xml:61-63) den
+        _onhide-Schnipsel aus, und der landet ueber
+        SecureHandler_OnSimpleEvent in CallRestrictedClosure. Dort
+        steht die Sperre: "Cannot call restricted closure from insecure
+        code" (RestrictedExecution.lua:469-472). Dauerhaft bis zum
+        naechsten Laden wird es durch die Forbidden-Propagierung
+        (:393-404), die JEDEN waehrend der Ausfuehrung beruehrten
+        Rahmen markiert.
+
+        OnEnter und OnLeave haben das Problem nicht: die loest die
+        Engine aus, wenn die Maus sich bewegt, also aus sicherem
+        Kontext. Der eigene Vorgänger haengt sein _onenter ebenso an den
+        Einheitenknopf und laeuft damit – er
+        ruft aber nie Hide() darauf, sondern ueberlaesst die
+        Sichtbarkeit RegisterUnitWatch und RegisterAttributeDriver
+        ("ein Lua-Show/Hide auf einem geschuetzten Knopf waere im Kampf
+        verboten", so steht es in seinem eigenen Changelog).
+
+        WAS DAMIT ENTFAELLT: verschwindet ein Knopf, waehrend die Maus
+        darauf steht, kommt kein _onleave mehr, und eine Radbindung
+        bleibt stehen. Sie trifft dann ins Leere, bis die Maus das
+        naechste Mal einen Knopf betritt – das ClearBindings im
+        _onenter raeumt sie dort weg. Ein stehengebliebener Zauber ist
+        das nicht: die Bindung zeigt auf einen Knopf ohne Charakter.
+
+        BLIZZARD MISCHT SecureUnitButtonTemplate NIRGENDS MIT EINER
+        SecureHandler-VORLAGE – im ganzen Quellbaum kein einziger Fall.
+        Sein Muster ist ein eigener Verwaltungsrahmen, der die Knoepfe
+        ueber SetFrameRef kennt (SecureGroupHeaders.xml:5-13,
+        SecureStateDriver.lua:178, SecureHandlers.lua:586). Dass der
+        eigene Vorgänger es trotzdem so macht und laeuft, ist der Grund,
+        warum EnterLeave hier bleiben darf; es ist kein Freibrief fuer
+        ShowHide.
+
+        DREI DINGE, DIE MAN BEIM LESEN SUCHT:
+
+        1. Beide neuen Vorlagen erben SecureHandlerBaseTemplate, dessen
+           OnLoad also ZWEIMAL laeuft. Das ist harmlos:
+           SecureHandler_OnLoad weist vier Methoden zu und sonst nichts
+           (SecureHandlers.lua:752-757).
+
+        2. SecureHandlerBaseTemplate traegt <Size x="2" y="2"/>. Die
+           erbt der Knopf mit – und wird sie nie zeigen, weil
+           R.Anlegen unmittelbar P.Groesse(knopf, 100, 40) ruft. Wer
+           hier einen 2x2-Knopf findet, sucht den Fehler in R.Anlegen.
+
+        3. inherit="prepend" ist Pflicht: ohne das ERSETZT dieses OnLoad
+           das geerbte SecureHandler_OnLoad, und dann fehlen dem Knopf
+           Execute/SetFrameRef – der Fehler zeigte sich erst beim
+           ersten Mausrad-Klickzauber.
+
+        RegisterForClicks steht hier und nicht in Lua, damit es auch im
+        Kampf schon gesetzt ist, wenn ein Knopf neu auftaucht.
+
+        Nur "AnyDown": mit "AnyUp" UND "AnyDown" wertet der geschuetzte
+        OnClick die Attribute zweimal je Klick aus. Ein Rechtsklick
+        oeffnete das Einheitenmenue beim Druecken und schloss es beim
+        Loslassen wieder, und ein Heilzauber wuerde doppelt angestossen.
+    -->
+    <Button name="SanaKnopfVorlage" inherits="SecureUnitButtonTemplate, SecureHandlerEnterLeaveTemplate" virtual="true">
+        <Scripts>
+            <OnLoad inherit="prepend">
+                self:RegisterForClicks("AnyDown")
+            </OnLoad>
+        </Scripts>
+    </Button>
+</Ui>

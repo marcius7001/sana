@@ -1,0 +1,56 @@
+## Interface: 16001
+## Title: Sana
+## Notes: Healer unit frames with a designer, click casting and per-character profiles.
+## Notes-deDE: Heiler-Unitframes mit Designer, Klickzauber und Profilen je Charakter.
+## Author: Marcius
+## Version: 0.91.3
+## SavedVariables: SanaDB, SanaProfile
+## X-License: GPL-3.0-or-later
+## X-Flavor: Camelot
+
+Kern\Kennung.lua
+Kern\Faehigkeiten.lua
+Kern\Werte.lua
+Kern\Sprache.lua
+Sprache\Englisch.lua
+Kern\Pixel.lua
+Kern\Aussehen.lua
+Kern\Deckkraft.lua
+Kern\Speicher.lua
+Kern\Preset.lua
+Kern\Profil.lua
+Kern\Klickprofil.lua
+Kern\Vorlage.lua
+Kern\Verschieben.lua
+Kern\Kampf.lua
+Kern\Skala.lua
+Rahmen\Knopf.xml
+Rahmen\Knopf.lua
+Rahmen\Indikator.lua
+Rahmen\Gruppe.lua
+Rahmen\Gruppenziel.lua
+Rahmen\Charakter.lua
+Module\Grund.lua
+Module\Lebensbalken.lua
+Module\Indikatoren.lua
+Module\Aggro.lua
+Module\Zustand.lua
+Module\Hervorheben.lua
+Module\Portrait.lua
+Module\Portrait3D.lua
+Module\Reichweite.lua
+Module\Ressourcenbalken.lua
+Module\Dispelbilder.lua
+Module\Dispelprobe.lua
+Module\Auren.lua
+Module\Faehigkeitenbalken.lua
+Module\Heilvorschau.lua
+Klick\Klickzauber.lua
+Oberflaeche\Stil.lua
+Oberflaeche\Fenster.lua
+Oberflaeche\Schriftwahl.lua
+Oberflaeche\Designer.lua
+Oberflaeche\Modulseiten.lua
+Oberflaeche\Einstellungen.lua
+Oberflaeche\Minimapknopf.lua
+Sana.lua

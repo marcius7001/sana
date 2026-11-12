@@ -1,0 +1,270 @@
+--[[
+Portrait3D: der Kopf des Charakters als bewegtes 3D-Modell.
+
+Verlangt (0.87.0): "einen Portraitindikator bitte noch mit dem 3D
+animierten Bild des Charakters (Kopf)".
+
+Eine DRITTE Quelle neben den zwei aus Module/Portrait.lua, wieder für
+die Art "symbol" und frei legbar wie jeder Indikator:
+
+  portrait3d   ein PlayerModel über der Fläche des Symbols, die Kamera
+               auf dem Kopf
+
+
+WARUM EINE EIGENE DATEI
+-----------------------
+Module/Portrait.lua begründet in seinem Kopf, warum es eine TEXTUR
+nimmt und kein Modell ("ein eigener Rahmentyp mit eigenem Takt"). Das
+Urteil galt den zwei flachen Bildern und bleibt für sie richtig. Das
+Modell ist jetzt ausdrücklich verlangt -- und weil es genau das ist,
+was jene Datei ausschliesst, steht es nicht in ihr. Die flachen
+Quellen bleiben unberührt.
+
+
+DIE BELEGSTELLEN (Blizzard_APIDocumentationGenerated, Forever-Baum)
+-------------------------------------------------------------------
+FrameAPICharacterModelBaseDocumentation.lua -- der Rahmentyp
+"PlayerModel":
+  SetUnit(unit, blend, useNativeForm)   :240   AllowedWhenUntainted
+  SetPortraitZoom(zoom)                 :219   AllowedWhenUntainted
+  SetCamDistanceScale(scale)            :143
+  SetKeepModelOnHide(keep)              :209
+SimpleModelAPIDocumentation.lua:
+  ClearModel()                          :26
+  GetModelFileID()                      :220
+  SetPosition(x, y, z)                  :645
+UnitDocumentation.lua:
+  UnitIsVisible(unit)                   :2428  Rückgabe NICHT geheim
+  UNIT_MODEL_CHANGED                    :4404
+  UNIT_PORTRAIT_UPDATE, PORTRAITS_UPDATED (wie Module/Portrait)
+
+"AllowedWhenUntainted" heißt: ein Addon darf keinen GEHEIMWERT
+hineingeben. Der Charaktertoken ist eine gewöhnliche Zeichenkette aus
+Rahmen/Knopf.lua, und die Kamerazahlen sind Literale -- der Weg trägt,
+auch im Kampf. In keiner dieser Zeilen steht IsProtectedFunction.
+
+Blizzards eigene Unitframes haben in diesem Client KEIN 3D-Portrait
+(SetPortraitZoom kommt im ganzen Interface-Baum nicht vor). Die Folge
+der Aufrufe -- ClearModel, SetUnit, dann Kamera -- ist die, die
+nachweislich laufende Unitframe-Addons (oUF und was darauf baut) seit
+Jahren fahren; übernommen ist der Gedanke, kein Code.
+
+
+DAS FLACHE BILD BLEIBT DARUNTER, UND DAS IST DER RÜCKFALL
+---------------------------------------------------------
+Ein Modell gibt es nur für eine Einheit, die der Client gerade
+DARSTELLT. Ein Gruppenmitglied am anderen Ende der Zone hat keines --
+SetUnit gelingt, und der Rahmen bleibt leer. Darum wird ZUERST das
+flache Portrait gefüllt (Module/Portrait, dieselbe Funktion wie für
+die Quelle "portrait") und das Modell nur darübergelegt, wenn
+
+  * es einen Charakter gibt (die Vorschau des Designers hat keinen),
+  * UnitIsVisible nicht ausdrücklich "nein" sagt, und
+  * nach SetUnit wirklich eine Modelldatei geladen ist
+    (GetModelFileID) -- "kein Fehler" ist nicht "gewirkt".
+
+Sonst steht das flache Bild da. Niemand sieht ein Loch.
+
+
+WAS DAS MODELL NICHT KANN
+-------------------------
+  * KEINE FORM. Rund und abgerundet gehen über eine Maske, und eine
+    Maske schneidet Texturen, kein Modell. Das 3D-Portrait ist eckig.
+  * KEIN GRAU bei tot oder offline, kein Zoomregler: die Kamera sitzt
+    fest auf dem Kopf.
+  Der Designer zeigt die Portraitreihen darum für diese Quelle nicht
+  -- sie hängen an Module/Portrait.ORDNUNG, und dort steht sie nicht.
+  * ES LIEGT ÜBER DEN FLACHEN INDIKATOREN. Ein Modell ist ein eigener
+    Rahmen, Texturen und Texte des Knopfes liegen darunter. Ein Text
+    AUF dem 3D-Portrait wird verdeckt.
+  * ES KOSTET. Ein bewegtes Modell je Knopf ist für Spieler, Ziel und
+    Fokus nichts; in einem Schlachtzug mit vierzig Knöpfen ist es
+    spürbar.
+]]
+local _, S = ...
+local M = {}
+S.module.portrait3d = M
+
+local W = S.kern.werte
+
+local QUELLE = "portrait3d"
+M.QUELLE = QUELLE
+
+local EREIGNISSE = {"UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE",
+                    "PORTRAITS_UPDATED"}
+M.EREIGNISSE = EREIGNISSE
+
+local ARTEN = {["symbol"] = true}
+
+-- Was die Designer-Liste als Beispiel zeigt.
+M.BEISPIEL = "Portrait 3D"
+
+-- Die Kamera: ganz auf dem Kopf. Literale, keine Spielwerte.
+local function Kamera(modell)
+    W.Gelingt(modell.SetPortraitZoom, modell, 1)
+    W.Gelingt(modell.SetCamDistanceScale, modell, 1)
+    W.Gelingt(modell.SetPosition, modell, 0, 0, 0)
+end
+
+-- Das Modell eines Teils: einmal anlegen, danach wiederverwenden.
+-- Gibt nil, wenn dieser Client den Rahmentyp nicht (ganz) hat -- dann
+-- bleibt das flache Bild.
+local function Modell(teil)
+    if teil._sanaModell ~= nil then return teil._sanaModell or nil end
+    teil._sanaModell = false       -- einmal versucht, nicht wieder
+
+    local eltern = teil.eltern
+    if type(eltern) ~= "table" or type(CreateFrame) ~= "function" then return nil end
+    local m = W.Ruf(CreateFrame, "PlayerModel", nil, eltern)
+    if type(m) ~= "table"
+        or type(m.SetUnit) ~= "function"
+        or type(m.ClearModel) ~= "function"
+        or type(m.SetPortraitZoom) ~= "function" then
+        if type(m) == "table" then W.Gelingt(m.Hide, m) end
+        return nil
+    end
+    -- AN DER FLÄCHE DES SYMBOLS: Lage und Größe stellt
+    -- Rahmen/Indikator an teil.region, das Modell folgt.
+    W.Gelingt(m.SetAllPoints, m, teil.region)
+    -- Sonst verliert der Rahmen sein Modell, wenn der Knopf einmal
+    -- versteckt war.
+    if type(m.SetKeepModelOnHide) == "function" then
+        W.Gelingt(m.SetKeepModelOnHide, m, true)
+    end
+    -- DIE KAMERA SPRINGT ZURÜCK, wenn der Rahmen neu erscheint oder
+    -- seine Größe wechselt -- dann zeigte er die ganze Figur von
+    -- weitem. Also dort noch einmal stellen.
+    W.Gelingt(m.SetScript, m, "OnShow", Kamera)
+    W.Gelingt(m.SetScript, m, "OnSizeChanged", Kamera)
+    W.Gelingt(m.Hide, m)
+
+    teil._sanaModell = m
+    return m
+end
+M.Modell = Modell
+
+-- Hat der Client für diese Einheit überhaupt ein Modell? Nur ein
+-- LESBARES Nein zählt: ist die Antwort nicht zu lesen, wird es
+-- versucht, und GetModelFileID entscheidet danach.
+local function Darstellbar(charakter)
+    local sichtbar = W.Ruf(UnitIsVisible, charakter)
+    if W.Lesbar(sichtbar) and sichtbar == false then return false end
+    return true
+end
+
+local function Geladen(modell)
+    if type(modell.GetModelFileID) ~= "function" then return true end
+    local datei = W.Ruf(modell.GetModelFileID, modell)
+    if not W.Lesbar(datei) then return true end
+    return datei ~= nil and datei ~= 0
+end
+
+local function Flach(teil, eintrag, charakter)
+    local P = S.module.portrait
+    local fuellen = type(P) == "table" and type(P.FUELLEN) == "table"
+        and P.FUELLEN[P.EINHEIT] or nil
+    if type(fuellen) == "function" then fuellen(teil, eintrag, charakter) end
+end
+
+local function Fuellen(teil, eintrag, charakter)
+    if teil.art ~= "symbol" then return end
+    -- ZUERST DAS FLACHE BILD: es ist der Rückfall und stellt das
+    -- Alpha der Fläche zurück auf 1.
+    Flach(teil, eintrag, charakter)
+
+    local m = Modell(teil)
+    if not m then return end
+    if charakter == nil or not Darstellbar(charakter) then
+        W.Gelingt(m.Hide, m)
+        return
+    end
+
+    W.Gelingt(m.ClearModel, m)
+    if not W.Gelingt(m.SetUnit, m, charakter) or not Geladen(m) then
+        W.Gelingt(m.Hide, m)
+        return
+    end
+    Kamera(m)
+    W.Gelingt(m.Show, m)
+    -- Das flache Bild darunter weg: an den Rändern des Modells
+    -- schiene es sonst durch. Rahmen/Indikator setzt beim Lösen und
+    -- Module/Portrait bei jedem Füllen wieder 1.
+    W.Gelingt(teil.region.SetAlpha, teil.region, 0)
+end
+M.Fuellen = Fuellen
+
+-- Lösen: das Teil geht in den Vorrat und wird vielleicht ein
+-- Rollensymbol. Das Modell verschwindet, die Fläche ist wieder da.
+local function Loesen(teil)
+    if type(teil) ~= "table" then return end
+    local m = teil._sanaModell
+    if m then
+        W.Gelingt(m.ClearModel, m)
+        W.Gelingt(m.Hide, m)
+    end
+    if teil.region then W.Gelingt(teil.region.SetAlpha, teil.region, 1) end
+    local P = S.module.portrait
+    if type(P) == "table" and type(P.Loesen) == "function" then P.Loesen(teil) end
+end
+M.Loesen = Loesen
+
+-------------------------------------------------
+-- Anmelden -- dasselbe Muster wie Module/Portrait.lua.
+-------------------------------------------------
+local function GueltigeEreignisse()
+    local liste = {}
+    local kann = S.kern.kann
+    for _, ereignis in ipairs(EREIGNISSE) do
+        local gilt = true
+        if type(kann) == "table" and type(kann.EreignisGilt) == "function" then
+            gilt = W.Bool(W.Ruf(kann.EreignisGilt, ereignis), false)
+        end
+        if gilt then liste[#liste + 1] = ereignis end
+    end
+    return liste
+end
+
+local angemeldet = false
+local function Anmelden()
+    if angemeldet then return end
+    local I = S.rahmen.indikator
+    if type(I) ~= "table" or type(I.QuelleAnmelden) ~= "function" then return end
+    angemeldet = W.Gelingt(I.QuelleAnmelden, QUELLE, {
+        beispiel = M.BEISPIEL,
+        fuellen = Fuellen,
+        ereignisse = GueltigeEreignisse(),
+        arten = ARTEN,
+        loesen = Loesen,
+    }) and true or false
+end
+M.Anmelden = Anmelden
+
+Anmelden()
+local lauscher = CreateFrame("Frame")
+lauscher:RegisterEvent("PLAYER_LOGIN")
+lauscher:SetScript("OnEvent", function() Anmelden() end)
+
+-------------------------------------------------
+-- Bericht: /sana portrait nennt es mit.
+-------------------------------------------------
+function M.Bericht()
+    local z = {}
+    local K = S.rahmen and S.rahmen.knopf
+    local modelle, gezeigt = 0, 0
+    for knopf in pairs((K and K.alle) or {}) do
+        local satz = type(knopf.teile) == "table" and knopf.teile.indikatoren or {}
+        for _, stueck in ipairs(satz) do
+            local teil = type(stueck) == "table" and stueck.teil or nil
+            local m = type(teil) == "table" and teil._sanaModell or nil
+            if m then
+                modelle = modelle + 1
+                if W.Bool(W.Ruf(m.IsShown, m), false) then gezeigt = gezeigt + 1 end
+            end
+        end
+    end
+    z[#z + 1] = "3D-Portrait: " .. (angemeldet and "angemeldet" or "NICHT angemeldet")
+        .. ", Modelle " .. modelle .. ", davon gezeigt " .. gezeigt
+    return z
+end
+
+return M

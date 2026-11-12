@@ -1,0 +1,96 @@
+# Sana
+
+Heiler-Unitframes für World of Warcraft. Eigenes Addon, von Grund auf neu
+geschrieben — Gruppenrahmen, Einzelrahmen, frei legbare Indikatoren,
+Klickzauber.
+
+*English version: [README.md](README.md)*
+
+**Stand: in Entwicklung (0.x).** Einstellungen und Datenformat können sich
+zwischen Versionen noch ändern.
+
+## Zwei Clients, ein Quellbaum
+
+Im Ordner liegen zwei TOC-Dateien, der Client wählt selbst:
+
+| Datei | Interface | Flavor |
+|---|---|---|
+| `Sana.toc` | 120005 | `Mainline` (Midnight) |
+| `Sana_Camelot.toc` | 16001 | `Camelot` (Forever) |
+
+Beide tragen dieselbe Dateiliste; ein Trockenlauf prüft das. Entwickelt und
+gespielt wird Sana auf dem Forever-Client.
+
+## Installation
+
+Den Ordner `Sana` nach `Interface/AddOns/` kopieren. Keine Fremdbibliotheken.
+
+## Was es kann
+
+- **Gruppenrahmen** mit eigenen Knöpfen, Sortierung nach Rollen, Vorschau von
+  5 bis 40
+- **Sechs Einzelrahmen**: Spieler, Ziel, Ziel des Ziels, Fokus, Begleiter — und
+  das Ziel jedes Gruppenmitglieds
+- **Designer** mit Indikatorenkatalog: Drag & Drop auf einer schwebenden
+  Vorschau, Lupe 1× bis 4×, Templates je Unitframe
+- **Indikatoren** für Gesundheitsleiste, Ressourcenleiste, Zauberleiste,
+  Heilvorschau, Name, Statustext, Rolle, Anführer, Zielmarkierung,
+  Bereitschaft, Bedrohung, Hervorhebung unter der Maus und für das eigene
+  Ziel, Phase, Wiederbelebung, Beschwörung, PvP, Gruppennummer, Porträt flach
+  und als bewegtes 3D-Modell
+- **Auren** als Indikatoren: Buffs, Debuffs, bannbare Debuffs, defensive
+  Cooldowns — über den `AuraContainer` des Clients, also auch im Kampf
+- **Klickzauber** je Unitframe: Maustasten, Mausrad und Tastatur, mit
+  Zauberrängen und wahlweise „Max. Rang" je Zuweisung
+- **Reichweite**: abblenden, was außer Reichweite ist — mit eigener Zauberwahl
+- **Einstellungen je Unitframe**, mit lebendiger Vererbung zwischen ihnen
+- **Profile je Charakter** — Einstellungen und Klickbelegung haben je ein
+  eigenes — mit Import und Export als Text, dazu ein mitgeliefertes Preset
+- Globale Skala und Deckkraft, runde Ecken, Schlagschatten, zwölf
+  Balkentexturen
+- **Deutsch und Englisch**, automatisch nach dem Client oder von Hand gewählt
+
+## Befehle
+
+`/sana` öffnet das Fenster. `/sana hilfe` listet alle Unterbefehle auf Deutsch,
+`/sana help` auf Englisch; beide Wortsätze gehen immer. Jeder Bereich hat einen
+Bericht, der sagt, was gerade gilt — etwa `/sana reichweite`,
+`/sana deckkraft`, `/sana klick`.
+
+## Prüfgerüst
+
+Liegt im Repo unter `Pruefung/` und braucht Lua 5.1:
+
+```sh
+SANA=<pfad zum Addon-Ordner> sh Pruefung/lauf.sh     # Syntax + alle Trockenläufe
+SANA=<pfad zum Addon-Ordner> sh Pruefung/syntax.sh   # nur luac -p und XML-Parse
+```
+
+Die Trockenläufe laden die **echten** Dateien in eine Attrappen-Umgebung
+(`loadstring` + `setfenv`), es wird nichts mit Mustern herausgeschnitten.
+Umgebungsvariablen stellen verschiedene Clients nach: `TOC`, `KARG=1` (keine
+Blizzard-Vorlage), `KEINEAUREN=1`, `OHNEFONT=1`, `LEERFONT=1`, `LAUT=1`. Jede
+Auslieferung fährt alle Varianten.
+
+## Herkunft
+
+Sana ist eine vollständig eigene Entwicklung und enthält **keinen fremden
+Code**; ein Trockenlauf hält das fest. Wo im Quelltext und im Changelog vom
+„Vorgänger" die Rede ist, ist ein früheres privates Addon-Projekt des Autors
+gemeint: von dort stammen einzelne *Techniken*, in Sanas Begriffen neu gebaut.
+
+## Versionsgeschichte
+
+Ausführlich: [CHANGELOG.md](CHANGELOG.md). Kurz und auf Englisch:
+[CHANGELOG.en.md](CHANGELOG.en.md).
+
+## Dank
+
+Die Kandidaten für die Reichweitenmessung (Zauber- und
+Gegenstandskennungen) stammen aus
+[LibRangeCheck-3.0](https://github.com/WeakAuras/LibRangeCheck-3.0)
+(MIT, The WoWUIDev Community). Die Bibliothek selbst ist nicht eingebunden.
+
+## Lizenz
+
+GPL-3.0-or-later, siehe [LICENSE](LICENSE).

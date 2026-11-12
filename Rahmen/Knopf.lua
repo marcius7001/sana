@@ -1,0 +1,373 @@
+--[[
+Der Charakterknopf: hält Zustand, zeigt selbst nichts.
+
+Jedes Modul (Lebensbalken, Name, Auren ...) hängt sich mit drei
+Funktionen ein -- Anlegen, Auffrischen, Abschalten -- und bekommt den
+Knopf gereicht. Der Knopf weiß nichts über die Module.
+
+Das ist der Unterschied zum Einheitenknopf des Vorbilds: dort lag alles in einer
+Datei, die an der Lua-Grenze von 200 lokalen Namen stand. Hier ist der
+Knopf 150 Zeilen und bleibt es.
+
+Sichtbarkeit übernimmt RegisterUnitWatch. Ein Lua-Show/Hide auf einem
+geschützten Knopf wäre im Kampf verboten.
+]]
+local _, S = ...
+local R = {}
+S.rahmen.knopf = R
+
+local P = S.kern.pixel
+local Kampf = S.kern.kampf
+local W = S.kern.werte
+
+local naechsteNummer = 1
+local alleKnoepfe = {}
+R.alle = alleKnoepfe
+
+-- charakter -> LISTE von Knöpfen. Ohne dieses Verzeichnis müsste jedes
+-- Charakterereignis über alle Knöpfe laufen, und UNIT_HEALTH feuert für
+-- jede Charakter in Sichtweite -- in einer Stadt sind das Hunderte je
+-- Sekunde.
+--
+-- EINE LISTE UND KEIN EINZELNER KNOPF, und das ist kein Vorrat für
+-- später, sondern die Behebung eines gemeldeten Fehlers:
+--
+--   "wieso registriert der gruppenframe nicht meinen Lebens bzw.
+--    Manaverlust"
+--
+-- In einer Gruppe (und allein) steht der Spieler mit dem Token
+-- "player" in der Gruppenliste -- Rahmen/Gruppe.lua baut sie so, weil
+-- die party-Token einen selbst nicht mitzählen. Derselbe Token trägt
+-- den Spielerrahmen (Rahmen/Charakter.lua). ZWEI KNÖPFE AUF EINEM
+-- TOKEN also, und solange hier ein einzelner Knopf stand, hat der
+-- zweite den ersten verdrängt: Rahmen/Charakter.lua weist nach
+-- Rahmen/Gruppe.lua zu, und damit fand UNIT_HEALTH nur noch den
+-- Spielerrahmen. Die eigene Zeile im Gruppenrahmen blieb stehen --
+-- genau die Beschwerde.
+--
+-- Darum gibt es R.ZuEinheit nicht mehr. Ein Aufrufer, der weiter einen
+-- einzelnen Knopf erwartete, bekäme eine Tabelle, und "if knopf then"
+-- wäre immer wahr -- der Fehler wäre still zurück. Wer den Namen sucht,
+-- findet nichts und muss hinsehen.
+local nachEinheit = {}
+R.nachEinheit = nachEinheit
+
+-- Nie nil: ein Aufrufer, der #liste rechnet oder darüber läuft, soll
+-- nicht prüfen müssen. Die zurückgegebene Liste gehört dem
+-- Verzeichnis -- wer sie behalten will, kopiert sie.
+local LEER = {}
+
+function R.AlleZuEinheit(charakter)
+    if not charakter then return LEER end
+    local l = nachEinheit[charakter]
+    return (type(l) == "table") and l or LEER
+end
+
+-- Für jeden Knopf dieses Charakters auffrischen. Die eine Stelle, die
+-- alle drei Lauscher (Leben, Ressource, Indikatoren) brauchen.
+function R.EinheitAuffrischen(charakter, was)
+    local l = R.AlleZuEinheit(charakter)
+    for i = 1, #l do
+        R.Auffrischen(l[i], was)
+    end
+    return #l
+end
+
+-------------------------------------------------
+-- Module anmelden
+-------------------------------------------------
+local module = {}      -- Reihenfolge ist die Anmeldereihenfolge
+R.module = module
+
+function R.ModulAnmelden(name, anlegen, auffrischen, abschalten)
+    module[#module + 1] = {
+        name = name,
+        anlegen = anlegen,
+        auffrischen = auffrischen,
+        abschalten = abschalten,
+    }
+end
+
+-------------------------------------------------
+-- Anlegen
+-------------------------------------------------
+-- Ohne rahmen sinnvoll zurückfallen: der Gruppenrahmen ist der
+-- Normalfall. Geraten wird hier nichts -- der Rückfall ist nur dafür
+-- da, dass ein Aufrufer, der den Rahmen nicht mitgibt, keinen Knopf
+-- ohne Rahmen hinterlässt. Die Einstellungen UND die Vorlage hängen
+-- daran; knopf.rahmen = nil wäre ein Knopf, der sich aus der
+-- Vorgabentabelle bedient, nichts speichert und keine Indikatoren
+-- bekommt.
+local function RahmenZu(rahmen)
+    local Sp = S.kern.speicher
+    if type(rahmen) == "string" and rahmen ~= "" then return rahmen end
+    return (type(Sp) == "table" and Sp.RAHMEN_VORGABE) or "gruppe"
+end
+R.RahmenZu = RahmenZu
+
+-------------------------------------------------
+-- Die Ebene eines der drei Ebenenrahmen (0.56.0)
+--
+-- DIE ZAHLEN STEHEN NICHT HIER, sondern in Rahmen/Indikator
+-- (I.EbeneBasis). Dort liegt auch die Feinstufung je Listenplatz
+-- (I.EbeneFuer) -- zwei Tabellen über dieselbe Ordnung laufen
+-- auseinander (Regel 11). Bis 0.55.5 stand 1/5/10 in dieser Datei UND
+-- in Oberflaeche/Designer.lua.
+--
+-- GELESEN WIRD ERST ZUR LAUFZEIT, weil die TOC Rahmen/Knopf.lua VOR
+-- Rahmen/Indikator.lua lädt. R.Anlegen läuft lange danach, also ist
+-- die Datei dann da. Fehlt sie doch, bleibt der Rahmen auf der Ebene,
+-- die ihm WoW vom Elternteil gibt -- ohne Rahmen/Indikator gibt es gar
+-- keine Indikatoren, und eine zweite Zahlenreihe hier wäre die zweite
+-- Wahrheit.
+--
+-- W.Zahl um GetFrameLevel, weil die Doku ihm
+-- SecretReturnsForAspect = { Enum.SecretAspect.FrameLevel } gibt
+-- (SimpleFrameAPIDocumentation.lua:421-433) -- bis 0.55.5 stand hier
+-- ein rohes "knopf:GetFrameLevel() + 1". W.Gelingt um SetFrameLevel,
+-- weil es IsProtectedFunction trägt (ebenda, Zeile 1279f.).
+local function EbeneLegen(rahmen, knopf, schluessel)
+    local Ind = S.rahmen and S.rahmen.indikator
+    if type(Ind) ~= "table" or type(Ind.EbeneBasis) ~= "function" then
+        return nil
+    end
+    local basis = W.Zahl(W.Ruf(Ind.EbeneBasis, schluessel))
+    if not basis then return nil end
+    local eigen = W.Zahl(W.Ruf(knopf.GetFrameLevel, knopf)) or 1
+    W.Gelingt(rahmen.SetFrameLevel, rahmen, eigen + basis)
+end
+
+-- knopf.art ist WEGGEFALLEN (es gab es bis 0.9.3 und hiess "charakter"
+-- oder "gruppe"). Bis 0.7.0 war es der Schlüssel der Vorlage und bis
+-- 0.9.3 noch der Schlüssel der Vorlage "charakter"; seit die Vorlagen
+-- je Rahmen liegen, nennt "charakter" gar keine Vorlage mehr. Zwei
+-- Schlüsselräume für dieselbe Sache nebeneinander sind eine
+-- Fehlerquelle, und der eine war schon leer.
+--
+-- Was art zuletzt noch beantwortet hat -- "ist das ein Einzelrahmen?",
+-- gefragt von Module/Ressourcenbalken.lua -- ist eine Frage über den
+-- RAHMEN und steht jetzt dort, wo die Liste der Rahmen steht:
+-- Sp.IstEinzel(knopf.rahmen).
+function R.Anlegen(eltern, rahmen)
+    local name = S.PRAEFIX .. "Knopf" .. naechsteNummer
+    naechsteNummer = naechsteNummer + 1
+
+    local knopf = CreateFrame("Button", name, eltern, S.VORLAGE)
+    -- WELCHER der sechs Rahmen. Daran hängen die Einstellungen
+    -- (Kern/Speicher.lua) und die Vorlage (Kern/Vorlage.lua).
+    knopf.rahmen = RahmenZu(rahmen)
+    knopf.teile = {}                   -- was die Module hineinhängen
+    knopf.zustand = {}
+    -- Größe ist Geometrie und im Kampf gesperrt. Entsteht der Knopf
+    -- während eines Kampfes, bemasst ihn die Anordnung danach.
+    Kampf.Aufschieben("knopf:groesse:" .. name, function()
+        P.Groesse(knopf, 100, 40)
+    end)
+
+    -- ZWEI Ebenen, und das ist keine Feinheit:
+    --
+    --   fläche  Balken. Lebensbalken, Ressourcen, Schilde -- alles,
+    --            was die ganze Breite füllt.
+    --   über    Texte und Symbole. Name, Stufe, Symbole.
+    --
+    -- Ein StatusBar ist ein eigener RAHMEN, kein Zeichenlayer. Er wird
+    -- deshalb über allem gezeichnet, was auf der Fläche liegt -- auch
+    -- über einem FontString im Layer OVERLAY. Der Name stand anfangs
+    -- auf der Fläche und war schlicht unsichtbar, weil der
+    -- Lebensbalken danach entstand und ihn zudeckte.
+    local flaeche = CreateFrame("Frame", nil, knopf)
+    flaeche:SetAllPoints(knopf)
+    EbeneLegen(flaeche, knopf, "flaeche")
+    knopf.flaeche = flaeche
+
+    -- DIE DRITTE EBENE, seit 0.28.0: ZWISCHEN den Balken und den
+    -- Texten. Sie gibt es wegen der Kopfleiste, und der Grund ist
+    -- derselbe, der oben schon die zweite erzwungen hat.
+    --
+    -- Eine Leiste ist ein Hintergrundstreifen, auf dem Name und Stufe
+    -- STEHEN sollen. Mit nur zwei Ebenen gibt es dafür keinen Platz:
+    --   * auf "flaeche" liegt sie UNTER dem Lebensbalken und ist
+    --     unsichtbar -- ein StatusBar deckt alles auf seiner Fläche zu.
+    --   * auf "ueber" liegt sie bei DENSELBEN Ebene wie die Texte, und
+    --     unter Rahmen gleicher Ebene ist die Zeichenfolge nicht
+    --     festgelegt -- der Streifen deckt den Namen zu oder nicht, je
+    --     nach Anlegereihenfolge.
+    -- Der eigene Vorgänger löst es im Indikatorrahmen mit festen
+    -- Ebenen (Leiste 1, Texte 10); hier ist
+    -- es dieselbe Ordnung, nur in Sanas Begriffen.
+    --
+    -- DIE DREI SIND SEIT 0.56.0 NUR NOCH BAENDER, kein Abstand von
+    -- fünf mehr: 1, 301 und 601. Jede Ebene hat Raum für dreissig
+    -- Listenplätze zu je zehn Ebenen, und WELCHER Indikator innerhalb
+    -- seiner Ebene vorn liegt, sagt seine Stelle in der
+    -- Indikatorliste -- "oben in der Liste = oben". Bis 0.55.5 hing
+    -- alles einer Ebene am SELBEN Rahmen, und damit war ein
+    -- Lebensbalken nicht unter einen Text zu bringen. Die Zahlen und
+    -- die Rechnung stehen in Rahmen/Indikator (I.EbeneBasis,
+    -- I.EbeneFuer, I.Schicht); hier wird nur gelegt.
+    local mitte = CreateFrame("Frame", nil, knopf)
+    mitte:SetAllPoints(knopf)
+    EbeneLegen(mitte, knopf, "mitte")
+    knopf.mitte = mitte
+
+    local ueber = CreateFrame("Frame", nil, knopf)
+    ueber:SetAllPoints(knopf)
+    EbeneLegen(ueber, knopf, "ueber")
+    knopf.ueber = ueber
+
+
+    for _, m in ipairs(module) do
+        if m.anlegen then m.anlegen(knopf) end
+    end
+
+    alleKnoepfe[knopf] = true
+    -- 0.86.0: ein neuer Knopf steht gleich auf der Grunddeckkraft --
+    -- sonst bliebe er voll, bis die Reichweite ihn zum ersten Mal
+    -- anfasst.
+    local Dk = S.kern.deckkraft
+    if Dk and Dk.Stellen then W.Gelingt(Dk.Stellen, knopf, true) end
+    return knopf
+end
+
+-------------------------------------------------
+-- Charakter zuweisen
+--
+-- SetAttribute auf einem geschützten Knopf ist im Kampf verboten. Was
+-- im Kampf anfällt, wird vorgemerkt und bei PLAYER_REGEN_ENABLED
+-- nachgeholt -- derselbe Weg wie beim Ausblenden der Standardrahmen.
+-------------------------------------------------
+local function Zuweisen(knopf, charakter)
+    local vorher = knopf.zustand.charakter
+    if vorher then
+        -- NUR DIESEN Knopf austragen, nicht den Eintrag leeren: auf
+        -- demselben Token kann ein zweiter stehen.
+        local l = nachEinheit[vorher]
+        if type(l) == "table" then
+            for i = #l, 1, -1 do
+                if l[i] == knopf then table.remove(l, i) end
+            end
+            if #l == 0 then nachEinheit[vorher] = nil end
+        end
+    end
+
+    knopf:SetAttribute("unit", charakter)
+    knopf.zustand.charakter = charakter
+
+    if charakter then
+        local l = nachEinheit[charakter]
+        if type(l) ~= "table" then l = {} nachEinheit[charakter] = l end
+        -- Nie doppelt: Zuweisen darf mit demselben Token zweimal
+        -- laufen (eine Rosteränderung, die nichts ändert).
+        local da = false
+        for i = 1, #l do if l[i] == knopf then da = true end end
+        if not da then l[#l + 1] = knopf end
+        RegisterUnitWatch(knopf)
+    else
+        UnregisterUnitWatch(knopf)
+        knopf:Hide()
+        -- DAS DRITTE MODULHAKEN, UND ER IST ERST SEIT 0.25.0 WIRKLICH
+        -- GERUFEN. R.ModulAnmelden nimmt "abschalten" seit der ersten
+        -- Fassung -- und niemand hat es je angestossen. Eine
+        -- Schnittstelle, die etwas annimmt und nicht ruft, ist
+        -- schlimmer als keine: wer sich darauf verlaesst, baut toten
+        -- Code und merkt es nicht.
+        --
+        -- HIER und nicht beim Zuweisen eines ANDEREN Charakters: dann
+        -- frischt R.Auffrischen ohnehin jedes Modul auf, und das stellt
+        -- gerade. Ein Knopf OHNE Charakter bekommt dagegen kein
+        -- Auffrischen (die erste Zeile dort kehrt bei nil um) -- er
+        -- behält also, was der vorige Charakter ihm eingetragen hat.
+        -- Für Module/Reichweite heißt das: ein Knopf, der
+        -- abgeblendet aus der Gruppe fliegt, bliebe mit einem
+        -- Deckkraftwunsch im Register stehen.
+        for _, m in ipairs(module) do
+            if m.abschalten then m.abschalten(knopf) end
+        end
+    end
+    R.Auffrischen(knopf)
+end
+
+function R.Charakter(knopf, charakter)
+    return Kampf.Aufschieben("knopf:charakter:" .. tostring(knopf:GetName()),
+        function() Zuweisen(knopf, charakter) end)
+end
+
+-------------------------------------------------
+-- Auffrischen
+-------------------------------------------------
+-------------------------------------------------
+-- GEOMETRIE BRAUCHT KEINEN CHARAKTER -- seit 0.41.1
+--
+-- GEMELDET: "wenn ich das Spiel starte wird die Kopfleiste nur zu
+-- einem Drittel angezeigt, sobald ich im Designer aber kurz die
+-- Rahmengröße aendere springt es wieder auf die ganze Laenge".
+--
+-- NACHGEMESSEN im Spiel: der Knopf war 269,17 breit, die Kopfleiste
+-- 100,00 -- und 100 ist genau die Breite, die der Knopf beim ERSTEN
+-- Stellen hatte. Ein Kasten mit Breite 0 ("folge dem Knopf") holt
+-- sich bezug:GetWidth() im Augenblick des Stellens; wächst der Knopf
+-- danach, muss er neu gestellt werden.
+--
+-- GENAU DAS FIEL HIER AUS. Die Reihenfolge beim Anmelden ist:
+--
+--   1. Knopf anlegen (klein), Indikatoren stellen  -> Leiste 100
+--   2. Knopf auf seine Größe bringen, R.Auffrischen(knopf,
+--      "groesse")                                  -> HIER ABGEMELDET
+--   3. Charakter zuweisen, R.Auffrischen(knopf)    -> was == nil,
+--      und das macht AUSDRUECKLICH keine Geometrie
+--
+-- Schritt 2 lief ins Leere, weil der Knopf da noch keinen Charakter
+-- hatte. Im Designer wirkt es, weil dort ein Neubau läuft -- darum
+-- "springt es auf die ganze Laenge", sobald man die Größe anfasst.
+--
+-- DIE ZEILE SAGT JETZT, WAS SIE MEINT: ohne Charakter gibt es nichts
+-- zu FUELLEN -- aber die Geometrie hängt nicht am Charakter, und ein
+-- Knopf, der seine Maße bekommt, muss sie weiterreichen dürfen.
+-- Die drei Module, die auf "groesse" hören (Auren, Lebensbalken,
+-- Ressourcenbalken), reichen den Charakter nur weiter oder brauchen
+-- ihn gar nicht; Module/Indikatoren füllt ausdrücklich nur, wenn
+-- einer da ist.
+-------------------------------------------------
+function R.Auffrischen(knopf, was)
+    local charakter = knopf.zustand.charakter
+    if not charakter then
+        -- NUR DIE INDIKATOREN, und zwar nur ihre Geometrie.
+        --
+        -- 0.41.1 liess "groesse" für ALLE Module durch, und das war
+        -- zu breit: gemeldet kam "der Gruppenzielframe zeigt jetzt
+        -- alles grün". Der Grund ist, dass Lebens- und
+        -- Ressourcenbalken sich nach dem Charakter FAERBEN -- ohne
+        -- einen bekamen sie eine Vorgabefarbe und malten einen leeren
+        -- Knopf an, der vorher still blieb.
+        --
+        -- Die Indikatoren sind der eine Fall, in dem es richtig ist:
+        -- Module/Indikatoren trennt Stellen (Geometrie) und Füllen
+        -- (Inhalt) ausdrücklich und füllt nur, wenn ein Charakter da
+        -- ist. Ein Kasten mit Breite 0 folgt dem Knopf, und das muss
+        -- er auch tun, bevor jemand auf dem Knopf steht.
+        if was == "groesse" then
+            for _, m in ipairs(module) do
+                if m.name == "indikatoren" and m.auffrischen then
+                    m.auffrischen(knopf, nil, was)
+                end
+            end
+        end
+        return
+    end
+    for _, m in ipairs(module) do
+        if m.auffrischen then m.auffrischen(knopf, charakter, was) end
+    end
+end
+
+function R.AlleAuffrischen(was)
+    for knopf in pairs(alleKnoepfe) do
+        R.Auffrischen(knopf, was)
+    end
+end
+
+function R.Groesse(knopf, breite, hoehe)
+    Kampf.Aufschieben("knopf:groesse:" .. tostring(knopf:GetName()), function()
+        P.Groesse(knopf, breite, hoehe)
+        R.Auffrischen(knopf, "groesse")
+    end)
+end

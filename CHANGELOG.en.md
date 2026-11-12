@@ -1,0 +1,156 @@
+# Sana — Version History
+
+Healer unit frames for World of Warcraft. One source tree, two clients:
+Midnight (`Sana.toc`, Interface 120005) and Forever (`Sana_Camelot.toc`,
+Interface 16001).
+
+This is the short English history: one line per version. The full changelog —
+with the reasoning, the verified API references and the test notes for every
+version — is kept in German in [CHANGELOG.md](CHANGELOG.md).
+
+Newest version at the bottom.
+
+| Version | Change |
+|---|---|
+| 0.1.0 | First end-to-end version |
+| 0.1.1 | An XML comment broke the parser |
+| 0.2.0 | Moving, saved position, pixel rounding |
+| 0.3.0 | Seven bugs from an independent review |
+| 0.3.1 | The name was hidden behind the health bar |
+| 0.4.0 | Appearance, resources, auras, single unit frames, settings window |
+| 0.4.1 | Rounded corners done right, and two bugs of our own |
+| 0.5.0 | Templates, indicators, frame designer |
+| 0.6.0 | New interface, indicator sources, threat border |
+| 0.7.0 | Umlauts, character, font selection, module pages |
+| 0.7.1 | Umlauts, really everywhere |
+| 0.8.0 | Every unit frame has its own settings |
+| 0.9.0 | The window looks like the game |
+| 0.9.1 | The window could no longer be moved |
+| 0.9.2 | The resource bar follows the rounding |
+| 0.9.3 | The corner radius slider had stopped working |
+| 0.10.0 | Six templates, font size, textures, minimap button |
+| 0.11.0 | Drop shadow and gloss edge |
+| 0.12.0 | Click casting per unit frame |
+| 0.13.0 | A spell list to pick from |
+| 0.14.0 | Icons instead of selection dots |
+| 0.15.0 | The group frame did not notice its own member loss |
+| 0.16.0 | Inheritance, and the member's target |
+| 0.17.0 | The gloss slider had no effect |
+| 0.18.0 | Indicator catalog and nine new sources |
+| 0.19.0 | Sort the group by role |
+| 0.20.0 | Auras are indicators |
+| 0.20.1 | Two bugs found in game |
+| 0.21.0 | The designer preview floats |
+| 0.22.0 | Global scale and the portrait |
+| 0.23.0 | The magnifier |
+| 0.24.0 | The designer gets tidied up |
+| 0.25.0 | Range |
+| 0.26.0 | Range, done right this time |
+| 0.27.0 | The fade transition |
+| 0.28.0 | The header bar |
+| 0.29.0 | The veil, and a unit frame that never faded |
+| 0.30.0 | The veil is gone again |
+| 0.30.1 | The target frame now fades like the members' targets |
+| 0.31.0 | Every single unit frame can be switched off |
+| 0.32.0 | Profiles, with import and export |
+| 0.32.1 | Stronger compression, and select-all on click |
+| 0.33.0 | Group preview from 5 to 40 |
+| 0.34.0 | A shorter sidebar: tabs in "Appearance" |
+| 0.35.0 | One look for all controls |
+| 0.36.0 | Alignment, width, and a table instead of paging |
+| 0.37.0 | The sidebar starts where the content starts |
+| 0.38.0 | Click profiles: the bindings belong to the character |
+| 0.39.0 | See dispels without waiting for a raid |
+| 0.40.0 | The unit frame tints itself |
+| 0.41.0 | First and last name on Forever |
+| 0.41.1 | The header bar follows the button again |
+| 0.41.2 | Toning down the green fill |
+| 0.41.3 | The header bar, third time and right |
+| 0.42.0 | The preview shows your own character |
+| 0.43.0 | The ability bar |
+| 0.44.0 | Heal prediction |
+| 0.45.0 | Class color and an opacity slider for heal prediction |
+| 0.46.0 | Reaction color |
+| 0.47.0 | The portrait gets a shape |
+| 0.47.1 | The window was cut off on the right |
+| 0.48.0 | A slider for size |
+| 0.48.1 | Class colors looked up |
+| 0.49.0 | Spell ranks |
+| 0.49.1 | What had no business on the portrait |
+| 0.50.0 | The window can be resized |
+| 0.51.0 | Permanent buffs get their own slot |
+| 0.52.0 | The minimap button can be collected by button-bag addons |
+| 0.52.1 | The button wears the golden ring |
+| 0.53.0 | The resource bar becomes an indicator |
+| 0.54.0 | The health bar becomes an indicator |
+| 0.54.1 | The role stripe gets its border, and a diagnostic |
+| 0.55.0 | Disposition color for the bars |
+| 0.55.1 | `type(x) == "number"` does not protect against secret values |
+| 0.55.2 | A drag that cannot calculate does not start |
+| 0.55.3 | Dragging works again without gutting the preview |
+| 0.55.4 | For four versions the question had been the wrong one |
+| 0.55.5 | An empty template now looks empty |
+| 0.56.0 | The list decides what is in front |
+| 0.57.0 | The window gets wide, and everything in it grows along |
+| 0.58.0 | The slider gets a number field and two buttons |
+| 0.59.0 | Three rows on the left, and the buttons say what they do |
+| 0.59.1 | The left column lines up |
+| 0.60.0 | The catalog list is alphabetical |
+| 0.61.0 | The list shows what the indicator is called |
+| 0.62.0 | The slider shows what applies in the template |
+| 0.63.0 | The background becomes an indicator |
+| 0.64.0 | The preview shows the bar as it looks in game |
+| 0.65.0 | Dispels: new icons, a flat tint, the test on the template |
+| 0.65.1 | The tint was not visible on the template |
+| 0.65.2 | The tint was underneath everything, and the ramp gets a slider |
+| 0.65.3 | The colors: preset, verified, and one deliberate deviation |
+| 0.66.0 | The threat indicator gets animations |
+| 0.67.0 | The threat levels move to the indicator |
+| 0.68.0 | The mouse wheel as click casting |
+| 0.69.0 | Any key at all |
+| 0.69.1 | The capture button jumped back |
+| 0.69.2 | Keyboard keys now arrive |
+| 0.70.0 | Hide indicators in the designer |
+| 0.70.1 | A growing group killed click casting |
+| 0.71.0 | Mouseover highlight |
+| 0.71.1 | The highlight follows the rounding |
+| 0.71.2 | The highlight was invisible in the designer |
+| 0.72.0 | Truncation: long names no longer overflow |
+| 0.72.1 | The dispel textures did not appear |
+| 0.72.2 | The dispel texture belongs in a carrier |
+| 0.72.3 | A real error from BugSack, and what BugSack says about the dispels |
+| 0.72.4 | The map path must not carry a file extension |
+| 0.72.5 | The report now says which version wrote it |
+| 0.73.0 | A second dispel path: own fill, Blizzard colors it |
+| 0.73.1 | The dispel slot now looks for debuffs |
+| 0.74.0 | The status text knows four more states |
+| 0.74.1 | The status text shows "Drinking" |
+| 0.75.0 | A tenth source: "Rested" |
+| 0.75.1 | The Zzz while standing, too |
+| 0.76.0 | Twelve own bar textures, and a texture picker for all bar types |
+| 0.76.1 | The type icon sits on the "Dispellable" slot, not on the debuff |
+| 0.76.2 | Nothing behind the type icon any more |
+| 0.77.0 | Indicator settings pages unified, swatches in the texture picker |
+| 0.78.0 | The "Appearance" page is gone, the corner radius is in the designer |
+| 0.79.0 | Free space around the button in the designer preview |
+| 0.79.1 | A hidden "Dispellable" entry takes its tint with it |
+| 0.80.0 | The "Threat" page is gone, the threat color belongs to the indicator |
+| 0.81.0 | Bundled preset, "Profiles" at the bottom of the sidebar |
+| 0.82.0 | Naming follows Blizzard's wording |
+| 0.83.0 | English language variant |
+| 0.83.1 | English: compound terms closed or hyphenated |
+| 0.84.0 | `/sana preset write` |
+| 0.85.0 | English commands |
+| 0.86.0 | Opacity of all unit frames |
+| 0.87.0 | Portrait (3D): the animated head of the character |
+| 0.88.0 | Nine new catalog entries: My Target, defensives, phase, resurrection, summon, PvP, group number |
+| 0.89.0 | English the way native speakers write it |
+| 0.89.1 | "Range" page: the report block is gone |
+| 0.90.0 | Click casting: "Max Rank" per binding |
+| 0.90.1 | Resizing the window: everything moves along, on every page |
+| 0.90.2 | Every character has its own click profile |
+| 0.90.3 | "Choose Character" works on every key |
+| 0.91.0 | Every character has its own settings profile |
+| 0.91.1 | The name of the model addon no longer appears anywhere |
+| 0.91.2 | Documentation in English: README, version history, addon notes |
+| 0.91.3 | Range check candidates re-derived from LibRangeCheck-3.0; resurrection range for every class |

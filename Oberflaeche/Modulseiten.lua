@@ -1,0 +1,619 @@
+--[[
+Modulseiten: die Bedienelemente für Aggro und Reichweite.
+
+WARUM DIESE DATEI ES ÜBERHAUPT GIBT. Module/Aggro.lua und die anderen
+Module lesen ihre Einstellungen aus SanaDB -- und bis 0.6.0 hatte
+keine einzige davon ein Bedienelement. Wer die Aggrofarbe ändern
+wollte, musste
+
+    /run SanaDB["aggro"]["farbe"] = {1, 0, 0, 1}
+
+tippen und neu laden (so lagen die Abschnitte damals; seit 0.7.1
+liegen sie je Rahmen, siehe unten). Das ist kein
+Einstellungsfenster, das ist eine Datenbank mit Anleitung. Hier
+stehen die fehlenden Seiten.
+
+Eigene Datei und nicht in Oberflaeche/Fenster.lua: dort stehen die
+Seiten, die zum Grundgerüst gehören (Gruppe, Aussehen, Anordnen). Eine
+Seite, die ein MODUL bedient, gehört dorthin, wo auch das Modul fehlen
+darf -- und das Fenster muss ohne sie aufgehen.
+
+ZWEI SEITEN, UND DREIMAL IST EINE AUF DEMSELBEN WEG GEGANGEN. Es
+waren vier: "ressourcen", "auren", "aurenarten" und "aggro"; dazu kam
+später "reichweite". Die beiden Aurenseiten fielen 0.20.0 und die
+Ressourcenseite 0.53.0 -- jedes Mal, weil aus einer
+Moduleinstellung INDIKATOREN wurden, die im Designer liegen, wo der
+Nutzer sie mit der Maus legt. Die Begründungen stehen noch einmal an
+den Stellen, an denen die Seiten standen.
+
+TRÄGE. Beim Laden entsteht nur diese Tabelle und zwei F.Seite-Einträge.
+Kein Rahmenobjekt. Den Inhalt baut das Fenster beim ersten Öffnen genau
+dieser Seite.
+
+DIE BERICHTE -- SEIT 0.89.1 NICHT MEHR IM FENSTER. Was die nächsten
+zwei Absätze und der Abschnitt HÖHE beschreiben, ist Geschichte: der
+Berichtsblock stand zuletzt nur noch auf der Seite "reichweite" und ist
+dort weggenommen ("ich glaub das kann raus"). Die Berichte gibt es
+weiter, über den Chatbefehl (/sana reichweite).
+
+Jedes Modul hat ein Bericht() -- die einzige
+Möglichkeit, auf DIESEM Client zu messen, was Blizzard gerade geheim
+hält. Bis 0.6.0 war das nur über /sana aggro und Geschwister zu
+haben, also im Chat, wo es nach drei Kampfmeldungen weg ist. Auf den
+Seiten dieser Datei steht es im Fenster, direkt neben den
+Einstellungen, auf die es sich bezieht, mit einem Knopf "Neu messen".
+Ein Modul OHNE Seite behält seinen Chatbefehl -- /sana ressourcen
+ist seit 0.53.0 wieder genau das.
+
+Ein Bericht ist eine LISTE, keine Zusicherung: er kommt aus dem Spiel
+und kann beliebig lang sein. Darum ein Block mit FESTER Zeilenzahl
+(BERICHT_ZEILEN); ist mehr da, sagt die letzte Zeile, wie viel fehlt
+und über welchen Befehl es ganz zu haben ist. Ein Bericht, der die Seite
+sprengt, wäre schlimmer als ein gekürzter.
+
+SENKRECHTE STRICHE. Module/Auren.lua verdoppelt in seinem Bericht jeden
+"|" zu "||", weil ein einzelnes "|R" in "HARMFUL|RAID" sonst als
+Farbende gelesen würde. Dieser Bericht steht seit 0.20.0 nicht mehr in
+diesem Fenster -- der Hinweis bleibt, weil er für jeden Bericht gilt.
+Diese Verdopplung wird hier NICHT zurückgenommen. Der Grund: ein FontString geht durch denselben
+Auswerter für Steuerfolgen wie der Chat -- |c, |r, |T, |n und "||" für
+einen einzelnen Strich sind nicht eine Eigenheit des Chatfensters,
+sondern der Textausgabe. Die Entscheidung ist außerdem die mit dem
+harmlosen Fehlschlag: täusche ich mich, steht in einer Berichtszeile ein
+Strich zu viel. Nehme ich die Verdopplung zurück und täusche mich,
+verschluckt der Auswerter Text -- aus "HARMFUL|RAID" wird "HARMFULAID".
+Im Spiel nachgeprüft ist es nicht; nachprüfbar ist es nur dort.
+
+DIE RAHMENAUSWAHL, SEIT 0.7.1. Die Bereiche "aussehen" und "aggro"
+liegen je Rahmen (Kern/Speicher.lua).
+Jede dieser Seiten stellt darum IMMER genau einen der sechs Rahmen, und
+oben steht, welcher. Die Wahl ist Zustand der OBERFLAECHE, keine
+Einstellung: sie steht in einer dateilokalen Variablen und nicht in der
+Datenbank. Was der Nutzer beim letzten Mal angesehen hat, ist nichts,
+was gespeichert gehört -- und ein gespeicherter Oberflaechenzustand ist
+ein Schlüssel, den eine Wanderung später mitschleppen muss.
+
+Die Wahl gilt für ALLE Seiten zusammen, die einen Bereich je Rahmen
+stellen. Wer auf "Aggro" den
+Fokusrahmen stellt und dann auf "Aussehen" geht, will dort denselben
+Rahmen stellen -- zwei Seiten mit zwei verschiedenen Rahmen
+nebeneinander wäre die Art Falle, die man erst merkt, wenn man es
+falsch eingestellt hat. Beim Wechsel wird die OFFENE Seite mit F.Alles
+neu gestellt; die anderen holen beim Öffnen ohnehin frisch (F.Waehlen
+ruft F.Alles).
+
+HÖHE. Eine Rahmenauswahl kostet ZEILE + STUFE, also 32 Einheiten. Die
+engste Seite lag bei 410 von 440 und wäre damit auf 442 gekommen.
+Darum ist der Berichtsblock von 8 auf 7 Zeilen gekürzt: 13 Einheiten
+weniger, und die achte Zeile sagte ohnehin nur, dass es im Chat mehr
+gibt. Gequetscht wird nichts. (Die engste Seite war "ressourcen"; sie
+ist seit 0.53.0 weg, die sieben Zeilen bleiben -- Begründung bei
+BERICHT_ZEILEN.)
+
+KEINE GEHEIMWERTE. Die Seiten stellen eigene Einstellungen -- Zahlen und
+Wahrheitswerte aus SanaDB, nie etwas aus dem Spiel. Die Berichte kommen
+aus Modulen, die selbst mit Geheimwerten umgehen; hier gehen nur
+Zeichenketten durch SetText. An keinen Rahmen dieser Datei fliesst ein
+Spielwert, also kann auch keine Ankerkette geheim werden.
+]]
+local _, S = ...
+
+S.oberflaeche = S.oberflaeche or {}
+local M = {}
+S.oberflaeche.modulseiten = M
+
+local F = S.oberflaeche.fenster
+local P = S.kern.pixel
+local W = S.kern.werte
+
+-- Die Schlüssel in der Reihenfolge, in der sie in der Seitenleiste
+-- stehen. Lückenlose Liste: ipairs bricht am ersten nil ab.
+-- "ressourcen" stand hier bis 0.33.0, war dann bis 0.52.1 eine Lasche
+-- von "Aussehen" und ist seit 0.53.0 ganz weg: Balken und
+-- Punkteleiste sind Indikatoren, und die stellt man im Designer.
+local SCHLUESSEL = {"reichweite"}
+M.SCHLUESSEL = SCHLUESSEL
+
+-- UND DIE LASCHEN, die diese Datei anmeldet.
+--
+-- SEIT 0.53.0 LEER, und die Liste bleibt trotzdem stehen. Zwei
+-- Gründe: M.Auffrischen und M.Bericht laufen über beide Listen, und
+-- eine Lasche, die in keiner steht, frischt nie auf -- und zwar
+-- stumm. Wer hier je wieder eine anmeldet, soll sie eintragen und
+-- nicht erst die Mechanik zurückbauen müssen.
+local LASCHEN = {}
+M.LASCHEN = LASCHEN
+
+-------------------------------------------------
+-- Zugriff auf die Einstellungen
+--
+-- Zwei Wege, und der erste ist der bessere: hat das Modul ein
+-- Einstellung(), füllt es Fehlendes aus seinen EIGENEN Vorgaben auf und
+-- es gibt nur eine Quelle je Zahl. Seit 0.7.0 haben alle drei Module
+-- eines; der zweite Weg über den Abschnitt aus SanaDB bleibt für ein
+-- Modul, das später einmal keines mitbringt.
+-------------------------------------------------
+local function Teil(name)
+    local Sp = S.kern.speicher
+    if type(Sp) ~= "table" or type(Sp.Teil) ~= "function" then return nil end
+    local t = W.Ruf(Sp.Teil, name)
+    return type(t) == "table" and t or nil
+end
+
+-- Der Abschnitt EINES Rahmens. Erst das Modul fragen -- es füllt
+-- Fehlendes aus seinen EIGENEN Vorgaben auf, und dann gibt es nur eine
+-- Quelle je Zahl. Der zweite Weg über Kern/Speicher bleibt für ein
+-- Modul, das später einmal kein Einstellung(rahmen) mitbringt.
+local function Abschnitt(modul, name)
+    local rahmen = M.Rahmen()
+    if type(modul) == "table" and type(modul.Einstellung) == "function" then
+        local t = W.Ruf(modul.Einstellung, rahmen)
+        if type(t) == "table" then return t end
+    end
+    local Sp = S.kern.speicher
+    if type(Sp) == "table" and type(Sp.Rahmenteil) == "function" then
+        local t = W.Ruf(Sp.Rahmenteil, rahmen, name)
+        if type(t) == "table" then return t end
+    end
+    return nil
+end
+
+-------------------------------------------------
+-- SCHREIBEN, SEIT 0.16.0: UEBER Sp.Setzen
+--
+-- Abschnitt() liefert die Tabelle der QUELLE, wenn der gewählte
+-- Rahmen diesen Bereich erbt (Kern/Speicher.lua, Sp.Rahmenteil). Ein
+-- rohes t[schlüssel] = wert würde sie damit ändern -- und mit ihr
+-- jeden anderen Erben derselben Quelle. Die Sperre an den Bausteinen
+-- ist eine Zusage, Sp.Setzen ist der Riegel.
+--
+-- pfad ist ein Schlüssel oder eine Liste; die Entfernungsarten
+-- liegen unter {"entfernArten", <art>}.
+--
+-- Weist Sp.Setzen ab, wird die Seite neu gestellt: der Baustein
+-- zeigte sonst, was angeklickt wurde, und nicht, was gilt.
+-------------------------------------------------
+local function Schreiben(inhalt, bereich, pfad, wert)
+    local Sp = S.kern.speicher
+    if type(Sp) ~= "table" or type(Sp.Setzen) ~= "function" then return false end
+    local ok = W.Ruf(Sp.Setzen, M.Rahmen(), bereich, pfad, wert)
+    if ok then return true end
+    if type(F) == "table" and type(F.Alles) == "function" then
+        F.Alles(inhalt)
+    end
+    return false
+end
+
+-- Der Zusatz an der ersten Überschrift einer Seite, und die Frage,
+-- mit der sie ihre Bausteine sperrt. Beides liegt in
+-- Oberflaeche/Fenster.lua -- hier nur die Durchreiche, damit diese
+-- Datei ohne jenes Fenster nicht wirft.
+local function Erbzusatz(bereich)
+    if type(F) ~= "table" or type(F.Erbzusatz) ~= "function" then return "" end
+    local z = W.Ruf(F.Erbzusatz, M.Rahmen(), bereich)
+    return type(z) == "string" and z or ""
+end
+
+local function Sperren(inhalt, bereich)
+    if type(F) ~= "table" or type(F.SperrenAlle) ~= "function" then return 0 end
+    if type(F.Erbgesperrt) ~= "function" then return 0 end
+    return F.SperrenAlle(inhalt, F.Erbgesperrt(bereich)) or 0
+end
+
+-- Der Hinweis, wenn ein Modul auf diesem Client nicht geladen ist. Die
+-- Seite geht trotzdem auf: wer sie anklickt, soll lesen, warum sie leer
+-- ist, statt einen Lua-Fehler zu bekommen.
+local function Fehlt(inhalt, was)
+    F.Hinweis(inhalt, "|cffff4040" .. was .. " ist auf diesem Client nicht"
+        .. " geladen.|r Die Seite bleibt leer -- es gibt nichts zu"
+        .. " stellen. |cff66ccff/" .. S.BEFEHL .. " kann|r sagt, was"
+        .. " dieser Client kann.")
+end
+
+local function KeinAbschnitt(inhalt, name)
+    F.Hinweis(inhalt, "|cffff4040Der Abschnitt \"" .. name .. "\" fehlt in"
+        .. " der gespeicherten Datenbank.|r Die Vorgaben dafür gehören nach"
+        .. " Kern/Speicher.lua, nicht hierher -- eine Oberfläche, die"
+        .. " Abschnitte nachbaut, legt eine zweite Quelle an.")
+end
+
+-------------------------------------------------
+-- Die Rahmenauswahl
+--
+-- WELCHER Rahmen gerade gestellt wird. Zustand der Oberfläche, nicht
+-- Einstellung -- darum hier und nicht in SanaDB.
+-------------------------------------------------
+-------------------------------------------------
+-- Welcher Rahmen gerade gestellt wird
+--
+-- Steht seit 0.8.0 in Oberflaeche/Fenster.lua: die Seite "Aussehen"
+-- dort stellt denselben Abschnitt je Rahmen, und alle fünf Seiten
+-- teilen sich EINE Wahl -- wer auf "Aussehen" den Fokusrahmen gewählt
+-- hat, will auf "Auren" nicht wieder umschalten. Hier bleiben nur die
+-- zwei Durchreichen, damit der Rest dieser Datei nichts davon wissen
+-- muss.
+-------------------------------------------------
+function M.Rahmen()
+    if type(F.Rahmen) == "function" then return F.Rahmen() end
+    -- Ohne Fenster.lua gibt es keine Seite, auf der etwas zu wählen
+    -- wäre; der Bericht ruft M.Rahmen aber trotzdem.
+    local Sp = S.kern.speicher
+    return (type(Sp) == "table" and Sp.RAHMEN_VORGABE) or "gruppe"
+end
+
+local function Rahmenauswahl(inhalt)
+    if type(F.Rahmenauswahl) ~= "function" then return nil end
+    return F.Rahmenauswahl(inhalt)
+end
+
+-------------------------------------------------
+-- DIE LASCHE "Ressourcen" IST WEG (0.53.0)
+--
+-- Sie war von 0.34.0 bis 0.52.1 eine Lasche der Seite "Aussehen" und
+-- trug fünf Regler: Balken an, Höhe, Punkteleiste an, Höhe und
+-- Abstand der Punkte. Gewünscht war, den Ressourcenbalken "als
+-- Indikator anzulegen und aus der Kategorie Aussehen herauszulösen".
+--
+-- Alle fünf stehen jetzt im Designer -- Lage und Maße als die
+-- Regler, die jeder Indikator hat, der Abstand als die Reihe der
+-- neunten Art. "An" und "aus" ist der Eintrag selbst: wer keinen
+-- Balken will, legt keinen an.
+--
+-- WAS BLEIBT, ist der Messbericht: /sana ressourcen. Er misst die
+-- Geheimhaltung der Ressourcentypen auf DIESEM Client und gehört
+-- damit zu keiner Einstellung -- er stand vor 0.7.1 schon im Chat
+-- und steht jetzt wieder nur dort.
+-------------------------------------------------
+
+-------------------------------------------------
+-- DIE SEITEN "auren" UND "aurenarten" SIND IN 0.20.0 WEGGEFALLEN
+--
+-- Nicht gekürzt, nicht verschoben -- weg. Der Grund ist, dass sie
+-- nichts mehr zu stellen hatten: die Aureneinstellungen sind seit
+-- 0.20.0 INDIKATOREN und stehen in der Vorlage. Verlangt war genau das
+-- ("die Auren gehören doch eigentlich auch in den Indikatorkatalog,
+-- ich möchte Buffs, debuffs ebenfalls mit der Maus positionieren,
+-- dispell konfiguration gehört auch dorthin"), und zwei Stellen für
+-- dieselbe Frage wären Regel 11.
+--
+-- WAS DABEI VERLORENGEHT, und es wird hier benannt statt verschwiegen:
+-- der Berichtsblock stand auf "aurenarten". Er ist weiter zu haben,
+-- aber nur im Chat -- |cff66ccff/sana auren|r. Im Designer ist kein
+-- Platz dafür: die rechte Spalte hat 372 Einheiten und braucht sie,
+-- die linke 354 von 372.
+--
+-- Zwei Seiten weniger heißt auch: SCHLUESSEL hat zwei Einträge
+-- weniger, und M.Auffrischen und M.Bericht laufen über diese Liste.
+-------------------------------------------------
+
+-------------------------------------------------
+-- DIE SEITE "aggro" GIBT ES SEIT 0.80.0 NICHT MEHR.
+--
+-- Sie trug zuletzt EINEN Wert, die Farbe des Aggrorahmens (Stufe und
+-- Statusfarbe waren schon 0.66.0 an den Indikator gezogen). Verlangt:
+-- "der Navigationspunkt Aggroanzeige kann auch aufgelöst werden und
+-- in den Indikator integriert werden". Die Farbe ist jetzt das Feld
+-- "Farbe" des Aggroindikators im Designer -- das stand dort schon und
+-- wirkte nicht.
+--
+-- DER BERICHTSBLOCK der Seite bleibt ueber /sana aggro im Chat;
+-- /sana aggro seite oeffnet den Designer.
+-------------------------------------------------
+
+-------------------------------------------------
+-- Seite "reichweite" (0.25.0)
+--
+-- DIE EINZIGE GLOBALE SEITE IN DIESER DATEI, und darum ohne
+-- Rahmenauswahl. Die Heilreichweite ist eine Eigenschaft des
+-- SPIELERS, nicht eines Rahmens -- wie die Skala eine Eigenschaft des
+-- Schirms ist. Was je Rahmen liegt, ist, wie ein Knopf AUSSIEHT; ob
+-- man den Priester in der zweiten Gruppe erreicht, ist keine Frage des
+-- Rahmens, in dem er steht. Die Entscheidung ist die des Nutzers
+-- ("alle sechs Rahmen, aber eine globale Einstellung") und sie deckt
+-- sich mit der Begründung im Kopf von Module/Reichweite.lua.
+--
+-- Eine Rahmenauswahl hier wäre darum nicht bloss ueberfluessig,
+-- sondern eine zweite Wahrheit über dieselbe Frage -- genau der
+-- Fehlerbericht, aus dem 0.8.0 die Trennung je Rahmen entstanden ist,
+-- nur in die andere Richtung.
+--
+-- NICHT AUF "ANORDNEN", obwohl die Seite dort global ist: GEMESSEN
+-- stand "anordnen" bei 392 von 440 nutzbaren Einheiten (der
+-- Trockenlauf gibt die Höhen aus), und dieser Block kostet mit
+-- Berichtsteil über 300. Es gibt keine Luft, und eine eigene Seite
+-- ist ohnehin die ehrlichere Antwort: die Reichweite hat einen
+-- Bericht, der erklären muss, WARUM gerade nicht abgeblendet wird.
+--
+-- DIE SEITE RECHNET NICHTS UND SCHREIBT NICHTS SELBST. Der Haken ruft
+-- R.Umschalten, der Regler R.AlphaStellen -- das Modul weiß, dass ein
+-- Haken den Takt an- oder abschaltet und dass ein abgeschalteter Takt
+-- die Wuensche in Kern/Deckkraft zuruecknehmen muss. Eine Seite, die
+-- t["an"] selbst setzte, liesse sechs Rahmen gedaempft stehen.
+-------------------------------------------------
+F.Seite("reichweite", "Reichweite",
+    "Abblenden, was außerhalb der eigenen Reichweite ist.",
+    function(inhalt)
+    local R = S.module.reichweite
+    if type(R) ~= "table" then
+        Fehlt(inhalt, "Module/Reichweite.lua")
+        return
+    end
+
+    local function e()
+        -- Der globale Abschnitt, nicht Abschnitt() -- das fragt nach
+        -- dem gestellten RAHMEN, und den gibt es hier nicht.
+        if type(R.Einstellung) == "function" then
+            local t = W.Ruf(R.Einstellung)
+            if type(t) == "table" then return t end
+        end
+        return Teil("reichweite")
+    end
+    if not e() then
+        KeinAbschnitt(inhalt, "reichweite")
+        return
+    end
+
+    -- KEIN Erbzusatz an der Überschrift: global, also nichts zu
+    -- erben. Und darum auch kein Sperren(inhalt, ...) am Ende.
+    F.Ueberschrift(inhalt, "Außerhalb der Reichweite")
+
+    local hinweis
+
+    F.Haken(inhalt, "Unitframes außerhalb der Reichweite abblenden",
+        function() return R.An() end,
+        function(wert)
+            W.Ruf(R.Umschalten, wert and true or false)
+            -- F.Alles und nicht nur der Hinweis: der Haken schaltet
+            -- den Takt, und der Bericht darunter zählt die
+            -- abgeblendeten Knöpfe. Beides ist jetzt anders.
+            F.Alles(inhalt)
+        end)
+
+    -- Der Regler stellt die Deckkraft, NICHT die Reichweite: die
+    -- Reichweite kommt aus dem Spiel und ist nichts, was ein Addon
+    -- stellen könnte. "1,00" heißt "nicht abblenden" -- das steht im
+    -- Hinweis, weil ein Regler am Anschlag sonst wie ein Fehler
+    -- aussieht.
+    F.Regler(inhalt, "Deckkraft außerhalb", R.MIN, R.MAX, R.SCHRITT,
+        function() return R.Alpha() end,
+        function(wert)
+            W.Ruf(R.AlphaStellen, wert)
+            -- Nicht F.Alles: das holte bei jedem Rastpunkt auch den
+            -- Berichtsblock, und der fragt das Spiel. Derselbe Grund
+            -- wie beim Stufenregler der Aggroseite.
+            if hinweis then W.Gelingt(hinweis.Auffrischen) end
+        end)
+
+    hinweis = F.Hinweis(inhalt, function()
+        local a = R.Alpha()
+        if a >= 1 then return "Auf 1,00 wird nichts abgeblendet." end
+        return string.format("Außerhalb steht ein Unitframe auf %.2f"
+            .. " statt 1,00.", a)
+    end)
+
+    -------------------------------------------------
+    -- Die vier Zauber (0.26.0)
+    --
+    -- WARUM DER NUTZER SIE WAEHLEN MUSS UND NICHT NUR DARF: nicht
+    -- jeder Zauber reicht gleich weit, und welcher zählt, weiß nur
+    -- der Spieler. Die Vorgabe ist ein Zauber je Klasse -- sie trifft
+    -- den Normalfall und nicht jeden Spielstil.
+    --
+    -- VIER, weil Sana sechs Rahmen stellt: Ziel, Zielziel und Fokus
+    -- können feindlich sein, und auf einem TOTEN misst kein
+    -- Heilzauber -- wohl aber die Wiederbelebung.
+    --
+    -- Gefuellt aus dem EIGENEN Zauberbuch (R.Zauberliste), nicht aus
+    -- einer gepflegten Liste: eine Zauberkennung gehört im Spiel
+    -- geprüft, nicht geraten.
+    -------------------------------------------------
+    F.Trenner(inhalt)
+    F.Ueberschrift(inhalt, function()
+        local k = R.Klasse()
+        return "Gemessen wird mit" .. (k and (" (" .. k .. ")") or "")
+    end)
+
+    local function Eintraege()
+        local liste = {{wert = 0, text = "Vorgabe"}}
+        for _, z in ipairs(R.Zauberliste() or {}) do
+            liste[#liste + 1] = z
+        end
+        return liste
+    end
+
+    -- ZWEI SPALTEN, zwei Reihen: eine Reihe kostet ZEILE + Abstand,
+    -- und vier einzelne Reihen hätten die Seite gesprengt (gemessen
+    -- gibt der Trockenlauf die Höhen aus).
+    for i = 1, #R.ARTEN, 2 do
+        local reihe = F.Spalten(inhalt, 2)
+        for spalte = 1, 2 do
+            local art = R.ARTEN[i + spalte - 1]
+            if art then
+                F.Liste(reihe[spalte], R.ARTNAME[art], Eintraege,
+                    function()
+                        -- 0 ist "Vorgabe". Die NULL steht nur in der
+                        -- Liste, nie in der Datenbank -- dort heißt
+                        -- "Vorgabe" ein fehlender Schlüssel.
+                        return R.Wahl(art) or 0
+                    end,
+                    function(wert)
+                        W.Ruf(R.WahlSetzen, art, wert)
+                        F.Alles(inhalt)
+                    end)
+            end
+        end
+    end
+
+    -------------------------------------------------
+    F.Trenner(inhalt)
+    -- KEIN BERICHTSBLOCK MEHR (0.89.1). Gemeldet mit Bild: "ich glaub
+    -- das kann raus". Er war eine Diagnose mitten in den Einstellungen
+    -- -- sieben abgeschnittene Zeilen, deutsch auch im englischen
+    -- Fenster. Der ganze Bericht steht unter /sana reichweite.
+end)
+
+-------------------------------------------------
+-- Schnittstelle
+-------------------------------------------------
+
+-- Eine Seite neu stellen; ohne Argument alle. Über F.Alles, nicht über
+-- einen eigenen Weg: jeder Baustein trägt sein halter.Auffrischen(),
+-- und F.Alles geht sie durch -- auch durch Spaltenfächer hindurch und
+-- auch durch den Berichtsblock, der sich in eltern._sanaBausteine
+-- angemeldet hat.
+--
+-- Eine Seite, die noch nie offen war, hat kein Rahmenobjekt. Dann gibt
+-- es nichts zu stellen, und das ist kein Fehler -- ihr Inhalt liest
+-- beim ersten Aufbau ohnehin frisch.
+function M.Auffrischen(schluessel)
+    if type(F) ~= "table" or type(F.Alles) ~= "function" then return 0 end
+
+    local function Eine(k)
+        local seiten = F.seiten
+        local seite = type(seiten) == "table" and seiten[k] or nil
+        if seite then
+            if not seite.gebaut or not seite.inhalt then return 0 end
+            return F.Alles(seite.inhalt)
+        end
+        -- Keine Seite dieses Namens -- dann ist es eine Lasche. Ihr
+        -- Inhaltsrahmen liegt im Rollfach der Lasche, nicht in der
+        -- Seite: wer die Seite auffrischte, traefe alle Laschen, und
+        -- deren Berichtsblöcke fragen C_Secrets.
+        if type(F.LascheInhalt) ~= "function" then return 0 end
+        for _, l in ipairs(LASCHEN) do
+            if l.schluessel == k then
+                local inhalt = F.LascheInhalt(l.seite, k)
+                return inhalt and F.Alles(inhalt) or 0
+            end
+        end
+        return 0
+    end
+
+    if type(schluessel) == "string" then return Eine(schluessel) end
+
+    local anzahl = 0
+    for _, k in ipairs(SCHLUESSEL) do
+        anzahl = anzahl + Eine(k)
+    end
+    for _, l in ipairs(LASCHEN) do
+        anzahl = anzahl + Eine(l.schluessel)
+    end
+    return anzahl
+end
+
+-- Was fehlt, damit diese Seiten vollständig sind. Absichtlich nicht
+-- "alles in Ordnung": der Bericht ist die Liste der Lücken, die noch
+-- woanders zu schließen sind -- in den Modulen, in Kern/Speicher.lua
+-- und in der TOC. Keine davon wird von dieser Datei angefasst.
+function M.Bericht()
+    local z = {}
+    local function zeile(s) z[#z + 1] = s end
+
+    local seiten = type(F) == "table" and F.seiten or nil
+    if type(seiten) ~= "table" then
+        zeile("Oberflaeche/Fenster.lua ist nicht geladen -- keine Seite")
+        return z
+    end
+
+    for _, k in ipairs(SCHLUESSEL) do
+        local seite = seiten[k]
+        zeile("Seite \"" .. k .. "\": "
+            .. (seite and "angemeldet" or "FEHLT")
+            .. (seite and seite.gebaut and ", gebaut" or ", noch nicht gebaut"))
+    end
+    -- Und die Laschen. Gebaut sind sie erst, wenn ihre Seite einmal
+    -- offen war -- darum wird nach dem Inhaltsrahmen gefragt und nicht
+    -- nach der Anmeldung allein.
+    for _, l in ipairs(LASCHEN) do
+        local angemeldet = false
+        if type(F.Laschenliste) == "function" then
+            for _, e in ipairs(F.Laschenliste(l.seite)) do
+                if e.schluessel == l.schluessel then angemeldet = true end
+            end
+        end
+        local inhalt = (type(F.LascheInhalt) == "function")
+            and F.LascheInhalt(l.seite, l.schluessel) or nil
+        zeile("Lasche \"" .. l.schluessel .. "\" an Seite \"" .. l.seite
+            .. "\": " .. (angemeldet and "angemeldet" or "FEHLT")
+            .. (inhalt and ", gebaut" or ", noch nicht gebaut"))
+    end
+
+    local function Modul(name, pfad)
+        local m = S.module[name]
+        if type(m) ~= "table" then
+            return pfad .. ": nicht geladen -- Seite zeigt nur einen Hinweis"
+        end
+        return pfad .. ": geladen | Einstellung() "
+            .. (type(m.Einstellung) == "function" and "ja" or "FEHLT")
+            .. " | Anwenden() "
+            .. (type(m.Anwenden) == "function" and "ja" or "FEHLT")
+            .. " | Bericht() "
+            .. (type(m.Bericht) == "function" and "ja" or "FEHLT")
+    end
+    -- Das Ressourcenmodul steht weiter hier, obwohl es keine Seite
+    -- und keine Lasche mehr hat: es bringt den Bericht mit, den
+    -- /sana ressourcen zeigt, und ob der da ist, ist genau die Frage,
+    -- die diese drei Zeilen stellen.
+    zeile(Modul("ressourcen", "Module/Ressourcenbalken.lua"))
+    zeile(Modul("aggro", "Module/Aggro.lua"))
+    zeile(Modul("reichweite", "Module/Reichweite.lua"))
+
+    local rahmen = M.Rahmen()
+    local wieviele = (type(F.RahmenListe) == "function")
+        and #F.RahmenListe() or 0
+    zeile("gestellter Rahmen: " .. tostring(rahmen) .. " von "
+        .. tostring(wieviele) .. " -- die Wahl steht in Fenster.lua,"
+        .. " gilt für alle Rahmenseiten und wird nicht gespeichert")
+
+    local Sp = S.kern.speicher
+    local function JeRahmen(name)
+        if type(Sp) ~= "table" or type(Sp.Rahmenteil) ~= "function" then
+            return nil
+        end
+        local t = W.Ruf(Sp.Rahmenteil, rahmen, name)
+        return type(t) == "table" and t or nil
+    end
+
+    -- "ressourcen" steht hier seit 0.53.0 NICHT mehr: den Abschnitt
+    -- gibt es nicht, und eine Zeile, die ihn vermisst, wäre eine
+    -- Fehlermeldung über etwas, das absichtlich fehlt.
+    for _, name in ipairs({"aggro"}) do
+        -- Der Name der Datenbank wird hier nicht ausgeschrieben:
+        -- Pruefung/gerippe_dry.lua besteht darauf, dass der Addon-Name
+        -- in keiner Zeichenkette außerhalb von Kern/Kennung.lua steht.
+        -- Zu Recht -- ein Umbenennen soll nicht durch ein halbes
+        -- Dutzend Zeichenketten jagen müssen.
+        zeile("Abschnitt \"" .. name .. "\" je Rahmen: "
+            .. (JeRahmen(name) and "vorhanden" or "FEHLT -- Vorgaben gehören"
+                .. " nach Kern/Speicher.lua"))
+        -- Und der ALTE, globale Abschnitt muss weg sein. Steht er noch
+        -- da, hat die Wanderung in Kern/Speicher.lua nicht gelaufen --
+        -- und dann liest irgendwo noch jemand die zweite Wahrheit.
+        if Teil(name) ~= nil then
+            zeile("  |cffff4040alter globaler Abschnitt \"" .. name
+                .. "\" ist noch da|r -- die Wanderung fehlt")
+        end
+    end
+
+    -- WOHIN DIE AUREN GEGANGEN SIND. Diese Zeile steht hier, damit
+    -- /sana modulseiten die Frage beantwortet, statt sie offen zu
+    -- lassen -- bis 0.19.0 standen hier vier Zeilen über eine Seite,
+    -- die es nicht mehr gibt.
+    local A2 = S.module.auren
+    zeile("Auren: seit 0.20.0 Indikatoren im Designer"
+        .. (type(A2) == "table" and type(A2.Eintraege) == "function"
+            and "" or " |cffff4040-- Module/Auren.lua ist zu alt|r"))
+
+    zeile("F.Zeilen: " .. (
+        (type(F) == "table" and type(F.Zeilen) == "function")
+        and "vorhanden -- der Berichtsblock kommt aus Fenster.lua"
+        or "|cffff4040fehlt|r -- ohne ihn baut keine Berichtsseite"))
+
+    local K = S.rahmen.knopf
+    zeile("K.AlleAuffrischen: " .. (
+        (type(K) == "table" and type(K.AlleAuffrischen) == "function")
+        and "ja" or "FEHLT -- Aggroaenderungen wirken erst beim naechsten"
+            .. " Ereignis"))
+
+    return z
+end
