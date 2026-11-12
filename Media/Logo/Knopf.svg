@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 60 392 392"><defs><linearGradient id="go" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#e9bd3f"/><stop offset=".7" stop-color="#a8761a"/><stop offset="1" stop-color="#5e3d0c"/></linearGradient>
+<linearGradient id="go2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0"/><stop offset=".4" stop-color="#d9a52e"/><stop offset="1" stop-color="#5e3d0c"/></linearGradient>
+<linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#f0c648"/><stop offset="1" stop-color="#b9831c"/></linearGradient>
+<radialGradient id="di" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#2f9a6a"/><stop offset=".6" stop-color="#0f5a40"/><stop offset="1" stop-color="#062a20"/></radialGradient>
+<filter id="sch"><feGaussianBlur stdDeviation="8"/></filter><filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="korn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<clipPath id="c"><circle cx="256" cy="256" r="196"/></clipPath></defs>
+<g clip-path="url(#c)"><circle cx="256" cy="256" r="196" fill="url(#di)"/><circle cx="256" cy="256" r="196" fill="#000" filter="url(#korn)" opacity=".5"/>
+<ellipse cx="256" cy="150" rx="170" ry="90" fill="#fff" opacity=".07"/>
+<g transform="translate(256 256) scale(.92) translate(-256 -256)"><path d="M172 376H292a60 60 0 0 0 0-120H220a60 60 0 0 1 0-120H340" fill="none" stroke="#ffe680" stroke-width="80" stroke-linecap="round" filter="url(#gl)" opacity=".35"/>
+<path d="M172 376H292a60 60 0 0 0 0-120H220a60 60 0 0 1 0-120H340" fill="none" stroke="#03170f" stroke-width="72" stroke-linecap="round" transform="translate(5 9)" opacity=".8"/>
+<path d="M172 376H292a60 60 0 0 0 0-120H220a60 60 0 0 1 0-120H340" fill="none" stroke="#6b4a10" stroke-width="70" stroke-linecap="round"/>
+<path d="M172 376H292a60 60 0 0 0 0-120H220a60 60 0 0 1 0-120H340" fill="none" stroke="url(#sg)" stroke-width="58" stroke-linecap="round"/>
+<path d="M172 376H292a60 60 0 0 0 0-120H220a60 60 0 0 1 0-120H340" fill="none" stroke="#fffbe0" stroke-opacity=".7" stroke-width="7" stroke-linecap="round" transform="translate(-8 -12)" stroke-dasharray="640 900"/></g>
+<circle cx="256" cy="256" r="196" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="10"/></g>
+</svg>

@@ -13545,3 +13545,29 @@ Klasse, zweiter Gegenstand), je mit Gegenprobe. `gerippe_dry` 4d hält
 fremde Dateipfade und die alten Namen aus dem Paket.
 
 Im Spiel ungeprüft: die neuen Kandidaten und die Messung auf Toten.
+
+## 0.91.4 — Ein eigenes Logo, auch am Minimapknopf
+
+Verlangt: ein Logo entwickeln (gewählt: das goldene S im grünen
+Medaillon) und den Minimapknopf daran anpassen.
+
+### Was sich ändert
+
+- **Sana hat ein Logo:** `Media/Logo/Sana.tga`, ein goldgerahmtes
+  Medaillon mit dem S als Balken. Beide TOC nennen es als `IconTexture`,
+  es steht damit in der Addon-Liste des Spiels.
+- **Der Minimapknopf zeigt das Logo** (`Media/Logo/Knopf.tga`, die Scheibe
+  ohne Goldrand -- den Rand stellt Blizzards Ring). Bisher lag dort
+  Blizzards Heilersymbol, das viele Addons tragen.
+- **Kein Atlas mehr am Knopf.** Das Symbol ist eine Datei im Addon selbst;
+  die Atlasfrage und der Rückfall auf den Anfangsbuchstaben sind weg.
+- **Das Spielpaket ist schlanker:** die Python-Erzeuger unter `Media` und
+  die SVG-Quellen des Logos werden nicht mehr mitverteilt.
+
+### Geprüft
+
+`minimap_dry` 4 und 7 (Symbol ist das Logo, mit und ohne Atlas, Datei
+liegt im Paket), mit Gegenprobe. `gerippe_dry` 4e: beide TOC nennen das
+Logo, beide Dateien sind unkomprimierte 32-Bit-TGA mit Zweierpotenz.
+
+Im Spiel ungeprüft: wie das Logo im Ring und in der Addon-Liste sitzt.

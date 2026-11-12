@@ -292,9 +292,18 @@ if k then
     nahe("4 Höhe", k:GetHeight(), KNOPF)
     wahr("4 Maus nicht eingeschaltet", k:IsMouseEnabled())
     wahr("4 nicht gezeigt", k:IsShown())
-    pruefe("4 Symbol nicht aus dem Atlas", M.zustand.symbol, "roleicon-tiny-healer")
-    -- Mit Atlas ist die Fläche eine TEXTUR, nicht eine Schriftflaeche.
+    -- DAS SYMBOL IST SANAS LOGO (0.91.4), eine Datei im Addon selbst.
+    pruefe("4 Symbol nicht das Logo", M.zustand.symbol, "logo")
     wahr("4 keine Symbolflaeche", M.zustand.flaeche ~= nil)
+    pruefe("4 die Symbolflaeche trägt nicht die Logodatei",
+        M.zustand.flaeche and M.zustand.flaeche:GetTexture(), M.SYMBOL)
+    wahr("4 die Logodatei liegt nicht in Sanas Media",
+        tostring(M.SYMBOL):find("AddOns\\Sana\\Media\\Logo\\Knopf", 1, true) ~= nil)
+    do
+        local f = io.open((os.getenv("SANA") or "..") .. "/Media/Logo/Knopf.tga", "rb")
+        wahr("4 Media/Logo/Knopf.tga fehlt im Paket", f ~= nil)
+        if f then f:close() end
+    end
     if M.zustand.flaeche then
         pruefe("4 Symbol auf der falschen Art Fläche",
             M.zustand.flaeche:GetObjectType(), "Texture")
@@ -591,7 +600,8 @@ do
         pruefe("7 Platte ohne Atlas", M7.zustand.platte, "ring")
         pruefe("7 Ringdatei ohne Atlas",
             M7.zustand.ring and M7.zustand.ring:GetTexture(), RING_DATEI)
-        pruefe("7 Symbol ohne Atlas", M7.zustand.symbol, "buchstabe")
+        -- Seit 0.91.4 hängt auch das Symbol nicht mehr am Atlas.
+        pruefe("7 Symbol ohne Atlas", M7.zustand.symbol, "logo")
         -- Er liegt trotzdem richtig.
         local punkt, bezug, _, x, y = Anker(k7)
         pruefe("7 Anker ohne Atlas", punkt, "CENTER")
@@ -599,31 +609,7 @@ do
         local sx, sy = PunktVon(200)
         nahe("7 x ohne Atlas", x, sx)
         nahe("7 y ohne Atlas", y, sy)
-        -- Und der Buchstabe steht auch wirklich DA -- nicht nur der
-        -- Weg ist gegangen, die Fläche trägt ihn auch.
-        local flaeche = M7.zustand.flaeche
-        wahr("7 keine Fläche für den Buchstaben", flaeche ~= nil)
-        if flaeche then
-            pruefe("7 Buchstabe nicht auf einer Schriftflaeche",
-                flaeche:GetObjectType(), "FontString")
-            pruefe("7 falscher Buchstabe", flaeche:GetText(),
-                string.sub(S7.NAME, 1, 1))
-        end
     end
-end
-
--- Und die Zwischenstufe: der EINE Symbolatlas fehlt, der Rückfall ist
--- da. "keinAtlas" (gar keine) traf nur den letzten Zweig und bewiese
--- nichts über die Kette.
-do
-    local S7b, u7b, welt7b, Feuern7b =
-        Laden({ohneAtlas = {["roleicon-tiny-healer"] = true}})
-    local M7b = S7b.oberflaeche.minimapknopf
-    Feuern7b("PLAYER_LOGIN")
-    wahr("7b ohne das erste Symbol kein Knopf", M7b.knopf ~= nil)
-    pruefe("7b Platte bleibt der Ring", M7b.zustand.platte, "ring")
-    pruefe("7b Symbol nicht der Rückfall", M7b.zustand.symbol,
-        "UI-LFG-RoleIcon-Healer")
 end
 
 -- UND WARUM HIER KEIN DRITTER FALL STEHT (0.52.1). Bis 0.52.0 fiel

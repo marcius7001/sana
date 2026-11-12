@@ -154,3 +154,4 @@ Newest version at the bottom.
 | 0.91.1 | The name of the model addon no longer appears anywhere |
 | 0.91.2 | Documentation in English: README, version history, addon notes |
 | 0.91.3 | Range check candidates re-derived from LibRangeCheck-3.0; resurrection range for every class |
+| 0.91.4 | Sana gets its own logo, shown in the addon list and on the minimap button |

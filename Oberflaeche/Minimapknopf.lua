@@ -93,13 +93,12 @@ Belegt, nicht geraten (beide Quellbäume, Fundstellen in Klammern):
    steht bei PlatteLegen. Kommen die Flächen nicht, steht der Knopf
    ohne Platte: anklickbar, mit Symbol, nur schmucklos.
 
-   Das Symbol bleibt roleicon-tiny-healer -- Blizzards Heilersymbol,
-   auf beiden Clients benutzt (Blizzard_UnitFrame/Mainline/
-   PlayerFrame.lua:434 Forever / :364 Midnight, PartyMemberFrame.lua
-   :444 / :390). Rückfall: UI-LFG-RoleIcon-Healer
-   (Blizzard_Communities/ClubFinder.xml:1099, beide Clients). Gefragt
-   wird VORHER mit A.Atlas: SetAtlas wirft bei einem unbekannten Namen
-   nicht, die Fläche bliebe nur leer.
+   DAS SYMBOL IST SANAS EIGENES (0.91.4): Media/Logo/Knopf.tga, die
+   Scheibe des Logos ohne ihren Goldrand -- den Rand stellt hier
+   Blizzards Ring. Bis 0.91.3 lag an der Stelle Blizzards
+   Heilersymbol aus dem Atlas; das tragen viele, und ein Knopf soll
+   sagen, WELCHES Addon er öffnet. Die Datei liegt im Addon selbst,
+   also gibt es weder eine Atlasfrage noch einen Rückfall darauf.
 
 4. DIE BREITE GIBT ES ZUR LADEZEIT. <Size x="198" y="198"/> steht in
    der XML am Rahmen selbst (Minimap.xml:199 Forever / :179 Midnight),
@@ -157,8 +156,8 @@ local RING_GROESSE = 54
 local GRUND = "Interface\\Minimap\\UI-Minimap-Background"
 local GRUND_GROESSE, GRUND_X, GRUND_Y = 25, 3, -4
 local LEUCHTEN = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"
-local SYMBOL = "roleicon-tiny-healer"
-local SYMBOL_ERSATZ = "UI-LFG-RoleIcon-Healer"
+local SYMBOL = "Interface\\AddOns\\Sana\\Media\\Logo\\Knopf"
+M.SYMBOL = SYMBOL
 local SYMBOL_GROESSE, SYMBOL_X, SYMBOL_Y = 20, 7, -6
 
 local knopf = nil           -- der Knopf selbst, sobald er steht
@@ -456,26 +455,14 @@ local function SymbolLegen(k)
     P.Groesse(tex, SYMBOL_GROESSE, SYMBOL_GROESSE)
     P.Punkt(tex, "TOPLEFT", k, "TOPLEFT", SYMBOL_X, SYMBOL_Y)
 
-    local Atlas = (type(A) == "table" and type(A.Atlas) == "function") and A.Atlas or nil
-    for _, name in ipairs({SYMBOL, SYMBOL_ERSATZ}) do
-        if Atlas and Atlas(name) and W.Gelingt(tex.SetAtlas, tex, name) then
-            return name
-        end
-    end
+    if W.Gelingt(tex.SetTexture, tex, SYMBOL) then return "logo" end
 
-    -- Kein Atlas: der Anfangsbuchstabe des Namens. Eine Schriftfläche
-    -- braucht keine Datei und keinen Atlas.
+    -- Derselbe Riegel wie bei der Platte und aus demselben Grund kein
+    -- zweiter Weg: trägt die Fläche kein SetTexture, steht der Knopf
+    -- ohne Symbol -- anklickbar, nur leer.
     W.Gelingt(tex.Hide, tex)
     zustand.flaeche = nil
-    local t = W.Ruf(k.CreateFontString, k, nil, "OVERLAY")
-    if not t then return "nichts" end
-    zustand.flaeche = t
-    if not W.Gelingt(t.SetFontObject, t, "GameFontNormal") then
-        W.Gelingt(t.SetFontObject, t, "GameFontHighlight")
-    end
-    W.Gelingt(t.SetPoint, t, "CENTER", k, "CENTER", 0, 0)
-    W.Gelingt(t.SetText, t, string.sub(S.NAME, 1, 1))
-    return "buchstabe"
+    return "nichts"
 end
 
 local function Aufbauen()
@@ -625,11 +612,8 @@ function M.Bericht()
     z[#z + 1] = "Platte: " .. tostring(zustand.platte)
         .. "   Symbol: " .. tostring(zustand.symbol)
     z[#z + 1] = "geschützt: " .. tostring(zustand.geschuetzt)
-    local Atlas = (type(A) == "table" and type(A.Atlas) == "function") and A.Atlas or nil
-    for _, name in ipairs({SYMBOL, SYMBOL_ERSATZ}) do
-        z[#z + 1] = "  " .. ((Atlas and Atlas(name)) and "ja   " or "nein ") .. name
-    end
-    -- Die zwei Dateien stehen OHNE ja/nein da: abfragen lässt sich
+    z[#z + 1] = "  Bild:  " .. SYMBOL
+    -- Die Dateien stehen OHNE ja/nein da: abfragen lässt sich
     -- eine Datei nicht (Kopf, Punkt 3). Genannt werden sie trotzdem,
     -- damit im Bericht steht, woraus die Platte besteht.
     z[#z + 1] = "  Ring:  " .. RING

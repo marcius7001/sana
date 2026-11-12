@@ -130,6 +130,35 @@ local C = "C" .. "ell"
 local verboten = {C .. "%.", C .. "DB", C .. "Parent", C .. "_",
                   "iF" .. "uncs", "ender" .. "neko", "pixelPerfect" .. "Funcs"}
 
+-- 4e. (0.91.4) BEIDE TOC NENNEN DAS LOGO, und die Datei liegt da. Ein
+-- IconTexture auf eine fehlende Datei zeigt in der Addon-Liste ein
+-- gruenes Quadrat.
+do
+    local soll = "Interface\\AddOns\\Sana\\Media\\Logo\\Sana"
+    for _, name in ipairs({"Sana.toc", "Sana_Camelot.toc"}) do
+        local f = io.open(WURZEL .. "/" .. name, "rb")
+        local inhalt = f and f:read("*a") or ""
+        if f then f:close() end
+        if inhalt:match("## IconTexture: ([^\r\n]+)") ~= soll then
+            melde("4e " .. name .. " nennt das Logo nicht")
+        end
+    end
+    for _, datei in ipairs({"Sana.tga", "Knopf.tga"}) do
+        local f = io.open(WURZEL .. "/Media/Logo/" .. datei, "rb")
+        if not f then melde("4e Media/Logo/" .. datei .. " fehlt")
+        else
+            -- Unkomprimiert, 32 Bit, Kantenlaenge eine Zweierpotenz:
+            -- alles andere zeigt der Client nicht.
+            local k = f:read(18); f:close()
+            local w, h = k:byte(13) + k:byte(14) * 256, k:byte(15) + k:byte(16) * 256
+            if k:byte(3) ~= 2 or k:byte(17) ~= 32 or w ~= h
+                or (w ~= 64 and w ~= 128 and w ~= 256) then
+                melde("4e Media/Logo/" .. datei .. " hat das falsche Format")
+            end
+        end
+    end
+end
+
 -- 4a. DER NAME DES VORBILDS STEHT NIRGENDS MEHR (0.91.1) -- nicht im
 -- Code und auch nicht in Kommentaren, Changelog oder README.
 -- Verlangt: "Da Sana eine komplett eigene Entwicklung ist, bitte alle

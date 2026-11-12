@@ -48,7 +48,7 @@ for Z in $ZIELE; do
         rsync -a --delete --delete-excluded \
             --exclude ".git" --exclude "Pruefung" --exclude "*.sh" \
             --exclude "Werkzeug-*" --exclude ".gitignore" \
-            --exclude "CHANGELOG.md" --exclude "CHANGELOG.en.md" --exclude "__pycache__" \
+            --exclude "CHANGELOG.md" --exclude "CHANGELOG.en.md" --exclude "__pycache__" --exclude "*.py" --exclude "*.svg" \
             "$Q/" "$Z/"
     else
         # Ohne rsync: Ziel leeren und neu befüllen.
