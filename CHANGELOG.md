@@ -13796,3 +13796,22 @@ die Klasse das benötigt -- sind ja erstmal nur Druide und Schurke".
 nichts, Druide mit Energie fünf, Schurke fünf, unlesbare Klasse zeigt;
 mit vier Gegenproben. Die Läufe, die bisher einem Priester Combopunkte
 gaben, nehmen jetzt einen Schurken oder eine Katze.
+
+## 0.94.4 — Das Preset auf dem heutigen Stand
+
+Verlangt: die aktuellen Einstellungen als neues Preset einrichten.
+
+### Was sich ändert
+
+- **`Kern/Preset.lua` ist neu gebaut,** mit `Werkzeug-preset.lua` aus den
+  SavedVariables des Forever-Clients (gespeichert am 12.11.2026, 10:01).
+  Quelle ist das aktive Profil; ein `/sana preset schreiben` lag nicht
+  vor. Wer auf der Seite „Profile" das Preset lädt, bekommt diesen Stand.
+- Wie immer bleiben draußen: Skala, Fenster, Minimapknopf, Designer-Lage,
+  Klickbelegung und die Zauberwahl der Reichweite.
+
+### Geprüft
+
+Alle Trockenläufe mit dem neuen Preset. In der Datei stehen keine Namen
+von Charakteren oder Konten und kein Pfad außerhalb von Blizzards und
+Sanas eigenen Dateien.
