@@ -13769,3 +13769,30 @@ Zuwachs als Unterschied aus und schrieb ihn ein zweites Mal dazu.
 `ziehen_dry` 5: jede Reihe auf jeder Seite ist so hoch wie ihr höchstes
 Fach, nach dem Bauen, nach dem Ziehen und nach dem Zurückziehen; mit
 Gegenprobe. Betroffen war genau eine Reihe.
+
+## 0.94.3 — Klassenressourcen nur, wo sie gebraucht werden
+
+Verlangt: „die Klassenressource soll nur am Unitframe sichtbar sein, wenn
+die Klasse das benötigt -- sind ja erstmal nur Druide und Schurke".
+
+### Was sich ändert
+
+- **Combopunkte zeigt nur noch, wer sie benutzt.** Bisher entschied allein
+  `UnitPowerMax`, und Combopunkte meldet der Client auch dort mit einem
+  Höchstwert, wo niemand sie hat. Jetzt gelten Blizzards zwei Leisten:
+  - **Schurke:** immer.
+  - **Druide:** nur mit Energie, also in Katzengestalt
+    (`DruidComboPointBar.lua`: `showBar = powerType == Energy`). In
+    Normal-, Bären- oder Reisegestalt ist die Leiste weg und kommt mit
+    dem Gestaltwechsel wieder (`UNIT_DISPLAYPOWER`).
+  - **Jede andere Klasse:** keine Combopunktleiste.
+- **Andere Punktarten** (Heilige Kraft, Chi, Seelensplitter, Arkane
+  Ladungen, Essenz, Runen) bleiben wie bisher: wer den Typ hat, sieht ihn.
+- Ist die Klasse nicht lesbar, gilt die alte Regel -- im Zweifel zeigen.
+
+### Geprüft
+
+`ressourcen_dry` 9i: Priester nichts, Druide mit Mana und mit Wut
+nichts, Druide mit Energie fünf, Schurke fünf, unlesbare Klasse zeigt;
+mit vier Gegenproben. Die Läufe, die bisher einem Priester Combopunkte
+gaben, nehmen jetzt einen Schurken oder eine Katze.

@@ -341,6 +341,9 @@ do
 
     -- Kombopunkte (Typ 4): erst damit legt LeisteEinrichten Punkte an.
     welt.kraftMax = {[0] = 100, [4] = 5}
+    -- Combopunkte zeigt nur, wer sie braucht (0.94.3): ein Schurke.
+    local klasseVorCombo = welt.klasse
+    welt.klasse = "ROGUE"
     K.AlleAuffrischen("indikatoren")
     S.kern.kampf.Nachholen()
 
@@ -444,6 +447,8 @@ do
     end
 
     welt.kraftMax = nil
+
+    welt.klasse = klasseVorCombo or welt.klasse
 end
 
 -------------------------------------------------
@@ -748,6 +753,15 @@ do
         local kS = E and E.rahmen["spieler"] and E.rahmen["spieler"].knopf
         wahr("9b kein Spielerknopf", kS ~= nil)
         welt.kraftMax = {[0] = 100, [4] = 5}
+        -- Combopunkte zeigt nur, wer sie braucht (0.94.3): hier ein
+        -- Druide mit Energie. NICHT der Schurke -- seine Klassenfarbe
+        -- ist die Farbe der Combopunkte, und 9b muss beide
+        -- unterscheiden können. Die Klassenfarbe, gegen die unten
+        -- gemessen wird, ist damit die des Druiden.
+        local klasseVorCombo = welt.klasse
+        welt.klasse = "DRUID"
+        welt.kraftTyp = 3
+        local kf = u.RAID_CLASS_COLORS and u.RAID_CLASS_COLORS["DRUID"]
         local function FrischP()
             K.AlleAuffrischen("indikatoren")
             S.kern.kampf.Nachholen()
@@ -1060,6 +1074,62 @@ do
                         lS:GetHeight(), hW0)
                 end
 
+                -- 9i (0.94.3) NUR WER SIE BRAUCHT. Combopunkte meldet
+                -- der Client auch dort, wo niemand sie benutzt; gezeigt
+                -- werden sie nach Blizzards zwei Leisten: Schurke immer,
+                -- Druide nur mit Energie (Katzengestalt), sonst niemand.
+                do
+                    local Rb = S.module.ressourcen
+                    local function Zahl()
+                        Punkte()
+                        FrischP()
+                        return lS.anzahl, lS:IsShown()
+                    end
+                    local n0, an0 = Zahl()
+                    pruefe("9i INSTRUMENT: die Katze hat keine fünf Punkte", n0, 5)
+                    pruefe("9i INSTRUMENT: die Leiste der Katze ist versteckt",
+                        an0, true)
+
+                    welt.klasse = "PRIEST"
+                    local n1, an1 = Zahl()
+                    pruefe("9i EIN PRIESTER BEKOMMT COMBOPUNKTE", n1, 0)
+                    pruefe("9i die Leiste des Priesters ist zu sehen", an1, false)
+
+                    welt.klasse = "DRUID"
+                    welt.kraftTyp = 0
+                    local n2, an2 = Zahl()
+                    pruefe("9i ein Druide mit Mana bekommt Combopunkte", n2, 0)
+                    pruefe("9i die Leiste des Druiden mit Mana ist zu sehen",
+                        an2, false)
+                    welt.kraftTyp = 3
+                    local n3, an3 = Zahl()
+                    pruefe("9i ein Druide mit Energie bekommt keine", n3, 5)
+                    pruefe("9i die Leiste der Katze ist versteckt", an3, true)
+                    welt.kraftTyp = 1
+                    local n4 = Zahl()
+                    pruefe("9i ein Druide mit Wut bekommt Combopunkte", n4, 0)
+
+                    -- Andere Punkttypen fragt die Klasse nicht: wer
+                    -- Heilige Kraft hat, hat sie.
+                    pruefe("9i ein anderer Typ wird nach der Klasse gefragt",
+                        Rb.Gebraucht(9), true)
+                    -- Unlesbare Klasse: zeigen.
+                    welt.identitaetGeheim = true
+                    pruefe("9i mit unlesbarer Klasse wird versteckt",
+                        Rb.Gebraucht(4), true)
+                    welt.identitaetGeheim = nil
+
+                    -- Der Schurke hat sie in jeder Lage.
+                    welt.klasse = "ROGUE"
+                    welt.kraftTyp = 0
+                    local n5 = Zahl()
+                    pruefe("9i der Schurke hat keine fünf", n5, 5)
+                    welt.klasse = "DRUID"
+                    welt.kraftTyp = 3
+                    local n6 = Zahl()
+                    pruefe("9i zurück hat die Katze nicht wieder fünf", n6, 5)
+                end
+
                 -- 9e (0.92.0) DAS ABBILD IM DESIGNER ZEIGT DASSELBE:
                 -- runde Kästchen mit Kreismaske, und eckig wieder ohne.
                 if A9.KannRunden() then
@@ -1097,6 +1167,8 @@ do
             end
         end
         welt.kraftMax = nil
+        welt.klasse = klasseVorCombo or welt.klasse
+        welt.kraftTyp = nil
     end
 
     -- d) UND DIESELBE WEICHE IN DER VORSCHAU DES DESIGNERS (0.64.0)

@@ -404,11 +404,47 @@ local function MaxVon(typ)
     return W.Zahl(W.Ruf(UnitPowerMax, "player", typ))
 end
 
+-- BRAUCHT DIE KLASSE DIESE PUNKTE GERADE? (0.94.3)
+--
+-- Verlangt: "die Klassenressource soll nur am Unitframe sichtbar sein,
+-- wenn die Klasse das benötigt". Für alle Typen außer den Combopunkten
+-- sagt das schon UnitPowerMax -- wer den Typ nicht hat, bekommt 0.
+--
+-- COMBOPUNKTE SIND DIE AUSNAHME: der Client meldet sie auch dort mit
+-- einem Höchstwert, wo niemand sie benutzt. Blizzard zeigt sie darum
+-- nach der KLASSE, und Sana hält sich an dieselben zwei Leisten:
+--
+--   Schurke   immer            (RogueComboPointBar.lua)
+--   Druide    nur mit Energie  (DruidComboPointBar.lua:3-11:
+--                               showBar = powerType == Energy) --
+--                               also in Katzengestalt
+--
+-- Jede andere Klasse hat bei Blizzard keine Combopunktleiste.
+--
+-- IM ZWEIFEL ZEIGEN: ist die Klasse nicht lesbar, gilt die alte Regel
+-- (UnitPowerMax allein) -- eine fehlende Leiste beim Schurken wäre der
+-- teurere Fehler.
+local COMBO, ENERGIE = 4, 3
+local function Gebraucht(typ)
+    if typ ~= COMBO then return true end
+    local klasse = W.Ruf(UnitClassBase, "player")
+    if not W.Lesbar(klasse) or type(klasse) ~= "string" then return true end
+    if klasse == "ROGUE" then return true end
+    if klasse == "DRUID" then
+        local kraft = W.Zahl(W.Ruf(UnitPowerType, "player"))
+        if kraft == nil then return true end
+        return kraft == ENERGIE
+    end
+    return false
+end
+M.Gebraucht = Gebraucht
+
 local function WelchePunkte()
     for i = 1, #PUNKTETYPEN do
         local eintrag = PUNKTETYPEN[i]
         local max = MaxVon(eintrag.typ)
-        if max and max > 0 and max <= MAX_PUNKTE then
+        if max and max > 0 and max <= MAX_PUNKTE
+            and Gebraucht(eintrag.typ) then
             return eintrag.typ, eintrag.token, max
         end
     end

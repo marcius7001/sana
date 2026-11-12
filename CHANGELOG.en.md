@@ -162,3 +162,4 @@ Newest version at the bottom.
 | 0.94.0 | Vertical option for auras, health bar, resource bar and cast bar |
 | 0.94.1 | Hovering a unit frame no longer restarts the 3D portrait animation |
 | 0.94.2 | Designer: the gap below the template row is gone |
+| 0.94.3 | Combo points only show for rogues and for druids in cat form |

@@ -2771,6 +2771,9 @@ do
     -- Welt wird danach zurückgestellt, damit die folgenden
     -- Abschnitte dieselbe Lage vorfinden wie vorher.
     welt.kraftMax = {[0] = 100, [4] = 5}
+    -- Combopunkte zeigt nur, wer sie braucht (0.94.3): ein Schurke.
+    local klasseVorCombo = welt.klasse
+    welt.klasse = "ROGUE"
     laeuft("5 Punkte einrichten", S.rahmen.knopf.Auffrischen,
         kS, "ressource")
     laeuft("5 Punkte nach Aussehen", S.rahmen.knopf.Auffrischen,
@@ -2806,6 +2809,7 @@ do
         end
     end
     welt.kraftMax = nil
+    welt.klasse = klasseVorCombo or welt.klasse
     laeuft("5 Punkte zurückstellen", S.rahmen.knopf.Auffrischen,
         kS, "ressource")
 end
@@ -6867,7 +6871,7 @@ do
     -- Ressourcenbalken seine PUNKTELEISTE an -- und auch die gehört
     -- auf JEDEN Knopf des Spielers, nicht auf den zuletzt gestellten.
     local welt12 = Welt({gruppe = 3,
-                         kraftMax = {[0] = 100, [4] = 5}})
+                         kraftMax = {[0] = 100, [4] = 5}, klasse = "ROGUE"})
     local ok12, S12b, u12 = pcall(Stube.Laden, WURZEL, DATEIEN, welt12)
     if not ok12 then
         melde("12 Laden wirft: " .. tostring(S12b))
