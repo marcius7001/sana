@@ -310,7 +310,8 @@ pruefe("4 die Seite aurenarten ist wieder da", F.seiten["aurenarten"], nil)
 -- eine Seite, zaehlte SCHLUESSEL drei -- und die Leiste hätte wieder
 -- elf Zeilen.
 -- EINE SEIT 0.80.0: "aggro" ist in den Designer gezogen.
-pruefe("4 Zahl der Modulseiten", #MS.SCHLUESSEL, 1)
+-- ZWEI SEIT 0.96.0: der Bufftracker, global wie die Reichweite.
+pruefe("4 Zahl der Modulseiten", #MS.SCHLUESSEL, 2)
 -- Die Zahl der Modullaschen (0) steht im Kopfblock dieser Datei, wo
 -- bis 0.52.1 die Behauptung "ressourcen ist eine Lasche" stand.
 -- Zweimal dieselbe Zahl wären zwei Stellen, die auseinanderlaufen

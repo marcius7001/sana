@@ -43,6 +43,8 @@ Den Ordner `Sana` nach `Interface/AddOns/` kopieren. Keine Fremdbibliotheken.
 - **Klickzauber** je Unitframe: Maustasten, Mausrad und Tastatur, mit
   Zauberrängen und wahlweise „Max. Rang" je Zuweisung
 - **Reichweite**: abblenden, was außer Reichweite ist — mit eigener Zauberwahl
+- **Bufftracker**: außerhalb des Kampfes zeigt eine kleine Liste, wem in der
+  Gruppe einer der ausgewählten Dauerbuffs fehlt
 - **Einstellungen je Unitframe**, mit lebendiger Vererbung zwischen ihnen
 - **Profile je Charakter** — Einstellungen und Klickbelegung haben je ein
   eigenes — mit Import und Export als Text, dazu ein mitgeliefertes Preset

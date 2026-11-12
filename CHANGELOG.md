@@ -13967,3 +13967,35 @@ mit, Kennungen nehmen sie weg und bauen neu, ohne Kennungen ist sie
 zurück; mit zwei Gegenproben.
 
 Im Spiel ungeprüft -- die Ursache ist aus Blizzards Quelltext gelesen.
+
+## 0.96.0 — Bufftracker für die Gruppe
+
+Verlangt: „jetzt noch ein Bufftracker für die Gruppe, der überwacht, dass
+die Long Buffs verteilt wurden". Nachgefragt und entschieden: die Buffs
+selbst auswählen, die Anzeige als eigene Liste, im Kampf ausgeblendet.
+
+### Was neu ist
+
+- **Ein kleines Fenster „Fehlende Buffs":** je überwachtem Buff eine
+  Zeile mit den Namen der Gruppenmitglieder, denen er fehlt. Haben ihn
+  alle, ist das Fenster weg. Es lässt sich mit der Maus verschieben.
+- **Die Seite „Bufftracker"** im Einstellungsfenster: an und aus, einen
+  Buff zur Überwachung hinzufügen oder wieder herausnehmen. Gewählt wird
+  aus den Dauerbuffs, die Sana gelernt hat (0.95.0).
+- **Nach dem Namen:** jeder Rang eines Buffs genügt. Die Gruppenfassung
+  eines Buffs heißt anders und zählt als eigener Buff.
+- **Nur außerhalb des Kampfes.** Im Kampf darf ein Addon Auren nicht
+  lesen; das Fenster verschwindet mit Kampfbeginn und prüft danach neu.
+- **Wer nicht zählt:** wer nicht verbunden, tot oder außer Sichtweite
+  ist. Sind die Auren einer Einheit nicht zu lesen, gibt es über sie
+  keine Aussage statt „fehlt".
+- Gruppe und Schlachtzug; allein prüft es nur den eigenen Charakter.
+- Die Auswahl liegt im Profil, also je Charakter.
+- Befehl: `/sana bufftracker` (englisch `/sana buffs`), dazu an, aus,
+  seite. Englische Oberfläche: Buff Tracker.
+
+### Geprüft
+
+Neuer Lauf `bufftracker_dry` mit elf Abschnitten und acht Gegenproben.
+
+Im Spiel ungeprüft.

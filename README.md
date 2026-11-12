@@ -41,6 +41,8 @@ Copy the `Sana` folder to `Interface/AddOns/`. No third-party libraries.
 - **Click casting** per unit frame: mouse buttons, mouse wheel and keyboard,
   with spell ranks and an optional "Max Rank" per binding
 - **Range**: fade whatever is out of range, with your own spell choice
+- **Buff tracker**: out of combat, a small list shows who in the group is
+  missing one of the long buffs you chose to track
 - **Settings per unit frame**, with live inheritance between them
 - **Profiles per character** — settings and click bindings each have their
   own — with import and export as text, plus a bundled starter preset

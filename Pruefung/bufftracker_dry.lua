@@ -1,0 +1,299 @@
+--[[
+bufftracker_dry: der Bufftracker aus 0.96.0.
+
+Verlangt: "ein Bufftracker für die Gruppe, der überwacht, dass die Long
+Buffs verteilt wurden" -- selbst ausgewählt aus den gelernten
+Dauerbuffs, als eigene Liste, im Kampf ausgeblendet.
+
+  1. Geladen, in beiden TOC, mit Seite und Befehl; die Vorgabe.
+  2. Woraus man wählt: die Namen der gelernten Dauerbuffs, je einmal.
+  3. Wem fehlt was -- nach dem NAMEN, jeder Rang genügt.
+  4. Wer nicht zählt: nicht da, nicht verbunden, tot, außer Sicht.
+  5. Unlesbare Auren: keine Aussage statt "fehlt".
+  6. Das Fenster: gezeigt mit einer Zeile je Buff, weg wenn alle haben.
+  7. Im Kampf: keine Prüfung, und das Fenster ist SOFORT weg.
+  8. Im Schlachtzug zählen raid1..n.
+  9. Aus und abwählen.
+ 10. Viele Namen: abgeschnitten mit "+ n".
+ 11. Der Anstoß sammelt: mehrere Ereignisse, EINE Prüfung nach dem Takt.
+
+WAS DIE ATTRAPPE NICHT KANN: wissen, ob die Auren eines
+Gruppenmitglieds außerhalb des Kampfes auf diesem Client wirklich alle
+lesbar sind, und wie das Fenster aussieht.
+]]
+local WURZEL = os.getenv("SANA") or ".."
+local Stube = dofile(WURZEL .. "/Pruefung/stube.lua")
+local TOC = os.getenv("TOC") or "Sana.toc"
+local KARG = os.getenv("KARG") == "1"
+local DATEIEN = Stube.AusToc(WURZEL, TOC)
+
+local fehler = 0
+local function melde(t) print("FEHLER: " .. t) fehler = fehler + 1 end
+local function pruefe(t, ist, soll)
+    if ist ~= soll then
+        melde(t .. " -> " .. tostring(ist) .. ", erwartet " .. tostring(soll))
+    end
+end
+local function wahr(t, ist) if not ist then melde(t) end end
+
+local MAL1, MAL2, AUSDAUER, HOT = 1126, 5232, 1243, 774
+local welt = {print = function() end, gruppe = 3, leben = 70, lebenMax = 100,
+    name = "Alda", klasse = "DRUID", kraftTyp = 0, kraftToken = "MANA",
+    zeiger = {0, 0}, keineVorlagen = KARG, verbunden = true, rolle = "HEALER",
+    zauberName = {[MAL1] = "Mal der Wildnis", [MAL2] = "Mal der Wildnis",
+                  [AUSDAUER] = "Machtwort: Seelenstärke", [HOT] = "Verjüngung"}}
+local S, u = Stube.Laden(WURZEL, DATEIEN, welt)
+
+-- Je Einheit ein Name und ein Zustand -- die Stube gibt für alle
+-- dasselbe, ein Bufftracker braucht verschiedene.
+local NAME = {player = "Alda", party1 = "Bero", party2 = "Cuno",
+              raid1 = "Alda", raid2 = "Bero", raid3 = "Cuno"}
+local lage = {weg = {}, getrennt = {}, tot = {}}
+u.UnitName = function(e) return NAME[e] end
+u.UnitExists = function(e) return NAME[e] ~= nil and not lage.weg[e] end
+u.UnitIsConnected = function(e) return not lage.getrennt[e] end
+u.UnitIsDeadOrGhost = function(e) return lage.tot[e] and true or false end
+
+local function Feuern(ereignis, ...)
+    for _, f in ipairs(welt.rahmen or {}) do
+        if f._ereignisse and f._ereignisse[ereignis] and f._skripte
+            and f._skripte.OnEvent then
+            local ok, err = pcall(f._skripte.OnEvent, f, ereignis, ...)
+            if not ok then melde("OnEvent " .. ereignis .. " wirft: " .. tostring(err)) end
+        end
+    end
+end
+Feuern("PLAYER_LOGIN")
+
+local B = S.module.bufftracker
+local AU = S.module.auren
+
+-------------------------------------------------
+-- 1. Geladen
+-------------------------------------------------
+wahr("1 kein Modul", type(B) == "table")
+for _, toc in ipairs({"Sana.toc", "Sana_Camelot.toc"}) do
+    local f = io.open(WURZEL .. "/" .. toc, "rb")
+    local t = f and f:read("*a") or ""
+    if f then f:close() end
+    wahr("1 Module\\Bufftracker.lua steht nicht in " .. toc,
+        t:find("Module\\Bufftracker.lua", 1, true) ~= nil)
+end
+pruefe("1 die Vorgabe ist nicht an", B.An(), true)
+pruefe("1 ohne Auswahl ist schon etwas überwacht", #B.Gewaehlt(), 0)
+wahr("1 keine Seite bufftracker", S.oberflaeche.fenster.seiten
+    and S.oberflaeche.fenster.seiten["bufftracker"] ~= nil)
+for _, befehl in ipairs({"bufftracker", "buffs", "bufftracker seite", "buffs page"}) do
+    local ok, err = pcall(u.SlashCmdList["SANA"], befehl)
+    wahr("1 /sana " .. befehl .. " wirft: " .. tostring(err), ok)
+end
+
+-------------------------------------------------
+-- 2. Woraus man wählt
+-------------------------------------------------
+welt.buffs = {
+    player = {{spellId = MAL2, duration = 1800, name = "Mal der Wildnis"},
+              {spellId = HOT, duration = 12, name = "Verjüngung"},
+              {spellId = AUSDAUER, duration = 1800, name = "Machtwort: Seelenstärke"}},
+    party1 = {{spellId = AUSDAUER, duration = 1800, name = "Machtwort: Seelenstärke"}},
+    party2 = {{spellId = MAL1, duration = 1800, name = "Mal der Wildnis"}},
+}
+pruefe("2 vor dem Lernen ist schon etwas bekannt", #B.Bekannt(), 0)
+AU.Lernen("player")
+AU.Lernen("party2")
+do
+    local bekannt = B.Bekannt()
+    -- Zwei Ränge, EIN Name -- und sortiert.
+    pruefe("2 zwei Ränge geben nicht einen Namen", #bekannt, 2)
+    pruefe("2 nicht sortiert", bekannt[1], "Machtwort: Seelenstärke")
+    pruefe("2 Mal der Wildnis fehlt", bekannt[2], "Mal der Wildnis")
+end
+
+-------------------------------------------------
+-- 3. Wem fehlt was
+-------------------------------------------------
+do
+    local e0 = B.Pruefen()
+    wahr("3 ohne Auswahl meldet die Prüfung etwas",
+        type(e0) == "table" and #e0 == 0)
+    pruefe("3 Mal der Wildnis lässt sich nicht wählen",
+        B.Waehlen("Mal der Wildnis", true), true)
+    pruefe("3 nicht gewählt", B.Gewaehlt()[1], "Mal der Wildnis")
+    local e = B.Pruefen()
+    wahr("3 keine Liste", type(e) == "table")
+    pruefe("3 nicht genau ein Buff fehlt jemandem", #e, 1)
+    if e[1] then
+        pruefe("3 der falsche Buff", e[1].buff, "Mal der Wildnis")
+        -- Bero hat ihn nicht; Cuno hat RANG 1 und das genügt.
+        pruefe("3 nicht genau einem fehlt er", #e[1].fehlt, 1)
+        pruefe("3 der Falsche", e[1].fehlt[1], "Bero")
+        pruefe("3 die Zeile", B.Zeile(e[1]), "Mal der Wildnis: Bero")
+    end
+    -- Zwei Buffs: Seelenstärke fehlt Cuno.
+    B.Waehlen("Machtwort: Seelenstärke", true)
+    local e2 = B.Pruefen()
+    pruefe("3 zwei Buffs, nicht zwei Zeilen", #e2, 2)
+    pruefe("3 Seelenstärke fehlt nicht Cuno",
+        e2[1] and e2[1].fehlt[1], "Cuno")
+    B.Waehlen("Machtwort: Seelenstärke", false)
+    pruefe("3 abgewählt steht noch im Profil",
+        B.Einstellung()["buffs"]["Machtwort: Seelenstärke"], nil)
+end
+
+-------------------------------------------------
+-- 4. Wer nicht zählt
+-------------------------------------------------
+do
+    local function Fehlt()
+        local e = B.Pruefen()
+        return (e[1] and #e[1].fehlt) or 0
+    end
+    pruefe("4 INSTRUMENT: Bero fehlt der Buff nicht", Fehlt(), 1)
+    lage.getrennt.party1 = true
+    pruefe("4 ein Getrennter wird gemeldet", Fehlt(), 0)
+    lage.getrennt.party1 = nil
+    lage.tot.party1 = true
+    pruefe("4 ein Toter wird gemeldet", Fehlt(), 0)
+    lage.tot.party1 = nil
+    lage.weg.party1 = true
+    pruefe("4 ein Fehlender wird gemeldet", Fehlt(), 0)
+    lage.weg.party1 = nil
+    welt.unsichtbar = {party1 = true}
+    pruefe("4 einer außer Sicht wird gemeldet", Fehlt(), 0)
+    welt.unsichtbar = nil
+    pruefe("4 zurück wird Bero nicht wieder gemeldet", Fehlt(), 1)
+end
+
+-------------------------------------------------
+-- 5. Unlesbare Auren: keine Aussage
+-------------------------------------------------
+do
+    local echt = u.C_UnitAuras.GetAuraDataByIndex
+    u.C_UnitAuras.GetAuraDataByIndex = function(einheit, i, filter)
+        if einheit == "party1" and i == 1 then return {name = "GEHEIM"} end
+        return echt(einheit, i, filter)
+    end
+    local e = B.Pruefen()
+    pruefe("5 über eine unlesbare Einheit wird trotzdem geurteilt",
+        (e[1] and #e[1].fehlt) or 0, 0)
+    u.C_UnitAuras.GetAuraDataByIndex = echt
+end
+
+-------------------------------------------------
+-- 6. Das Fenster
+-------------------------------------------------
+do
+    pruefe("6 eine Zeile wird nicht gezeigt", B.Auffrischen(), 1)
+    pruefe("6 der Zustand sagt nicht gezeigt", B.zustand.gezeigt, true)
+    local f = B.Fenster()
+    wahr("6 kein Fenster gebaut", type(f) == "table")
+    pruefe("6 das Fenster heißt nicht nach dem Addon", f and f:GetName(), S.NAME .. "Bufftracker")
+    if type(f) == "table" then
+        pruefe("6 das Fenster ist versteckt", f:IsShown(), true)
+        pruefe("6 die Zeile trägt nicht den Text",
+            f.zeilen[1]:GetText(), "Mal der Wildnis: Bero")
+        pruefe("6 die zweite Zeile ist zu sehen", f.zeilen[2]:IsShown(), false)
+        -- Alle versorgt: das Fenster ist weg.
+        welt.buffs.party1[2] = {spellId = MAL2, duration = 1800, name = "Mal der Wildnis"}
+        pruefe("6 alle versorgt und doch eine Zeile", B.Auffrischen(), 0)
+        pruefe("6 alle versorgt und das Fenster steht noch", f:IsShown(), false)
+        welt.buffs.party1[2] = nil
+        B.Auffrischen()
+        pruefe("6 danach ist das Fenster nicht wieder da", f:IsShown(), true)
+    end
+end
+
+-------------------------------------------------
+-- 7. Im Kampf
+-------------------------------------------------
+do
+    local f = B.Fenster()
+    welt.kampf = true
+    Feuern("PLAYER_REGEN_DISABLED")
+    pruefe("7 IM KAMPF STEHT DAS FENSTER NOCH", f and f:IsShown(), false)
+    pruefe("7 im Kampf wird geprüft", B.Pruefen(), nil)
+    pruefe("7 im Kampf zeigt das Auffrischen etwas", B.Auffrischen(), 0)
+    welt.kampf = false
+    B.Auffrischen()
+    pruefe("7 nach dem Kampf ist das Fenster nicht wieder da",
+        f and f:IsShown(), true)
+end
+
+-------------------------------------------------
+-- 8. Im Schlachtzug
+-------------------------------------------------
+do
+    welt.schlachtzug = true
+    local e = B.Einheiten()
+    pruefe("8 nicht drei Einheiten", #e, 3)
+    pruefe("8 nicht raid1", e[1], "raid1")
+    welt.buffs.raid1, welt.buffs.raid2, welt.buffs.raid3 =
+        welt.buffs.player, welt.buffs.party1, welt.buffs.party2
+    local p = B.Pruefen()
+    pruefe("8 im Schlachtzug fehlt er nicht genau Bero",
+        p[1] and p[1].fehlt[1], "Bero")
+    welt.schlachtzug = nil
+    local g = B.Einheiten()
+    pruefe("8 in der Gruppe nicht player zuerst", g[1], "player")
+    pruefe("8 in der Gruppe nicht party2 zuletzt", g[#g], "party2")
+    welt.gruppe = 0
+    pruefe("8 allein nicht genau der Spieler", #B.Einheiten(), 1)
+    welt.gruppe = 3
+end
+
+-------------------------------------------------
+-- 9. Aus und abwählen
+-------------------------------------------------
+do
+    local f = B.Fenster()
+    pruefe("9 lässt sich nicht ausschalten", B.Umschalten(false), false)
+    pruefe("9 ausgeschaltet steht das Fenster noch", f and f:IsShown(), false)
+    pruefe("9 lässt sich nicht einschalten", B.Umschalten(true), true)
+    pruefe("9 eingeschaltet ist das Fenster nicht da", f and f:IsShown(), true)
+    pruefe("9 ein leerer Name lässt sich wählen", B.Waehlen("", true), false)
+end
+
+-------------------------------------------------
+-- 10. Viele Namen
+-------------------------------------------------
+do
+    local e = {buff = "X", fehlt = {"a", "b", "c", "d", "e", "f", "g", "h"}}
+    pruefe("10 nicht abgeschnitten", B.Zeile(e), "X: a, b, c, d, e, f + 2")
+end
+
+-------------------------------------------------
+-- 11. Der Anstoß sammelt
+-------------------------------------------------
+do
+    local f = B.Fenster()
+    welt.buffs.party1[2] = {spellId = MAL2, duration = 1800, name = "Mal der Wildnis"}
+    welt.aurenGelesen = 0
+    Feuern("UNIT_AURA", "party1")
+    Feuern("UNIT_AURA", "party1")
+    Feuern("GROUP_ROSTER_UPDATE")
+    -- Noch nichts geschehen: das Fenster steht, bis der Takt läuft.
+    pruefe("11 der Anstoß hat sofort aufgefrischt", f and f:IsShown(), true)
+    local takt = nil
+    for _, r in ipairs(welt.rahmen or {}) do
+        if r._skripte and r._skripte.OnUpdate and not r._ereignisse then
+            -- Der Taktgeber des Moduls: der einzige Rahmen, dessen
+            -- OnUpdate nach dem Anstoß das Fenster verändert.
+            takt = takt or r
+        end
+    end
+    local gelaufen = false
+    for _, r in ipairs(welt.rahmen or {}) do
+        local s = r._skripte and r._skripte.OnUpdate
+        if s and f and f:IsShown() then
+            pcall(s, r, 0.2)
+            if not f:IsShown() then melde("11 nach 0,2 s schon aufgefrischt") end
+            pcall(s, r, 0.4)
+            if not f:IsShown() then gelaufen = true end
+        end
+    end
+    wahr("11 der Takt hat nicht aufgefrischt", gelaufen)
+end
+
+print("---- bufftracker_dry" .. (KARG and " (karg)" or "") .. ": "
+    .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
+os.exit(fehler > 0 and 1 or 0)

@@ -111,7 +111,7 @@ local W = S.kern.werte
 -- "ressourcen" stand hier bis 0.33.0, war dann bis 0.52.1 eine Lasche
 -- von "Aussehen" und ist seit 0.53.0 ganz weg: Balken und
 -- Punkteleiste sind Indikatoren, und die stellt man im Designer.
-local SCHLUESSEL = {"reichweite"}
+local SCHLUESSEL = {"reichweite", "bufftracker"}
 M.SCHLUESSEL = SCHLUESSEL
 
 -- UND DIE LASCHEN, die diese Datei anmeldet.
@@ -617,3 +617,90 @@ function M.Bericht()
 
     return z
 end
+
+-------------------------------------------------
+-- Seite "bufftracker" (0.96.0)
+--
+-- GLOBAL wie die Reichweite und darum ohne Rahmenauswahl: der
+-- Bufftracker ist ein eigenes Fenster und gehört zu keinem Unitframe.
+--
+-- ZWEI LISTEN STATT EINER REIHE VON HAKEN. Woraus man wählt, sind die
+-- GELERNTEN Dauerbuffs, und die werden mit der Zeit mehr -- eine Seite
+-- baut ihre Bausteine aber einmal. Eine Liste fragt ihre Einträge bei
+-- jedem Öffnen (F.Liste, eintraegeFn), also: eine zum Hinzufügen, eine
+-- zum Entfernen, und darunter als Zeilen, was gerade überwacht wird.
+--
+-- DIE SEITE SCHREIBT NICHTS SELBST: sie ruft B.Umschalten und
+-- B.Waehlen, und das Modul frischt sein Fenster auf.
+-------------------------------------------------
+F.Seite("bufftracker", "Bufftracker",
+    "Zeigt außerhalb des Kampfes, wem in der Gruppe ein Dauerbuff fehlt.",
+    function(inhalt)
+    local B = S.module.bufftracker
+    if type(B) ~= "table" then
+        Fehlt(inhalt, "Module/Bufftracker.lua")
+        return
+    end
+
+    F.Ueberschrift(inhalt, "Fehlende Buffs")
+
+    F.Haken(inhalt, "Bufftracker anzeigen",
+        function() return B.An() end,
+        function(wert)
+            W.Ruf(B.Umschalten, wert and true or false)
+            F.Alles(inhalt)
+        end)
+
+    -- "" steht für "nichts gewählt" und nur in der Liste, nie im
+    -- Profil: B.Waehlen weist einen leeren Namen ab.
+    local KEINER = ""
+    local function Gewaehlt()
+        local menge = {}
+        for _, name in ipairs(B.Gewaehlt()) do menge[name] = true end
+        return menge
+    end
+
+    F.Liste(inhalt, "Buff überwachen",
+        function()
+            local liste = {{wert = KEINER, text = "Auswählen"}}
+            local drin = Gewaehlt()
+            for _, name in ipairs(B.Bekannt()) do
+                if not drin[name] then
+                    liste[#liste + 1] = {wert = name, text = name}
+                end
+            end
+            return liste
+        end,
+        function() return KEINER end,
+        function(wert)
+            if wert == KEINER then return end
+            W.Ruf(B.Waehlen, wert, true)
+            F.Alles(inhalt)
+        end)
+
+    F.Liste(inhalt, "Buff nicht mehr überwachen",
+        function()
+            local liste = {{wert = KEINER, text = "Auswählen"}}
+            for _, name in ipairs(B.Gewaehlt()) do
+                liste[#liste + 1] = {wert = name, text = name}
+            end
+            return liste
+        end,
+        function() return KEINER end,
+        function(wert)
+            if wert == KEINER then return end
+            W.Ruf(B.Waehlen, wert, false)
+            F.Alles(inhalt)
+        end)
+
+    F.Ueberschrift(inhalt, "Überwacht")
+    F.Zeilen(inhalt, 8, function()
+        local liste = B.Gewaehlt()
+        if #liste == 0 then return {"--"} end
+        return liste
+    end, "bufftracker")
+
+    F.Hinweis(inhalt, "Dauerbuffs werden außerhalb des Kampfes von selbst"
+        .. " gelernt und stehen erst danach in der Liste."
+        .. " Das Fenster lässt sich mit der Maus verschieben.")
+end)

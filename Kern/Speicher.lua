@@ -782,6 +782,16 @@ local VORGABEN = {
         -- 0.86.0: die Grunddeckkraft aller Unitframes (Kern/Deckkraft).
         ["grund"] = 1,
     },
+    -- DER BUFFTRACKER (0.96.0, Module/Bufftracker.lua): an oder aus,
+    -- die überwachten Buffnamen und die Lage des Fensters gegen die
+    -- Bildmitte. "buffs" ist leer als Vorgabe -- was überwacht wird,
+    -- wählt der Nutzer aus den gelernten Dauerbuffs.
+    ["bufftracker"] = {
+        ["an"] = true,
+        ["buffs"] = {},
+        ["x"] = 0,
+        ["y"] = 160,
+    },
     ["reichweite"] = {
         ["an"] = true,
         ["alpha"] = 0.45,

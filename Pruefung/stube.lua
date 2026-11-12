@@ -3367,9 +3367,9 @@ function Stube.Umgebung(welt)
                 local a = type(liste) == "table" and liste[i] or nil
                 if not a then return nil end
                 if welt.kampf then
-                    return {spellId = "GEHEIM", duration = "GEHEIM"}
+                    return {spellId = "GEHEIM", duration = "GEHEIM", name = "GEHEIM"}
                 end
-                return {spellId = a.spellId, duration = a.duration}
+                return {spellId = a.spellId, duration = a.duration, name = a.name}
             end,
         },
         C_Secrets = {

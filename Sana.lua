@@ -111,6 +111,7 @@ local function HilfeEnglisch()
         .. " |cff66ccff/" .. S.BEFEHL .. " clickprofile <name>|r switches at once")
     print(b .. "minimap        -- minimap button; also: on, off")
     print(b .. "range          -- which spell measures range; also: on, off, page")
+    print(b .. "buffs          -- buff tracker: who is missing a long buff; also: on, off, page")
     print(b .. "opacity        -- fading; also a number in seconds (0 = hard)")
     print(b .. "dispel         -- dispel types; also: style, test")
     print("  Reports (in German): can, blizz, fonts, texts, textures,")
@@ -162,6 +163,8 @@ local function Hilfe(sprache)
     print("  /" .. S.BEFEHL .. " rollfach     -- Rollfaecher: Rollsystem oder Rueckfall")
     print("  /" .. S.BEFEHL .. " portrait     -- Portrait: Einheitenbild"
         .. " und Klassensymbol")
+    print("  /" .. S.BEFEHL .. " bufftracker  -- wem ein Dauerbuff fehlt;"
+        .. " auch: an, aus, seite")
     print("  /" .. S.BEFEHL .. " reichweite   -- welcher Zauber je Art"
         .. " gemessen wird; dazu: an, aus, seite")
     print("  /" .. S.BEFEHL .. " deckkraft    -- wie abgeblendet wird;"
@@ -231,6 +234,7 @@ local BEFEHL_EN = {
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
+    buffs = "bufftracker",
 }
 local WORT_EN = {
     -- Zusatzwörter
@@ -244,6 +248,7 @@ local WORT_EN = {
     -- die Seiten (für "/sana page <name>")
     unitframes = "rahmen", clickcasting = "klick", inheritance = "vererbung",
     editmode = "anordnen", range = "reichweite", profiles = "profile",
+    bufftracker = "bufftracker",
 }
 S.BEFEHL_EN, S.WORT_EN = BEFEHL_EN, WORT_EN
 
@@ -399,6 +404,23 @@ SlashCmdList["SANA"] = function(eingabe)
                 .. (d <= 0 and " (hart)" or ""))
         else
             Zeilen("Deckkraft", Dk.Bericht)
+        end
+
+    elseif befehl == "bufftracker" then
+        -- Wie bei der Reichweite: an/aus für den schnellen Griff, die
+        -- Auswahl der Buffs steht auf der Seite.
+        local B = S.module.bufftracker
+        if type(B) ~= "table" then
+            print("|cff66ccff" .. S.NAME .. "|r Bufftracker nicht geladen")
+        elseif rest == "an" or rest == "aus" then
+            local an = B.Umschalten(rest == "an")
+            print("|cff66ccff" .. S.NAME .. "|r Bufftracker "
+                .. (an and "an" or "aus"))
+        elseif rest == "seite" then
+            local f = S.oberflaeche and S.oberflaeche.fenster
+            if f then f.Oeffnen("bufftracker") end
+        else
+            Zeilen("Bufftracker", B.Bericht)
         end
 
     elseif befehl == "reichweite" then
