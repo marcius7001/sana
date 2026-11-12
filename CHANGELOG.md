@@ -13927,3 +13927,43 @@ ein neu ausgestatteter Aurenknopf hat die neue Größe, der Abstand baut
 nicht neu; mit Gegenprobe.
 
 Im Spiel ungeprüft.
+
+## 0.95.2 — Dauerbuffs bleiben im Kampf stehen
+
+Gemeldet: „im Kampf werden die Long Buffs ausgeblendet, kann man das
+ändern?"
+
+### Die Ursache
+
+Jeder Aurenbehälter trug Blizzards Verarbeitungsrichtlinie `ProcessAura`
+-- gebraucht wird sie für die bannbaren Debuffs. Mit ihr ordnet der Client
+jede Aura ein, und was er als „None" einordnet, zeigt eine Gruppe nicht
+(`Blizzard_AuraContainerGroups.lua:550`). Für Buffs entscheidet
+`AuraUtil.ShouldDisplayBuff`, die Regel von Blizzards Schlachtzugsrahmen:
+im Kampf zählt die Sichtbarkeit „RaidInCombat" (`AuraUtil.lua:407`), und
+die hat ein Klassenbuff wie Mal der Wildnis nicht. Außerhalb des Kampfes
+da, im Kampf weg.
+
+Das war auch der wahre Grund hinter der Meldung zu 0.51.0 („im Kampf
+werden die Buffs ausgeblendet"), damals der Sortierung zugeschrieben.
+
+### Was sich ändert
+
+- **Ein Buff-Indikator mit eigener Liste bekommt die Richtlinie nicht
+  mehr** -- also „Dauerbuffs" und jeder Buff-Indikator mit getippten
+  Kennungen. Ihn filtert seine Liste; die zweite Regel darüber nahm ihm
+  im Kampf genau das weg, wofür er da ist.
+- **Der allgemeine Buff-Indikator behält sie:** im Kampf zeigt er, was
+  Blizzards Schlachtzugsrahmen zeigen würden, also vor allem HoTs.
+- Debuffs, Defensiv, Extern und die bannbaren sind unverändert.
+- Ob ein Behälter die Richtlinie trägt, steht beim Bau fest; ändert es
+  sich (Haken „Nur Dauerbuffs", Kennungen ja oder nein), wird er neu
+  gebaut.
+
+### Geprüft
+
+`voll_dry` 4h5: Dauerbuff-Behälter ohne Richtlinie, Buffs und Debuffs
+mit, Kennungen nehmen sie weg und bauen neu, ohne Kennungen ist sie
+zurück; mit zwei Gegenproben.
+
+Im Spiel ungeprüft -- die Ursache ist aus Blizzards Quelltext gelesen.

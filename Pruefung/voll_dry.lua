@@ -2242,6 +2242,33 @@ if type(satz) == "table" then
         wahr("4h5 der Dauerbuff-Indikator lässt sich nicht anlegen", neu ~= nil)
         laeuft("4h5 anwenden", AU.Anwenden, knopf)
 
+        -- (0.95.2) KEINE VERARBEITUNGSRICHTLINIE AM DAUERBUFF-BEHÄLTER.
+        -- Gemeldet: "im Kampf werden die Long Buffs ausgeblendet" --
+        -- mit der Richtlinie gilt Blizzards Regel für Schlachtzugsrahmen,
+        -- und die zeigt Klassenbuffs im Kampf nicht. Der allgemeine
+        -- Buff-Indikator behält sie.
+        pruefe("4h5 DER DAUERBUFF-BEHÄLTER TRÄGT DIE RICHTLINIE",
+            satz[KDAUER] and satz[KDAUER].richtlinie, false)
+        pruefe("4h5 der Buff-Behälter hat die Richtlinie verloren",
+            satz[KB] and satz[KB].richtlinie, true)
+        pruefe("4h5 der Debuff-Behälter hat die Richtlinie verloren",
+            satz[KD] and satz[KD].richtlinie, true)
+        do
+            -- Getippte Kennungen sind auch eine eigene Liste -- und der
+            -- Wechsel baut den Behälter neu, die Richtlinie steht beim Bau.
+            local vorher = satz[KB].rahmen
+            V.Setzen("gruppe", KB, "kennungen", "774")
+            laeuft("4h5 anwenden", AU.Anwenden, knopf)
+            pruefe("4h5 ein Buff-Indikator mit Kennungen trägt die Richtlinie",
+                satz[KB] and satz[KB].richtlinie, false)
+            wahr("4h5 der Wechsel hat den Behälter nicht neu gebaut",
+                satz[KB] and satz[KB].rahmen ~= vorher)
+            V.Setzen("gruppe", KB, "kennungen", "")
+            laeuft("4h5 anwenden", AU.Anwenden, knopf)
+            pruefe("4h5 ohne Kennungen ist die Richtlinie nicht zurück",
+                satz[KB] and satz[KB].richtlinie, true)
+        end
+
         -- NICHTS GELERNT: der Dauerbuff-Indikator zeigt NICHTS (leere
         -- Einschlussliste), nicht alles -- das war der gemeldete Fehler.
         local ein0 = Filter(KDAUER).includeSpellIDs

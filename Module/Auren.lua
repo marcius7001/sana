@@ -961,6 +961,41 @@ local BAUFELDER = {"quelle", "laufzeit", "stapel", "wischer",
                    "flut", "flutStaerke", "flutArt", "flutHoehe",
                    "symbolGroesse"}
 
+-- TRÄGT DER BEHÄLTER BLIZZARDS VERARBEITUNGSRICHTLINIE? (0.95.2)
+--
+-- Gemeldet: "im Kampf werden die Long Buffs ausgeblendet". Mit der
+-- Richtlinie ProcessAura ordnet der Client jede Aura ein
+-- (AuraUtil.ProcessAura), und was er als "None" einordnet, zeigt eine
+-- Gruppe nicht (Blizzard_AuraContainerGroups.lua:550). Für Buffs
+-- entscheidet AuraUtil.ShouldDisplayBuff -- die Regel von Blizzards
+-- Schlachtzugsrahmen, und die fragt IM KAMPF nach der Sichtbarkeit
+-- "RaidInCombat" (AuraUtil.lua:407). Ein Klassenbuff wie Mal der
+-- Wildnis hat sie nicht: außerhalb des Kampfes da, im Kampf weg.
+--
+-- Für den allgemeinen Buff-Indikator ist das gewollt -- im Kampf
+-- sollen die HoTs stehen, nicht zwanzig Dauerbuffs. Ein Indikator mit
+-- EIGENER LISTE (gelernte Dauerbuffs oder getippte Kennungen) hat aber
+-- schon gesagt, was er zeigen will; ihn filtert die Liste, und eine
+-- zweite Regel darüber nimmt ihm im Kampf genau das weg, wofür er da
+-- ist. Er bekommt die Richtlinie darum nicht.
+--
+-- Das war auch der wahre Grund hinter der Meldung zu 0.51.0 ("im Kampf
+-- werden die Buffs ausgeblendet") -- damals der Sortierung
+-- zugeschrieben.
+--
+-- Debuffs, Defensiv, Extern und die bannbaren behalten sie: die
+-- bannbaren filtern mit ihr (processedAuraType), und bei den Debuffs
+-- hält sie Lärm wie Sättigung fern.
+local function BrauchtRichtlinie(eintrag)
+    if type(eintrag) ~= "table" or eintrag.quelle ~= "aurenBuffs" then
+        return true
+    end
+    if eintrag.dauerbuffs == true then return false end
+    if Kennungen(eintrag.kennungen) then return false end
+    return true
+end
+M.BrauchtRichtlinie = BrauchtRichtlinie
+
 local function Abdruck(eintrag)
     if type(eintrag) ~= "table" then return "" end
     local teile = {}
@@ -976,6 +1011,9 @@ local function Abdruck(eintrag)
         if name == "symbolGroesse" and istPlatz then wert = "" end
         teile[i] = tostring(wert)
     end
+    -- Ob der Behälter die Verarbeitungsrichtlinie trägt, steht beim
+    -- Bau fest -- wechselt es, muss er neu entstehen.
+    teile[#teile + 1] = tostring(BrauchtRichtlinie(eintrag))
     return table.concat(teile, "\30")
 end
 M.Abdruck = Abdruck
@@ -1258,8 +1296,12 @@ local function BehaelterAnlegen(knopf, eintrag)
     -- Die Verarbeitungsrichtlinie liefert je Aura Blizzards eigene
     -- Einordnung (None, Debuff, Buff, Dispel). Nur damit lässt sich
     -- processedAuraType filtern.
+    --
+    -- NICHT FÜR EINEN BUFF-INDIKATOR MIT EIGENER LISTE (0.95.2), siehe
+    -- BrauchtRichtlinie.
     local hatRichtlinie = false
-    if type(CustomAuraContainerAuraProcessingPolicy) == "table" then
+    if BrauchtRichtlinie(eintrag)
+        and type(CustomAuraContainerAuraProcessingPolicy) == "table" then
         hatRichtlinie = pcall(rahmen.SetAuraProcessingPolicy, rahmen,
             CustomAuraContainerAuraProcessingPolicy.ProcessAura,
             { displayOnlyDispellableDebuffs = false })
