@@ -359,6 +359,33 @@ do
     wahr("8 /sana portrait wirft: " .. tostring(err), okB)
 end
 
+-------------------------------------------------
+-- 9. (0.94.1) DIE MAUS FÜLLT DAS MODELL NICHT NEU
+--
+-- Gemeldet: "wenn ich mit der Maus über das 3D-Portrait hovere,
+-- resettet sich die Animation". Jedes SetUnit beginnt die Animation von
+-- vorn, und das Überfahren frischte bis 0.94.0 den ganzen Knopf auf.
+-------------------------------------------------
+do
+    local t9, k9 = Teil(1)
+    local m9 = t9 and t9._sanaModell
+    local sk = type(k9) == "table" and k9._skripte or {}
+    wahr("9 kein Modell am ersten Teil", type(m9) == "table")
+    wahr("9 kein OnEnter-Haken am Knopf", type(sk["OnEnter_haken"]) == "function")
+    wahr("9 kein OnLeave-Haken am Knopf", type(sk["OnLeave_haken"]) == "function")
+    if type(m9) == "table" and type(sk["OnEnter_haken"]) == "function"
+        and type(sk["OnLeave_haken"]) == "function" then
+        local vorher = m9._gesetzt
+        wahr("9 INSTRUMENT: das Modell wurde nie gesetzt", vorher >= 1)
+        sk["OnEnter_haken"](k9)
+        wahr("9 INSTRUMENT: der Knopf merkt die Maus nicht",
+            k9.zustand and k9.zustand.mouseover == true)
+        pruefe("9 DAS BETRETEN HAT DAS MODELL NEU GESETZT", m9._gesetzt, vorher)
+        sk["OnLeave_haken"](k9)
+        pruefe("9 das Verlassen hat das Modell neu gesetzt", m9._gesetzt, vorher)
+    end
+end
+
 print("---- portrait3d_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)

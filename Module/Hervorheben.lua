@@ -143,7 +143,14 @@ local function Anlegen(knopf)
         -- NUR DIESEN KNOPF. R.Auffrischen laeuft ueber die Module
         -- dieses einen Knopfes; bei einer Mausbewegung sind das zwei
         -- Rufe (verlassen, betreten) und nicht vierzig.
-        W.Gelingt(K.Auffrischen, self)
+        --
+        -- UND NUR DIESE QUELLE (0.94.1). Bis 0.94.0 stand hier ein
+        -- Auffrischen ohne "was", also ALLES -- und jedes Überfahren
+        -- füllte auch das 3D-Portrait neu: SetUnit, die Animation
+        -- begann von vorn. Gemeldet: "wenn ich über das 3D-Portrait
+        -- hovere, resettet sich die Animation". Die Maus ändert genau
+        -- einen Zustand, und den liest genau diese Quelle.
+        W.Gelingt(K.Auffrischen, self, NAME)
     end
 
     W.Gelingt(knopf.HookScript, knopf, "OnEnter",

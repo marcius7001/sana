@@ -13720,3 +13720,27 @@ Gegenproben.
 
 Im Spiel ungeprüft -- insbesondere, in welche Richtung der Client eine
 senkrechte Aurengruppe wachsen lässt.
+
+## 0.94.1 — Die Maus lässt das 3D-Portrait in Ruhe
+
+Gemeldet: „wenn ich mit der Maus über das 3D-Portrait hovere, resettet
+sich die Animation, das ist schon störend -- die Maus sollte da keine
+Reaktion auslösen".
+
+### Die Ursache
+
+Das Überfahren eines Unitframes frischte den GANZEN Knopf auf, damit der
+Mouseover-Indikator seinen Rand zeigt. Dabei wurde auch das 3D-Portrait
+neu gefüllt -- `SetUnit`, und die Animation begann von vorn.
+
+### Was sich ändert
+
+- **Die Maus frischt nur noch die Quelle „mouseover" auf.** Sie ändert
+  genau einen Zustand, und den liest genau diese Quelle. Alles andere am
+  Unitframe bleibt beim Überfahren, wie es ist -- auch billiger.
+
+### Geprüft
+
+`portrait3d_dry` 9: Betreten und Verlassen setzen das Modell nicht neu,
+mit Gegenprobe. `hervorheben_dry` unverändert grün: der Mouseover-
+Indikator schaltet weiter.
