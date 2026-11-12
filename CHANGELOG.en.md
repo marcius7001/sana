@@ -166,3 +166,4 @@ Newest version at the bottom.
 | 0.94.4 | The bundled starter preset is rebuilt from the current settings |
 | 0.94.5 | A buff listed by a dedicated indicator no longer also shows in the general buff indicator |
 | 0.95.0 | Long buffs are learned automatically and shown only in their own indicator |
+| 0.95.1 | Changing the icon size of an aura indicator takes effect immediately |

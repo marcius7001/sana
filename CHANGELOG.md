@@ -13891,3 +13891,39 @@ kontoweit, beide Filter, der Weg über `UNIT_AURA`, getippte Kennungen
 obendrauf, ohne Indikator wie vorher; mit sieben Gegenproben.
 
 Im Spiel ungeprüft.
+
+## 0.95.1 — Die Symbolgröße der Auren wirkt sofort
+
+Gemeldet: „es gibt noch den Bug in diesem Indikator, dass bei Resize erst
+ein Reload die ausgewählte Größe anzeigt -- andere Indikatoren zeigen das
+sofort an".
+
+### Die Ursache
+
+Die Symbolgröße geht an zwei Stellen: in die Auslegung der Gruppe
+(`elementWidth`/`elementHeight`) und, beim Bau jedes Aurenknopfes, in
+dessen Größe. Am stehenden Behälter zog Sana nur die Auslegung nach. Der
+Client nimmt das Maß dort aber nur als RASTER und setzt am Knopf allein
+den Punkt (`CustomAuraContainerFlowLayoutMixin:ApplyElementLayout`:
+`ClearAllPoints` und `SetPoint`, kein `SetSize`). Die Symbole rückten also
+auf das neue Raster und blieben so groß, wie sie gebaut waren -- bis zum
+Reload. Die Behauptung im Code, das sei gemessen, galt nur für die
+Attrappe.
+
+### Was sich ändert
+
+- **Eine neue Symbolgröße baut den Aurenbehälter neu,** wie es Laufzeit,
+  Stapelzahl und Wischer schon tun. Das gilt für alle Auren-Gruppen
+  (Buffs, Dauerbuffs, Debuffs, Defensiv, Extern).
+- Der einzelne Platz der bannbaren Debuffs bleibt beim alten Weg: er
+  trägt seine Größe selbst.
+- Abstand, Lage, Filter und Höchstzahl ziehen weiter am stehenden
+  Behälter nach.
+
+### Geprüft
+
+`voll_dry` 4: die neue Größe baut neu, der alte Behälter ist abgeschaltet,
+ein neu ausgestatteter Aurenknopf hat die neue Größe, der Abstand baut
+nicht neu; mit Gegenprobe.
+
+Im Spiel ungeprüft.

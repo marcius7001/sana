@@ -2549,14 +2549,46 @@ end
 do
     local b = satz and satz[KB]
     if type(b) == "table" then
-        local o = b.rahmen._gruppen["buffs"].optionen
+        -- SEIT 0.95.1 BAUT EINE NEUE SYMBOLGRÖSSE DEN BEHÄLTER NEU --
+        -- der Client setzt die Größe eines Aurenknopfes nur beim Bau.
+        -- Gelesen wird darum am Behälter, der JETZT gilt.
+        local function Opt()
+            local bb = satz[KB]
+            return bb and bb.rahmen._gruppen["buffs"].optionen or {}
+        end
+        local alterRahmen = b.rahmen
         laeuft("4 Größe ohne Anwenden stellen", V.Setzen, "gruppe", KB,
             "symbolGroesse", 25)
         pruefe("4 V.Setzen allein kommt nicht am Behälter an",
-            o.layout and o.layout.elementWidth, 25)
+            Opt().layout and Opt().layout.elementWidth, 25)
+        wahr("4 EINE NEUE SYMBOLGRÖSSE BAUT DEN BEHÄLTER NICHT NEU",
+            satz[KB] and satz[KB].rahmen ~= alterRahmen)
+        pruefe("4 der alte Behälter ist noch an",
+            alterRahmen._gruppen["buffs"].an, false)
+        -- Und ein Knopf, den der neue Behälter ausstattet, hat die
+        -- neue Größe -- das ist, was im Spiel bis zum Reload fehlte.
+        do
+            local fn = Opt().initializeFrame
+            wahr("4 kein initializeFrame am neuen Behälter",
+                type(fn) == "function")
+            if type(fn) == "function" then
+                local ak = Stube.Attrappe("AuraButton")
+                laeuft("4 initializeFrame am neuen Behälter wirft", fn, ak)
+                pruefe("4 DER NEUE AURENKNOPF HAT DIE ALTE GRÖSSE",
+                    ak._breite, 25)
+            end
+        end
         laeuft("4 Größe zurück", V.Setzen, "gruppe", KB, "symbolGroesse", 18)
         pruefe("4 V.Setzen allein kommt nicht zurück",
-            o.layout and o.layout.elementWidth, 18)
+            Opt().layout and Opt().layout.elementWidth, 18)
+        -- Der Abstand dagegen zieht am STEHENDEN Behälter nach.
+        local stehend = satz[KB] and satz[KB].rahmen
+        laeuft("4 Abstand stellen", V.Setzen, "gruppe", KB, "abstand", 5)
+        pruefe("4 ein neuer Abstand kommt nicht an",
+            Opt().layout and Opt().layout.elementSpacing, 5)
+        pruefe("4 ein neuer Abstand baut den Behälter neu",
+            satz[KB] and satz[KB].rahmen, stehend)
+        laeuft("4 Abstand zurück", V.Setzen, "gruppe", KB, "abstand", 2)
     end
 end
 
@@ -2580,12 +2612,16 @@ do
         wahr("4 der Erbe hat keine Behälter", type(satzE) == "table"
             and satzE[KB] ~= nil)
         if type(satzE) == "table" and satzE[KB] then
-            local oE = satzE[KB].rahmen._gruppen["buffs"].optionen
+            -- Am Behälter, der JETZT gilt (0.95.1: die Größe baut neu).
+            local function OptE()
+                local bb = AU.behaelter[kErbe] and AU.behaelter[kErbe][KB]
+                return bb and bb.rahmen._gruppen["buffs"].optionen or {}
+            end
             -- Geschrieben wird in die QUELLE, und nur dort geht es:
             laeuft("4 Größe an der Quelle stellen", V.Setzen, "gruppe", KB,
                 "symbolGroesse", 27)
             pruefe("4 der Erbe zieht nicht mit",
-                oE.layout and oE.layout.elementWidth, 27)
+                OptE().layout and OptE().layout.elementWidth, 27)
             laeuft("4 Größe zurück", V.Setzen, "gruppe", KB,
                 "symbolGroesse", 18)
         end

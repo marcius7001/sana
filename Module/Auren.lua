@@ -946,16 +946,34 @@ M.Ausstatter = Ausstatter
 -- Neubau -- genau der Fehler, der den Kommentar darüber überhaupt
 -- veranlasst hat ("das Kästchen setzt sich, aber die Auren ändern
 -- sich nicht").
+--
+-- UND SEIT 0.95.1 DOCH DIE SYMBOLGRÖSSE. Gemeldet: "bei Resize zeigt
+-- erst ein Reload die gewählte Größe, andere Indikatoren zeigen das
+-- sofort". Der Absatz oben stimmte nur für die Attrappe: die Auslegung
+-- des Clients nimmt elementWidth/Height als RASTERMASS und setzt am
+-- Knopf nur den PUNKT (Blizzard_CustomAuraContainer.lua,
+-- CustomAuraContainerFlowLayoutMixin:ApplyElementLayout -- ClearAllPoints
+-- und SetPoint, kein SetSize). Die Größe des Knopfes selbst setzt
+-- AusstattenJe, einmal beim Bau. Ein stehender Behälter rückte seine
+-- Symbole also auf das neue Raster und ließ sie so groß, wie sie waren.
+-- Darum wie bei den anderen Feldern aus AusstattenJe: neu bauen.
 local BAUFELDER = {"quelle", "laufzeit", "stapel", "wischer",
-                   "flut", "flutStaerke", "flutArt", "flutHoehe"}
+                   "flut", "flutStaerke", "flutArt", "flutHoehe",
+                   "symbolGroesse"}
 
 local function Abdruck(eintrag)
     if type(eintrag) ~= "table" then return "" end
     local teile = {}
+    -- EIN PLATZ (bannbare Debuffs) trägt seine Größe selbst und zieht
+    -- sie am stehenden Rahmen nach (platz:SetSize in Nachziehen) -- für
+    -- ihn ist die Symbolgröße kein Baufeld.
+    local sorte = SORTE and SORTE[eintrag.quelle]
+    local istPlatz = type(sorte) == "table" and sorte.platz ~= nil
     for i = 1, #BAUFELDER do
         local name = BAUFELDER[i]
         local wert = eintrag[name]
         if wert == nil then wert = Vorgabe(name) end
+        if name == "symbolGroesse" and istPlatz then wert = "" end
         teile[i] = tostring(wert)
     end
     return table.concat(teile, "\30")
