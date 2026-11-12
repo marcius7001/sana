@@ -2154,6 +2154,59 @@ if type(satz) == "table" then
         end
     end
 
+    -- h4) (0.94.5) WAS EIN NACHBAR AUSDRÜCKLICH ZEIGT, LÄSST DER
+    -- ALLGEMEINE WEG. Gemeldet: ein Dauerbuff stand in "Buffs" UND in
+    -- "Dauerbuffs". Ein Buff-Indikator ohne eigene Kennungen schließt
+    -- die Kennungen der anderen eingeschalteten Buff-Indikatoren aus.
+    do
+        local function Filter(k)
+            local o = Gr(k)["buffs"] and Gr(k)["buffs"].optionen or {}
+            return o.candidateFilters or {}
+        end
+        pruefe("4h4 INSTRUMENT: die Buffs schließen schon etwas aus",
+            Filter(KB).excludeSpellIDs, nil)
+        local KDAUER = "dauerprobe"
+        local neu = V.Hinzufuegen("gruppe", {kennung = KDAUER, art = "auren",
+            quelle = "aurenBuffs", anker = "BOTTOMLEFT", x = 2, y = 2,
+            symbolGroesse = 14, abstand = 2, nurEigene = false,
+            laufzeit = false, kennungen = "1126, 5232"})
+        wahr("4h4 der Dauerbuff-Indikator lässt sich nicht anlegen", neu ~= nil)
+        laeuft("4h4 anwenden", AU.Anwenden, knopf)
+        local aus = Filter(KB).excludeSpellIDs
+        wahr("4h4 DIE BUFFS SCHLIESSEN DIE KENNUNGEN DES NACHBARN NICHT AUS",
+            type(aus) == "table" and aus[1126] == true and aus[5232] == true)
+        pruefe("4h4 die Buffs haben plötzlich eine Einschlussliste",
+            Filter(KB).includeSpellIDs, nil)
+        -- Der Nachbar selbst bleibt bei seiner Liste und schließt nichts aus.
+        local ein = Filter(KDAUER).includeSpellIDs
+        wahr("4h4 der Nachbar hat seine Einschlussliste verloren",
+            type(ein) == "table" and ein[1126] == true)
+        pruefe("4h4 der Nachbar schließt etwas aus",
+            Filter(KDAUER).excludeSpellIDs, nil)
+        -- Die Debuffs geht das nichts an.
+        local ausD = (Gr(KD)["debuffs"] and Gr(KD)["debuffs"].optionen
+            and Gr(KD)["debuffs"].optionen.candidateFilters or {}).excludeSpellIDs
+        wahr("4h4 die Debuffs schließen die Buffkennungen aus",
+            type(ausD) ~= "table" or ausD[1126] == nil)
+
+        -- Ausgeschaltet zählt der Nachbar nicht: sonst zeigte niemand
+        -- den Buff.
+        V.Setzen("gruppe", KDAUER, "an", false)
+        laeuft("4h4 anwenden", AU.Anwenden, knopf)
+        pruefe("4h4 ein ausgeschalteter Nachbar schließt weiter aus",
+            Filter(KB).excludeSpellIDs, nil)
+        V.Setzen("gruppe", KDAUER, "an", true)
+        laeuft("4h4 anwenden", AU.Anwenden, knopf)
+        wahr("4h4 wieder eingeschaltet schließt er nicht wieder aus",
+            type(Filter(KB).excludeSpellIDs) == "table")
+
+        -- Und entfernt ist die Ausnahme wieder weg.
+        V.Entfernen("gruppe", KDAUER)
+        laeuft("4h4 anwenden", AU.Anwenden, knopf)
+        pruefe("4h4 nach dem Entfernen schließen die Buffs noch aus",
+            Filter(KB).excludeSpellIDs, nil)
+    end
+
     -- i) EIN AUSGESCHALTETER INDIKATOR schaltet seinen Teil ab -- und
     -- nur seinen.
     laeuft("4 Buffs aus", V.Setzen, "gruppe", KB, "an", false)

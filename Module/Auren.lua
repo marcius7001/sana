@@ -1036,11 +1036,57 @@ end
 
 -- Die Filterkarte je Quelle. Hier und nur hier steht, welches
 -- Kennungsfeld wohin geht -- siehe die Regel im Kopfkommentar.
-local function Filterkarte(eintrag, mitRichtlinie)
+--
+-- WAS EIN NACHBAR AUSDRÜCKLICH ZEIGT, LÄSST DER ALLGEMEINE WEG (0.94.5).
+-- Gemeldet: "wir haben Buffs und Dauerbuffs -- lege ich Mal der
+-- Wildnis auf mich, sehe ich es in beiden Indikatoren". Ein
+-- Buff-Indikator OHNE eigene Kennungen zeigt alle Buffs, also auch den,
+-- für den daneben ein eigener Indikator mit Kennungen liegt.
+--
+-- Darum: hat ein Buff-Indikator keine eigenen Kennungen, schließt er
+-- die Kennungen aller ANDEREN eingeschalteten Buff-Indikatoren
+-- desselben Rahmens aus. excludeSpellIDs ist auf hilfreichen Auren
+-- eines Gruppenmitglieds erlaubt (Blizzard_AuraContainerUtil.lua:69-72:
+-- "Filtering helpful spells on the active player / any group members
+-- ... is always allowed").
+--
+-- Ein Indikator MIT Kennungen bleibt, wie er ist: wer zwei Listen
+-- führt, hat gesagt, was wo stehen soll.
+local function NachbarKennungen(eintrag, rahmen)
+    local V = Vorlage()
+    if type(V) ~= "table" or type(V.Indikatoren) ~= "function"
+        or type(rahmen) ~= "string" then
+        return nil
+    end
+    local aus, zahl = {}, 0
+    for _, e in ipairs(V.Indikatoren(rahmen)) do
+        if e ~= eintrag and type(e) == "table" and e.art == "auren"
+            and e.quelle == "aurenBuffs" and e.an ~= false
+            and e.kennung ~= eintrag.kennung then
+            local ids = Kennungen(e.kennungen)
+            if ids then
+                for id in pairs(ids) do
+                    if not aus[id] then zahl = zahl + 1 end
+                    aus[id] = true
+                end
+            end
+        end
+    end
+    if zahl == 0 then return nil end
+    return aus, zahl
+end
+M.NachbarKennungen = NachbarKennungen
+
+local function Filterkarte(eintrag, mitRichtlinie, rahmen)
     local karte = {}
     if eintrag.quelle == "aurenBuffs" then
         local ids = Kennungen(eintrag.kennungen)
-        if ids then karte.includeSpellIDs = ids end
+        if ids then
+            karte.includeSpellIDs = ids
+        else
+            local aus = NachbarKennungen(eintrag, rahmen)
+            if aus then karte.excludeSpellIDs = aus end
+        end
     elseif eintrag.quelle == "aurenDebuffs" then
         local ids = Kennungen(eintrag.ausKennungen)
         if ids then karte.excludeSpellIDs = ids end
@@ -1099,7 +1145,7 @@ local function BehaelterAnlegen(knopf, eintrag)
             Filtertext(eintrag),
             {
                 initializeFrame = Ausstatten,
-                candidateFilters = Filterkarte(eintrag, b.richtlinie),
+                candidateFilters = Filterkarte(eintrag, b.richtlinie, knopf.rahmen),
                 sortMethod = AuraContainerSortMethod.UnitFrameDebuff,
             })
         if not okPlatz or type(platz) ~= "table" then return nil end
@@ -1110,7 +1156,7 @@ local function BehaelterAnlegen(knopf, eintrag)
             Filtertext(eintrag),
             {
                 initializeFrame = Ausstatten,
-                candidateFilters = Filterkarte(eintrag, b.richtlinie),
+                candidateFilters = Filterkarte(eintrag, b.richtlinie, knopf.rahmen),
                 sortMethod = (eintrag.quelle == "aurenDebuffs")
                     and AuraContainerSortMethod.UnitFrameDebuff
                     or AuraContainerSortMethod.Expiration,
@@ -1222,7 +1268,7 @@ local function Geometrie(b)
     -- DIESELBEN Prüfer wie die Optionen von AddAuraGroup/AddAuraSlot
     -- (GetInboundAuraGroupLayoutOptions, GetInboundCandidateFilters),
     -- darum taugt Filterkarte() für beide Wege.
-    local karte = Filterkarte(eintrag, b.richtlinie)
+    local karte = Filterkarte(eintrag, b.richtlinie, knopf.rahmen)
     if b.platz then
         stand.filter = W.Gelingt(rahmen.SetAuraSlotCandidateFilters,
             rahmen, b.platzname, karte)

@@ -164,3 +164,4 @@ Newest version at the bottom.
 | 0.94.2 | Designer: the gap below the template row is gone |
 | 0.94.3 | Combo points only show for rogues and for druids in cat form |
 | 0.94.4 | The bundled starter preset is rebuilt from the current settings |
+| 0.94.5 | A buff listed by a dedicated indicator no longer also shows in the general buff indicator |

@@ -13815,3 +13815,36 @@ Verlangt: die aktuellen Einstellungen als neues Preset einrichten.
 Alle Trockenläufe mit dem neuen Preset. In der Datei stehen keine Namen
 von Charakteren oder Konten und kein Pfad außerhalb von Blizzards und
 Sanas eigenen Dateien.
+
+## 0.94.5 — Ein Buff steht nicht mehr in zwei Indikatoren
+
+Gemeldet am Bild: „wir haben Buffs und Dauerbuffs -- wenn ich Mal der
+Wildnis auf mich lege, sehe ich es in beiden Indikatoren".
+
+### Die Ursache
+
+Beide sind Buff-Indikatoren. „Dauerbuffs" zeigt die Kennungen, die man
+ihm einträgt; „Buffs" hat keine Liste und zeigt alles -- also auch das,
+wofür daneben der eigene Indikator liegt.
+
+### Was sich ändert
+
+- **Ein Buff-Indikator ohne eigene Kennungen lässt aus, was ein anderer
+  Buff-Indikator desselben Unitframes ausdrücklich zeigt.** Trägt
+  „Dauerbuffs" die Kennung von Mal der Wildnis, steht es nur noch dort.
+- Ein ausgeschalteter oder entfernter Nachbar zählt nicht -- dann zeigt
+  wieder der allgemeine Indikator den Buff.
+- Ein Indikator MIT eigenen Kennungen bleibt, wie er ist.
+
+### Was es nicht löst
+
+Ein „Dauerbuffs"-Indikator OHNE eingetragene Kennungen zeigt weiterhin
+alle Buffs, und dann stehen sie doppelt. Ob der Client Dauerbuffs von
+selbst von Kampfbuffs trennen kann (Filter `RAID_IN_COMBAT`), ist auf
+Forever nicht gemessen.
+
+### Geprüft
+
+`voll_dry` 4h4: Ausschluss der Nachbarkennungen, Nachbar behält seine
+Liste, Debuffs unberührt, ausgeschaltet und entfernt hebt es auf; mit
+drei Gegenproben.
