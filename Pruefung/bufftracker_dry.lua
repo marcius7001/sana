@@ -19,6 +19,8 @@ Dauerbuffs, als eigene Liste, im Kampf ausgeblendet.
  12. Ein Knopf je Buff: Zauber, Ziel, Symbol; in Reichweite zuerst;
      im Kampf wird nichts angefasst.
  13. Die Größe: skaliert das Fenster, die Lage bleibt, Grenzen, Kampf.
+ 14. Für wen: Rollen und Klassen je Buff; eines genügt; unlesbar zählt
+     nicht; ohne Bedingung für alle; mit dem Buff geht die Bedingung.
 
 WAS DIE ATTRAPPE NICHT KANN: wissen, ob die Auren eines
 Gruppenmitglieds außerhalb des Kampfes auf diesem Client wirklich alle
@@ -407,6 +409,72 @@ do
     local text = q:read("*a") q:close()
     wahr("13 kein Regler auf der Seite",
         text:find('F.Regler(inhalt, "Größe von Schrift und Symbolen"', 1, true) ~= nil)
+end
+
+-------------------------------------------------
+-- 14. Für wen
+-------------------------------------------------
+do
+    local alt, altRollen = welt.buffs, welt.rollen
+    local DORNEN = "Mal der Wildnis"       -- der Name ist gleich; die Regel zählt
+    welt.buffs = {player = {}, party1 = {}, party2 = {}}
+    welt.klassen = {player = "DRUID", party1 = "WARRIOR", party2 = "MAGE"}
+    welt.rollen = {player = "HEALER", party1 = "DAMAGER", party2 = "TANK"}
+    local function Fehlt()
+        local e = B.Pruefen()
+        for _, x in ipairs(e or {}) do
+            if x.buff == DORNEN then return table.concat(x.fehlt, ",") end
+        end
+        return ""
+    end
+    local t = B.Einstellung()
+    t["fuer"] = nil                         -- ein Profil von vor 0.99.0
+    pruefe("14 ohne Bedingung nicht für alle", Fehlt(), "Alda,Bero,Cuno")
+    local k, r = B.Fuer(DORNEN)
+    pruefe("14 ohne Bedingung doch Klassen", #k + #r, 0)
+
+    -- Nur Krieger.
+    pruefe("14 lässt sich nicht stellen", B.FuerStellen(DORNEN, "klasse", "WARRIOR"), true)
+    pruefe("14 NUR KRIEGER UND DOCH ANDERE", Fehlt(), "Bero")
+    -- Dazu Tank: EINES GENÜGT -- der Magier-Tank kommt hinzu.
+    B.FuerStellen(DORNEN, "rolle", "TANK")
+    pruefe("14 KRIEGER ODER TANK: der Tank fehlt in der Liste", Fehlt(), "Bero,Cuno")
+    -- Nur Tank.
+    B.FuerStellen(DORNEN, "klasse", "WARRIOR")      -- schaltet um: aus
+    pruefe("14 nur Tank", Fehlt(), "Cuno")
+    k, r = B.Fuer(DORNEN)
+    pruefe("14 die Klasse steht noch", #k, 0)
+    pruefe("14 die Rolle fehlt", r[1], "TANK")
+    -- Unlesbar zählt nicht.
+    welt.rollenGeheim = {party2 = true}
+    pruefe("14 EINE UNLESBARE ROLLE ZÄHLT ALS TREFFER", Fehlt(), "")
+    welt.rollenGeheim = nil
+    -- Alles aus: wieder für alle, und der Eintrag ist weg.
+    B.FuerStellen(DORNEN, "rolle", "TANK")
+    pruefe("14 alles abgewählt und nicht wieder für alle", Fehlt(), "Alda,Bero,Cuno")
+    pruefe("14 der leere Eintrag bleibt im Profil", t["fuer"][DORNEN], nil)
+    -- Unsinn.
+    pruefe("14 unbekannte Art lässt sich stellen", B.FuerStellen(DORNEN, "gilde", "X"), false)
+    pruefe("14 leerer Buff lässt sich stellen", B.FuerStellen("", "rolle", "TANK"), false)
+    -- Mit dem Buff geht die Bedingung.
+    B.FuerStellen(DORNEN, "rolle", "TANK", true)
+    B.Waehlen(DORNEN, false)
+    pruefe("14 DIE BEDINGUNG ÜBERLEBT DAS ABWÄHLEN", t["fuer"][DORNEN], nil)
+    B.Waehlen(DORNEN, true)
+    pruefe("14 neu gewählt und nicht für alle", Fehlt(), "Alda,Bero,Cuno")
+    -- Der Bericht nennt die Bedingung.
+    B.FuerStellen(DORNEN, "klasse", "ROGUE", true)
+    local gefunden = false
+    for _, z in ipairs(B.Bericht()) do
+        if z:find("nur für " .. DORNEN, 1, true) and z:find("ROGUE", 1, true) then gefunden = true end
+    end
+    wahr("14 der Bericht nennt die Bedingung nicht", gefunden)
+    B.FuerStellen(DORNEN, "klasse", "ROGUE", false)
+    -- Die Klassenliste: nie leer, und ein Name zu jedem Zeichen.
+    wahr("14 keine Klassen zur Auswahl", #B.Klassen() >= 9)
+    wahr("14 kein Klassenname", type(B.KlassenName("WARRIOR")) == "string")
+    welt.buffs, welt.klassen, welt.rollen = alt, nil, altRollen
+    B.Auffrischen()
 end
 
 -------------------------------------------------

@@ -793,6 +793,8 @@ local VORGABEN = {
         ["y"] = 160,
         -- 0.97.1: Größe des Fensters, Schrift und Symbole zusammen.
         ["groesse"] = 1,
+        -- 0.99.0: je Buff, für welche Klassen und Rollen er gilt.
+        ["fuer"] = {},
     },
     ["reichweite"] = {
         ["an"] = true,

@@ -122,6 +122,113 @@ function M.Groesse()
     return math.max(GROESSE_MIN, math.min(GROESSE_MAX, g))
 end
 
+-------------------------------------------------
+-- FÜR WEN EIN BUFF GILT (0.99.0)
+--
+-- Verlangt: "kann man den Bufftracker auch mit Bedingungen versehen,
+-- Dornen nur auf Nahkämpfer oder/und Tank-Rolle?"
+--
+-- Die ROLLE liest UnitGroupRolesAssigned je Mitglied. Ob jemand
+-- NAHKÄMPFER ist, sagt der Client über ein Gruppenmitglied nicht --
+-- nur seine KLASSE (UnitClass). Darum wählt der Nutzer je Buff selbst,
+-- für welche Klassen und Rollen er gilt.
+--
+--   * NICHTS GEWÄHLT heißt: für alle. So bleibt jeder Buff aus 0.96.0,
+--     was er war.
+--   * EINES GENÜGT: wer eine der gewählten Rollen ODER eine der
+--     gewählten Klassen hat, braucht den Buff.
+--   * NICHT LESBAR (Rolle oder Klasse geheim): zählt nicht. Eine
+--     Bedingung soll Meldungen wegnehmen, nicht falsche erzeugen.
+--
+-- Gespeichert unter "fuer": [Buffname] = {klassen = {TOKEN = true},
+-- rollen = {TANK = true}}. Ein älteres Profil hat den Schlüssel nicht;
+-- gelesen wird das als "keine Bedingung", angelegt beim Schreiben.
+-------------------------------------------------
+M.ROLLEN = {"TANK", "HEALER", "DAMAGER"}
+local ARTEN = {klasse = "klassen", rolle = "rollen"}
+
+local function FuerVon(buff)
+    local t = Einstellung()
+    local alle = type(t) == "table" and t["fuer"]
+    local f = type(alle) == "table" and alle[buff]
+    if type(f) ~= "table" then return nil end
+    return f
+end
+
+-- Zwei sortierte Listen: die gewählten Klassen und die Rollen.
+function M.Fuer(buff)
+    local f = FuerVon(buff)
+    local klassen, rollen = {}, {}
+    if f then
+        for k in pairs(type(f.klassen) == "table" and f.klassen or {}) do
+            klassen[#klassen + 1] = k
+        end
+        for r in pairs(type(f.rollen) == "table" and f.rollen or {}) do
+            rollen[#rollen + 1] = r
+        end
+    end
+    table.sort(klassen)
+    table.sort(rollen)
+    return klassen, rollen
+end
+
+-- Die Klassen dieses Clients, in Blizzards Reihenfolge, und ihr Name
+-- in der Sprache des Clients. Ohne CLASS_SORT_ORDER die neun, die es
+-- überall gibt.
+local KLASSEN_IMMER = {"WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST",
+    "SHAMAN", "MAGE", "WARLOCK", "DRUID"}
+function M.Klassen()
+    local t = CLASS_SORT_ORDER
+    if type(t) == "table" and #t > 0 then return t end
+    return KLASSEN_IMMER
+end
+function M.KlassenName(token)
+    local t = LOCALIZED_CLASS_NAMES_MALE
+    local n = type(t) == "table" and t[token]
+    if type(n) == "string" and n ~= "" then return n end
+    return token
+end
+
+-- Braucht diese Einheit den Buff?
+local function Braucht(buff, einheit)
+    local klassen, rollen = M.Fuer(buff)
+    if #klassen == 0 and #rollen == 0 then return true end
+    local f = FuerVon(buff)
+    if #rollen > 0 then
+        local rolle = W.Ruf(UnitGroupRolesAssigned, einheit)
+        if W.Lesbar(rolle) and f.rollen[rolle] then return true end
+    end
+    if #klassen > 0 then
+        local _, klasse = W.Ruf(UnitClass, einheit)
+        if W.Lesbar(klasse) and f.klassen[klasse] then return true end
+    end
+    return false
+end
+M.Braucht = Braucht
+
+-- art ist "klasse" oder "rolle"; an == nil schaltet um.
+function M.FuerStellen(buff, art, wert, an)
+    local t = Einstellung()
+    local feld = ARTEN[art]
+    if type(t) ~= "table" or not feld or type(buff) ~= "string" or buff == ""
+        or type(wert) ~= "string" or wert == "" then
+        return false
+    end
+    if type(t["fuer"]) ~= "table" then t["fuer"] = {} end
+    local f = t["fuer"][buff]
+    if type(f) ~= "table" then f = {} t["fuer"][buff] = f end
+    if type(f[feld]) ~= "table" then f[feld] = {} end
+    if an == nil then an = not f[feld][wert] end
+    f[feld][wert] = an and true or nil
+    -- Leer geworden: der Eintrag verschwindet, wie ein abgewählter Buff.
+    if not next(type(f.klassen) == "table" and f.klassen or {})
+        and not next(type(f.rollen) == "table" and f.rollen or {}) then
+        t["fuer"][buff] = nil
+    end
+    M.Anstossen()
+    return true
+end
+
 -- Die ausgewählten Buffnamen, sortiert.
 function M.Gewaehlt()
     local t = Einstellung()
@@ -268,7 +375,7 @@ function M.Pruefen()
             local wer = W.Ruf(UnitName, einheit)
             if menge and W.Lesbar(wer) and type(wer) == "string" then
                 for _, buff in ipairs(gewaehlt) do
-                    if not menge[buff] then
+                    if not menge[buff] and Braucht(buff, einheit) then
                         local stapel = ZuWeit(buff, einheit) and fern[buff] or nah[buff]
                         stapel[#stapel + 1] = {wer, einheit}
                     end
@@ -518,6 +625,9 @@ function M.Waehlen(name, an)
     -- Abwählen LÖSCHT den Schlüssel: ein false bliebe im Profil stehen
     -- und in jeder Liste, die über die Tabelle läuft.
     t["buffs"][name] = an and true or nil
+    -- Mit dem Buff geht seine Bedingung: sonst gälte sie stumm weiter,
+    -- wenn er später wieder gewählt wird.
+    if not an and type(t["fuer"]) == "table" then t["fuer"][name] = nil end
     Auffrischen()
     return true
 end
@@ -530,6 +640,15 @@ function M.Bericht()
     z[#z + 1] = string.format("Größe: %.2f", M.Groesse())
     z[#z + 1] = "Überwacht (" .. #gewaehlt .. "): "
         .. (#gewaehlt > 0 and table.concat(gewaehlt, ", ") or "nichts")
+    for _, buff in ipairs(gewaehlt) do
+        local klassen, rollen = M.Fuer(buff)
+        if #klassen + #rollen > 0 then
+            z[#z + 1] = "  nur für " .. buff .. ": "
+                .. table.concat(rollen, ", ")
+                .. ((#rollen > 0 and #klassen > 0) and ", " or "")
+                .. table.concat(klassen, ", ")
+        end
+    end
     z[#z + 1] = "Gelernte Dauerbuffs: " .. #(M.Bekannt())
         .. "   Einheiten: " .. #Einheiten()
     local ergebnis = M.Pruefen()

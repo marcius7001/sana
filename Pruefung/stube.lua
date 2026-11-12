@@ -3688,7 +3688,15 @@ function Stube.Umgebung(welt)
             if IdentGeheim(einheit) then return "GEHEIM" end
             return welt.klasse
         end,
-        UnitClass = function() return welt.klasseName, welt.klasse end,
+        -- welt.klassen[einheit] gibt einer einzelnen Einheit eine andere
+        -- Klasse; "GEHEIM" macht sie unlesbar (Bufftracker, 0.99.0).
+        UnitClass = function(einheit)
+            local t = welt.klassen
+            if type(t) == "table" and t[einheit] ~= nil then
+                return t[einheit], t[einheit]
+            end
+            return welt.klasseName, welt.klasse
+        end,
         -------------------------------------------------
         -- SetPortraitTexture(textureObject, unitToken, disableMasking)
         --

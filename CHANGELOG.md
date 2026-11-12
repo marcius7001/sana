@@ -14116,3 +14116,27 @@ Sie zeigt, wie es aussieht -- nicht, ob ein Filter im Ernstfall greift.
 
 Neuer Lauf `gruppenprobe_dry`, dreizehn Abschnitte (einer mit 400
 Takten echtem Zufall), acht Gegenproben. Im Spiel ungeprüft.
+
+## 0.99.0 -- Bufftracker: für wen ein Buff gilt
+
+Gefragt: „kann man den Bufftracker auch mit Bedingungen versehen, Dornen
+nur auf Nahkämpfer oder/und Tank Rolle?"
+
+- **Je Buff wählbar, für welche Rollen und Klassen er gilt.** Auf der
+  Seite Bufftracker unter „Nur für bestimmte Rollen oder Klassen":
+  links den Buff wählen, rechts Rolle oder Klasse an- und ausschalten.
+  Was an ist, trägt ein grünes Plus; die Liste „Überwacht" nennt es.
+- **Eines genügt:** wer eine der gewählten Rollen ODER eine der
+  gewählten Klassen hat, braucht den Buff.
+- **Ohne Auswahl gilt ein Buff für alle** -- wie bisher.
+- **Nahkämpfer** kennt der Client bei Gruppenmitgliedern nicht, nur die
+  Klasse. Darum wählt man die Klassen selbst.
+- Lässt sich Rolle oder Klasse nicht lesen, zählt das Mitglied nicht.
+- Wird ein Buff abgewählt, geht seine Bedingung mit.
+- `/sana bufftracker` nennt die Bedingungen.
+- Die beiden Auswahllisten stehen jetzt nebeneinander; „Überwacht" zeigt
+  sechs statt acht Zeilen.
+
+### Geprüft
+
+`bufftracker_dry` Abschnitt 14, vier Gegenproben. Im Spiel ungeprüft.

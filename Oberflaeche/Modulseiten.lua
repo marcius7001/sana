@@ -105,6 +105,7 @@ S.oberflaeche.modulseiten = M
 local F = S.oberflaeche.fenster
 local P = S.kern.pixel
 local W = S.kern.werte
+local L = S.kern.sprache
 
 -- Die Schlüssel in der Reihenfolge, in der sie in der Seitenleiste
 -- stehen. Lückenlose Liste: ipairs bricht am ersten nil ab.
@@ -665,7 +666,10 @@ F.Seite("bufftracker", "Bufftracker",
         return menge
     end
 
-    F.Liste(inhalt, "Buff überwachen",
+    -- Beide Listen NEBENEINANDER (0.99.0): darunter braucht die
+    -- Bedingung ihren Platz, und die Seite hat nur 440 Einheiten.
+    local wahl = F.Spalten(inhalt, 2)
+    F.Liste(wahl[1], "Buff überwachen",
         function()
             local liste = {{wert = KEINER, text = "Auswählen"}}
             local drin = Gewaehlt()
@@ -683,7 +687,7 @@ F.Seite("bufftracker", "Bufftracker",
             F.Alles(inhalt)
         end)
 
-    F.Liste(inhalt, "Buff nicht mehr überwachen",
+    F.Liste(wahl[2], "Buff nicht mehr überwachen",
         function()
             local liste = {{wert = KEINER, text = "Auswählen"}}
             for _, name in ipairs(B.Gewaehlt()) do
@@ -698,15 +702,81 @@ F.Seite("bufftracker", "Bufftracker",
             F.Alles(inhalt)
         end)
 
+    -- FÜR WEN (0.99.0). Links der Buff, um den es geht -- das merkt
+    -- sich die SEITE, nicht das Profil: es ist eine Auswahl zum
+    -- Bearbeiten, keine Einstellung. Rechts schaltet ein Eintrag eine
+    -- Rolle oder Klasse an oder aus; was an ist, trägt ein Häkchen.
+    F.Ueberschrift(inhalt, "Nur für bestimmte Rollen oder Klassen")
+    local fuerBuff = KEINER
+    local function Bearbeitet()
+        if fuerBuff ~= KEINER and Gewaehlt()[fuerBuff] then return fuerBuff end
+        return KEINER
+    end
+    local ROLLENNAME = {TANK = "Tank", HEALER = "Heiler", DAMAGER = "Schaden"}
+    local MARKE = "|cff40ff40+|r "
+    local bedingung = F.Spalten(inhalt, 2)
+    F.Liste(bedingung[1], "Buff",
+        function()
+            local liste = {{wert = KEINER, text = "Auswählen"}}
+            for _, name in ipairs(B.Gewaehlt()) do
+                liste[#liste + 1] = {wert = name, text = name}
+            end
+            return liste
+        end,
+        function() return Bearbeitet() end,
+        function(wert)
+            fuerBuff = wert
+            F.Alles(inhalt)
+        end)
+    F.Liste(bedingung[2], "Rolle oder Klasse an/aus",
+        function()
+            local liste = {{wert = KEINER, text = "Auswählen"}}
+            local buff = Bearbeitet()
+            if buff == KEINER then return liste end
+            local klassen, rollen = B.Fuer(buff)
+            local an = {}
+            for _, r in ipairs(rollen) do an["rolle:" .. r] = true end
+            for _, k in ipairs(klassen) do an["klasse:" .. k] = true end
+            for _, r in ipairs(B.ROLLEN) do
+                local w = "rolle:" .. r
+                liste[#liste + 1] = {wert = w,
+                    text = (an[w] and MARKE or "") .. L.T(ROLLENNAME[r] or r)}
+            end
+            for _, k in ipairs(B.Klassen()) do
+                local w = "klasse:" .. k
+                liste[#liste + 1] = {wert = w,
+                    text = (an[w] and MARKE or "") .. B.KlassenName(k)}
+            end
+            return liste
+        end,
+        function() return KEINER end,
+        function(wert)
+            local buff = Bearbeitet()
+            if wert == KEINER or buff == KEINER then return end
+            local art, was = string.match(wert, "^(%a+):(.+)$")
+            W.Ruf(B.FuerStellen, buff, art, was)
+            F.Alles(inhalt)
+        end)
+
     F.Ueberschrift(inhalt, "Überwacht")
-    F.Zeilen(inhalt, 8, function()
+    F.Zeilen(inhalt, 6, function()
         local liste = B.Gewaehlt()
         if #liste == 0 then return {"--"} end
-        return liste
+        local zeilen = {}
+        for _, name in ipairs(liste) do
+            local klassen, rollen = B.Fuer(name)
+            local teile = {}
+            for _, r in ipairs(rollen) do teile[#teile + 1] = L.T(ROLLENNAME[r] or r) end
+            for _, k in ipairs(klassen) do teile[#teile + 1] = B.KlassenName(k) end
+            zeilen[#zeilen + 1] = name .. ": "
+                .. (#teile > 0 and table.concat(teile, ", ") or L.T("alle"))
+        end
+        return zeilen
     end, "bufftracker")
 
     F.Hinweis(inhalt, "Dauerbuffs werden außerhalb des Kampfes von selbst"
         .. " gelernt und stehen erst danach in der Liste."
         .. " Das Fenster lässt sich mit der Maus verschieben."
-        .. " Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt.")
+        .. " Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt."
+        .. " Ohne gewählte Rolle oder Klasse gilt ein Buff für alle.")
 end)
