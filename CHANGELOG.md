@@ -14140,3 +14140,25 @@ nur auf Nahkämpfer oder/und Tank Rolle?"
 ### Geprüft
 
 `bufftracker_dry` Abschnitt 14, vier Gegenproben. Im Spiel ungeprüft.
+
+## 0.99.1 -- Bufftracker: der Druide nach Form
+
+Gemeldet: „für den Druiden fehlt die Form, es müsste Druide (Katze),
+Druide (Bär), Druide (Eule), Druide (Heiler) -- ist halt ein Sonderfall".
+
+- **Vier Einträge hinter „Druide"** in „Rolle oder Klasse an/aus":
+  Druide (Katze), (Bär), (Eule), (Heiler). „Druide" allein meint
+  weiter jeden Druiden.
+- **Woran Sana die Art erkennt:** Rolle Tank ist der Bär, Rolle Heiler
+  der Heiler. Sonst die Form, die er trägt: Wut heißt Bär, Energie
+  Katze, dazu die Formaura (Mondkin, Baum).
+- **Sana merkt sich die zuletzt gesehene Form** je Spieler für die
+  Sitzung -- gebufft wird oft, wenn der Druide gerade in keiner Form
+  steht.
+- **Grenze:** was ein fremder Druide spielt, sagt der Client nicht.
+  Ein Schadens-Druide, den Sana noch in keiner Form gesehen hat, ist
+  unbekannt und zählt für eine Formbedingung nicht.
+
+### Geprüft
+
+`bufftracker_dry` Abschnitt 15, drei Gegenproben. Im Spiel ungeprüft.

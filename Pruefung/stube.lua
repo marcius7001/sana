@@ -4095,7 +4095,15 @@ function Stube.Umgebung(welt)
         UnitPowerMissing = function() return 50 end,
         UnitPartialPower = function() return welt.teilkraft or 0 end,
         UnitPowerPercent = function() return 0.5 end,
-        UnitPowerType = function() return welt.kraftTyp or 0, welt.kraftToken or "MANA", 0, 0, 1 end,
+        -- welt.kraftTypen[einheit] = {typ, token} gibt einer einzelnen
+        -- Einheit eine andere Kraft (Druidenform, 0.99.1).
+        UnitPowerType = function(einheit)
+            local t = welt.kraftTypen
+            if type(t) == "table" and t[einheit] then
+                return t[einheit][1], t[einheit][2], 0, 0, 1
+            end
+            return welt.kraftTyp or 0, welt.kraftToken or "MANA", 0, 0, 1
+        end,
         UnitPowerDisplayMod = function() return welt.anzeigeMod or 1 end,
         GetComboPoints = function() return 0 end,
         GetUnitChargedPowerPoints = function() return nil end,

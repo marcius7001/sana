@@ -177,20 +177,112 @@ end
 -- überall gibt.
 local KLASSEN_IMMER = {"WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST",
     "SHAMAN", "MAGE", "WARLOCK", "DRUID"}
+-------------------------------------------------
+-- DER DRUIDE IST EIN SONDERFALL (0.99.1)
+--
+-- Gemeldet: "für den Druiden fehlt die Form, es müsste Druide (Katze),
+-- Druide (Bär), Druide (Eule), Druide (Heiler)."
+--
+-- Was ein fremder Druide SPIELT, sagt der Client nicht. Lesbar ist:
+--   * seine ROLLE: Tank ist der Bär, Heiler der Heiler;
+--   * seine FORM, solange er sie trägt: an der Kraft (Wut = Bär,
+--     Energie = Katze, UnitPowerType) und an der Formaura (ihr Name
+--     aus C_Spell.GetSpellName zur Kennung, verglichen mit den Buffs).
+--
+-- Gebufft wird aber oft, wenn er gerade in KEINER Form steht. Darum
+-- MERKT sich Sana je Name die zuletzt gesehene Form -- für die
+-- Sitzung, nicht im Profil. Die Rolle Tank oder Heiler geht vor; wer
+-- als Schaden läuft und noch in keiner Form gesehen wurde, ist
+-- unbekannt und zählt für eine Formbedingung NICHT.
+-------------------------------------------------
+M.DRUIDENARTEN = {"CAT", "BEAR", "OWL", "HEAL"}
+local FORMAURA = {              -- Kennung -> Art; nur für den NAMEN
+    [768] = "CAT",              -- Katzengestalt
+    [5487] = "BEAR", [9634] = "BEAR",   -- Bärengestalt, Terrorbärengestalt
+    [24858] = "OWL",            -- Mondkingestalt
+    [33891] = "HEAL",           -- Baum des Lebens
+}
+local ARTNAME = {CAT = "Katze", BEAR = "Bär", OWL = "Eule", HEAL = "Heiler"}
+local gesehen = {}              -- [Spielername] = Art
+M.gesehen = gesehen
+
+local formname
+local function Formnamen()
+    if formname then return formname end
+    local sp = C_Spell
+    if type(sp) ~= "table" then return {} end
+    local t = {}
+    for id, art in pairs(FORMAURA) do
+        local n = W.Ruf(sp.GetSpellName, id)
+        if W.Lesbar(n) and type(n) == "string" and n ~= "" then t[n] = art end
+    end
+    -- Erst merken, wenn etwas da ist: beim Laden kann der Client die
+    -- Namen noch schuldig sein.
+    if next(t) then formname = t end
+    return t
+end
+
+-- Die Form, die der Druide JETZT trägt, oder nil.
+local function FormJetzt(einheit, menge)
+    local _, kraft = W.Ruf(UnitPowerType, einheit)
+    if W.Lesbar(kraft) then
+        if kraft == "RAGE" then return "BEAR" end
+        if kraft == "ENERGY" then return "CAT" end
+    end
+    if type(menge) == "table" then
+        for name, art in pairs(Formnamen()) do
+            if menge[name] then return art end
+        end
+    end
+    return nil
+end
+
+-- menge: die Buffnamen der Einheit (Pruefen hat sie ohnehin gelesen).
+local function DruidenArt(einheit, menge)
+    local jetzt = FormJetzt(einheit, menge)
+    local wer = W.Ruf(UnitName, einheit)
+    local kennt = W.Lesbar(wer) and type(wer) == "string"
+    if jetzt and kennt then gesehen[wer] = jetzt end
+    local rolle = W.Ruf(UnitGroupRolesAssigned, einheit)
+    if W.Lesbar(rolle) then
+        if rolle == "TANK" then return "BEAR" end
+        if rolle == "HEALER" then return "HEAL" end
+    end
+    return jetzt or (kennt and gesehen[wer]) or nil
+end
+M.DruidenArt = DruidenArt
+
+-- Die Klassen zur Auswahl; hinter dem Druiden seine vier Arten.
 function M.Klassen()
     local t = CLASS_SORT_ORDER
-    if type(t) == "table" and #t > 0 then return t end
-    return KLASSEN_IMMER
+    if not (type(t) == "table" and #t > 0) then t = KLASSEN_IMMER end
+    local liste = {}
+    for _, k in ipairs(t) do
+        liste[#liste + 1] = k
+        if k == "DRUID" then
+            for _, art in ipairs(M.DRUIDENARTEN) do
+                liste[#liste + 1] = "DRUID:" .. art
+            end
+        end
+    end
+    return liste
 end
 function M.KlassenName(token)
+    local klasse, art = string.match(tostring(token), "^(%u+):(%u+)$")
     local t = LOCALIZED_CLASS_NAMES_MALE
-    local n = type(t) == "table" and t[token]
-    if type(n) == "string" and n ~= "" then return n end
-    return token
+    local n = type(t) == "table" and t[klasse or token]
+    if not (type(n) == "string" and n ~= "") then n = klasse or token end
+    if art then
+        local L = S.kern.sprache
+        local wort = ARTNAME[art] or art
+        if type(L) == "table" and type(L.T) == "function" then wort = L.T(wort) end
+        return n .. " (" .. wort .. ")"
+    end
+    return n
 end
 
 -- Braucht diese Einheit den Buff?
-local function Braucht(buff, einheit)
+local function Braucht(buff, einheit, menge)
     local klassen, rollen = M.Fuer(buff)
     if #klassen == 0 and #rollen == 0 then return true end
     local f = FuerVon(buff)
@@ -200,7 +292,13 @@ local function Braucht(buff, einheit)
     end
     if #klassen > 0 then
         local _, klasse = W.Ruf(UnitClass, einheit)
-        if W.Lesbar(klasse) and f.klassen[klasse] then return true end
+        if W.Lesbar(klasse) then
+            if f.klassen[klasse] then return true end
+            if klasse == "DRUID" then
+                local art = DruidenArt(einheit, menge)
+                if art and f.klassen["DRUID:" .. art] then return true end
+            end
+        end
     end
     return false
 end
@@ -375,7 +473,7 @@ function M.Pruefen()
             local wer = W.Ruf(UnitName, einheit)
             if menge and W.Lesbar(wer) and type(wer) == "string" then
                 for _, buff in ipairs(gewaehlt) do
-                    if not menge[buff] and Braucht(buff, einheit) then
+                    if not menge[buff] and Braucht(buff, einheit, menge) then
                         local stapel = ZuWeit(buff, einheit) and fern[buff] or nah[buff]
                         stapel[#stapel + 1] = {wer, einheit}
                     end

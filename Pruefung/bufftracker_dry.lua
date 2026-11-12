@@ -21,6 +21,7 @@ Dauerbuffs, als eigene Liste, im Kampf ausgeblendet.
  13. Die Größe: skaliert das Fenster, die Lage bleibt, Grenzen, Kampf.
  14. Für wen: Rollen und Klassen je Buff; eines genügt; unlesbar zählt
      nicht; ohne Bedingung für alle; mit dem Buff geht die Bedingung.
+ 15. Der Druide nach Form: Rolle, Kraft, Formaura, und gemerkt.
 
 WAS DIE ATTRAPPE NICHT KANN: wissen, ob die Auren eines
 Gruppenmitglieds außerhalb des Kampfes auf diesem Client wirklich alle
@@ -474,6 +475,69 @@ do
     wahr("14 keine Klassen zur Auswahl", #B.Klassen() >= 9)
     wahr("14 kein Klassenname", type(B.KlassenName("WARRIOR")) == "string")
     welt.buffs, welt.klassen, welt.rollen = alt, nil, altRollen
+    B.Auffrischen()
+end
+
+-------------------------------------------------
+-- 15. Der Druide nach Form
+-------------------------------------------------
+do
+    local alt, altRollen = welt.buffs, welt.rollen
+    local BUFF = "Mal der Wildnis"
+    local altNamen = welt.zauberName
+    welt.zauberName = setmetatable({[24858] = "Mondkingestalt", [768] = "Katzengestalt"},
+        {__index = altNamen})
+    welt.buffs = {player = {}, party1 = {}, party2 = {}}
+    welt.klassen = {player = "PRIEST", party1 = "DRUID", party2 = "DRUID"}
+    welt.rollen = {player = "HEALER", party1 = "DAMAGER", party2 = "DAMAGER"}
+    local function Fehlt()
+        for _, x in ipairs(B.Pruefen() or {}) do
+            if x.buff == BUFF then return table.concat(x.fehlt, ",") end
+        end
+        return ""
+    end
+    for k in pairs(B.gesehen) do B.gesehen[k] = nil end
+
+    -- Die Auswahl führt die vier Arten hinter dem Druiden.
+    local liste = table.concat(B.Klassen(), " ")
+    wahr("15 die vier Arten stehen nicht hinter dem Druiden",
+        liste:find("DRUID DRUID:CAT DRUID:BEAR DRUID:OWL DRUID:HEAL", 1, true) ~= nil)
+    wahr("15 der Name nennt die Form nicht",
+        B.KlassenName("DRUID:CAT"):find("(Katze)", 1, true) ~= nil)
+
+    B.FuerStellen(BUFF, "klasse", "DRUID:CAT", true)
+    -- Keiner in Form, keiner gesehen: unbekannt zählt nicht.
+    pruefe("15 EIN UNBEKANNTER DRUIDE ZÄHLT ALS KATZE", Fehlt(), "")
+    -- Bero steht in Katzengestalt (Energie).
+    welt.kraftTypen = {party1 = {3, "ENERGY"}}
+    pruefe("15 die Katze wird nicht erkannt", Fehlt(), "Bero")
+    -- Er verlässt die Form: GEMERKT.
+    welt.kraftTypen = nil
+    pruefe("15 AUS DER FORM UND VERGESSEN", Fehlt(), "Bero")
+    pruefe("15 nicht gemerkt", B.gesehen["Bero"], "CAT")
+    -- Cuno trägt die Mondkin-Aura: keine Katze, aber Eule.
+    welt.buffs.party2 = {{spellId = 24858, duration = 0, name = "Mondkingestalt"}}
+    pruefe("15 die Eule zählt als Katze", Fehlt(), "Bero")
+    B.FuerStellen(BUFF, "klasse", "DRUID:CAT", false)
+    B.FuerStellen(BUFF, "klasse", "DRUID:OWL", true)
+    pruefe("15 die Eule wird an der Aura nicht erkannt", Fehlt(), "Cuno")
+    -- Die Rolle geht vor: Bero ist jetzt Tank -- Bär, nicht mehr Katze.
+    welt.rollen.party1 = "TANK"
+    B.FuerStellen(BUFF, "klasse", "DRUID:OWL", false)
+    B.FuerStellen(BUFF, "klasse", "DRUID:BEAR", true)
+    pruefe("15 DIE ROLLE TANK MACHT KEINEN BÄREN", Fehlt(), "Bero")
+    welt.rollen.party1 = "HEALER"
+    pruefe("15 der Heiler zählt als Bär", Fehlt(), "")
+    B.FuerStellen(BUFF, "klasse", "DRUID:BEAR", false)
+    B.FuerStellen(BUFF, "klasse", "DRUID:HEAL", true)
+    pruefe("15 die Rolle Heiler macht keinen Heiler", Fehlt(), "Bero")
+    -- "Druide" allein meint jeden Druiden, nicht den Priester.
+    B.FuerStellen(BUFF, "klasse", "DRUID:HEAL", false)
+    B.FuerStellen(BUFF, "klasse", "DRUID", true)
+    pruefe("15 Druide allein meint nicht jeden Druiden", Fehlt(), "Bero,Cuno")
+    B.FuerStellen(BUFF, "klasse", "DRUID", false)
+
+    welt.buffs, welt.klassen, welt.rollen, welt.zauberName = alt, nil, altRollen, altNamen
     B.Auffrischen()
 end
 
