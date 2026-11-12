@@ -13678,3 +13678,45 @@ bekommen, der dann die fünf Balken gemeinsam ändert".
 Leistengröße, Füllrichtung, 0 stellt zurück), mit vier Gegenproben.
 
 Im Spiel ungeprüft.
+
+## 0.94.0 — Senkrecht für Auren und Balken
+
+Verlangt: „die gleiche Möglichkeit bei allen Indikatoren für Buff,
+Debuff, Entfernbar, Kopfleiste, Gesundheit -- also überall, wo es
+sinnvoll sein könnte". Nachgefragt und bestätigt: die Drehung für Auren,
+Gesundheitsleiste, Ressourcenbalken und Zauberbalken; runde Auren nicht.
+
+### Was sich ändert
+
+- **Auren (Buffs, Debuffs, Defensiv, Extern): „Senkrecht stapeln".** Die
+  Symbole stehen als Spalte statt als Reihe. Das legt der Client selbst
+  aus (`SetFlowLayoutAxis`); umgebrochen wird dann an der Höhe des
+  Unitframes statt an seiner Breite. Der einzelne Platz der bannbaren
+  Debuffs hat den Haken nicht -- ein Symbol lässt sich nicht stapeln.
+- **Gesundheitsleiste: „Senkrecht füllen".** Sie füllt von unten nach
+  oben. Die Heilvorschau liest die Richtung am Balken ab, hängt sich an
+  die Oberkante der Füllung und wächst nach oben; Schild und
+  Heilabsorption füllen ebenfalls senkrecht.
+- **Ressourcenbalken: „Senkrecht füllen".**
+- **Zauberbalken: „Senkrecht füllen".** Das Symbol sitzt dann unten und
+  ist so breit wie der Balken, die Leiste steht darüber. Zaubername und
+  Zeit haben hochkant wenig Platz.
+- **Ein Feld für alle:** `senkrecht`. Der Haken der Klassenressourcen
+  hieß bis 0.93.1 `punkteSenkrecht`; bestehende Einträge ziehen beim
+  Laden um.
+- Der Haken steht im Designer in einer gemeinsamen Reihe, je nach Art
+  mit der passenden Beschriftung. Englisch: Stack Vertically, Fill
+  Vertically.
+- Die Kopfleiste und Flächen brauchen keinen Haken: sie sind Rechtecke,
+  hochkant macht man sie über Breite und Höhe.
+
+### Geprüft
+
+`voll_dry` 4h3 (Achse, Umbruch, zurück), `heilvorschau_dry` 2b
+(Lebensbalken und alle Lagen senkrecht, Anker an der Oberkante, zurück),
+`faehigkeiten_dry` 3b, `ressourcen_dry` 3b und 3c (Umzug des alten
+Feldes), `designer_dry` 14 (Abbild der Auren als Spalte). Neun
+Gegenproben.
+
+Im Spiel ungeprüft -- insbesondere, in welche Richtung der Client eine
+senkrechte Aurengruppe wachsen lässt.

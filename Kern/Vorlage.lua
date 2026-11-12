@@ -436,9 +436,11 @@ V.FELDER = {
     -- in der Farbe ihres Ressourcentyps.
     {name = "eigenfarbe",  art = "auswahl", werte = {true, false}},
     {name = "punkteRund",  art = "auswahl", werte = {true, false}},
-    -- Die Leiste um 90 Grad gedreht (0.93.0): die Punkte als Stapel
-    -- neben oder im Unitframe. Rechnung in I.PunkteLage.
-    {name = "punkteSenkrecht", art = "auswahl", werte = {true, false}},
+    -- SENKRECHT (0.93.0 für die Punkte, 0.94.0 für alle, die es
+    -- tragen): Punkte und Auren stehen ÜBEREINANDER, ein Balken füllt
+    -- von UNTEN. Ein Feld für alle Arten (Regel 11); bis 0.93.1 hieß
+    -- es "punkteSenkrecht" -- Richten() zieht alte Einträge um.
+    {name = "senkrecht", art = "auswahl", werte = {true, false}},
     -- DAS MASS EINES PUNKTES (0.93.1), für alle Punkte gemeinsam.
     -- 0 heißt "wie bisher": die Punkte teilen sich Breite und Höhe
     -- des Indikators. Rechnung in I.PunkteLage.
@@ -687,7 +689,7 @@ local function NeuerEintrag(kennung)
         glanzStaerke = 100,
         eigenfarbe = false,
         punkteRund = false,
-        punkteSenkrecht = false,
+        senkrecht = false,
         punktBreite = 0,
         punktHoehe = 0,
         -- Welcher Lebensbalken die Heilvorschau trägt: die KENNUNG
@@ -757,6 +759,13 @@ local function Richten(liste)
         end
         e.kennung = Freie(belegt, e.kennung)
         belegt[e.kennung] = true
+        -- UMZUG (0.94.0): "punkteSenkrecht" heißt "senkrecht". Der
+        -- alte Schlüssel verschwindet, sonst trüge ein Eintrag zwei
+        -- Stände derselben Sache.
+        if e.punkteSenkrecht ~= nil then
+            if e.punkteSenkrecht == true then e.senkrecht = true end
+            e.punkteSenkrecht = nil
+        end
     end
     return anzahl
 end
@@ -781,6 +790,8 @@ local function Vorgaben(art)
     leben.x, leben.y = -3, 2
     return {name, leben}
 end
+
+V.Richten = Richten
 
 -------------------------------------------------
 -- Holen

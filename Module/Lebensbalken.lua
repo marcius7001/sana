@@ -399,6 +399,9 @@ local function Geometrie(balken, eintrag, knopf)
         W.Zahl(eintrag and eintrag.x) or 0,
         W.Zahl(eintrag and eintrag.y) or 0)
     P.Groesse(balken, breite, hoehe)
+    -- Senkrecht füllt von unten (0.94.0); Module/Heilvorschau liest
+    -- die Richtung am Balken ab und hängt sich an dessen Oberkante.
+    I.BalkenRichten(balken, eintrag)
     balken.eintrag = eintrag
     balken:Show()
 end

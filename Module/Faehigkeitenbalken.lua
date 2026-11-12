@@ -307,10 +307,20 @@ local function Geometrie(b, eintrag)
 
     b.leiste:ClearAllPoints()
     b.symbol:ClearAllPoints()
-    P.Punkt(b.symbol, "TOPLEFT", b.koerper, "TOPLEFT", 0, 0)
-    P.Groesse(b.symbol, hoehe, hoehe)
-    P.Punkt(b.leiste, "TOPLEFT", b.symbol, "TOPRIGHT", 1, 0)
-    P.Punkt(b.leiste, "BOTTOMRIGHT", b.koerper, "BOTTOMRIGHT", 0, 0)
+    if eintrag.senkrecht == true then
+        -- SENKRECHT (0.94.0): das Symbol unten, so breit wie der
+        -- Balken, die Leiste darüber, und sie füllt von unten.
+        P.Punkt(b.symbol, "BOTTOMLEFT", b.koerper, "BOTTOMLEFT", 0, 0)
+        P.Groesse(b.symbol, breite, breite)
+        P.Punkt(b.leiste, "BOTTOMLEFT", b.symbol, "TOPLEFT", 0, 1)
+        P.Punkt(b.leiste, "TOPRIGHT", b.koerper, "TOPRIGHT", 0, 0)
+    else
+        P.Punkt(b.symbol, "TOPLEFT", b.koerper, "TOPLEFT", 0, 0)
+        P.Groesse(b.symbol, hoehe, hoehe)
+        P.Punkt(b.leiste, "TOPLEFT", b.symbol, "TOPRIGHT", 1, 0)
+        P.Punkt(b.leiste, "BOTTOMRIGHT", b.koerper, "BOTTOMRIGHT", 0, 0)
+    end
+    I.BalkenRichten(b.leiste, eintrag)
 
     local mass = Schriftmass(eintrag, hoehe)
     local schrift = eintrag.schrift

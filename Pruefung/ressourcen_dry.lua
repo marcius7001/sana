@@ -289,6 +289,35 @@ if b and eintrag then
     V.Setzen("gruppe", "probebalken", "hoehe", 4)
     K.AlleAuffrischen("indikatoren")
     S.kern.kampf.Nachholen()
+
+    -- 3b (0.94.0) SENKRECHT: der Primärbalken füllt von unten.
+    pruefe("3b INSTRUMENT: der Balken füllt schon senkrecht",
+        b:GetOrientation(), "HORIZONTAL")
+    pruefe("3b senkrecht lässt sich nicht setzen",
+        V.Setzen("gruppe", "probebalken", "senkrecht", true), true)
+    K.AlleAuffrischen("indikatoren")
+    S.kern.kampf.Nachholen()
+    pruefe("3b der Balken füllt nicht senkrecht", b:GetOrientation(), "VERTICAL")
+    V.Setzen("gruppe", "probebalken", "senkrecht", false)
+    K.AlleAuffrischen("indikatoren")
+    S.kern.kampf.Nachholen()
+    pruefe("3b zurück füllt der Balken nicht waagerecht",
+        b:GetOrientation(), "HORIZONTAL")
+
+    -- 3c (0.94.0) DER UMZUG: "punkteSenkrecht" heißt "senkrecht". Der
+    -- alte Schlüssel verschwindet, ein false legt nichts an.
+    do
+        local liste = {{kennung = "a", punkteSenkrecht = true},
+                       {kennung = "b", punkteSenkrecht = false},
+                       {kennung = "c", senkrecht = true}}
+        V.Richten(liste)
+        pruefe("3c der alte Haken ist nicht umgezogen", liste[1].senkrecht, true)
+        pruefe("3c der alte Schlüssel steht noch da",
+            liste[1].punkteSenkrecht, nil)
+        pruefe("3c ein altes false hat etwas angelegt", liste[2].senkrecht, nil)
+        pruefe("3c ein altes false steht noch da", liste[2].punkteSenkrecht, nil)
+        pruefe("3c ein neuer Eintrag hat sich geändert", liste[3].senkrecht, true)
+    end
 end
 
 -------------------------------------------------
@@ -921,8 +950,8 @@ do
                 local pW = lS.punkte[1]:GetWidth()
                 pruefe("9g INSTRUMENT: waagerecht füllt nicht waagerecht",
                     lS.punkte[1]:GetOrientation(), "HORIZONTAL")
-                pruefe("9g punkteSenkrecht lässt sich nicht setzen",
-                    V.Setzen("spieler", "probepunkte", "punkteSenkrecht", true), true)
+                pruefe("9g senkrecht lässt sich nicht setzen",
+                    V.Setzen("spieler", "probepunkte", "senkrecht", true), true)
                 -- Mit fester Länge, damit beide Lagen dieselbe Leiste sind.
                 V.Setzen("spieler", "probepunkte", "breite", 60)
                 Punkte()
@@ -957,7 +986,7 @@ do
                 nahe("9g runder Stapel: kein Kreis",
                     lS.punkte[1]:GetWidth(), lS.punkte[1]:GetHeight())
                 V.Setzen("spieler", "probepunkte", "punkteRund", false)
-                V.Setzen("spieler", "probepunkte", "punkteSenkrecht", false)
+                V.Setzen("spieler", "probepunkte", "senkrecht", false)
                 Punkte()
                 FrischP()
                 pruefe("9g zurück füllt nicht wieder waagerecht",
@@ -974,7 +1003,7 @@ do
                 do
                     local bW0, hW0 = lS:GetWidth(), lS:GetHeight()
                     local nP = lS.anzahl
-                    V.Setzen("spieler", "probepunkte", "punkteSenkrecht", true)
+                    V.Setzen("spieler", "probepunkte", "senkrecht", true)
                     pruefe("9h punktBreite lässt sich nicht setzen",
                         V.Setzen("spieler", "probepunkte", "punktBreite", 30), true)
                     pruefe("9h punktHoehe lässt sich nicht setzen",
@@ -1000,7 +1029,7 @@ do
                         lS:GetHeight(), nP * 8 + (nP - 1) * 2, 2)
 
                     -- Dieselben Maße waagerecht: eine Reihe.
-                    V.Setzen("spieler", "probepunkte", "punkteSenkrecht", false)
+                    V.Setzen("spieler", "probepunkte", "senkrecht", false)
                     Punkte()
                     FrischP()
                     nahe("9h waagerecht ist der Punkt nicht 30 breit",

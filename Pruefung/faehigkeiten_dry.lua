@@ -274,6 +274,32 @@ do
     V.Setzen("gruppe", "probebalken", "hoehe", 14)
     S.kern.kampf.Nachholen()
 
+    -- 3b (0.94.0) SENKRECHT: die Leiste füllt von unten, das Symbol
+    -- sitzt unten und ist so breit wie der Balken.
+    if b then
+        pruefe("3b INSTRUMENT: die Leiste füllt schon senkrecht",
+            b.leiste:GetOrientation(), "HORIZONTAL")
+        pruefe("3b senkrecht lässt sich nicht setzen",
+            V.Setzen("gruppe", "probebalken", "senkrecht", true), true)
+        S.kern.kampf.Nachholen()
+        pruefe("3b die Leiste füllt nicht senkrecht",
+            b.leiste:GetOrientation(), "VERTICAL")
+        local ps = b.symbol._punkte and b.symbol._punkte[1]
+        pruefe("3b das Symbol sitzt nicht unten", ps and ps[1], "BOTTOMLEFT")
+        wahr("3b das Symbol ist nicht so breit wie der Balken",
+            math.abs(b.symbol:GetWidth() - b:GetWidth()) < 1)
+        local pl = b.leiste._punkte and b.leiste._punkte[1]
+        pruefe("3b die Leiste beginnt nicht über dem Symbol",
+            pl and (pl[1] .. ">" .. tostring(pl[3])), "BOTTOMLEFT>TOPLEFT")
+        V.Setzen("gruppe", "probebalken", "senkrecht", false)
+        S.kern.kampf.Nachholen()
+        pruefe("3b zurück füllt die Leiste nicht waagerecht",
+            b.leiste:GetOrientation(), "HORIZONTAL")
+        local ps2 = b.symbol._punkte and b.symbol._punkte[1]
+        pruefe("3b zurück sitzt das Symbol nicht wieder oben links",
+            ps2 and ps2[1], "TOPLEFT")
+    end
+
     -- DIE EIGENE TEXTUR GEHT VOR (0.76.0, Feld "wert"), und sie geht
     -- durch A.BalkenStellen: eine kachelnde wird gekachelt. Genommen
     -- wird die erste kachelnde aus Sanas eigener Liste -- nicht

@@ -233,10 +233,22 @@ end
 -- der an ihr hängt, fängt genau dort an, wo der andere aufhoert --
 -- so hängt die Vorschau am Leben und die fremde Heilung an der
 -- eigenen, ohne dass irgendwo eine Breite gerechnet wird.
-local function AnKante(balken, bezug, eltern)
+--
+-- HOCH (0.94.0): füllt der Lebensbalken von unten, ist seine Kante
+-- die OBERKANTE der Füllung, und die Vorschau wächst von dort nach
+-- oben.
+local function AnKante(balken, bezug, eltern, hoch)
     balken:ClearAllPoints()
     local tex = bezug and bezug:GetStatusBarTexture()
-    if tex then
+    if hoch then
+        if tex then
+            balken:SetPoint("BOTTOMLEFT", tex, "TOPLEFT", 0, 0)
+            balken:SetPoint("BOTTOMRIGHT", tex, "TOPRIGHT", 0, 0)
+        else
+            balken:SetPoint("BOTTOMLEFT", eltern, "BOTTOMLEFT", 0, 0)
+            balken:SetPoint("BOTTOMRIGHT", eltern, "BOTTOMRIGHT", 0, 0)
+        end
+    elseif tex then
         balken:SetPoint("TOPLEFT", tex, "TOPRIGHT", 0, 0)
         balken:SetPoint("BOTTOMLEFT", tex, "BOTTOMRIGHT", 0, 0)
     else
@@ -322,13 +334,19 @@ local function Stellen(knopf, eintrag)
 
     local breite = leben:GetWidth()
     local hoehe = leben:GetHeight()
+    -- DIE RICHTUNG WIRD AM BALKEN ABGELESEN, nicht an einem eigenen
+    -- Feld: die Vorschau gehört zu ihrem Lebensbalken, und ein zweiter
+    -- Haken könnte nur falsch stehen.
+    local richtung = W.Ruf(leben.GetOrientation, leben)
+    local hoch = richtung == "VERTICAL"
 
     for _, lage in ipairs(LAGEN) do
         local b = eigener.lagen[lage]
         if pfad then S.kern.aussehen.BalkenStellen(b, pfad) end
+        W.Gelingt(b.SetOrientation, b, hoch and "VERTICAL" or "HORIZONTAL")
 
         if lage == "eigen" then
-            AnKante(b, leben, knopf.flaeche)
+            AnKante(b, leben, knopf.flaeche, hoch)
             W.Gelingt(b.SetWidth, b, breite)
             W.Gelingt(b.SetHeight, b, hoehe)
         elseif lage == "fremd" then
@@ -337,7 +355,7 @@ local function Stellen(knopf, eintrag)
             -- hintere wäre nie zu sehen. So macht es auch Blizzards
             -- CompactUnitFrame (myHealPrediction, dann
             -- otherHealPrediction daran).
-            AnKante(b, eigener.lagen["eigen"], knopf.flaeche)
+            AnKante(b, eigener.lagen["eigen"], knopf.flaeche, hoch)
             W.Gelingt(b.SetWidth, b, breite)
             W.Gelingt(b.SetHeight, b, hoehe)
         else

@@ -4257,6 +4257,29 @@ local function RechtsBauen()
     -- geändert worden: über die Quelle "klasse" könnte ein
     -- Textindikator nicht gleichzeitig den Namen der Charakter zeigen und
     -- klassenfarben sein -- und genau das will ein Heiler.
+    -- SENKRECHT (0.94.0), EIN FELD UND EINE REIHE für alle Arten, die
+    -- es tragen -- verlangt: "die gleiche Möglichkeit bei allen
+    -- Indikatoren, wo es sinnvoll sein könnte". Zwei Beschriftungen,
+    -- weil es zwei Wirkungen sind: was aus MEHREREN Teilen besteht
+    -- (Punkte, Auren), steht übereinander; ein BALKEN füllt von unten.
+    -- Nie beide zugleich: die Prädikate schließen sich aus.
+    --
+    -- NICHT beim einzelnen Platz der bannbaren Debuffs: ein Symbol
+    -- lässt sich nicht stapeln.
+    local function IstAurenGruppe()
+        local e = Eintrag()
+        return e ~= nil and e.art == "auren"
+            and e.quelle ~= "aurenEntfernbar"
+    end
+    Reihe("senkrecht", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Senkrecht stapeln", "senkrecht",
+            Halb),
+        linksGilt = Oder(IstPunkte, IstAurenGruppe),
+        rechts = HakenFeld(rechtsFach, "Senkrecht füllen", "senkrecht",
+            Halb),
+        rechtsGilt = Oder(Oder(IstRessourcen, IstFaehigkeiten),
+            IstLebensbalken)})
+
     local farbe = FarbFeld(rechtsFach, "Farbe", "farbe", Halb)
 
     local klassenhaken = F.Haken(rechtsFach, "Klassenfarbe",
@@ -4744,11 +4767,7 @@ local function RechtsBauen()
             Halb),
         rechtsGilt = IstPunkte})
 
-    -- SENKRECHT (0.93.0) in der freien linken Hälfte neben der Farbe.
     Reihe("punkteFarbe", {hoehe = 24,
-        links = HakenFeld(rechtsFach, "Senkrecht stapeln",
-            "punkteSenkrecht", Halb),
-        linksGilt = IstPunkte,
         rechts = FarbFeld(rechtsFach, "Punktfarbe", "farbe", Halb),
         rechtsGilt = IstPunkte})
 

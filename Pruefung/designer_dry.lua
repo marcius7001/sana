@@ -993,6 +993,8 @@ local NAMEN = {
     -- die Behauptung in Abschnitt 5 und 17.
     ["groesse"] = {"Größe", nil},
     ["aussehen"] = {"Überschrift Aussehen", nil},
+    -- Senkrecht (0.94.0): ein Feld, zwei Beschriftungen je nach Art.
+    ["senkrecht"] = {"Senkrecht stapeln", "Senkrecht füllen"},
     ["farbe"] = {"Farbe", "Klassenfarbe"},
     -- Die Reaktionsfarbe (0.46.0) sitzt allein in ihrer Reihe, unter
     -- Farbe und Klassenfarbe.
@@ -1087,7 +1089,7 @@ local NAMEN = {
     ["punkteAbstand"] = {"Abstand der Punkte", nil},
     -- Rund und eigene Farbe der Punkte (0.92.0).
     ["punkteForm"] = {"Runde Punkte", "Eigene Punktfarbe"},
-    ["punkteFarbe"] = {"Senkrecht stapeln", "Punktfarbe"},
+    ["punkteFarbe"] = {nil, "Punktfarbe"},
     ["punktMasse"] = {"Breite eines Punktes", "Höhe eines Punktes"},
     ["punkteHinweis"] = {"Hinweis Punkte", nil},
     -- Die sechs Reihen der zehnten Art (0.54.0). Der Lebensbalken war
@@ -1116,7 +1118,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 74)  -- 74 seit 0.93.1: "punktMasse"
+pruefe("5 Zahl der Reihen", #D.reihen, 75)  -- 75 seit 0.94.0: "senkrecht"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -3821,6 +3823,29 @@ do
                     Sichtbare(tB), 3)
                 nahB("14 die Buffgruppe ist nicht 3*18 + 2*2 breit",
                     tB.region._breite, 58)
+            end
+            -- (0.94.0) SENKRECHT: dieselben drei Kästchen als Spalte.
+            if tB then
+                laeuft("14 Buffgruppe senkrecht", V.Setzen, ART, neuB.kennung,
+                    "senkrecht", true)
+                D.Auffrischen()
+                local tS = Abbild(neuB.kennung)
+                if tS then
+                    nahB("14 die senkrechte Buffgruppe ist nicht ein Symbol breit",
+                        tS.region._breite, 18)
+                    nahB("14 die senkrechte Buffgruppe ist nicht 3*18 + 2*2 hoch",
+                        tS.region._hoehe, 58)
+                    pruefe("14 senkrecht zeigt nicht drei Kästchen",
+                        Sichtbare(tS), 3)
+                end
+                laeuft("14 Buffgruppe wieder waagerecht", V.Setzen, ART,
+                    neuB.kennung, "senkrecht", false)
+                D.Auffrischen()
+                local tW = Abbild(neuB.kennung)
+                if tW then
+                    nahB("14 zurück ist die Buffgruppe nicht wieder breit",
+                        tW.region._breite, 58)
+                end
             end
             local tE = neuE and Abbild(neuE.kennung)
             wahr("14 kein Abbild am Entfernbareintrag", tE ~= nil)

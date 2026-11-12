@@ -306,6 +306,7 @@ L.Lade("en", {
     ["Seite"] = "Side",
     ["Selten"] = "Rare",
     ["Senkrecht anordnen"] = "Arrange Vertically",
+    ["Senkrecht füllen"] = "Fill Vertically",
     ["Senkrecht stapeln"] = "Stack Vertically",
     ["Skala"] = "Scale",
     ["Spieler"] = "Player",

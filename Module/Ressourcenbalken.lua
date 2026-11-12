@@ -301,6 +301,7 @@ local function BalkenGeometrie(balken, eintrag, knopf)
         W.Zahl(eintrag and eintrag.x) or 0,
         W.Zahl(eintrag and eintrag.y) or 0)
     P.Groesse(balken, breite, hoehe)
+    I.BalkenRichten(balken, eintrag)
     -- Hier und nicht beim Anlegen: die Geometrie laeuft bei jedem
     -- Stellen, das Anlegen einmal -- eine geaenderte Textur kaeme
     -- sonst erst nach dem Neuladen an.

@@ -206,6 +206,57 @@ if eigener then
         .. " des Lebensbalkens", bezug, lebenTex)
     pruefe("2 ... und nicht an deren rechter Kante", punkt, "TOPRIGHT")
 
+    -- 2b (0.94.0) FÜLLT DER LEBENSBALKEN SENKRECHT, hängt die Vorschau
+    -- an der OBERKANTE seiner Füllung und füllt selbst senkrecht.
+    -- Abgelesen wird das am Balken, die Vorschau hat kein eigenes Feld.
+    do
+        local function AnkerUnten(b)
+            for _, e in ipairs(b._punkte or {}) do
+                if e[1] == "BOTTOMLEFT" then return e[2], e[3] end
+            end
+            return nil
+        end
+        local lebenKen = leben and leben.eintrag and leben.eintrag.kennung
+        wahr("2b der Lebensbalken nennt seinen Eintrag nicht",
+            type(lebenKen) == "string")
+        pruefe("2b INSTRUMENT: die Vorschau füllt schon senkrecht",
+            eigener.lagen["eigen"]:GetOrientation(), "HORIZONTAL")
+        if type(lebenKen) == "string" then
+            pruefe("2b senkrecht lässt sich am Lebensbalken nicht setzen",
+                V.Setzen(knopf.rahmen, lebenKen, "senkrecht", true), true)
+            S.rahmen.knopf.AlleAuffrischen("indikatoren")
+            S.kern.kampf.Nachholen()
+            pruefe("2b der Lebensbalken füllt nicht senkrecht",
+                leben:GetOrientation(), "VERTICAL")
+            for _, lage in ipairs({"eigen", "fremd", "absorb"}) do
+                local bl = eigener.lagen[lage]
+                if bl then
+                    pruefe("2b die Lage " .. lage .. " füllt nicht senkrecht",
+                        bl:GetOrientation(), "VERTICAL")
+                end
+            end
+            local bz, pk = AnkerUnten(eigener.lagen["eigen"])
+            pruefe("2b die eigene Heilung hängt nicht an der Füllung",
+                bz, leben:GetStatusBarTexture())
+            pruefe("2b ... und nicht an deren OBERKANTE", pk, "TOPLEFT")
+            local bz2, pk2 = AnkerUnten(eigener.lagen["fremd"])
+            pruefe("2b die fremde Heilung hängt nicht an der eigenen",
+                bz2, eigener.lagen["eigen"]:GetStatusBarTexture())
+            pruefe("2b ... und nicht an deren Oberkante", pk2, "TOPLEFT")
+
+            V.Setzen(knopf.rahmen, lebenKen, "senkrecht", false)
+            S.rahmen.knopf.AlleAuffrischen("indikatoren")
+            S.kern.kampf.Nachholen()
+            pruefe("2b zurück füllt der Lebensbalken nicht waagerecht",
+                leben:GetOrientation(), "HORIZONTAL")
+            pruefe("2b zurück füllt die Vorschau nicht waagerecht",
+                eigener.lagen["eigen"]:GetOrientation(), "HORIZONTAL")
+        end
+    end
+    local bezug, punkt = AnkerAuf(eigener.lagen["eigen"])
+    pruefe("2b zurück hängt die eigene Heilung nicht wieder rechts",
+        punkt, "TOPRIGHT")
+
     local bezug2, punkt2 = AnkerAuf(eigener.lagen["fremd"])
     pruefe("2 die fremde Heilung hängt nicht an der eigenen",
         bezug2, eigenTex)

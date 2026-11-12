@@ -2418,6 +2418,12 @@ function Stube.Umgebung(welt)
                 -- Die Zeilenbreite. Das Spiel gibt nichts zurück --
                 -- also auch hier nichts, sonst prüft ein W.Ruf darauf
                 -- etwas, das es nicht gibt.
+                -- SetFlowLayoutAxis: Blizzard_AuraContainerFlowLayout.lua
+                -- :7, mit demselben assert auf einen gültigen Wert.
+                c.SetFlowLayoutAxis = function(self, achse)
+                    assert(achse == 0 or achse == 1, "layoutAxis must be valid.")
+                    self._achse = achse
+                end
                 c.SetFlowLayoutMaximumLineSize = function(self, breite)
                     assert(type(breite) == "number",
                         "maximumLineSize must be a number")
@@ -4429,6 +4435,9 @@ function Stube.Umgebung(welt)
             end,
         } or nil,
 
+        -- AnchorUtil.FlowLayoutAxis: Blizzard_SharedXMLBase/AnchorUtil.lua
+        -- :465, Horizontal = 0, Vertical = 1.
+        AnchorUtil = {FlowLayoutAxis = {Horizontal = 0, Vertical = 1}},
         AuraUtil = {
             AuraFilters = {
                 Helpful = "HELPFUL", Harmful = "HARMFUL", Player = "PLAYER",

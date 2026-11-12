@@ -159,3 +159,4 @@ Newest version at the bottom.
 | 0.92.0 | Class resources: optional round points and a custom color |
 | 0.93.0 | Class resources: round points pack by spacing, and the bar can be stacked vertically |
 | 0.93.1 | Class resources: width and height of a single point, shared by all points |
+| 0.94.0 | Vertical option for auras, health bar, resource bar and cast bar |

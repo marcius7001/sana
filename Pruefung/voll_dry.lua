@@ -2126,6 +2126,34 @@ if type(satz) == "table" then
         end
     end
 
+    -- h3) (0.94.0) SENKRECHT: die Gruppe wird als SPALTE ausgelegt,
+    -- über die Achse des Clients, und bricht an der HÖHE des Knopfes.
+    -- Zurück holt die Reihe wieder -- beide Werte werden gesetzt.
+    do
+        local rB = satz[KB] and satz[KB].rahmen
+        wahr("4h3 kein Behälter der Buffs", rB ~= nil)
+        if rB then
+            pruefe("4h3 INSTRUMENT: die Achse steht schon senkrecht",
+                rB._achse, 0)
+            pruefe("4h3 waagerecht bricht nicht an der Knopfbreite",
+                rB._zeilenbreite, knopf:GetWidth())
+            pruefe("4h3 senkrecht lässt sich nicht setzen",
+                V.Setzen("gruppe", KB, "senkrecht", true), true)
+            laeuft("4h3 anwenden", AU.Anwenden, knopf)
+            pruefe("4h3 DIE ACHSE STEHT NICHT SENKRECHT", rB._achse, 1)
+            pruefe("4h3 senkrecht bricht nicht an der Knopfhöhe",
+                rB._zeilenbreite, knopf:GetHeight())
+            pruefe("4h3 nicht nachgezogen: achse",
+                satz[KB].nachgezogen and satz[KB].nachgezogen.achse, true)
+            V.Setzen("gruppe", KB, "senkrecht", false)
+            laeuft("4h3 anwenden", AU.Anwenden, knopf)
+            pruefe("4h3 zurück steht die Achse nicht waagerecht",
+                rB._achse, 0)
+            pruefe("4h3 zurück bricht nicht wieder an der Breite",
+                rB._zeilenbreite, knopf:GetWidth())
+        end
+    end
+
     -- i) EIN AUSGESCHALTETER INDIKATOR schaltet seinen Teil ab -- und
     -- nur seinen.
     laeuft("4 Buffs aus", V.Setzen, "gruppe", KB, "an", false)

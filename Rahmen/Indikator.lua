@@ -1184,7 +1184,12 @@ local function AurenStellen(teil, eintrag)
         zahl = 2
     end
 
-    P.Groesse(region, zahl * g + (zahl - 1) * abstand, g)
+    -- SENKRECHT (0.94.0): dieselben Kästchen als Spalte, von oben
+    -- nach unten -- so legt der Client eine Gruppe mit senkrechter
+    -- Achse aus (Module/Auren, SetFlowLayoutAxis).
+    local hoch = eintrag.senkrecht == true and zahl > 1
+    local lang = zahl * g + (zahl - 1) * abstand
+    if hoch then P.Groesse(region, g, lang) else P.Groesse(region, lang, g) end
 
     local vorrat = teil.kaestchen
     if type(vorrat) ~= "table" then vorrat = {} teil.kaestchen = vorrat end
@@ -1197,7 +1202,11 @@ local function AurenStellen(teil, eintrag)
         k:SetColorTexture(AUREN_GRAU[1], AUREN_GRAU[2], AUREN_GRAU[3],
             AUREN_GRAU[4])
         k:ClearAllPoints()
-        P.Punkt(k, "TOPLEFT", region, "TOPLEFT", (i - 1) * (g + abstand), 0)
+        if hoch then
+            P.Punkt(k, "TOPLEFT", region, "TOPLEFT", 0, -(i - 1) * (g + abstand))
+        else
+            P.Punkt(k, "TOPLEFT", region, "TOPLEFT", (i - 1) * (g + abstand), 0)
+        end
         P.Groesse(k, g, g)
         k:Show()
     end
@@ -1327,6 +1336,22 @@ function I.PunkteMasse(eintrag, bezug, anzahl)
     return einzeln, h, b, abstand
 end
 
+-- DIE FÜLLRICHTUNG EINES BALKENS (0.94.0), für alle Balkenarten an
+-- einer Stelle: "senkrecht" füllt von unten nach oben.
+-- SetOrientation steht in SimpleStatusBarAPIDocumentation, in beiden
+-- Bäumen.
+function I.Fuellrichtung(eintrag)
+    if type(eintrag) == "table" and eintrag.senkrecht == true then
+        return "VERTICAL"
+    end
+    return "HORIZONTAL"
+end
+
+function I.BalkenRichten(balken, eintrag)
+    if not balken then return end
+    W.Gelingt(balken.SetOrientation, balken, I.Fuellrichtung(eintrag))
+end
+
 -- DIE LAGE EINER PUNKTELEISTE (0.93.0): alles, was Modul und Abbild
 -- zum Legen brauchen, an EINER Stelle gerechnet.
 --
@@ -1358,7 +1383,7 @@ end
 -- entscheidet die Lage der Leiste.
 function I.PunkteLage(eintrag, bezug, anzahl)
     local e = type(eintrag) == "table" and eintrag or {}
-    local senkrecht = e.punkteSenkrecht == true
+    local senkrecht = e.senkrecht == true
     local rund = e.punkteRund == true
     local einzeln, dicke, laenge, abstand =
         I.PunkteMasse(eintrag, bezug, anzahl)

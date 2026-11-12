@@ -1178,9 +1178,25 @@ local function Geometrie(b)
             P.Punkt(rahmen, anker, bezug, anker, x, y)
         end)
 
+        -- SENKRECHT (0.94.0): die Achse der Auslegung. Der Client legt
+        -- die Gruppe selbst als Spalte aus
+        -- (Blizzard_AuraContainerFlowLayout.lua:7, SetFlowLayoutAxis
+        -- mit AnchorUtil.FlowLayoutAxis). Gesetzt werden BEIDE Werte --
+        -- ein abgeschalteter Haken muss die Reihe zurückholen.
+        local hoch = eintrag.senkrecht == true
+        local achsen = type(AnchorUtil) == "table" and AnchorUtil.FlowLayoutAxis
+        if type(achsen) == "table"
+            and type(rahmen.SetFlowLayoutAxis) == "function" then
+            local achse = hoch and achsen.Vertical or achsen.Horizontal
+            if achse ~= nil then
+                stand.achse = W.Gelingt(rahmen.SetFlowLayoutAxis, rahmen, achse)
+            end
+        end
+
         -- b) Zeilenbreite, damit die Symbole innerhalb des Knopfes
-        -- umbrechen.
-        local breite = knopf:GetWidth()
+        -- umbrechen. Senkrecht ist die "Zeile" eine Spalte und bricht
+        -- an der HÖHE des Knopfes.
+        local breite = hoch and knopf:GetHeight() or knopf:GetWidth()
         if type(breite) == "number" and breite >= 1
             and type(rahmen.SetFlowLayoutMaximumLineSize) == "function" then
             stand.zeilenbreite = W.Gelingt(rahmen.SetFlowLayoutMaximumLineSize,
