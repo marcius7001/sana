@@ -171,3 +171,4 @@ Newest version at the bottom.
 | 0.96.0 | Buff tracker: a list of group members missing the long buffs you chose |
 | 0.97.0 | Buff tracker: an icon button per buff casts it on the next member missing it |
 | 0.97.1 | Buff tracker: a slider sets the size of text and icons |
+| 0.97.2 | Aura indicators on single unit frames wrap at the frame's real size after login; vertical stays vertical |

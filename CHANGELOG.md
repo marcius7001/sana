@@ -14045,3 +14045,28 @@ Schrift und Icons".
 ### Geprüft
 
 `bufftracker_dry` Abschnitt 13, mit drei Gegenproben. Im Spiel ungeprüft.
+
+## 0.97.2 -- Senkrechte Auren bleiben nach dem Anmelden senkrecht
+
+Gemeldet: „der longterm Buff indikator merkt sich nach reload nicht das
+vertikal eingestellt wurde".
+
+- **Gespeichert war es.** In der Datei stand der Haken, und der
+  Behälter bekam auch die senkrechte Achse. Falsch war das Maß, an dem
+  die Spalte umbricht: die Höhe des Knopfes, gelesen bevor er seine
+  Größe hatte -- 40 statt 96. Bei 40 passt ein Symbol in die Spalte,
+  jedes weitere beginnt eine neue, und die Spalte liegt als Reihe da.
+- **Ursache:** die Meldung „der Knopf ist jetzt anders groß" erreichte
+  die Auren nicht, solange der Knopf noch keinen Charakter trug -- und
+  so ist es beim Anmelden. Sie geht jetzt durch (Rahmen/Knopf.lua).
+- **Dasselbe traf waagerechte Aurenindikatoren** an Spieler, Ziel und
+  den anderen Einzelrahmen: ihre Reihe brach nach dem Anmelden an 100
+  statt an der Breite des Unitframes.
+- Im Designer wirkte es, weil eine Änderung dort neu aufbaut.
+- `/sana auren` nennt die Achse jetzt unter „nachgezogen".
+
+### Geprüft
+
+Nachgestellt mit der gespeicherten Datei vom 12.11.: Zeilenmaß am
+Spielerknopf vorher 40, jetzt 96. Neuer Lauf `aurenmass_dry` mit
+Gegenprobe. Im Spiel ungeprüft.

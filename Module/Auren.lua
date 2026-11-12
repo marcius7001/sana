@@ -2036,7 +2036,7 @@ function M.Bericht(rahmen)
                 zeile("  nachgezogen: noch kein Aufbauen gelaufen")
             else
                 local gut, schlecht = {}, {}
-                for _, name in ipairs({"versatz", "zeilenbreite", "lage",
+                for _, name in ipairs({"versatz", "achse", "zeilenbreite", "lage",
                     "filtertext", "hoechstzahl", "platzMass", "filter"}) do
                     if stand[name] == true then gut[#gut + 1] = name
                     elseif stand[name] == false then schlecht[#schlecht + 1] = name end

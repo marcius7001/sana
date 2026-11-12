@@ -345,9 +345,21 @@ function R.Auffrischen(knopf, was)
         -- (Inhalt) ausdrücklich und füllt nur, wenn ein Charakter da
         -- ist. Ein Kasten mit Breite 0 folgt dem Knopf, und das muss
         -- er auch tun, bevor jemand auf dem Knopf steht.
+        --
+        -- UND DIE AUREN (0.97.2), aus demselben Grund. Gemeldet: "der
+        -- Longterm-Buff-Indikator merkt sich nach reload nicht, dass
+        -- vertikal eingestellt wurde". Gespeichert WAR es. Aber die
+        -- Zeile eines Aurenbehälters bricht an der Breite des Knopfes
+        -- (senkrecht: an seiner Höhe), gelesen im Augenblick des
+        -- Stellens -- und das war der Knopf von Schritt 1, 100 x 40.
+        -- Bei 40 Höhe passt EIN Symbol in die Spalte; jedes weitere
+        -- beginnt eine neue, und die Spalte liegt als Reihe da.
+        -- Module/Auren baut auf "groesse" nur Geometrie und
+        -- Zeilenbreite neu und färbt nichts.
         if was == "groesse" then
             for _, m in ipairs(module) do
-                if m.name == "indikatoren" and m.auffrischen then
+                if (m.name == "indikatoren" or m.name == "auren")
+                    and m.auffrischen then
                     m.auffrischen(knopf, nil, was)
                 end
             end
