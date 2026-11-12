@@ -794,6 +794,136 @@ do
                 FrischP()
                 AllePunkte("9b der Haken lässt sich nicht abschalten",
                     pk[1], pk[2], pk[3])
+
+                -- 9c (0.92.0) DIE EIGENE FARBE. Erst der Haken schaltet
+                -- sie ein; die Klassenfarbe geht ihr vor; und ohne
+                -- Haken färbt wieder der Ressourcentyp.
+                V.Setzen("spieler", "probepunkte", "farbe", {0.9, 0.2, 0.7, 1})
+                Punkte()
+                FrischP()
+                AllePunkte("9c die Farbe wirkt OHNE den Haken",
+                    pk[1], pk[2], pk[3])
+                pruefe("9c eigenfarbe lässt sich nicht setzen",
+                    V.Setzen("spieler", "probepunkte", "eigenfarbe", true), true)
+                Punkte()
+                FrischP()
+                AllePunkte("9c DIE EIGENE FARBE ERREICHT DIE PUNKTE NICHT",
+                    0.9, 0.2, 0.7)
+                V.Setzen("spieler", "probepunkte", "klassenfarbe", true)
+                Punkte()
+                FrischP()
+                AllePunkte("9c die Klassenfarbe geht der eigenen nicht vor",
+                    kf.r, kf.g, kf.b)
+                V.Setzen("spieler", "probepunkte", "klassenfarbe", false)
+                V.Setzen("spieler", "probepunkte", "eigenfarbe", false)
+                Punkte()
+                FrischP()
+                AllePunkte("9c die eigene Farbe lässt sich nicht abschalten",
+                    pk[1], pk[2], pk[3])
+
+                -- 9d (0.92.0) RUNDE PUNKTE: ein Kreis mit der kleineren
+                -- Kante als Durchmesser, EINE Maske an Grund und
+                -- Füllung, und nach dem Abschalten ist beides wieder weg.
+                local A9 = S.kern.aussehen
+                local p1 = lS.punkte[1]
+                local bVor, hVor = p1:GetWidth(), p1:GetHeight()
+                wahr("9d INSTRUMENT: der Punkt ist schon quadratisch",
+                    math.abs(bVor - hVor) > 0.5)
+                pruefe("9d punkteRund lässt sich nicht setzen",
+                    V.Setzen("spieler", "probepunkte", "punkteRund", true), true)
+                Punkte()
+                FrischP()
+                Punkte()
+                FrischP()
+                if A9.KannRunden() then
+                    for i = 1, lS.anzahl do
+                        local p = lS.punkte[i]
+                        local d = math.min(bVor, hVor)
+                        if math.abs(p:GetWidth() - d) > 0.5
+                            or math.abs(p:GetHeight() - d) > 0.5 then
+                            melde("9d Punkt " .. i .. " ist kein Kreis: "
+                                .. p:GetWidth() .. " x " .. p:GetHeight())
+                        end
+                        -- Am Punkt hängt schon die Maske des KNOPFES
+                        -- (seine runden Ecken); der Kreis kommt dazu.
+                        local function Kreis(tex)
+                            local n, m = 0, nil
+                            for _, v in ipairs(tex._masken or {}) do
+                                if v:GetTexture() == A9.KREIS_DATEI then
+                                    n, m = n + 1, v
+                                end
+                            end
+                            return n, m
+                        end
+                        local gn, gm = Kreis(p.sanaGrund)
+                        local fn, fm = Kreis(p:GetStatusBarTexture())
+                        pruefe("9d Punkt " .. i .. ": Kreismasken am Grund", gn, 1)
+                        pruefe("9d Punkt " .. i .. ": Kreismasken an der Füllung", fn, 1)
+                        pruefe("9d Punkt " .. i .. ": zwei verschiedene Masken",
+                            gm, fm)
+                        pruefe("9d Punkt " .. i .. ": Maske doppelt angehängt",
+                            (p.sanaGrund._doppelt or 0)
+                            + (p:GetStatusBarTexture()._doppelt or 0), 0)
+                    end
+                    -- Die Plätze bleiben, wo sie waren: der zweite
+                    -- Punkt sitzt einen Platz weiter, nicht einen
+                    -- Durchmesser.
+                    V.Setzen("spieler", "probepunkte", "punkteRund", false)
+                    Punkte()
+                    FrischP()
+                    local function Kreise(tex)
+                        local n = 0
+                        for _, v in ipairs(tex._masken or {}) do
+                            if v:GetTexture() == A9.KREIS_DATEI then n = n + 1 end
+                        end
+                        return n
+                    end
+                    pruefe("9d nach dem Abschalten noch ein Kreis am Grund",
+                        Kreise(p1.sanaGrund), 0)
+                    pruefe("9d nach dem Abschalten noch ein Kreis an der Füllung",
+                        Kreise(p1:GetStatusBarTexture()), 0)
+                    wahr("9d nach dem Abschalten nicht wieder so breit",
+                        math.abs(p1:GetWidth() - bVor) < 0.5)
+                else
+                    V.Setzen("spieler", "probepunkte", "punkteRund", false)
+                    Punkte()
+                    FrischP()
+                end
+
+                -- 9e (0.92.0) DAS ABBILD IM DESIGNER ZEIGT DASSELBE:
+                -- runde Kästchen mit Kreismaske, und eckig wieder ohne.
+                if A9.KannRunden() then
+                    local Ind = S.rahmen.indikator
+                    local ev = {art = PUNKTE, kennung = "abbild", quelle = PUNKTE,
+                        anker = "BOTTOMLEFT", x = 0, y = 0, breite = 100,
+                        hoehe = 8, abstand = 2, ebene = "flaeche",
+                        punkteRund = true}
+                    local tv = Ind.Anlegen(kS.flaeche, ev)
+                    wahr("9e kein Abbild der Punkte", type(tv) == "table"
+                        and type(tv.kaestchen) == "table")
+                    if type(tv) == "table" and type(tv.kaestchen) == "table" then
+                        Ind.Stellen(tv, ev, kS.flaeche)
+                        local k1 = tv.kaestchen[1]
+                        wahr("9e das runde Abbild ist kein Kreis", k1
+                            and math.abs(k1:GetWidth() - k1:GetHeight()) < 0.5)
+                        local n = 0
+                        for _, v in ipairs(k1 and k1._masken or {}) do
+                            if v:GetTexture() == A9.KREIS_DATEI then n = n + 1 end
+                        end
+                        pruefe("9e Kreismasken am Abbild", n, 1)
+                        ev.punkteRund = false
+                        Ind.Stellen(tv, ev, kS.flaeche)
+                        Ind.Stellen(tv, ev, kS.flaeche)
+                        pruefe("9e das eckige Abbild trägt noch eine Maske",
+                            #(k1._masken or {}), 0)
+                        wahr("9e das eckige Abbild ist noch ein Kreis",
+                            math.abs(k1:GetWidth() - k1:GetHeight()) > 0.5)
+                        ev.punkteRund = true
+                        Ind.Stellen(tv, ev, kS.flaeche)
+                        pruefe("9e Maske am Abbild doppelt angehängt",
+                            k1._doppelt or 0, 0)
+                    end
+                end
             end
         end
         welt.kraftMax = nil

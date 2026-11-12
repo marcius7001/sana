@@ -425,6 +425,17 @@ V.FELDER = {
     -- Abschnitt "aussehen", wo er bis 0.53.0 stand; ihn auf 0..100
     -- zu stauchen hiesse, jede gespeicherte Einstellung zu halbieren.
     {name = "glanzStaerke",   art = "zahl", min = 10, max = 200},
+    -- ZWEI FELDER DER PUNKTELEISTE (0.92.0). Verlangt: "bei den
+    -- Klassenressourcen die Option für runde Punkte und die Festlegung
+    -- einer eigenen Farbe".
+    --
+    -- "eigenfarbe" ist der SCHALTER, die Farbe selbst steht in "farbe"
+    -- (Regel 11). Ein Schalter und nicht "farbe gesetzt heißt eigen":
+    -- jeder Eintrag trägt eine Farbe, die Vorgabe ist Weiß, und ohne
+    -- Schalter wäre jede bestehende Leiste nach dem Update weiß statt
+    -- in der Farbe ihres Ressourcentyps.
+    {name = "eigenfarbe",  art = "auswahl", werte = {true, false}},
+    {name = "punkteRund",  art = "auswahl", werte = {true, false}},
 
     -------------------------------------------------
     -- UND EINS FUER DIE SIEBTE ART, das erst mit der zehnten nötig
@@ -642,6 +653,9 @@ local function NeuerEintrag(kennung)
         -- Eine FARBE haben beide absichtlich nicht: im Spiel färbt
         -- der Ressourcentyp (PowerBarColor), und ein Farbwähler, der
         -- daneben nichts tut, wäre ein Regler ohne Wirkung.
+        -- SEIT 0.92.0 GILT DAS NUR NOCH FUER DEN PRIMAERBALKEN: die
+        -- Punkteleiste nimmt "farbe", sobald "eigenfarbe" gesetzt ist
+        -- (beide weiter unten bei den Vorgaben).
         --
         -- DIE ZEHNTE ART (0.54.0) bringt fünf mit. Drei weitere
         -- Felder, die sie braucht, stehen schon oben und werden
@@ -663,6 +677,8 @@ local function NeuerEintrag(kennung)
         -- steht in Module/Lebensbalken.lua, wo er gerechnet wird.
         glanz = false,
         glanzStaerke = 100,
+        eigenfarbe = false,
+        punkteRund = false,
         -- Welcher Lebensbalken die Heilvorschau trägt: die KENNUNG
         -- eines Eintrags der Art "lebensbalken" im selben Rahmen.
         -- Leer heißt "der erste, den es gibt" -- so bleibt eine

@@ -438,6 +438,9 @@ local function LeisteEinrichten(leiste)
     leiste.teiler, leiste.runen = teiler, runen
 
     local r, g, b = FarbeZu(token, typ)
+    -- Die Farbe des Ressourcentyps, gemerkt: LeisteStellen färbt nach
+    -- einer Änderung am Eintrag neu und braucht sie als Rückfall.
+    leiste.farbeGrund = {r, g, b}
 
     -- DIESELBE WEICHE WIE BEIM PRIMAERBALKEN, und zwar aus demselben
     -- Grund: eine Punkteleiste hat EINEN Farbton für alle Punkte, und
@@ -462,8 +465,8 @@ local function LeisteEinrichten(leiste)
     -- nimmt die Klasse zuerst und gibt sonst nil, die Reihenfolge
     -- regelt es also von selbst, und ein Haken, der bei einer Art
     -- fehlt, kostet mehr Erklärung als er spart.
-    local kr, kg, kb = I.BalkenFarbe(leiste.eintrag, "player")
-    if kr then r, g, b = kr, kg, kb end
+    local alpha
+    r, g, b, alpha = M.PunktFarbe(leiste.eintrag, "player", r, g, b)
 
     for i = 1, anzahl do
         local punkt = leiste.punkte[i]
@@ -486,7 +489,7 @@ local function LeisteEinrichten(leiste)
         else
             punkt:SetMinMaxValues((i - 1) * teiler, i * teiler)
         end
-        punkt:SetStatusBarColor(r, g, b)
+        punkt:SetStatusBarColor(r, g, b, alpha)
         punkt:Show()
     end
     -- ipairs bricht am ersten nil ab, # ist hier richtig: die Tabelle
@@ -496,6 +499,60 @@ local function LeisteEinrichten(leiste)
     end
 
     leiste:SetScript("OnUpdate", runen and leiste._takt or nil)
+end
+
+-- DIE KREISMASKE EINES PUNKTES (0.92.0).
+--
+-- EINE Maske je Punkt, an seinem GRUND: der liegt über den ganzen
+-- Punkt (SetAllPoints), die Füllung dagegen wächst bei Runen mit dem
+-- Wert -- eine Maske an der Füllung wäre ein Kreis, der mitwächst.
+-- Dieselbe Maske hängt darum zusätzlich an der Füllung; dann schneidet
+-- ein fester Kreis beide, und eine halb gefüllte Rune ist ein halb
+-- gefüllter Kreis.
+--
+-- Blizzards Kreismaske über A.Teilmaske("rund") -- bei jeder Größe ein
+-- Kreis (Begründung dort). Kann der Client nicht runden, gibt
+-- A.Teilmaske nil und der Punkt bleibt eckig.
+local function PunktRunden(punkt, rund)
+    local grund = punkt.sanaGrund
+    if not grund then return end
+    local A = S.kern.aussehen
+    if not rund then
+        local m = grund._sanaTeilmaske
+        if not m then return end
+        m:Ab()
+        local f = punkt._sanaRundFuellung
+        if f then
+            W.Gelingt(f.RemoveMaskTexture, f, m.maske)
+            punkt._sanaRundFuellung = nil
+        end
+        return
+    end
+    local m = A.Teilmaske(grund, "rund", 0)
+    if not m then return end
+    m:An()
+    local f = W.Ruf(punkt.GetStatusBarTexture, punkt)
+    if f and punkt._sanaRundFuellung ~= f then
+        if W.Gelingt(f.AddMaskTexture, f, m.maske) then
+            punkt._sanaRundFuellung = f
+        end
+    end
+end
+
+-- DIE FARBE EINER PUNKTELEISTE, an EINER Stelle für Spiel und
+-- Vorschau. Reihenfolge wie überall: Klasse, Gesinnung -- dann die
+-- eigene Farbe (0.92.0), und erst wenn nichts davon gilt, die Farbe
+-- des Ressourcentyps (r, g, b, hereingereicht).
+function M.PunktFarbe(e, charakter, r, g, b)
+    local kr, kg, kb = I.BalkenFarbe(e, charakter)
+    if kr then return kr, kg, kb, 1 end
+    if type(e) == "table" and e.eigenfarbe == true
+        and type(e.farbe) == "table" then
+        local f = e.farbe
+        return W.Zahl(f[1]) or 1, W.Zahl(f[2]) or 1, W.Zahl(f[3]) or 1,
+            W.Zahl(f[4]) or 1
+    end
+    return r, g, b, 1
 end
 
 -- Lage, Maße und Verteilung aus dem Eintrag.
@@ -529,15 +586,35 @@ local function LeisteStellen(leiste, eintrag, knopf)
         W.Zahl(eintrag and eintrag.y) or 0)
     P.Groesse(leiste, breite, hoehe)
 
+    -- RUNDE PUNKTE (0.92.0): ein Kreis hat EINEN Durchmesser, die
+    -- kleinere der zwei Kanten, und sitzt mittig auf seinem Platz --
+    -- die Plätze selbst verteilen sich wie bei den eckigen, die Leiste
+    -- bleibt also so breit, wie sie eingestellt ist.
+    local rund = eintrag and eintrag.punkteRund == true
+    local pb, ph, dx, dy = einzeln, hoehe, 0, 0
+    if rund then
+        local d = math.min(einzeln, hoehe)
+        pb, ph, dx, dy = d, d, (einzeln - d) / 2, (hoehe - d) / 2
+    end
     for i = 1, n do
         local punkt = leiste.punkte[i]
         punkt:ClearAllPoints()
         P.Punkt(punkt, "BOTTOMLEFT", leiste, "BOTTOMLEFT",
-            (i - 1) * (einzeln + abstand), 0)
-        P.Groesse(punkt, einzeln, hoehe)
+            (i - 1) * (einzeln + abstand) + dx, dy)
+        P.Groesse(punkt, pb, ph)
         S.kern.aussehen.BalkenStellen(punkt, Fuellung(eintrag))
+        PunktRunden(punkt, rund)
     end
+    -- Die Farbe hängt am Eintrag, und der kann sich geändert haben
+    -- (eigene Farbe an oder aus): neu färben, was schon steht.
     leiste.eintrag = eintrag
+    if leiste.farbeGrund then
+        local g = leiste.farbeGrund
+        local r, gg, b, a = M.PunktFarbe(eintrag, "player", g[1], g[2], g[3])
+        for i = 1, n do
+            leiste.punkte[i]:SetStatusBarColor(r, gg, b, a)
+        end
+    end
     leiste:Show()
 end
 
@@ -872,10 +949,8 @@ local function PunkteVorschauFuellen(teil, e, charakter)
     end
     if type(e) ~= "table" then return end
     local r, g, b = TypfarbeFuer(charakter)
-    local kr, kg, kb = I.BalkenFarbe(e, charakter)
-    if kr then r, g, b = kr, kg, kb end
-    local f = type(e.farbe) == "table" and e.farbe or nil
-    local alpha = (f and f[4]) or 1
+    local alpha
+    r, g, b, alpha = M.PunktFarbe(e, charakter, r, g, b)
     for i = 1, #teil.kaestchen do
         teil.kaestchen[i]:SetColorTexture(r, g, b, alpha)
     end

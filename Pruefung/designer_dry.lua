@@ -1085,6 +1085,9 @@ local NAMEN = {
     ["ressKopf"] = {"Überschrift Ressourcen", nil},
     ["ressHinweis"] = {"Hinweis Ressourcen", nil},
     ["punkteAbstand"] = {"Abstand der Punkte", nil},
+    -- Rund und eigene Farbe der Punkte (0.92.0).
+    ["punkteForm"] = {"Runde Punkte", "Eigene Punktfarbe"},
+    ["punkteFarbe"] = {nil, "Punktfarbe"},
     -- Die sechs Reihen der zehnten Art (0.54.0). Der Lebensbalken war
     -- bis 0.53.0 ein fester Teil des Knopfes; seine acht
     -- Einstellungen standen auf der Seite "Aussehen".
@@ -1111,7 +1114,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 70)  -- 70 seit 0.75.1: "erholtBewegt"
+pruefe("5 Zahl der Reihen", #D.reihen, 72)  -- 72 seit 0.92.0: "punkteForm", "punkteFarbe"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --

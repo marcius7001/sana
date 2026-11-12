@@ -156,3 +156,4 @@ Newest version at the bottom.
 | 0.91.3 | Range check candidates re-derived from LibRangeCheck-3.0; resurrection range for every class |
 | 0.91.4 | Sana gets its own logo, shown in the addon list and on the minimap button |
 | 0.91.5 | The logo sits at the top left corner of the options window |
+| 0.92.0 | Class resources: optional round points and a custom color |

@@ -1372,6 +1372,7 @@ local function PunkteStellen(teil, eintrag, bezug)
         I.PunkteMasse(eintrag, bezug, VORSCHAU_PUNKTE)
     P.Groesse(region, b, h)
 
+    local rund = eintrag and eintrag.punkteRund == true
     local vorrat = teil.kaestchen
     if type(vorrat) ~= "table" then vorrat = {} teil.kaestchen = vorrat end
     for i = 1, VORSCHAU_PUNKTE do
@@ -1382,10 +1383,25 @@ local function PunkteStellen(teil, eintrag, bezug)
         end
         k:SetColorTexture(RESSOURCEN_BLAU[1], RESSOURCEN_BLAU[2],
             RESSOURCEN_BLAU[3], RESSOURCEN_BLAU[4])
+        -- RUND (0.92.0): dieselbe Rechnung wie im Modul -- ein Kreis
+        -- mit der kleineren Kante als Durchmesser, mittig auf seinem
+        -- Platz. Die Maske ist Blizzards Kreis (A.Teilmaske "rund").
+        local pb, ph, dx, dy = einzeln, h, 0, 0
+        if rund then
+            local d = math.min(einzeln, h)
+            pb, ph, dx, dy = d, d, (einzeln - d) / 2, (h - d) / 2
+        end
         k:ClearAllPoints()
         P.Punkt(k, "TOPLEFT", region, "TOPLEFT",
-            (i - 1) * (einzeln + abstand), 0)
-        P.Groesse(k, einzeln, h)
+            (i - 1) * (einzeln + abstand) + dx, -dy)
+        P.Groesse(k, pb, ph)
+        local Au = S.kern.aussehen
+        if rund then
+            local m = Au and Au.Teilmaske and Au.Teilmaske(k, "rund", 0)
+            if m then m:An() end
+        elseif k._sanaTeilmaske then
+            k._sanaTeilmaske:Ab()
+        end
         k:Show()
     end
     for i = VORSCHAU_PUNKTE + 1, #vorrat do vorrat[i]:Hide() end

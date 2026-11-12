@@ -4731,6 +4731,23 @@ local function RechtsBauen()
             "abstand", Halb),
         linksGilt = IstPunkte})
 
+    -- RUND UND EIGENE FARBE (0.92.0). Die Farbe steht im Feld "farbe"
+    -- wie bei jeder Art (Regel 11), der Haken daneben schaltet sie
+    -- ein -- ohne ihn färbt weiter der Ressourcentyp. Die
+    -- Beschriftungen nennen die PUNKTE, damit sie mit "Eigene Farbe"
+    -- des Lebensbalkens und "Farbe" der alten Arten nicht
+    -- zusammenfallen.
+    Reihe("punkteForm", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Runde Punkte", "punkteRund", Halb),
+        linksGilt = IstPunkte,
+        rechts = HakenFeld(rechtsFach, "Eigene Punktfarbe", "eigenfarbe",
+            Halb),
+        rechtsGilt = IstPunkte})
+
+    Reihe("punkteFarbe", {hoehe = 24,
+        rechts = FarbFeld(rechtsFach, "Punktfarbe", "farbe", Halb),
+        rechtsGilt = IstPunkte})
+
     Reihe("heilKopf", {hoehe = 20,
         links = F.Ueberschrift(rechtsFach, "Eintreffende Heilung"),
         linksGilt = IstHeilvorschau})

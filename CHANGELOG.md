@@ -13589,3 +13589,32 @@ Verlangt: das Logo auch oben links in das Optionsfenster.
 nimmt keine Maus; mit Gegenprobe.
 
 Im Spiel ungeprüft: wie es auf dem Rahmen der Vorlage sitzt.
+
+## 0.92.0 — Klassenressourcen: runde Punkte und eigene Farbe
+
+Verlangt: bei den Klassenressourcen die Option für runde Punkte und die
+Festlegung einer eigenen Farbe.
+
+### Was sich ändert
+
+- **„Runde Punkte"** (Designer, Indikator „Klassenressourcen"): jeder
+  Punkt wird ein Kreis. Der Durchmesser ist die kleinere seiner zwei
+  Kanten, die Plätze verteilen sich wie bisher -- die Leiste bleibt so
+  breit, wie sie eingestellt ist. Eine Rune, die sich füllt, ist ein
+  Kreis, der sich füllt.
+- **„Eigene Punktfarbe"** mit dem Farbwähler „Punktfarbe" daneben. Ohne
+  den Haken färbt weiter der Ressourcentyp; die Klassenfarbe geht der
+  eigenen Farbe vor, wie bei jeder anderen Art.
+- **Die Vorschau im Designer zeigt beides.**
+- Zwei neue Felder in der Vorlage (`punkteRund`, `eigenfarbe`), beide in
+  der Vorgabe aus: eine bestehende Leiste sieht aus wie vorher.
+- Englisch: Round Points, Custom Point Color, Point Color.
+
+### Geprüft
+
+`ressourcen_dry` 9c (Farbe nur mit Haken, Klasse geht vor, abschaltbar),
+9d (Kreis, eine Maske an Grund und Füllung, nichts doppelt, abschaltbar)
+und 9e (Abbild im Designer), mit sieben Gegenproben. `designer_dry` führt
+die zwei neuen Reihen.
+
+Im Spiel ungeprüft: wie Blizzards Kreismaske auf einem StatusBar wirkt.
