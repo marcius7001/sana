@@ -1,5 +1,5 @@
 --[[
-bufftracker_dry: der Bufftracker aus 0.96.0.
+bufftracker_dry: der Bufftracker aus 0.96.0, mit Knöpfen seit 0.97.0.
 
 Verlangt: "ein Bufftracker für die Gruppe, der überwacht, dass die Long
 Buffs verteilt wurden" -- selbst ausgewählt aus den gelernten
@@ -16,10 +16,13 @@ Dauerbuffs, als eigene Liste, im Kampf ausgeblendet.
   9. Aus und abwählen.
  10. Viele Namen: abgeschnitten mit "+ n".
  11. Der Anstoß sammelt: mehrere Ereignisse, EINE Prüfung nach dem Takt.
+ 12. Ein Knopf je Buff: Zauber, Ziel, Symbol; in Reichweite zuerst;
+     im Kampf wird nichts angefasst.
 
 WAS DIE ATTRAPPE NICHT KANN: wissen, ob die Auren eines
 Gruppenmitglieds außerhalb des Kampfes auf diesem Client wirklich alle
-lesbar sind, und wie das Fenster aussieht.
+lesbar sind, und wie das Fenster aussieht. Und sie ZAUBERT NICHT: geprüft sind die
+Attribute, die Blizzards Behandler liest, nicht der Zauber selbst.
 ]]
 local WURZEL = os.getenv("SANA") or ".."
 local Stube = dofile(WURZEL .. "/Pruefung/stube.lua")
@@ -259,6 +262,103 @@ end
 do
     local e = {buff = "X", fehlt = {"a", "b", "c", "d", "e", "f", "g", "h"}}
     pruefe("10 nicht abgeschnitten", B.Zeile(e), "X: a, b, c, d, e, f + 2")
+end
+
+-------------------------------------------------
+-- 12. Ein Knopf je Buff
+-------------------------------------------------
+do
+    local alt = welt.buffs
+    welt.buffs = {
+        player = {{spellId = MAL2, duration = 1800, name = "Mal der Wildnis"}},
+        party1 = {}, party2 = {},
+    }
+    B.Auffrischen()
+    local f = B.Fenster()
+    local k = f and f.knoepfe and f.knoepfe[1]
+    if KARG then
+        -- Ohne Blizzards Vorlagen kein Knopf -- aber die Liste steht.
+        pruefe("12 karg: doch ein Knopf", k, nil)
+        pruefe("12 karg: die Zeile fehlt", f.zeilen[1]:GetText(),
+            "Mal der Wildnis: Bero, Cuno")
+    else
+        wahr("12 kein Knopf", type(k) == "table")
+        pruefe("12 der Knopf heißt nicht nach dem Addon", k:GetName(),
+            S.NAME .. "BufftrackerKnopf1")
+        pruefe("12 nicht die sichere Vorlage", k._vorlage, "SecureActionButtonTemplate")
+        pruefe("12 der Knopf hängt nicht am Fenster", k._eltern, f)
+        pruefe("12 type ist nicht spell", k:GetAttribute("type"), "spell")
+        pruefe("12 spell ist nicht der Buffname", k:GetAttribute("spell"), "Mal der Wildnis")
+        pruefe("12 unit ist nicht der Erste, dem er fehlt", k:GetAttribute("unit"), "party1")
+        pruefe("12 der Knopf ist versteckt", k:IsShown(), true)
+        -- Das Symbol: die KLEINSTE gelernte Kennung des Namens.
+        pruefe("12 das Symbol gehört nicht zur Kennung", k.symbol:GetTexture(), 900000 + MAL1)
+        local klicks = table.concat(k._klicks or {}, ",")
+        pruefe("12 nicht beide Flanken der linken Taste", klicks, "LeftButtonUp,LeftButtonDown")
+        pruefe("12 der zweite Knopf ist zu sehen", f.knoepfe[2]:IsShown(), false)
+        pruefe("12 der zweite Knopf trägt einen Zauber", f.knoepfe[2]:GetAttribute("spell"), nil)
+        pruefe("12 die Höhe: Kopf, eine Reihe, zwei Ränder", f:GetHeight(), 16 + 20 + 12)
+
+        -- Bero ist gemessen zu weit weg: Cuno zuerst, in Liste UND Knopf.
+        welt.inReichweite = {party1 = {["Mal der Wildnis"] = false}}
+        B.Auffrischen()
+        pruefe("12 zu weit weg und doch das Ziel", k:GetAttribute("unit"), "party2")
+        pruefe("12 die Liste führt nicht den Erreichbaren zuerst",
+            f.zeilen[1]:GetText(), "Mal der Wildnis: Cuno, Bero")
+        -- Keine Aussage (nil) heißt NICHT zu weit.
+        welt.inReichweite = nil
+        B.Auffrischen()
+        pruefe("12 ohne Messung nicht der Erste der Gruppe", k:GetAttribute("unit"), "party1")
+
+        -- Bero ist versorgt: der Knopf zeigt auf den Nächsten.
+        welt.buffs.party1 = {{spellId = MAL2, duration = 1800, name = "Mal der Wildnis"}}
+        B.Auffrischen()
+        pruefe("12 der Knopf rückt nicht weiter", k:GetAttribute("unit"), "party2")
+
+        -- IM KAMPF WIRD NICHTS ANGEFASST. Das Ereignis kommt vor der
+        -- Sperre; danach wirft hier jeder gesperrte Aufruf.
+        Feuern("PLAYER_REGEN_DISABLED")
+        pruefe("12 bei Kampfbeginn steht das Fenster noch", f:IsShown(), false)
+        welt.kampf = true
+        local angefasst = {}
+        local GESPERRT = {"Show", "Hide", "SetSize", "SetPoint", "ClearAllPoints", "SetAttribute"}
+        local echt = {}
+        for _, r in ipairs({f, f.knoepfe[1], f.knoepfe[2]}) do
+            echt[r] = {}
+            for _, m in ipairs(GESPERRT) do
+                echt[r][m] = r[m]
+                r[m] = function(...) angefasst[#angefasst + 1] = m return echt[r][m](...) end
+            end
+        end
+        B.Auffrischen()
+        B.Umschalten(false)
+        B.Umschalten(true)
+        B.Waehlen("Machtwort: Seelenstärke", true)
+        B.Waehlen("Machtwort: Seelenstärke", false)
+        Feuern("UNIT_AURA", "party2")
+        for _, r in ipairs(welt.rahmen or {}) do
+            local s = r._skripte and r._skripte.OnUpdate
+            if s and not r._ereignisse then pcall(s, r, 1) end
+        end
+        pruefe("12 IM KAMPF AM GESCHÜTZTEN FENSTER GERÜHRT: "
+            .. table.concat(angefasst, ","), #angefasst, 0)
+        for r, t in pairs(echt) do for m, fn in pairs(t) do r[m] = fn end end
+        welt.kampf = false
+        Feuern("PLAYER_REGEN_ENABLED")
+        B.Auffrischen()
+        pruefe("12 nach dem Kampf ist der Knopf nicht wieder da", k:IsShown(), true)
+
+        -- Alle versorgt: Knopf weg und ohne Zauber.
+        welt.buffs.party2 = welt.buffs.party1
+        B.Auffrischen()
+        pruefe("12 alle versorgt und der Knopf steht noch", k:IsShown(), false)
+        pruefe("12 alle versorgt und der Knopf trägt noch den Zauber",
+            k:GetAttribute("spell"), nil)
+        pruefe("12 alle versorgt und der Knopf trägt noch ein Ziel",
+            k:GetAttribute("unit"), nil)
+    end
+    welt.buffs, welt.inReichweite = alt, nil
+    B.Auffrischen()
 end
 
 -------------------------------------------------

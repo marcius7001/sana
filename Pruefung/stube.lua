@@ -3015,6 +3015,17 @@ function Stube.Umgebung(welt)
                 if type(n) ~= "string" then return end
                 return n
             end or nil,
+            -- GetSpellTexture(spellIdentifier) -> iconID, originalIconID
+            --
+            -- SpellDocumentation.lua:578 forever: MayReturnNothing,
+            -- "Returns nothing if spell is not found". Hier: gefunden
+            -- ist, was in welt.zauberName steht; das Bild ist eine
+            -- Zahl, die die Kennung wiedererkennen lässt.
+            GetSpellTexture = function(bezeichner)
+                local t = welt.zauberName or {}
+                if type(bezeichner) ~= "number" or t[bezeichner] == nil then return end
+                return 900000 + bezeichner, 900000 + bezeichner
+            end,
         } or nil,
         -------------------------------------------------
         -- C_SpellBook

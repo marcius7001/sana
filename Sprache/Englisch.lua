@@ -80,7 +80,7 @@ L.Lade("en", {
     ["Cooldownwischer"] = "Cooldown Swipe",
     ["Das Ziel des Mitglieds steht auf der Seite \"Gruppe\". Blizzards Unitframes gehen über einen Zustandstreiber weg, nicht per Hide -- im Kampf holt Sana es nach."] = "The member's target is on the \"Group\" page. Blizzard's unit frames are hidden through a state driver, not Hide -- in combat Sana catches up afterwards.",
     ["Dauerbuffs"] = "Long Buffs",
-    ["Dauerbuffs werden außerhalb des Kampfes von selbst gelernt und stehen erst danach in der Liste. Das Fenster lässt sich mit der Maus verschieben."] = "Long buffs are learned automatically while out of combat and only then appear in the list. The window can be dragged with the mouse.",
+    ["Dauerbuffs werden außerhalb des Kampfes von selbst gelernt und stehen erst danach in der Liste. Das Fenster lässt sich mit der Maus verschieben. Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt."] = "Long buffs are learned automatically while out of combat and only then appear in the list. The window can be dragged with the mouse. Clicking the icon casts the buff on the next member missing it.",
     ["Dauerbuffs werden außerhalb des Kampfes von selbst gelernt."] = "Long buffs are learned automatically while out of combat.",
     ["Debuffs"] = "Debuffs",
     ["Deckkraft"] = "Opacity",

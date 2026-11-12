@@ -1,6 +1,6 @@
 --[[
 Bufftracker: zeigt außerhalb des Kampfes, wem in der Gruppe ein
-ausgewählter Dauerbuff fehlt (0.96.0).
+ausgewählter Dauerbuff fehlt (0.96.0), und gibt ihn auf Klick (0.97.0).
 
 Verlangt: "Jetzt noch ein Bufftracker für die Gruppe, der überwacht,
 dass die Long Buffs verteilt wurden." Nachgefragt und entschieden:
@@ -36,8 +36,37 @@ Charakter: ein Druide verteilt anderes als ein Priester. Woraus man
 wählt -- die gelernten Dauerbuffs -- liegt kontoweit, siehe
 Module/Auren.lua.
 
-KEIN GESCHÜTZTER RAHMEN: das Fenster ist ein gewöhnlicher Frame und
-darf im Kampf gezeigt und versteckt werden.
+EIN KNOPF JE BUFF (0.97.0)
+---------------------------------------------------------------------
+Verlangt: "für jeden getrackten Buff soll ein Button mit Icon vorhanden
+sein, der automatisch bei Klick die Mitglieder mit fehlendem Buff
+versorgt."
+
+Zaubern darf ein Addon nur über einen sicheren Knopf, und EIN Klick
+gibt EINEN Zauber -- das setzt der Client, nicht Sana. Der Knopf ist
+darum ein SecureActionButtonTemplate mit type = "spell", spell = der
+Buffname, unit = der Erste, dem er fehlt. Blizzards Behandler
+(SecureTemplates.lua, SECURE_ACTIONS.spell) ruft damit
+CastSpellByName(spell, unit). Ist der Buff angekommen, meldet
+UNIT_AURA das, die Prüfung läuft neu, und der Knopf zeigt auf den
+Nächsten: so oft klicken, wie Leute fehlen.
+
+  * WER ZUERST: wer in Reichweite ist. C_Spell.IsSpellInRange(name,
+    einheit) sagt false nur, wenn der Zauber gemessen zu weit weg ist;
+    die stehen hinten, alle anderen in der Reihenfolge der Gruppe.
+  * DAS SYMBOL: C_Spell.GetSpellTexture zur gelernten Kennung.
+  * BEIDE FLANKEN: RegisterForClicks mit Up UND Down. Auf welcher der
+    Knopf auslöst, entscheidet SecureActionButton_OnClick nach der
+    CVar ActionButtonUseKeyDown -- genau eine von beiden.
+  * KANN DER CHARAKTER DEN ZAUBER NICHT, geschieht beim Klick nichts.
+    Geprüft wird das nicht: verlässlich nach dem NAMEN zu fragen, ob
+    ein Zauber im Buch steht, ist auf diesem Client nicht gemessen.
+
+DAS FENSTER IST DAMIT GESCHÜTZT: ein Rahmen, an dem geschützte Kinder
+hängen, darf im Kampf weder gezeigt, versteckt, bemessen noch verankert
+werden, und SetAttribute ist dort ohnehin gesperrt. Darum fasst
+Auffrischen im Kampf NICHTS an. Versteckt wird bei
+PLAYER_REGEN_DISABLED -- das Ereignis kommt, bevor die Sperre greift.
 ]]
 local _, S = ...
 
@@ -51,8 +80,11 @@ S.module.bufftracker = M
 local ZEILEN_MAX = 8        -- mehr Buffs überwacht niemand zugleich
 local NAMEN_MAX = 6         -- dann "+ n"
 local BREITE = 240
-local ZEILE = 16
+local ZEILE = 16            -- die Kopfzeile
+local REIHE = 20            -- eine Zeile je Buff, mit Knopf
+local SYMBOL = 18
 local RAND = 6
+local FRAGEZEICHEN = "Interface\\Icons\\INV_Misc_QuestionMark"
 local TAKT = 0.5            -- so lange sammelt ein Anstoß weitere
 
 local function T(text)
@@ -101,18 +133,34 @@ function M.Bekannt()
     local sp = C_Spell
     if type(karte) ~= "table" or type(sp) ~= "table"
         or type(sp.GetSpellName) ~= "function" then
-        return liste
+        return liste, drin
     end
     for id in pairs(karte) do
         local name = W.Ruf(sp.GetSpellName, id)
-        if W.Lesbar(name) and type(name) == "string" and name ~= ""
-            and not drin[name] then
-            drin[name] = true
-            liste[#liste + 1] = name
+        if W.Lesbar(name) and type(name) == "string" and name ~= "" then
+            if not drin[name] then liste[#liste + 1] = name end
+            -- Je Name die KLEINSTE Kennung: pairs ist ungeordnet, und
+            -- das Symbol soll nicht von Lauf zu Lauf ein anderes sein.
+            if type(id) == "number" and (not drin[name] or id < drin[name]) then
+                drin[name] = id
+            elseif not drin[name] then
+                drin[name] = id
+            end
         end
     end
     table.sort(liste)
-    return liste
+    return liste, drin
+end
+
+-- Das Symbol zu einem Buffnamen, über eine der gelernten Kennungen.
+function M.Symbol(name)
+    local _, kennung = M.Bekannt()
+    local id = kennung[name]
+    local sp = C_Spell
+    if id == nil or type(sp) ~= "table" then return nil end
+    local bild = W.Ruf(sp.GetSpellTexture, id)
+    if not W.Lesbar(bild) then return nil end
+    return bild
 end
 
 -------------------------------------------------
@@ -178,18 +226,29 @@ end
 -------------------------------------------------
 -- M.Pruefen: wem fehlt was?
 --
--- Gibt eine Liste {buff = <Name>, fehlt = {<Spielername>, ...}} für
--- jeden ausgewählten Buff, der jemandem fehlt -- oder nil, wenn gerade
--- nicht geprüft werden kann (Kampf).
+-- Gibt eine Liste {buff = <Name>, fehlt = {<Spielername>, ...},
+-- einheiten = {<Einheit>, ...}} für jeden ausgewählten Buff, der
+-- jemandem fehlt -- oder nil, wenn gerade nicht geprüft werden kann
+-- (Kampf). Beide Listen laufen gleich; wer gemessen außer Reichweite
+-- des Zaubers ist, steht hinten. einheiten[1] ist damit der, den der
+-- Knopf als Nächsten versorgt.
 -------------------------------------------------
+local function ZuWeit(buff, einheit)
+    local sp = C_Spell
+    if type(sp) ~= "table" then return false end
+    local drin = W.Ruf(sp.IsSpellInRange, buff, einheit)
+    return W.Lesbar(drin) and drin == false
+end
+
 function M.Pruefen()
     if not AurenLesbar() then return nil end
     local gewaehlt = M.Gewaehlt()
     local ergebnis = {}
     if #gewaehlt == 0 then return ergebnis end
 
-    local fehlt = {}
-    for _, buff in ipairs(gewaehlt) do fehlt[buff] = {} end
+    -- Je Buff zwei Stapel: erreichbar und zu weit.
+    local nah, fern = {}, {}
+    for _, buff in ipairs(gewaehlt) do nah[buff], fern[buff] = {}, {} end
 
     for _, einheit in ipairs(Einheiten()) do
         if Zaehlt(einheit) then
@@ -198,7 +257,8 @@ function M.Pruefen()
             if menge and W.Lesbar(wer) and type(wer) == "string" then
                 for _, buff in ipairs(gewaehlt) do
                     if not menge[buff] then
-                        fehlt[buff][#fehlt[buff] + 1] = wer
+                        local stapel = ZuWeit(buff, einheit) and fern[buff] or nah[buff]
+                        stapel[#stapel + 1] = {wer, einheit}
                     end
                 end
             end
@@ -206,8 +266,15 @@ function M.Pruefen()
     end
 
     for _, buff in ipairs(gewaehlt) do
-        if #fehlt[buff] > 0 then
-            ergebnis[#ergebnis + 1] = {buff = buff, fehlt = fehlt[buff]}
+        local namen, einheiten = {}, {}
+        for _, stapel in ipairs({nah[buff], fern[buff]}) do
+            for _, paar in ipairs(stapel) do
+                namen[#namen + 1], einheiten[#einheiten + 1] = paar[1], paar[2]
+            end
+        end
+        if #namen > 0 then
+            ergebnis[#ergebnis + 1] = {buff = buff, fehlt = namen,
+                einheiten = einheiten}
         end
     end
     return ergebnis
@@ -264,18 +331,41 @@ local function Bauen()
     kopf:SetText(T("Fehlende Buffs"))
     f.kopf = kopf
 
-    f.zeilen = {}
+    f.zeilen, f.knoepfe = {}, {}
     for i = 1, ZEILEN_MAX do
+        local oben = -RAND - ZEILE - (i - 1) * REIHE
+        -- Der Knopf. Auf einem Client ohne die Vorlage wirft
+        -- CreateFrame; dann bleibt es bei der Liste ohne Knopf.
+        local k = W.Ruf(CreateFrame, "Button", S.NAME .. "BufftrackerKnopf" .. i,
+            f, "SecureActionButtonTemplate")
+        if type(k) == "table" then
+            k:SetSize(SYMBOL, SYMBOL)
+            k:SetPoint("TOPLEFT", f, "TOPLEFT", RAND, oben - (REIHE - SYMBOL) / 2)
+            W.Gelingt(k.RegisterForClicks, k, "LeftButtonUp", "LeftButtonDown")
+            W.Gelingt(k.SetAttribute, k, "type", "spell")
+            local bild = k:CreateTexture(nil, "ARTWORK")
+            bild:SetAllPoints(k)
+            W.Gelingt(bild.SetTexCoord, bild, 0.07, 0.93, 0.07, 0.93)
+            k.symbol = bild
+            local licht = k:CreateTexture(nil, "HIGHLIGHT")
+            licht:SetAllPoints(k)
+            licht:SetColorTexture(1, 1, 1, 0.25)
+            k:Hide()
+            f.knoepfe[i] = k
+        end
+
         local z = f:CreateFontString(nil, "OVERLAY")
         W.Gelingt(z.SetFontObject, z, "GameFontHighlightSmall")
-        z:SetPoint("TOPLEFT", f, "TOPLEFT", RAND, -RAND - i * ZEILE)
+        z:SetPoint("TOPLEFT", f, "TOPLEFT", RAND + SYMBOL + 4,
+            oben - (REIHE - 10) / 2)
         z:SetPoint("RIGHT", f, "RIGHT", -RAND, 0)
         W.Gelingt(z.SetJustifyH, z, "LEFT")
         W.Gelingt(z.SetWordWrap, z, false)
         f.zeilen[i] = z
     end
 
-    -- Verschieben. Kein geschützter Rahmen, also ohne Umweg.
+    -- Verschieben. Das Fenster ist geschützt (siehe Kopf), aber es
+    -- steht nur außerhalb des Kampfes -- und dort darf es wandern.
     W.Gelingt(f.SetMovable, f, true)
     W.Gelingt(f.EnableMouse, f, true)
     W.Gelingt(f.RegisterForDrag, f, "LeftButton")
@@ -301,26 +391,56 @@ end
 -- Auffrischen: prüfen und zeigen
 -------------------------------------------------
 local function Auffrischen()
+    -- IM KAMPF NICHTS ANFASSEN: das Fenster ist geschützt. Versteckt
+    -- hat es der Lauscher unten bei PLAYER_REGEN_DISABLED, und nach
+    -- dem Kampf stößt PLAYER_REGEN_ENABLED neu an.
+    if not Kampf.Frei() then
+        zustand.gezeigt, zustand.zeilen = false, 0
+        return 0
+    end
     local ergebnis = M.An() and M.Pruefen() or nil
     if type(ergebnis) ~= "table" or #ergebnis == 0 then
-        -- Aus, im Kampf, nichts ausgewählt oder alle versorgt: weg.
-        if fenster then fenster:Hide() end
+        -- Aus, nichts ausgewählt oder alle versorgt: weg -- und die
+        -- Knöpfe ohne Zauber. Ein Knopf im versteckten Fenster ist
+        -- zwar nicht zu treffen, aber er soll auch nichts tragen.
+        if fenster then
+            for _, k in pairs(fenster.knoepfe) do
+                W.Gelingt(k.SetAttribute, k, "spell", nil)
+                W.Gelingt(k.SetAttribute, k, "unit", nil)
+                k:Hide()
+            end
+            fenster:Hide()
+        end
         zustand.gezeigt, zustand.zeilen = false, 0
         return 0
     end
     local f = Bauen()
     local n = math.min(#ergebnis, ZEILEN_MAX)
     for i = 1, ZEILEN_MAX do
-        local z = f.zeilen[i]
-        if i <= n then
-            z:SetText(Zeile(ergebnis[i]))
+        local z, k = f.zeilen[i], f.knoepfe[i]
+        local e = i <= n and ergebnis[i] or nil
+        if e then
+            z:SetText(Zeile(e))
             z:Show()
         else
             z:SetText("")
             z:Hide()
         end
+        if k then
+            -- Ohne Eintrag auch ohne Zauber: ein versteckter Knopf
+            -- soll nichts mehr tragen, was jemand auslösen könnte.
+            W.Gelingt(k.SetAttribute, k, "spell", e and e.buff or nil)
+            W.Gelingt(k.SetAttribute, k, "unit", e and e.einheiten[1] or nil)
+            if e then
+                W.Gelingt(k.symbol.SetTexture, k.symbol,
+                    M.Symbol(e.buff) or FRAGEZEICHEN)
+                k:Show()
+            else
+                k:Hide()
+            end
+        end
     end
-    f:SetSize(BREITE, (n + 1) * ZEILE + 2 * RAND)
+    f:SetSize(BREITE, ZEILE + n * REIHE + 2 * RAND)
     f:Show()
     zustand.gezeigt, zustand.zeilen = true, n
     return n
@@ -376,7 +496,7 @@ function M.Bericht()
     local gewaehlt = M.Gewaehlt()
     z[#z + 1] = "Überwacht (" .. #gewaehlt .. "): "
         .. (#gewaehlt > 0 and table.concat(gewaehlt, ", ") or "nichts")
-    z[#z + 1] = "Gelernte Dauerbuffs: " .. #M.Bekannt()
+    z[#z + 1] = "Gelernte Dauerbuffs: " .. #(M.Bekannt())
         .. "   Einheiten: " .. #Einheiten()
     local ergebnis = M.Pruefen()
     if type(ergebnis) ~= "table" then
@@ -384,7 +504,10 @@ function M.Bericht()
     elseif #ergebnis == 0 then
         z[#z + 1] = "Niemandem fehlt etwas."
     else
-        for _, e in ipairs(ergebnis) do z[#z + 1] = "  " .. Zeile(e) end
+        for _, e in ipairs(ergebnis) do
+            z[#z + 1] = "  " .. Zeile(e) .. "   (Knopf: "
+                .. tostring(e.einheiten[1]) .. ")"
+        end
     end
     return z
 end

@@ -702,5 +702,6 @@ F.Seite("bufftracker", "Bufftracker",
 
     F.Hinweis(inhalt, "Dauerbuffs werden außerhalb des Kampfes von selbst"
         .. " gelernt und stehen erst danach in der Liste."
-        .. " Das Fenster lässt sich mit der Maus verschieben.")
+        .. " Das Fenster lässt sich mit der Maus verschieben."
+        .. " Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt.")
 end)

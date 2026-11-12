@@ -13999,3 +13999,34 @@ selbst auswählen, die Anzeige als eigene Liste, im Kampf ausgeblendet.
 Neuer Lauf `bufftracker_dry` mit elf Abschnitten und acht Gegenproben.
 
 Im Spiel ungeprüft.
+
+## 0.97.0 -- Bufftracker: ein Knopf je Buff
+
+Verlangt: „für jeden getrackten Buff soll ein Button mit Icon vorhanden
+sein der automatisch bei Klick die Mitglieder mit fehlendem Buff
+versorgt".
+
+- **Ein Knopf mit dem Symbol des Buffs** vor jeder Zeile im Fenster
+  „Fehlende Buffs". Ein Klick mit der linken Taste gibt den Buff dem
+  Ersten, dem er fehlt.
+- **Ein Klick, ein Zauber.** Das setzt der Client: zaubern darf ein
+  Addon nur über einen sicheren Knopf, und jeder Zauber braucht seinen
+  eigenen Tastendruck. Ist der Buff angekommen, zeigt der Knopf auf den
+  Nächsten -- so oft klicken, wie Leute fehlen.
+- **In Reichweite zuerst:** wer gemessen zu weit weg steht, rückt in
+  der Liste nach hinten und kommt zuletzt dran. Der Name ganz vorn in
+  der Zeile ist der, den der nächste Klick versorgt.
+- **Der Knopf wirkt nur, wenn der eigene Charakter den Zauber kann.**
+  Sonst geschieht beim Klick nichts; die Liste bleibt.
+- Das Fenster ist mit den Knöpfen ein geschützter Rahmen. Im Kampf
+  fasst Sana es nicht mehr an; versteckt wird es mit Kampfbeginn.
+- `/sana bufftracker` nennt je Buff die Einheit, auf die der Knopf zeigt.
+- Auf einem Client ohne die Knopfvorlage bleibt es bei der Liste.
+
+### Geprüft
+
+`bufftracker_dry` hat einen zwölften Abschnitt, mit sechs Gegenproben.
+Nachgelesen in Blizzards SecureTemplates.lua (Forever-Baum):
+SECURE_ACTIONS.spell und SecureActionButton_OnClick.
+
+Im Spiel ungeprüft -- die Attrappe zaubert nicht.
