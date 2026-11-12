@@ -1079,6 +1079,14 @@ ReiheNachziehen = function(reihe, nurHoehe)
     if eltern and eltern._sanaY == reihe._sanaUnten then
         reihe._sanaUnten = (reihe._sanaOben or -EINZUG) - hoch - STUFE
         eltern._sanaY = reihe._sanaUnten
+        -- UND DER PLATZ IM STAPEL WEISS ES (0.94.2). Der Merker oben
+        -- steht jetzt für die NEUE Höhe; trüge der Platz weiter die 1
+        -- vom Anlegen, rechnete das erste F.Neustapeln den Zuwachs als
+        -- Unterschied aus und schriebe ihn ein ZWEITES Mal auf den
+        -- Merker. Zu sehen am Kopf des Designers: die Reihe mit Vorlage,
+        -- Breite und Höhe war 91 statt 46 hoch, weil Breite und Höhe in
+        -- einer Reihe IM Fach stehen -- darunter klaffte eine Lücke.
+        if reihe._sanaSlot then reihe._sanaSlot.hoehe = hoch end
         -- Eine Reihe darf in einem Fach liegen. Dann wächst auch die
         -- äußere Reihe mit.
         if eltern._sanaReihe then ReiheNachziehen(eltern._sanaReihe) end

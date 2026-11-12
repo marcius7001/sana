@@ -13744,3 +13744,28 @@ neu gefüllt -- `SetUnit`, und die Animation begann von vorn.
 `portrait3d_dry` 9: Betreten und Verlassen setzen das Modell nicht neu,
 mit Gegenprobe. `hervorheben_dry` unverändert grün: der Mouseover-
 Indikator schaltet weiter.
+
+## 0.94.2 — Die Lücke im Kopf des Designers
+
+Gemeldet am Bild: „die UI sieht etwas unaufgeräumt aus, bitte aufräumen".
+
+### Die Ursache
+
+Im Kopf des Designers klaffte zwischen der Reihe mit Vorlage, Breite und
+Höhe und der Reihe mit Lupe und Eckradius eine Lücke: die obere Reihe war
+91 hoch, ihr Inhalt 46. Breite und Höhe stehen in einer Reihe, die selbst
+in einem Fach liegt. Ihren Zuwachs schrieb das Bauen auf den Merker des
+Fachs -- und das erste `F.Neustapeln` (seit 0.90.1) rechnete denselben
+Zuwachs als Unterschied aus und schrieb ihn ein zweites Mal dazu.
+
+### Was sich ändert
+
+- **Der Platz einer Reihe im Stapel kennt ihre Höhe,** sobald das Bauen
+  sie auf den Merker geschrieben hat. Die Lücke ist weg, alles darunter
+  rückt 45 Einheiten nach oben.
+
+### Geprüft
+
+`ziehen_dry` 5: jede Reihe auf jeder Seite ist so hoch wie ihr höchstes
+Fach, nach dem Bauen, nach dem Ziehen und nach dem Zurückziehen; mit
+Gegenprobe. Betroffen war genau eine Reihe.

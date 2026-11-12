@@ -440,6 +440,60 @@ do
     if n ~= 1 then melde("4 klick: der Hinweis steht " .. n .. " mal da, erwartet 1") end
 end
 
+-------------------------------------------------
+-- 5. (0.94.2) EINE REIHE IST SO HOCH WIE IHR HÖCHSTES FACH -- NICHT HÖHER
+--
+-- Gemeldet am Bild des Designers: "die UI sieht unaufgeräumt aus".
+-- Unter Vorlage, Breite und Höhe klaffte eine Lücke: die Reihe war 91
+-- hoch, ihr Inhalt 46. Breite und Höhe stehen in einer Reihe IM Fach,
+-- und deren Zuwachs wurde beim ersten Neustapeln ein zweites Mal
+-- gezählt. Gemessen wird darum JEDE Reihe auf JEDER Seite, vor und
+-- nach einem Zug am Fenster.
+-------------------------------------------------
+do
+    local function ReihenPruefen(wann)
+        local gesehen, verschachtelt = 0, 0
+        for _, f in ipairs(w0.rahmen or {}) do
+            local faecher = f._sanaFaecher
+            if type(faecher) == "table" and type(f._sanaHoch) == "number" then
+                gesehen = gesehen + 1
+                local hoechstes = 0
+                for _, fach in ipairs(faecher) do
+                    for _, e in ipairs(fach._sanaStapel or {}) do
+                        local h = e.gelegt or e.hoehe or 0
+                        local jetzt = e.element and e.element._sanaSlot
+                            and e.element._sanaSlot.hoeheJetzt
+                        if type(jetzt) == "function" then
+                            h = jetzt() or h
+                            verschachtelt = verschachtelt + 1
+                        end
+                        local unten = -(e.y or 0) + h
+                        if unten > hoechstes then hoechstes = unten end
+                    end
+                end
+                -- Leere Reihen und solche, deren Fächer sich selbst
+                -- legen, haben nichts zu vergleichen.
+                if hoechstes > 0 and f._sanaHoch - hoechstes > 2 then
+                    melde("5 " .. wann .. ": eine Reihe ist " .. f._sanaHoch
+                        .. " hoch, ihr höchstes Fach endet bei "
+                        .. string.format("%.1f", hoechstes))
+                end
+            end
+        end
+        return gesehen, verschachtelt
+    end
+    for _, ansicht in ipairs(Ansichten(F0)) do Zeige(F0, ansicht) end
+    local n, v = ReihenPruefen("nach dem Bauen")
+    wahr("5 INSTRUMENT: keine Reihe gefunden", n >= 10)
+    wahr("5 INSTRUMENT: keine Reihe in einem Fach gefunden", v >= 1)
+    F0.rahmen:SetHeight(VORGABE + 200)
+    if F0.HoehenNachziehen then F0.HoehenNachziehen() end
+    ReihenPruefen("nach dem Ziehen")
+    F0.rahmen:SetHeight(VORGABE)
+    if F0.HoehenNachziehen then F0.HoehenNachziehen() end
+    ReihenPruefen("nach dem Zurückziehen")
+end
+
 print("---- ziehen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)
