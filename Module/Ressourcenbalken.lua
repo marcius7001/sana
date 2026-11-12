@@ -575,8 +575,7 @@ local function LeisteStellen(leiste, eintrag, knopf)
     end
 
     local n = leiste.anzahl
-    local einzeln, hoehe, breite, abstand =
-        I.PunkteMasse(eintrag, knopf, n)
+    local lage = I.PunkteLage(eintrag, knopf, n)
 
     local anker = eintrag and eintrag.anker
     if type(anker) ~= "string" then anker = "BOTTOMLEFT" end
@@ -584,24 +583,20 @@ local function LeisteStellen(leiste, eintrag, knopf)
     P.Punkt(leiste, anker, knopf, anker,
         W.Zahl(eintrag and eintrag.x) or 0,
         W.Zahl(eintrag and eintrag.y) or 0)
-    P.Groesse(leiste, breite, hoehe)
+    P.Groesse(leiste, lage.breite, lage.hoehe)
 
-    -- RUNDE PUNKTE (0.92.0): ein Kreis hat EINEN Durchmesser, die
-    -- kleinere der zwei Kanten, und sitzt mittig auf seinem Platz --
-    -- die Plätze selbst verteilen sich wie bei den eckigen, die Leiste
-    -- bleibt also so breit, wie sie eingestellt ist.
+    -- Rund, senkrecht und der Schritt kommen aus I.PunkteLage (dort
+    -- die Begründung). SENKRECHT FÜLLT SICH AUCH SENKRECHT: eine Rune
+    -- im Stapel lädt von unten nach oben.
     local rund = eintrag and eintrag.punkteRund == true
-    local pb, ph, dx, dy = einzeln, hoehe, 0, 0
-    if rund then
-        local d = math.min(einzeln, hoehe)
-        pb, ph, dx, dy = d, d, (einzeln - d) / 2, (hoehe - d) / 2
-    end
+    local richtung = lage.senkrecht and "VERTICAL" or "HORIZONTAL"
     for i = 1, n do
         local punkt = leiste.punkte[i]
         punkt:ClearAllPoints()
         P.Punkt(punkt, "BOTTOMLEFT", leiste, "BOTTOMLEFT",
-            (i - 1) * (einzeln + abstand) + dx, dy)
-        P.Groesse(punkt, pb, ph)
+            (i - 1) * lage.sx, (i - 1) * lage.sy)
+        P.Groesse(punkt, lage.pb, lage.ph)
+        W.Gelingt(punkt.SetOrientation, punkt, richtung)
         S.kern.aussehen.BalkenStellen(punkt, Fuellung(eintrag))
         PunktRunden(punkt, rund)
     end

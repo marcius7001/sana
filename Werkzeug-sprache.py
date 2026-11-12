@@ -410,6 +410,8 @@ E("Abstand der Punkte", "Point Spacing")
 E("Runde Punkte", "Round Points")
 E("Eigene Punktfarbe", "Custom Point Color")
 E("Punktfarbe", "Point Color")
+E("Senkrecht stapeln", "Stack Vertically")
+E("Rund: Durchmesser ist die Höhe, die Breite gilt nicht. Senkrecht: Breite ist die Länge des Stapels.", "Round: the diameter is the height, width is ignored. Vertical: width is the length of the stack.")
 E("Abstand", "Spacing")
 E("Farbe und Texturpfad gelten dem Rückfallbild.", "Color and texture path apply to the fallback image.")
 

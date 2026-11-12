@@ -157,3 +157,4 @@ Newest version at the bottom.
 | 0.91.4 | Sana gets its own logo, shown in the addon list and on the minimap button |
 | 0.91.5 | The logo sits at the top left corner of the options window |
 | 0.92.0 | Class resources: optional round points and a custom color |
+| 0.93.0 | Class resources: round points pack by spacing, and the bar can be stacked vertically |

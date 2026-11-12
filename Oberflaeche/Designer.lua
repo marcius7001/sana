@@ -4744,9 +4744,22 @@ local function RechtsBauen()
             Halb),
         rechtsGilt = IstPunkte})
 
+    -- SENKRECHT (0.93.0) in der freien linken Hälfte neben der Farbe.
     Reihe("punkteFarbe", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Senkrecht stapeln",
+            "punkteSenkrecht", Halb),
+        linksGilt = IstPunkte,
         rechts = FarbFeld(rechtsFach, "Punktfarbe", "farbe", Halb),
         rechtsGilt = IstPunkte})
+
+    -- Zwei Lesarten, die sonst niemand errät: was die Breite bei
+    -- runden Punkten und im Stapel bedeutet.
+    Reihe("punkteHinweis", {hoehe = 32,
+        links = Hinweis(rechtsFach,
+            "Rund: Durchmesser ist die Höhe, die Breite gilt nicht."
+            .. " Senkrecht: Breite ist die Länge des Stapels.",
+            RechtsInhalt),
+        linksGilt = IstPunkte})
 
     Reihe("heilKopf", {hoehe = 20,
         links = F.Ueberschrift(rechtsFach, "Eintreffende Heilung"),

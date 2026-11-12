@@ -1028,6 +1028,10 @@ function Stube.Attrappe(art, name)
             self._alpha = wahr
         end,
         SetStatusBarColor = function(self, r, g, b, a) self._balkenFarbe = {r, g, b, a} end,
+        -- SetOrientation(orientation): SimpleStatusBarAPIDocumentation,
+        -- in beiden Bäumen; "HORIZONTAL" oder "VERTICAL".
+        SetOrientation = function(self, o) self._richtung = o end,
+        GetOrientation = function(self) return self._richtung or "HORIZONTAL" end,
         SetTexture = function(self, pfad, wrapH, wrapV)
             self._textur = pfad
             -- Die anderen beiden Quellen weichen, siehe

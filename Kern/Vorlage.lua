@@ -436,6 +436,9 @@ V.FELDER = {
     -- in der Farbe ihres Ressourcentyps.
     {name = "eigenfarbe",  art = "auswahl", werte = {true, false}},
     {name = "punkteRund",  art = "auswahl", werte = {true, false}},
+    -- Die Leiste um 90 Grad gedreht (0.93.0): die Punkte als Stapel
+    -- neben oder im Unitframe. Rechnung in I.PunkteLage.
+    {name = "punkteSenkrecht", art = "auswahl", werte = {true, false}},
 
     -------------------------------------------------
     -- UND EINS FUER DIE SIEBTE ART, das erst mit der zehnten nötig
@@ -679,6 +682,7 @@ local function NeuerEintrag(kennung)
         glanzStaerke = 100,
         eigenfarbe = false,
         punkteRund = false,
+        punkteSenkrecht = false,
         -- Welcher Lebensbalken die Heilvorschau trägt: die KENNUNG
         -- eines Eintrags der Art "lebensbalken" im selben Rahmen.
         -- Leer heißt "der erste, den es gibt" -- so bleibt eine

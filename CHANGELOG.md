@@ -13618,3 +13618,35 @@ und 9e (Abbild im Designer), mit sieben Gegenproben. `designer_dry` führt
 die zwei neuen Reihen.
 
 Im Spiel ungeprüft: wie Blizzards Kreismaske auf einem StatusBar wirkt.
+
+## 0.93.0 — Klassenressourcen: enger und als Stapel
+
+Verlangt: „die Punkte müssen enger zusammenrückbar sein" und „die
+Klassenressourcen 90 Grad drehbar, dass man die fünf Punkte oder Balken
+neben oder im Unitframe wie einen Stapel hat".
+
+### Was sich ändert
+
+- **Runde Punkte stehen jetzt im Abstand nebeneinander.** Der
+  Durchmesser ist die Höhe des Indikators, der Schritt ist Durchmesser
+  plus „Abstand der Punkte" -- mit Abstand 0 berühren sie sich. Die
+  Breite gilt bei runden Punkten nicht mehr; 0.92.0 hatte die Kreise auf
+  die Breite verteilt, und dann ließ sich der Zwischenraum nicht
+  verkleinern.
+- **„Senkrecht stapeln"**: die Leiste um 90 Grad gedreht, der erste
+  Punkt unten. „Breite" ist dann die Länge des Stapels, „Höhe" seine
+  Dicke; Breite 0 heißt die Höhe des Knopfes. Die Punkte füllen sich
+  auch senkrecht -- eine Rune lädt von unten nach oben. Geht mit
+  eckigen wie mit runden Punkten.
+- Ein Hinweis unter den Haken sagt, was Breite und Höhe in den beiden
+  Fällen bedeuten. Die Vorschau im Designer zeigt beides.
+- Gerechnet wird an einer Stelle (`I.PunkteLage`), für Spiel und Abbild.
+- Englisch: Stack Vertically, dazu der Hinweis.
+
+### Geprüft
+
+`ressourcen_dry` 9f (Schritt und Leistenbreite runder Punkte, Abstand 0)
+und 9g (Stapel: Maße, Reihenfolge, Füllrichtung, Breite 0, rund und
+senkrecht zusammen, zurück), mit fünf Gegenproben.
+
+Im Spiel ungeprüft.

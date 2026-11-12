@@ -890,6 +890,83 @@ do
                     FrischP()
                 end
 
+                -- 9f (0.93.0) RUNDE PUNKTE RÜCKEN MIT DEM ABSTAND
+                -- ZUSAMMEN: der Schritt ist Durchmesser plus Abstand,
+                -- und die Leiste ist so breit wie ihre Kreise.
+                local function Links(p) return p._punkte[1][4] end
+                local function Unten(p) return p._punkte[1][5] end
+                V.Setzen("spieler", "probepunkte", "punkteRund", true)
+                V.Setzen("spieler", "probepunkte", "abstand", 1)
+                Punkte()
+                FrischP()
+                local d9 = lS.punkte[1]:GetWidth()
+                nahe("9f der Schritt runder Punkte ist nicht d + Abstand",
+                    Links(lS.punkte[2]) - Links(lS.punkte[1]), d9 + 1)
+                nahe("9f die Leiste ist nicht so breit wie ihre Kreise",
+                    lS:GetWidth(), lS.anzahl * d9 + (lS.anzahl - 1) * 1)
+                V.Setzen("spieler", "probepunkte", "abstand", 0)
+                Punkte()
+                FrischP()
+                nahe("9f mit Abstand 0 berühren sich die Kreise nicht",
+                    Links(lS.punkte[2]) - Links(lS.punkte[1]), d9)
+                V.Setzen("spieler", "probepunkte", "punkteRund", false)
+                V.Setzen("spieler", "probepunkte", "abstand", 2)
+                Punkte()
+                FrischP()
+
+                -- 9g (0.93.0) SENKRECHT: ein Stapel. Die Leiste ist so
+                -- breit wie vorher hoch, die Punkte stehen
+                -- übereinander, der erste unten, und füllen senkrecht.
+                local bW, hW = lS:GetWidth(), lS:GetHeight()
+                local pW = lS.punkte[1]:GetWidth()
+                pruefe("9g INSTRUMENT: waagerecht füllt nicht waagerecht",
+                    lS.punkte[1]:GetOrientation(), "HORIZONTAL")
+                pruefe("9g punkteSenkrecht lässt sich nicht setzen",
+                    V.Setzen("spieler", "probepunkte", "punkteSenkrecht", true), true)
+                -- Mit fester Länge, damit beide Lagen dieselbe Leiste sind.
+                V.Setzen("spieler", "probepunkte", "breite", 60)
+                Punkte()
+                FrischP()
+                nahe("9g der Stapel ist nicht so breit wie die Leiste hoch war",
+                    lS:GetWidth(), hW)
+                nahe("9g der Stapel ist nicht 60 lang", lS:GetHeight(), 60)
+                nahe("9g die Punkte stehen nicht übereinander",
+                    Links(lS.punkte[2]) - Links(lS.punkte[1]), 0)
+                wahr("9g der zweite Punkt steht nicht über dem ersten",
+                    Unten(lS.punkte[2]) > Unten(lS.punkte[1]))
+                nahe("9g der Schritt im Stapel ist nicht Punkt + Abstand",
+                    Unten(lS.punkte[2]) - Unten(lS.punkte[1]),
+                    lS.punkte[1]:GetHeight() + 2)
+                for i = 1, lS.anzahl do
+                    pruefe("9g Punkt " .. i .. " füllt nicht senkrecht",
+                        lS.punkte[i]:GetOrientation(), "VERTICAL")
+                end
+                -- Breite 0 heißt im Stapel die HÖHE des Knopfes.
+                V.Setzen("spieler", "probepunkte", "breite", 0)
+                Punkte()
+                FrischP()
+                nahe("9g Breite 0 ist im Stapel nicht die Knopfhöhe",
+                    lS:GetHeight(), kS:GetHeight())
+                -- Rund und senkrecht zusammen.
+                V.Setzen("spieler", "probepunkte", "punkteRund", true)
+                Punkte()
+                FrischP()
+                nahe("9g runder Stapel: der Schritt ist nicht d + Abstand",
+                    Unten(lS.punkte[2]) - Unten(lS.punkte[1]),
+                    lS.punkte[1]:GetHeight() + 2)
+                nahe("9g runder Stapel: kein Kreis",
+                    lS.punkte[1]:GetWidth(), lS.punkte[1]:GetHeight())
+                V.Setzen("spieler", "probepunkte", "punkteRund", false)
+                V.Setzen("spieler", "probepunkte", "punkteSenkrecht", false)
+                Punkte()
+                FrischP()
+                pruefe("9g zurück füllt nicht wieder waagerecht",
+                    lS.punkte[1]:GetOrientation(), "HORIZONTAL")
+                nahe("9g zurück ist die Leiste nicht wieder so breit",
+                    lS:GetWidth(), bW)
+                nahe("9g zurück ist der Punkt nicht wieder so breit",
+                    lS.punkte[1]:GetWidth(), pW)
+
                 -- 9e (0.92.0) DAS ABBILD IM DESIGNER ZEIGT DASSELBE:
                 -- runde Kästchen mit Kreismaske, und eckig wieder ohne.
                 if A9.KannRunden() then
