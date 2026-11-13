@@ -48,6 +48,10 @@ local SOLL = {
     {"Glut.tga", "Glut", 0}, {"Stahl.tga", "Stahl", 0},
     {"Band.tga", "Band", 0}, {"Streifen.tga", "Streifen", 32},
     {"Rippen.tga", "Rippen", 8}, {"Korn.tga", "Korn", 64},
+    -- Die sechs gerenderten (0.109.0).
+    {"Rohr.tga", "Rohr", 0}, {"Rillen.tga", "Rillen", 0},
+    {"Segmente.tga", "Segmente", 32}, {"Schuppen.tga", "Schuppen", 16},
+    {"Diamant.tga", "Diamant", 8}, {"Sand.tga", "Sand", 256},
 }
 local BREITE, HOEHE = 256, 32
 local ORDNER = WURZEL .. "/Media/Balken/"

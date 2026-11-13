@@ -4965,6 +4965,14 @@ local function RechtsBauen()
     --
     -- Einzeilig gehalten: ein Hinweis bricht jenseits von sechzig
     -- Zeichen um, und eine zweite Zeile kostet zwoelf Einheiten.
+    -- DER ZIERRAHMEN (0.109.0), nur an einem Rahmen ohne eigenes
+    -- Modul -- Aggro und Hervorheben färben ihre Linien selbst, dort
+    -- täte die Auswahl nichts (Rahmen/Indikator.ZierStellen).
+    Reihe("zier", {hoehe = 24,
+        links = Auswahl(rechtsFach, "Zierrahmen", "zierrahmen",
+            {[""] = "Keiner"}, Halb),
+        linksGilt = Und(IstArt("rahmen"), NimmtEinheitenfarbe)})
+
     Reihe("pFarbhinweis", {hoehe = 20,
         links = Hinweis(rechtsFach,
             "Farbe und Texturpfad gelten dem Rückfallbild.",

@@ -14523,3 +14523,22 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   Farben statt unter „Ressourcen“.
 - Punkteleiste: „Eigene Punktfarbe“ und „Punktfarbe“ stehen
   nebeneinander wie beim Balken.
+
+## 0.109.0 -- Gerenderte Leistentexturen und Zierrahmen
+
+- Sechs neue Leistentexturen in der Texturauswahl: Rohr, Rillen,
+  Segmente, Schuppen, Diamant und Sand. Sie sind mit Blender als
+  beleuchtete Höhenfelder gerendert (Media/Balken/Grafiken_rendern.py)
+  und graustufig wie die bisherigen zwölf -- die Farbe kommt weiter vom
+  Balken. Segmente, Schuppen, Diamant und Sand kacheln nahtlos.
+- „Sand“ ist einem Foto von Fließsand nachempfunden, das der Nutzer
+  zeigte, aber selbst erzeugt und nicht daraus gemacht.
+- Neu: Zierrahmen. Ein Indikator der Art „Rahmen“ kann statt seiner
+  vier Linien einen gerenderten Rahmen tragen: Stahl, Gold, Bronze (mit
+  Nieten), Eisen, Silber oder Stein (Feld „Zierrahmen“ im Designer). Die
+  Ecken bleiben, die Kanten strecken sich auf jede Größe
+  (Texture:SetTextureSliceMargins). Die „Farbe“ des Indikators tönt den
+  Rahmen; Weiß lässt das Material unverändert.
+- Der Zierrahmen steht nur an Rahmen ohne eigenes Modul zur Wahl --
+  Aggro- und Mouseover-Ränder färben ihre Linien selbst.
+- Im Spiel ungeprüft; neue Dateien brauchen einen Neustart des Clients.

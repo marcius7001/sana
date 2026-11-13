@@ -1073,6 +1073,55 @@ local function KantenStellen(teil, farbe)
     end
 end
 
+-- DER ZIERRAHMEN (0.109.0): EINE Textur in neun Teilen statt der vier
+-- Linien. Angelegt erst, wenn ein Eintrag ihn verlangt -- die meisten
+-- Rahmen sind Aggro- und Zielränder und brauchen ihn nie.
+--
+-- NUR OHNE EIGENES MODUL (dieselbe Frage wie I.NimmtEinheitenfarbe):
+-- Aggro und Hervorheben färben die vier Kanten selbst, zum Teil über
+-- die Maschine; ein Bild darunter bliebe stehen, während die Linien
+-- blinken. Der Designer bietet die Auswahl dort gar nicht an.
+--
+-- Rückgabe true, wenn der Zierrahmen steht. teil.zierAn merkt es für
+-- Faerben und Loesen.
+local ZIER_RAND = 20
+I.ZIER_RAND = ZIER_RAND
+local function ZierStellen(teil, eintrag)
+    local A = S.kern.aussehen
+    local pfad = nil
+    if type(A) == "table" and type(A.ZierPfad) == "function"
+        and type(eintrag) == "table"
+        and quellen[Quelle(eintrag.quelle)] == nil then
+        pfad = A.ZierPfad(eintrag.zierrahmen)
+    end
+    local z = teil.zier
+    if pfad and not z then
+        z = teil.region:CreateTexture(nil, "ARTWORK")
+        -- Ein Client ohne die Neunteilung zeigt lieber die Linien als
+        -- ein auf die Knopfgrösse gezerrtes Bild.
+        if type(z.SetTextureSliceMargins) ~= "function" then
+            z:Hide()
+            teil.zierFehlt = true
+        end
+        teil.zier = z
+    end
+    local an = pfad ~= nil and z ~= nil and not teil.zierFehlt
+    if an then
+        z:ClearAllPoints()
+        z:SetAllPoints(teil.region)
+        z:SetTexture(pfad)
+        an = W.Gelingt(z.SetTextureSliceMargins, z,
+            ZIER_RAND, ZIER_RAND, ZIER_RAND, ZIER_RAND) and true or false
+    end
+    if z then if an then z:Show() else z:Hide() end end
+    for i = 1, 4 do
+        local k = teil.kanten and teil.kanten[i]
+        if k then if an then k:Hide() else k:Show() end end
+    end
+    teil.zierAn = an or nil
+    return an
+end
+
 -- Die Maske nur dann, wenn der Client sie kann UND der Kasten ein
 -- bemessenes Rechteck ist. Die Neun-Teile-Maske schneidet eine Textur
 -- nach ihrer Größe zu; ohne Breite und Höhe gibt es nichts
@@ -1805,6 +1854,11 @@ function I.Stellen(teil, eintrag, bezug)
                 hoehe > 0 and hoehe or MASS_RUECKFALL)
         end
         KantenStellen(teil, f)
+        -- Die "Farbe" TOENT den Zierrahmen: Weiss lässt das Material,
+        -- wie es gerendert ist.
+        if ZierStellen(teil, eintrag) then
+            teil.zier:SetVertexColor(f[1], f[2], f[3], f[4])
+        end
 
     elseif art == "auren" then
         AurenStellen(teil, eintrag)
@@ -1854,7 +1908,9 @@ local function Faerben(teil, r, g, b, a)
         end
     elseif art == "rahmen" then
         local k = teil.kanten
-        if k then
+        if teil.zierAn and teil.zier then
+            teil.zier:SetVertexColor(r, g, b, a)
+        elseif k then
             for i = 1, 4 do k[i]:SetColorTexture(r, g, b, a) end
         end
     end

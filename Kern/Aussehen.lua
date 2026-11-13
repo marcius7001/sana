@@ -621,6 +621,15 @@ local BALKEN_FORMEN = {
     {datei = "Streifen", text = "Streifen", kachelt = true},
     {datei = "Rippen",   text = "Rippen",   kachelt = true},
     {datei = "Korn",     text = "Korn",     kachelt = true},
+    -- SECHS GERENDERTE (0.109.0), aus Media/Balken/Grafiken_rendern.py:
+    -- Hoehenfelder, von Blender beleuchtet. "Sand" kachelt mit der
+    -- ganzen Breite der Datei.
+    {datei = "Rohr",     text = "Rohr"},
+    {datei = "Rillen",   text = "Rillen"},
+    {datei = "Segmente", text = "Segmente", kachelt = true},
+    {datei = "Schuppen", text = "Schuppen", kachelt = true},
+    {datei = "Diamant",  text = "Diamant",  kachelt = true},
+    {datei = "Sand",     text = "Sand",     kachelt = true},
 }
 local BALKEN_EIGENE, EIGEN_KACHELT = {}, {}
 if BALKEN_ORDNER then
@@ -632,6 +641,33 @@ if BALKEN_ORDNER then
     end
 end
 A.BALKEN_EIGENE = BALKEN_EIGENE
+
+-------------------------------------------------
+-- DIE ZIERRAHMEN (0.109.0)
+--
+-- Sechs gerenderte Rahmen aus Media/Zier (dort steht der Erzeuger).
+-- Jede Datei ist 64 x 64 und wird in NEUN TEILEN gezeichnet: die Ecken
+-- bleiben, die Kanten strecken sich. Blizzard nennt das in der Doku
+-- "nineslice texture rendering using the specified pixel margins"
+-- (SimpleTextureBaseAPIDocumentation.lua, SetTextureSliceMargins --
+-- auf Forever 1.60.1 und retail vorhanden).
+--
+-- GESPEICHERT WIRD DER NAME, NICHT DER PFAD (Feld "zierrahmen"): der
+-- Ordner des Addons kann anders heissen, und eine Vorlage soll das
+-- ueberleben. "" heisst: kein Zierrahmen, die vier Linien wie bisher.
+-------------------------------------------------
+local ZIER_ORDNER = (type(S.ORDNER) == "string" and S.ORDNER ~= "")
+    and ("Interface\\AddOns\\" .. S.ORDNER .. "\\Media\\Zier\\") or nil
+A.ZIER_RAND = 20
+A.ZIERRAHMEN = {"Stahl", "Gold", "Bronze", "Eisen", "Silber", "Stein"}
+local zierMenge = {}
+for _, n in ipairs(A.ZIERRAHMEN) do zierMenge[n] = true end
+function A.ZierPfad(name)
+    if not ZIER_ORDNER or type(name) ~= "string" or not zierMenge[name] then
+        return nil
+    end
+    return ZIER_ORDNER .. name .. ".tga"
+end
 
 -- Der Balken, an dem gemessen wird. Einer für alle Fragen, und er
 -- wird nie gezeigt.
