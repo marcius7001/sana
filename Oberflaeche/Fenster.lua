@@ -6106,7 +6106,7 @@ local KLICK_SPALTEN = {5, 3, 6, 2, 3, 3}
 -- der eine ist weg -- die Liste bekommt seinen Platz. Knopfreihe
 -- 24 + 8, Hinweis 16 + 8, dazu vier Einheiten Luft: die Seite steht
 -- damit bei 436 von 440.
-local KLICK_UNTEN = 60
+local KLICK_UNTEN = 114   -- 114 seit 0.106.0: dazu der Regler für das Mausrad (46 + 8)
 
 -- Der Wert des letzten Menüeintrags. EINE ZEICHENKETTE, damit er mit
 -- keiner Zauberkennung zusammenfallen kann -- eine Kennung ist immer
@@ -6610,6 +6610,21 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
     -- keine Höhe.
     F.Hinweis(inhalt, "Zauber: Liste oder Kennung tippen. |cff66ccff/"
         .. S.BEFEHL .. " klick|r")
+
+    -- DAS MAUSRAD (0.106.0): nach wie vielen Rasten ein Klickzauber auf
+    -- dem Rad auslöst. Eine Einstellung für alle Unitframes, darum
+    -- nicht gesperrt und nicht je Unitframe. GANZ UNTEN, unter dem
+    -- Hinweis: was unter dem Rollfach steht, zählt in KLICK_UNTEN, und
+    -- oben verschöbe sie jede Auswahl der Seite um einen Platz.
+    if type(Z.Rasten) == "function" then
+        -- EIN REGLER, KEINE LISTE: die Trockenläufe der Seite zählen
+        -- ihre Listen der Reihe nach ab (Unitframe, je Zeile zwei,
+        -- zuletzt die Quelle). Eine weitere Liste verschöbe sie alle.
+        F.KeineSperre(F.Regler(inhalt, "Mausrad: Rasten bis zum Auslösen (1 = sofort)",
+            1, Z.RASTEN_MAX, 1,
+            function() return Z.Rasten() end,
+            function(wert) W.Ruf(Z.RastenSetzen, wert) end))
+    end
 
     -- DIE OFFENE SCHULD IST BEGLICHEN (0.90.1): was unter dem
     -- Rollfach steht, haengt an dessen Unterkante und zieht mit --

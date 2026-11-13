@@ -14421,3 +14421,43 @@ Gemeldet: „bei Klickzauber auch den roten Rahmen".
   welches gemeint ist.
 - Der Rand wird jetzt in Oberflaeche/Fenster.lua gezeichnet (F.Rand);
   der Designer meldet dort nur noch sein Template.
+
+## 0.106.0 -- Klickzauber: das Mausrad löst erst nach N Rasten aus
+
+Gemeldet: „wheelup und wheeldown reagieren doch sehr empfindlich; da
+das Mausrad auch als mittlere Taste dient, kann es sein, dass man
+dauernd einen sinnlosen Dispel auslöst".
+
+- **Regler „Mausrad: Rasten bis zum Auslösen (1 = sofort)"** unten auf
+  der Seite Klickzauber, 1 bis 4. Bei 2 tut eine einzelne Raste nichts;
+  erst die zweite in dieselbe Richtung löst den Zauber aus.
+- **Der Zähler fällt zurück**, wenn die Maus das Unitframe verlässt
+  oder betritt, wenn die Richtung wechselt, und bei jedem anderen Klick
+  auf das Unitframe -- also auch beim Mittelklick selbst.
+- Eine Einstellung für alle Unitframes und Klickprofile. Vorgabe 1: es
+  ändert sich nichts, bis man sie stellt.
+- Wirkt auch im Kampf; umstellen lässt sie sich wie alle Klickzauber
+  nur außerhalb.
+
+### Grenzen
+
+- **Keine Zeitsperre:** die eingeschränkte Umgebung, durch die ein
+  Radklick läuft, hat keine Uhr (RestrictedEnvironment.lua kennt kein
+  GetTime). Gezählt werden darum Rasten, nicht Millisekunden.
+- Rutscht das Rad erst NACH dem Mittelklick eine Raste weiter, bleibt
+  sie gemerkt, bis die Maus das Unitframe verlässt.
+- Absichtliches Zaubern mit dem Rad braucht dann ebenso viele Rasten.
+
+### Wie
+
+SecureHandlerWrapScript legt einen Schnipsel vor den Klick des Knopfes;
+gibt der false zurück, findet der Klick nicht statt (SecureHandlers.lua,
+Wrapped_Click). Ob eine Raste als ein Aufruf oder als zwei (gedrückt,
+losgelassen) ankommt, ist am Client nicht gemessen -- der Schnipsel
+zählt Rasten und kommt mit beidem zurecht.
+
+### Geprüft
+
+Neuer Lauf `rad_dry`, fünf Abschnitte, sechs Gegenproben. Der Schnipsel
+läuft dort als gewöhnliches Lua; dass der Client ihn annimmt, zeigt nur
+das Spiel -- ungeprüft.

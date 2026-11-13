@@ -838,6 +838,9 @@ local VORGABEN = {
     -- Designer seine Vorgabe (rechts neben dem Fenster).
     -------------------------------------------------
     ["designer"] = {},
+    -- 0.106.0: nach wie vielen Rasten das Mausrad einen Klickzauber
+    -- auslöst (1 = sofort). Eine Einstellung für alle Unitframes.
+    ["klickrad"] = {["rasten"] = 1},
     ["minimap"] = {
         -- Der Knopf an der Minimap. winkel in Grad, gegen den
         -- Uhrzeiger gezählt, 0 ist rechts. "an" steht hier

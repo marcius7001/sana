@@ -431,7 +431,9 @@ do
                 .. darunter .. ")", darunter >= 2)
             -- Die Liste nutzt die Höhe: sie wächst mit.
             if hoehe > VORGABE then
-                wahr("4 klick: die Liste wächst nicht mit", fach._hoehe > 300)
+                -- 240 statt 300, seit 0.106.0: unter der Liste steht
+                -- der Regler für das Mausrad (54 Einheiten).
+                wahr("4 klick: die Liste wächst nicht mit", fach._hoehe > 240)
             end
         end
     end

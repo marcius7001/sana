@@ -243,6 +243,7 @@ L.Lade("en", {
     ["Makrotext"] = "Macro Text",
     ["Marker"] = "Marker",
     ["Matt"] = "Matte",
+    ["Mausrad: Rasten bis zum Auslösen (1 = sofort)"] = "Mouse Wheel: Notches Until It Fires (1 = Immediately)",
     ["Max. Rang"] = "Max Rank",
     ["Mein Ziel"] = "My Target",
     ["Mein Ziel (Fläche)"] = "My Target (Fill)",

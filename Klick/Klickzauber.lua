@@ -946,12 +946,109 @@ Z.Schnipsel = Schnipsel
 -- wirklich (ein Knopf, der unter der Maus neu aufgebaut wird), und
 -- ohne das Loesen sammelte sich jede je gesetzte Bindung an. Der
 -- eigene Vorgänger loest an derselben Stelle.
+--
+-- Beide setzen seit 0.106.0 auch den Rastenzähler des Mausrads zurück
+-- (siehe RAD_VOR): eine halb gezählte Folge soll nicht über das
+-- Verlassen des Knopfes hinaus gelten.
 local ONENTER = [=[
     self:ClearBindings()
+    self:SetAttribute("radzahl", 0)
+    self:SetAttribute("radunten", nil)
     local s = self:GetAttribute("schnipsel")
     if s and s ~= "" then self:Run(s) end
 ]=]
-local ONLEAVE = [=[ self:ClearBindings() ]=]
+local ONLEAVE = [=[
+    self:ClearBindings()
+    self:SetAttribute("radzahl", 0)
+    self:SetAttribute("radunten", nil)
+]=]
+
+-------------------------------------------------
+-- DAS MAUSRAD LÖST ERST NACH N RASTEN AUS (0.106.0)
+--
+-- Gemeldet: "wheelup und wheeldown reagieren doch sehr empfindlich; da
+-- das Mausrad auch als mittlere Taste dient, kann es sein, dass man
+-- dauernd einen sinnlosen Dispel auslöst."
+--
+-- EINE ZEITSPERRE GEHT NICHT: der Radklick läuft durch die
+-- eingeschränkte Umgebung, und die hat keine Uhr -- in
+-- RestrictedEnvironment.lua steht kein GetTime. Was geht: Blizzards
+-- SecureHandlerWrapScript legt einen Schnipsel VOR den Klick, und gibt
+-- der false zurück, findet der Klick nicht statt
+-- (SecureHandlers.lua, Wrapped_Click: "if (newbutton == false) then
+-- return"). Der Schnipsel ZÄHLT also Rasten.
+--
+--   * Gezählt wird je Knopf und je Richtung. Erst die radsoll-te Raste
+--     in DERSELBEN Richtung geht durch; danach beginnt die Zählung neu.
+--   * Zurück auf null: Richtungswechsel, jeder andere Klick auf den
+--     Knopf (auch der Mittelklick selbst), Betreten und Verlassen.
+--   * WELCHE virtuelle Taste ein Rad ist, sagt ein Attribut
+--     "rad-<Name>" = "auf" oder "ab", gesetzt in Setzen(). Der
+--     Schnipsel muss dafür keinen Namen zerlegen.
+--   * EINE RASTE KANN ALS ZWEI KLICKS ANKOMMEN (gedrückt, losgelassen)
+--     oder als einer -- das ist am Client nicht gemessen. Darum zählt
+--     der Schnipsel RASTEN, nicht Aufrufe: ein "losgelassen" direkt
+--     nach einem "gedrückt" gehört zur selben Raste und bekommt
+--     dieselbe Antwort.
+--   * radsoll <= 1 heißt: wie bisher, jede Raste löst aus.
+-------------------------------------------------
+local RAD_VOR = [=[
+    local richtung = self:GetAttribute("rad-" .. tostring(button))
+    if not richtung then
+        self:SetAttribute("radzahl", 0)
+        return
+    end
+    local soll = self:GetAttribute("radsoll") or 1
+    if soll <= 1 then return end
+    local neu
+    if down then
+        neu = true
+        self:SetAttribute("radunten", true)
+    elseif self:GetAttribute("radunten") then
+        neu = false
+        self:SetAttribute("radunten", nil)
+    else
+        neu = true
+    end
+    if neu then
+        local zahl = self:GetAttribute("radzahl") or 0
+        if self:GetAttribute("radrichtung") ~= richtung then zahl = 0 end
+        self:SetAttribute("radrichtung", richtung)
+        zahl = zahl + 1
+        if zahl >= soll then
+            self:SetAttribute("radzahl", 0)
+            self:SetAttribute("raderlaubt", true)
+        else
+            self:SetAttribute("radzahl", zahl)
+            self:SetAttribute("raderlaubt", false)
+        end
+    end
+    if not self:GetAttribute("raderlaubt") then return false end
+]=]
+Z.RAD_VOR = RAD_VOR
+Z.RASTEN_MAX = 4
+
+-- Die Einstellung: eine für alle Unitframes und Klickprofile.
+function Z.Rasten()
+    local t = type(Sp) == "table" and type(Sp.Teil) == "function"
+        and Sp.Teil("klickrad") or nil
+    local n = type(t) == "table" and tonumber(t["rasten"]) or 1
+    n = math.floor(n + 0.5)
+    if n < 1 then n = 1 elseif n > Z.RASTEN_MAX then n = Z.RASTEN_MAX end
+    return n
+end
+
+function Z.RastenSetzen(wert)
+    local t = type(Sp) == "table" and type(Sp.Teil) == "function"
+        and Sp.Teil("klickrad") or nil
+    local n = tonumber(wert)
+    if type(t) ~= "table" or not n then return false end
+    n = math.floor(n + 0.5)
+    if n < 1 then n = 1 elseif n > Z.RASTEN_MAX then n = Z.RASTEN_MAX end
+    t["rasten"] = n
+    if type(Z.AlleAnwenden) == "function" then Z.AlleAnwenden() end
+    return true
+end
 
 -- SIE STEHEN BEI JEDEM ANWENDEN NEU DA, und das ist Absicht.
 --
@@ -1056,6 +1153,13 @@ local function Setzen(knopf)
                 end
                 knopf:SetAttribute(name, d.typ)
                 gesetzt[#gesetzt + 1] = name
+                -- Dem Rastenzähler sagen, dass dies ein Rad ist.
+                if Tastenart(d.taste) == "rad" then
+                    local marke = "rad-" .. VirtuellerName(d.vorsatz, d.taste)
+                    knopf:SetAttribute(marke,
+                        (d.taste == "SCROLLUP") and "auf" or "ab")
+                    gesetzt[#gesetzt + 1] = marke
+                end
 
                 -- NIE spell<N>: gewirkt wird über Makrotext.
                 --
@@ -1102,6 +1206,15 @@ local function Setzen(knopf)
         -- davor waere netto nichts, und eine Gegenprobe hat es stumm
         -- gefunden.
         knopf:SetAttribute("schnipsel", Schnipsel(liste))
+        -- Der Rastenzähler (0.106.0): EINMAL je Knopf vor den Klick
+        -- gelegt, das Soll bei jedem Anwenden neu. Der Knopf ist sein
+        -- eigener Kopf -- er ist ausdrücklich geschützt, und das
+        -- verlangt SecureHandlerWrapScript vom Kopf.
+        knopf:SetAttribute("radsoll", Z.Rasten())
+        if not knopf._sanaRadWrap and type(SecureHandlerWrapScript) == "function" then
+            knopf._sanaRadWrap = pcall(SecureHandlerWrapScript, knopf, "OnClick",
+                knopf, RAD_VOR) and true or false
+        end
     end
     return gesetzt
 end

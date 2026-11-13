@@ -186,3 +186,4 @@ Newest version at the bottom.
 | 0.104.2 | Designer: small header above the indicator list (Name / Hide) and a tooltip on the hide box |
 | 0.105.0 | Designer: while it is open, the real unit frames of the selected template carry a red border; new starter preset |
 | 0.105.1 | The red border on the real unit frame now also shows on pages with a unit frame selector, such as Click Casting |
+| 0.106.0 | Click casting: mouse wheel bindings can require 2 to 4 notches before they fire |

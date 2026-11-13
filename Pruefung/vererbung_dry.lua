@@ -600,7 +600,9 @@ if Zk then
         -- NUR NOCH DIE RAHMENAUSWAHL. Der Blaetterknopf war der
         -- zweite ausgenommene Baustein; er ist in 0.35.0 weggefallen,
         -- weil die Seite rollt.
-        pruefe("6 nicht genau ein Baustein ausgenommen", ausgenommen, 1)
+        -- Zwei seit 0.106.0: die Unitframe-Auswahl und die Zeile für
+        -- das Mausrad -- beide gelten für alle und sind nie gesperrt.
+        pruefe("6 nicht genau zwei Bausteine ausgenommen", ausgenommen, 2)
 
         -- UND DIE MAUS IST WIRKLICH AUS, gemessen AN EINEM BUTTON.
         --
