@@ -992,6 +992,13 @@ local function BrauchtRichtlinie(eintrag)
     end
     if eintrag.dauerbuffs == true then return false end
     if Kennungen(eintrag.kennungen) then return false end
+    -- Mit Ausnahmen von "nur eigene" (0.103.0) ebenfalls nicht: die
+    -- Richtlinie gilt für den ganzen Behälter und nähme der zweiten
+    -- Gruppe im Kampf genau die Buffs, um die es geht.
+    if eintrag.nurEigene ~= false and type(eintrag.auchFremde) == "string"
+        and eintrag.auchFremde:find("[^;%s]") then
+        return false
+    end
     return true
 end
 M.BrauchtRichtlinie = BrauchtRichtlinie
@@ -1201,6 +1208,47 @@ local function GeblockteKennungen(eintrag)
 end
 M.GeblockteKennungen = GeblockteKennungen
 
+-------------------------------------------------
+-- AUCH VON ANDEREN (0.103.0)
+--
+-- Gemeldet: "Dauerbuffs wie Mal der Wildnis können ja auch von einem
+-- anderen Mitglied kommen; wenn ich jetzt den Filter 'nur eigene'
+-- aktiviere, sehe ich diesen nicht -- da hätte ich gern noch eine
+-- Möglichkeit."
+--
+-- "Nur eigene" ist der FILTERTEXT der Aurengruppe (HELPFUL|PLAYER) und
+-- gilt für alles, was sie zeigt. Eine Ausnahme je Zauber kennt der
+-- Text nicht. Aber ein Behälter trägt MEHRERE Gruppen
+-- (Blizzard_CustomAuraContainer.lua, AddAuraGroup; die Reihenfolge ist
+-- die der Anmeldung), und jede hat ihren eigenen Text:
+--
+--   Gruppe "buffs"       HELPFUL|PLAYER   alles Eigene, OHNE die Ausnahmen
+--   Gruppe "buffsFremd"  HELPFUL          NUR die Ausnahmen, von jedem
+--
+-- Ein Ausnahme-Buff läuft also immer durch die zweite Gruppe, gleich
+-- wer ihn gewirkt hat -- so steht er nie doppelt da.
+--
+-- Zurück: die Kennungen zu den Namen in "auchFremde", oder nil, wenn
+-- der Indikator keine Ausnahmen hat (nicht "nur eigene", oder leer).
+-------------------------------------------------
+local GRUPPE_FREMD = "buffsFremd"
+
+local function FremdKennungen(eintrag)
+    if type(eintrag) ~= "table" or eintrag.quelle ~= "aurenBuffs" then return nil end
+    if eintrag.nurEigene == false then return nil end
+    local menge = Namensmenge(eintrag.auchFremde)
+    if not menge then return nil end
+    local ein = {}
+    for _, karte in ipairs({BuffKarte() or {}, _G.SanaProfile
+        and _G.SanaProfile["dauerbuffs"] or {}}) do
+        for id in pairs(karte) do
+            if menge[Buffname(id) or ""] then ein[id] = true end
+        end
+    end
+    return ein
+end
+M.FremdKennungen = FremdKennungen
+
 -- Die gelernten Buffnamen, sortiert. nurDauer: nur die langen.
 function M.BuffNamen(nurDauer)
     local liste, drin = {}, {}
@@ -1228,6 +1276,8 @@ local function IrgendwoGeblockt(name)
         for _, e in ipairs(W.Ruf(V.Indikatoren, rahmen) or {}) do
             if type(e) == "table" and e.art == "auren" then
                 local menge = Namensmenge(e.ausNamen)
+                if menge and menge[name] then return true end
+                menge = Namensmenge(e.auchFremde)
                 if menge and menge[name] then return true end
             end
         end
@@ -1376,6 +1426,19 @@ local function Filterkarte(eintrag, mitRichtlinie, rahmen)
             end
             if aus then karte.excludeSpellIDs = aus end
         end
+        -- Die Ausnahmen von "nur eigene" zeigt die ZWEITE Gruppe; hier
+        -- kommen sie heraus, sonst stünde ein selbst gewirkter doppelt.
+        local fremd = FremdKennungen(eintrag)
+        if fremd and next(fremd) then
+            if karte.includeSpellIDs then
+                for id in pairs(fremd) do karte.includeSpellIDs[id] = nil end
+            else
+                local aus = {}
+                for id in pairs(karte.excludeSpellIDs or {}) do aus[id] = true end
+                for id in pairs(fremd) do aus[id] = true end
+                karte.excludeSpellIDs = aus
+            end
+        end
     elseif eintrag.quelle == "aurenDebuffs" then
         local ids = Kennungen(eintrag.ausKennungen)
         if ids then karte.excludeSpellIDs = ids end
@@ -1457,6 +1520,23 @@ local function BehaelterAnlegen(knopf, eintrag)
             })
         if not okGruppe then return nil end
         b.gruppe = sorte.gruppe
+
+        -- DIE ZWEITE GRUPPE für die Ausnahmen von "nur eigene"
+        -- (0.103.0), an jedem Buff-Behälter und von Anfang an: eine
+        -- Gruppe lässt sich später nicht nachmelden, ohne den Behälter
+        -- neu zu bauen. Ohne Ausnahmen ist ihre Einschlussliste LEER --
+        -- und das heißt "nichts zeigen".
+        if eintrag.quelle == "aurenBuffs" then
+            local okFremd = pcall(rahmen.AddAuraGroup, rahmen, GRUPPE_FREMD,
+                AuraUtil.AuraFilters.Helpful,
+                {
+                    initializeFrame = Ausstatten,
+                    candidateFilters = {includeSpellIDs = FremdKennungen(eintrag) or {}},
+                    sortMethod = AuraContainerSortMethod.Expiration,
+                    layout = Auslegung(eintrag),
+                })
+            if okFremd then b.gruppeFremd = GRUPPE_FREMD end
+        end
     end
 
     return b
@@ -1555,6 +1635,15 @@ local function Geometrie(b)
             stand.hoechstzahl = W.Gelingt(rahmen.SetAuraGroupMaxFrameCount,
                 rahmen, b.gruppe, (max > 0) and max or nil)
         end
+        -- Die zweite Gruppe sieht aus wie die erste.
+        if b.gruppeFremd then
+            W.Gelingt(rahmen.SetAuraGroupLayout, rahmen, b.gruppeFremd,
+                Auslegung(eintrag))
+            if type(rahmen.SetAuraGroupMaxFrameCount) == "function" then
+                W.Gelingt(rahmen.SetAuraGroupMaxFrameCount, rahmen,
+                    b.gruppeFremd, (max > 0) and max or nil)
+            end
+        end
     end
 
     -- c) Die Filterkarte. Je Teil der passende Setzer; sie laufen durch
@@ -1568,6 +1657,15 @@ local function Geometrie(b)
     else
         stand.filter = W.Gelingt(rahmen.SetAuraGroupCandidateFilters,
             rahmen, b.gruppe, karte)
+        if b.gruppeFremd then
+            local fremd = FremdKennungen(eintrag)
+            W.Gelingt(rahmen.SetAuraGroupCandidateFilters, rahmen,
+                b.gruppeFremd, {includeSpellIDs = fremd or {}})
+            -- An nur, wenn es Ausnahmen gibt UND der Behälter an ist.
+            b.fremdAn = (fremd ~= nil and next(fremd) ~= nil) or false
+            pcall(rahmen.SetAuraGroupEnabled, rahmen, b.gruppeFremd,
+                (b.an ~= false) and b.fremdAn)
+        end
     end
 end
 
@@ -1579,6 +1677,10 @@ local function Schalten(b, an)
     b.an = wert
     if b.gruppe then
         pcall(rahmen.SetAuraGroupEnabled, rahmen, b.gruppe, wert)
+        if b.gruppeFremd then
+            pcall(rahmen.SetAuraGroupEnabled, rahmen, b.gruppeFremd,
+                wert and (b.fremdAn == true))
+        end
     elseif b.platzname then
         pcall(rahmen.SetAuraSlotEnabled, rahmen, b.platzname, wert)
     end

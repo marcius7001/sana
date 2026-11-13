@@ -10,7 +10,10 @@ blockliste_dry: die Blockliste der Buff-Indikatoren (0.102.0).
   5. Ein später gelernter Rang eines geblockten Namens kommt von selbst
      dazu.
   6. Leeren hebt den Block auf.
-  7. Der Designer hat beide Listen, und sie schreiben "ausNamen".
+  7. Der Designer hat die Listen, und sie schreiben ihr Feld.
+ 8. Auch von anderen (0.103.0): eine zweite Gruppe OHNE "nur eigene"
+    trägt die Ausnahmen, die erste zeigt sie nicht mehr; ohne Ausnahmen
+    und ohne "nur eigene" ist die zweite aus.
 
 WAS DIE ATTRAPPE NICHT KANN: zeigen, dass der Client den Filter
 befolgt. Geprüft ist die Karte, die er bekommt.
@@ -194,10 +197,12 @@ end
 do
     local q = io.open(WURZEL .. "/Oberflaeche/Designer.lua", "rb")
     local text = q:read("*a") q:close()
-    wahr("7 keine Reihe zum Ausblenden", text:find('Reihe("aurenBlocken"', 1, true) ~= nil)
-    wahr("7 keine Reihe zum Zurückholen", text:find('Reihe("aurenFreigeben"', 1, true) ~= nil)
-    wahr("7 die Listen schreiben nicht ausNamen",
-        text:find('Schreiben("ausNamen"', 1, true) ~= nil)
+    wahr("7 keine Listen für die Blockliste",
+        text:find('NamenListen("ausNamen", "aurenBlocken"', 1, true) ~= nil)
+    wahr("7 keine Listen für die Ausnahmen",
+        text:find('NamenListen("auchFremde", "aurenFremdDazu"', 1, true) ~= nil)
+    wahr("7 die Listen schreiben ihr Feld nicht",
+        text:find('Schreiben(feld, table.concat(liste, ";"))', 1, true) ~= nil)
     -- Das Feld gehört zur Vorlage, mit leerer Vorgabe.
     local gefunden = false
     for _, f in ipairs(V.FELDER) do
@@ -205,6 +210,70 @@ do
     end
     wahr("7 ausNamen ist kein Feld der Vorlage", gefunden)
     pruefe("7 die Vorgabe ist nicht leer", V.Finden("gruppe", KB).ausNamen, "")
+end
+
+-------------------------------------------------
+-- 8. Auch von anderen
+-------------------------------------------------
+do
+    local function B(kennung) return A.behaelter[knopf][kennung] end
+    local function Fremd(kennung)
+        local b = B(kennung)
+        return b and b.rahmen._gruppen and b.rahmen._gruppen["buffsFremd"] or nil
+    end
+    wahr("8 KEINE ZWEITE GRUPPE AM DAUERBUFF-INDIKATOR", Fremd(KD) ~= nil)
+    wahr("8 keine zweite Gruppe am Buff-Indikator", Fremd(KB) ~= nil)
+    if Fremd(KD) and Fremd(KB) then
+        -- Ohne Ausnahmen: leer und aus.
+        V.Setzen("gruppe", KD, "nurEigene", true)
+        V.Setzen("gruppe", KD, "auchFremde", "")
+        A.Anwenden()
+        pruefe("8 ohne Ausnahmen ist die zweite Gruppe an", Fremd(KD).an or false, false)
+        pruefe("8 ohne Ausnahmen ist die Einschlussliste nicht leer",
+            next(Fremd(KD).optionen.candidateFilters.includeSpellIDs), nil)
+
+        -- Mal der Wildnis auch von anderen.
+        V.Setzen("gruppe", KD, "auchFremde", "Mal der Wildnis")
+        A.Anwenden()
+        local zwei = Fremd(KD).optionen.candidateFilters.includeSpellIDs
+        pruefe("8 DIE AUSNAHME FEHLT IN DER ZWEITEN GRUPPE", zwei[MAL1], true)
+        pruefe("8 der zweite Rang fehlt in der zweiten Gruppe", zwei[MAL2], true)
+        pruefe("8 ein anderer Buff steht in der zweiten Gruppe", zwei[SEELE], nil)
+        pruefe("8 die zweite Gruppe ist aus", Fremd(KD).an, true)
+        pruefe("8 DIE ZWEITE GRUPPE FILTERT AUF EIGENE",
+            tostring(Fremd(KD).filter):find("PLAYER", 1, true), nil)
+        wahr("8 INSTRUMENT: die erste Gruppe filtert nicht auf eigene",
+            tostring(B(KD).rahmen._gruppen[B(KD).gruppe].filter):find("PLAYER", 1, true) ~= nil)
+        local eins = Filter(KD).includeSpellIDs or {}
+        pruefe("8 DIE AUSNAHME STEHT AUCH IN DER ERSTEN GRUPPE (doppelt)", eins[MAL1], nil)
+        pruefe("8 die erste Gruppe verliert einen anderen Dauerbuff", eins[SEELE], true)
+
+        -- "Nur eigene" aus: keine Ausnahmen nötig, zweite Gruppe aus,
+        -- die erste zeigt den Buff wieder selbst.
+        V.Setzen("gruppe", KD, "nurEigene", false)
+        A.Anwenden()
+        pruefe("8 ohne 'nur eigene' ist die zweite Gruppe an", Fremd(KD).an, false)
+        pruefe("8 ohne 'nur eigene' fehlt der Buff in der ersten Gruppe",
+            (Filter(KD).includeSpellIDs or {})[MAL1], true)
+        V.Setzen("gruppe", KD, "nurEigene", true)
+        V.Setzen("gruppe", KD, "auchFremde", "")
+
+        -- Am Buff-Indikator: die Ausnahme kommt in die AUSSCHLUSSLISTE
+        -- der ersten Gruppe, und der Behälter trägt keine Richtlinie.
+        V.Setzen("gruppe", KB, "nurEigene", true)
+        V.Setzen("gruppe", KB, "auchFremde", "Verjüngung")
+        A.Anwenden()
+        pruefe("8 Buff-Indikator: die Ausnahme ist nicht ausgeschlossen",
+            (Filter(KB).excludeSpellIDs or {})[HOT], true)
+        pruefe("8 Buff-Indikator: die Ausnahme fehlt in der zweiten Gruppe",
+            Fremd(KB).optionen.candidateFilters.includeSpellIDs[HOT], true)
+        pruefe("8 MIT AUSNAHMEN TRÄGT DER BEHÄLTER DIE RICHTLINIE",
+            A.BrauchtRichtlinie(V.Finden("gruppe", KB)), false)
+        V.Setzen("gruppe", KB, "auchFremde", "")
+        A.Anwenden()
+        pruefe("8 ohne Ausnahmen keine Richtlinie mehr",
+            A.BrauchtRichtlinie(V.Finden("gruppe", KB)), true)
+    end
 end
 
 print("---- blockliste_dry" .. (KARG and " (karg)" or "") .. ": "

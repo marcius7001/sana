@@ -14266,3 +14266,39 @@ nichts dazu -- dort sind die Auren nicht lesbar.
 
 Neuer Lauf `blockliste_dry`, sieben Abschnitte, vier Gegenproben. Im
 Spiel ungeprüft.
+
+## 0.103.0 -- „Nur eigene" mit Ausnahmen
+
+Gemeldet: „Dauerbuffs wie Mal der Wildnis können ja auch von einem
+anderen Mitglied kommen; wenn ich jetzt den Filter own only aktiviere,
+sehe ich diesen ja nicht -- da hätte ich gern noch eine Möglichkeit".
+
+- **Zwei neue Listen** im Designer, Lasche „Filter" eines Buff- oder
+  Dauerbuff-Indikators: „Buff auch von anderen zeigen" und „Buff wieder
+  nur von mir zeigen". Angeboten werden die gelernten Buffs.
+- **Was auf der Liste steht, zeigt der Indikator von jedem** -- alles
+  andere weiter nur, wenn du es selbst gewirkt hast.
+- Ohne den Haken „Nur eigene" zeigt der Indikator ohnehin alles; die
+  Liste wirkt dann nicht.
+- Nach Namen, wie die Blockliste: alle Ränge, auch später gelernte.
+
+### Wie
+
+„Nur eigene" ist der Filter einer ganzen Aurengruppe und kennt keine
+Ausnahme je Zauber. Jeder Buff-Behälter trägt darum jetzt eine ZWEITE
+Gruppe ohne diesen Filter, die nur die Ausnahmen zeigt; die erste lässt
+sie aus, damit ein selbst gewirkter nicht doppelt steht. Nachgelesen in
+Blizzard_CustomAuraContainer.lua (AddAuraGroup, Reihenfolge der
+Gruppen).
+
+### Grenzen
+
+- Die Höchstzahl gilt je Gruppe: Ausnahmen zählen eigens.
+- Die Ausnahmen stehen HINTER den eigenen Buffs, nicht dazwischen.
+- Ein Buff-Indikator mit Ausnahmen zeigt im Kampf alle eigenen Buffs,
+  nicht nur die, die Blizzards Raidframe im Kampf zeigt (dieselbe
+  Folge wie beim Dauerbuff-Indikator seit 0.95.2).
+
+### Geprüft
+
+`blockliste_dry` Abschnitt 8, fünf Gegenproben. Im Spiel ungeprüft.

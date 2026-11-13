@@ -1028,6 +1028,9 @@ local NAMEN = {
     -- Die Blockliste (0.102.0): ausblenden und wieder zeigen.
     ["aurenBlocken"] = {"Buff ausblenden", nil},
     ["aurenFreigeben"] = {"Buff wieder zeigen", nil},
+    -- Ausnahmen von "nur eigene" (0.103.0).
+    ["aurenFremdDazu"] = {"Buff auch von anderen", nil},
+    ["aurenFremdWeg"] = {"Buff nur von mir", nil},
     ["aurenAusKennungen"] = {"Kennungen aus", nil},
     ["aurenEntfern1"] = {"Magie", "Fluch"},
     ["aurenEntfern2"] = {"Krankheit", "Gift"},
@@ -1122,7 +1125,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 78)  -- 78 seit 0.102.0: die Blockliste
+pruefe("5 Zahl der Reihen", #D.reihen, 80)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
