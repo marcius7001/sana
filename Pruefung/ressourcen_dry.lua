@@ -1391,6 +1391,44 @@ do
     end
 end
 
+-------------------------------------------------
+-- DIE EIGENE FARBE DES PRIMAERBALKENS (0.108.0)
+-------------------------------------------------
+do
+    local e2 = V.Hinzufuegen("gruppe", {art = BALKEN,
+        kennung = "farbbalken", quelle = BALKEN})
+    wahr("F kein Eintrag für den Farbbalken", e2 ~= nil)
+    K.AlleAuffrischen("indikatoren")
+    local fb = Balken(knopf, "farbbalken")
+    wahr("F kein Farbbalken am Knopf", fb ~= nil)
+    if fb then
+        local function Farbe() local f = fb._balkenFarbe or {} return f[1], f[2], f[3] end
+        local t1, t2, t3 = Farbe()
+        V.Setzen("gruppe", "farbbalken", "farbe", {0.2, 0.9, 0.4, 1})
+        K.AlleAuffrischen("indikatoren")
+        local a1, a2, a3 = Farbe()
+        wahr("F die Farbe wirkt OHNE den Haken",
+            a1 == t1 and a2 == t2 and a3 == t3)
+        pruefe("F eigenfarbe lässt sich nicht setzen",
+            V.Setzen("gruppe", "farbbalken", "eigenfarbe", true), true)
+        K.AlleAuffrischen("indikatoren")
+        a1, a2, a3 = Farbe()
+        wahr("F DIE EIGENE FARBE ERREICHT DEN BALKEN NICHT ("
+            .. tostring(a1) .. " " .. tostring(a2) .. " " .. tostring(a3) .. ")",
+            a1 == 0.2 and a2 == 0.9 and a3 == 0.4)
+        local r, g, b3 = M.Eigenfarbe({eigenfarbe = true, farbe = {0.1, 0.2, 0.3, 1}})
+        wahr("F M.Eigenfarbe gibt die Farbe nicht", r == 0.1 and g == 0.2 and b3 == 0.3)
+        pruefe("F M.Eigenfarbe ohne Haken", M.Eigenfarbe({farbe = {1, 1, 1, 1}}), nil)
+        V.Setzen("gruppe", "farbbalken", "eigenfarbe", false)
+        K.AlleAuffrischen("indikatoren")
+        a1, a2, a3 = Farbe()
+        wahr("F die eigene Farbe lässt sich nicht abschalten",
+            a1 == t1 and a2 == t2 and a3 == t3)
+    end
+    V.Entfernen("gruppe", "farbbalken")
+    K.AlleAuffrischen("indikatoren")
+end
+
 print(fehler == 0 and "ressourcen_dry: alles gut"
     or ("ressourcen_dry: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

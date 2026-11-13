@@ -329,6 +329,21 @@ end
 -- Die Typfarbe wird trotzdem immer geholt: sie ist der Rückfall für
 -- jeden Balken, dessen Weiche nil gibt, und TypVon/FarbeZu kosten
 -- einen Aufruf ohne Nebenwirkung.
+-- DIE EIGENE FARBE DES PRIMAERBALKENS (0.108.0). Verlangt: "für die
+-- Ressourcenleiste eine freie Farbwahl". Dieselben zwei Felder wie
+-- bei der Punkteleiste seit 0.92.0 (Regel 11): "eigenfarbe" schaltet,
+-- "farbe" trägt sie. Ohne den Schalter färbt weiter der Ressourcentyp
+-- -- jeder Eintrag trägt eine Farbe, die Vorgabe ist Weiß, und ohne
+-- Schalter wäre jeder bestehende Balken nach dem Update weiß.
+-- Rückgabe r, g, b, a oder nil.
+function M.Eigenfarbe(e)
+    if type(e) ~= "table" or e.eigenfarbe ~= true
+        or type(e.farbe) ~= "table" then return nil end
+    local f = e.farbe
+    return W.Zahl(f[1]) or 1, W.Zahl(f[2]) or 1, W.Zahl(f[3]) or 1,
+        W.Zahl(f[4]) or 1
+end
+
 local function BalkenFarbe(knopf, charakter)
     local satz = knopf.teile[NAME]
     if type(satz) ~= "table" then return end
@@ -340,8 +355,13 @@ local function BalkenFarbe(knopf, charakter)
         -- zuerst, Gesinnung als Rückfall. Module dürfen auf Rahmen/
         -- zugreifen, umgekehrt nicht.
         local er, eg, eb = I.BalkenFarbe(balken.eintrag, charakter)
+        -- Reihenfolge wie bei den Punkten (M.PunktFarbe): Klasse und
+        -- Gesinnung, dann die eigene Farbe, dann der Ressourcentyp.
+        local fr, fg, fb, fa = M.Eigenfarbe(balken.eintrag)
         if er then
             balken:SetStatusBarColor(er, eg, eb)
+        elseif fr then
+            balken:SetStatusBarColor(fr, fg, fb, fa)
         else
             balken:SetStatusBarColor(r, g, b)
         end
@@ -964,7 +984,9 @@ local function BalkenVorschauFuellen(teil, e, charakter)
     if type(e) ~= "table" then return end
     local r, g, b = TypfarbeFuer(charakter)
     local kr, kg, kb = I.BalkenFarbe(e, charakter)
-    if kr then r, g, b = kr, kg, kb end
+    local fr, fg, fb = M.Eigenfarbe(e)
+    if kr then r, g, b = kr, kg, kb
+    elseif fr then r, g, b = fr, fg, fb end
     local f = type(e.farbe) == "table" and e.farbe or nil
     teil.fuellung:SetColorTexture(r, g, b, (f and f[4]) or 1)
 end

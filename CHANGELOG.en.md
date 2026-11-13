@@ -189,3 +189,4 @@ Newest version at the bottom.
 | 0.106.0 | Click casting: mouse wheel bindings can require 2 to 4 notches before they fire |
 | 0.107.0 | Buff tracker: tracked buffs and their conditions are now stored per character instead of per profile |
 | 0.107.1 | Click casting: with "Max Rank" ticked, the spell selector now shows "Name (highest rank)" instead of the stored rank; the highest rank was already being cast |
+| 0.108.0 | Resource bar: optional custom color ("Custom Bar Color" + "Bar Color" in the designer); without it the resource type still sets the color |

@@ -5347,9 +5347,20 @@ local function RechtsBauen()
 
     Reihe("ressHinweis", {hoehe = 32,
         links = Hinweis(rechtsFach,
-            "Die Farbe kommt vom Ressourcentyp."
+            "Ohne eigene Farbe färbt der Ressourcentyp."
             .. " Punkte zeigt nur der eigene Charakter."),
         linksGilt = IstRessourcenart})
+
+    -- DIE EIGENE FARBE DES BALKENS (0.108.0), dieselben zwei Felder
+    -- wie bei den Punkten darunter. Eine eigene Reihe und nicht die
+    -- der Punkte mitbenutzt: dort steht links "Runde Punkte", und ein
+    -- Balken ist nicht rund.
+    Reihe("ressFarbe", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Eigene Balkenfarbe", "eigenfarbe",
+            Halb),
+        linksGilt = IstRessourcen,
+        rechts = FarbFeld(rechtsFach, "Balkenfarbe", "farbe", Halb),
+        rechtsGilt = IstRessourcen})
 
     Reihe("punkteAbstand", {hoehe = 46,
         links = ZahlRegler(rechtsFach, "Abstand der Punkte",

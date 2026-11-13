@@ -14496,3 +14496,14 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   einem neu gelernten Rang von Heilende Berührung: gewirkt wurde bereits
   der neue Rang (am Client gemessen: der blosse Name löst auf Rang 5
   auf), die Liste zeigte aber weiter „Rang 4“.
+
+## 0.108.0 -- Ressourcenbalken: eigene Farbe
+
+- Der Ressourcenbalken nimmt eine frei gewählte Farbe an. Im Designer
+  stehen dafür am Balken der Haken „Eigene Balkenfarbe“ und das Feld
+  „Balkenfarbe“ -- dieselben zwei Felder wie bei der Punkteleiste seit
+  0.92.0. Ohne den Haken färbt weiter der Ressourcentyp (Mana blau, Wut
+  rot); Klassen- und Gesinnungsfarbe gehen der eigenen vor.
+- Nachgesehen, welche Balken noch keine freie Farbe hatten: Lebensbalken,
+  Fähigkeitenbalken, Heilvorschau und Punkteleiste hatten sie schon. Es
+  fehlte nur dieser.

@@ -1093,6 +1093,8 @@ local NAMEN = {
     -- die zwei Arten in der rechten Spalte.
     ["ressKopf"] = {"Überschrift Ressourcen", nil},
     ["ressHinweis"] = {"Hinweis Ressourcen", nil},
+    -- Die eigene Farbe des Balkens (0.108.0).
+    ["ressFarbe"] = {"Eigene Balkenfarbe", "Balkenfarbe"},
     ["punkteAbstand"] = {"Abstand der Punkte", nil},
     -- Rund und eigene Farbe der Punkte (0.92.0).
     ["punkteForm"] = {"Runde Punkte", "Eigene Punktfarbe"},
@@ -1125,7 +1127,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 80)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 81)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
