@@ -192,3 +192,4 @@ Newest version at the bottom.
 | 0.108.0 | Resource bar: optional custom color ("Custom Bar Color" + "Bar Color" in the designer); without it the resource type still sets the color |
 | 0.108.1 | Designer: checkboxes no longer sit alone in the right column; Class Color and Reaction Color share a row; the custom bar color sits with the other colors |
 | 0.109.0 | Six new rendered bar textures (Tube, Grooves, Segments, Scales, Diamond, Sand) and ornamental frames for the "Frame" indicator (Steel, Gold, Bronze, Iron, Silver, Stone) |
+| 0.109.1 | The indicator catalog now has an "Ornamental Frame" entry; before, the option was only reachable by changing an indicator by hand |

@@ -2990,7 +2990,7 @@ pruefe("12 der Katalog ist leer", #D.KATALOG > 0, true)
 -- 33 seit 0.75.0: das Erholt-Symbol. 34 seit 0.87.0 (Porträt 3D),
 -- 43 seit 0.88.0 (sechs Zustandsquellen in sieben Einträgen, zwei
 -- defensive Aurengruppen).
-pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 43)
+pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 44)
 
 -- UND DER EINE EINTRAG, AUF DEN ES ANKOMMT (0.51.0): „Auren:
 -- Dauerbuffs“ ist nur dann einer, wenn er nurEigene = false

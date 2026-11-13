@@ -668,6 +668,17 @@ local KATALOG = {
     {name = "Porträt (3D)", vorgabe = {kennung = "portrait3d",
         art = "symbol", quelle = "portrait3d", anker = "TOPLEFT",
         x = 2, y = -2, breite = 40, hoehe = 40}},
+    -- DER ZIERRAHMEN IM KATALOG (0.109.1). Gemeldet: "ich finde die
+    -- Zierrahmen-Option nicht, welcher Indikator stellt diese bereit".
+    -- Keiner: das Feld steht nur an einem Rahmen OHNE eigenes Modul,
+    -- und die beiden Rahmen des Katalogs (Bedrohung, Mouseover) haben
+    -- eines. Man haette Art und Inhalt von Hand umstellen muessen.
+    -- "fest" ist die Quelle ohne Modul; "ueber" legt ihn auf die
+    -- Leisten. Kennung ohne Umlaut wie alle.
+    {name = "Zierrahmen", vorgabe = {kennung = "zierrahmen",
+        art = "rahmen", quelle = "fest", anker = "TOPLEFT",
+        x = 0, y = 0, breite = 0, hoehe = 0, ebene = "ueber",
+        farbe = {1, 1, 1, 1}, zierrahmen = "Stahl"}},
     {name = "Bedrohung (Rand)", vorgabe = {kennung = "aggro",
         art = "rahmen", quelle = "aggro", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0, farbe = {1, 0.1, 0.1, 1}}},

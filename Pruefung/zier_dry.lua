@@ -170,6 +170,30 @@ if t then
 end
 V.Entfernen("gruppe", "zierprobe")
 
+-------------------------------------------------
+-- 5. Der Katalogeintrag (0.109.1) ergibt wirklich einen Zierrahmen
+-------------------------------------------------
+do
+    local D = S.oberflaeche and S.oberflaeche.designer
+    local vor
+    for _, e in ipairs((D and D.KATALOG) or {}) do
+        if e.name == "Zierrahmen" then vor = e.vorgabe end
+    end
+    wahr("5 kein Katalogeintrag \"Zierrahmen\"", type(vor) == "table")
+    if type(vor) == "table" then
+        local kopie = {}
+        for k, v in pairs(vor) do kopie[k] = v end
+        wahr("5 der Eintrag lässt sich nicht anlegen",
+            V.Hinzufuegen("gruppe", kopie) ~= nil)
+        K.AlleAuffrischen("indikatoren")
+        local t5 = TeilZu(vor.kennung)
+        wahr("5 kein Teil aus dem Katalogeintrag", t5 ~= nil)
+        pruefe("5 DER KATALOGEINTRAG ZEIGT KEINEN ZIERRAHMEN",
+            t5 and t5.zierAn, true)
+        V.Entfernen("gruppe", vor.kennung)
+    end
+end
+
 print("---- zier_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)

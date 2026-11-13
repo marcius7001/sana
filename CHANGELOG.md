@@ -14542,3 +14542,11 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Der Zierrahmen steht nur an Rahmen ohne eigenes Modul zur Wahl --
   Aggro- und Mouseover-Ränder färben ihre Linien selbst.
 - Im Spiel ungeprüft; neue Dateien brauchen einen Neustart des Clients.
+
+## 0.109.1 -- Zierrahmen im Katalog
+
+- Gemeldet: die Zierrahmen-Option war nicht zu finden. Sie steht nur an
+  einem Rahmen ohne eigenes Modul, und einen solchen gab es im Katalog
+  nicht -- man hätte Art und Inhalt eines Indikators von Hand umstellen
+  müssen. Der Katalog führt jetzt einen Eintrag „Zierrahmen“ (Stahl, um
+  den ganzen Unitframe, über den Leisten).
