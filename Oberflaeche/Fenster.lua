@@ -6273,6 +6273,14 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
         local z = Zeile(i)
         local jetzt = (z and type(z["zauber"]) == "number") and z["zauber"]
             or nil
+        -- MIT "MAX. RANG" ZEIGT DER GEWÄHLTE EINTRAG, WAS GEWIRKT WIRD
+        -- (0.107.1): den blossen Namen, nicht den gespeicherten Rang.
+        local zeigt = jetzt and Z.Anzeigename(z)
+        if zeigt then
+            for _, eintrag in ipairs(e) do
+                if eintrag.wert == jetzt then eintrag.text = zeigt end
+            end
+        end
         if jetzt and not gesehen[jetzt] then
             e[#e + 1] = {kopf = "Nicht im Zauberbuch"}
             local name = Z.ZauberName(jetzt)

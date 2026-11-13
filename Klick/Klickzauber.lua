@@ -860,6 +860,29 @@ local function Deuten(zeile)
 end
 Z.Deuten = Deuten
 
+-- WAS DIE LISTE ZU EINER ZEILE MIT "MAX. RANG" ZEIGT (0.107.1).
+--
+-- Gemeldet nach einem neu gelernten Rang: "bei Klickzauber steht noch
+-- Rang 4 drin". Gewirkt wurde richtig -- gemessen am Client des
+-- Nutzers löst der blosse Name auf Rang 5 auf --, aber die Auswahl
+-- zeigte weiter den gespeicherten Rang. Eine Liste, die einen Rang
+-- zeigt und einen anderen wirkt, ist genau das, was der Kopf von
+-- VollerName ausschliesst. Mit Haken steht darum der blosse Name da,
+-- mit dem Zusatz, was das Spiel daraus macht. Ohne Haken: nil, die
+-- Liste behält ihren eigenen Text.
+function Z.Anzeigename(zeile)
+    if type(zeile) ~= "table" or zeile["art"] ~= "zauber" then return nil end
+    if not zeile["hoechsterRang"] then return nil end
+    local name = ZauberName(zeile["zauber"])
+    if not name then return nil end
+    -- Ein Zauber ohne Rang hat nichts, was hier richtigzustellen wäre.
+    if not Untertitel(zeile["zauber"]) then return nil end
+    local L = S.kern.sprache
+    local zusatz = "höchster Rang"
+    if L and L.T then zusatz = L.T(zusatz) end
+    return name .. " (" .. zusatz .. ")"
+end
+
 -------------------------------------------------
 -- Bindungen fuer Rad und Tastatur, seit 0.68.0
 --

@@ -188,3 +188,4 @@ Newest version at the bottom.
 | 0.105.1 | The red border on the real unit frame now also shows on pages with a unit frame selector, such as Click Casting |
 | 0.106.0 | Click casting: mouse wheel bindings can require 2 to 4 notches before they fire |
 | 0.107.0 | Buff tracker: tracked buffs and their conditions are now stored per character instead of per profile |
+| 0.107.1 | Click casting: with "Max Rank" ticked, the spell selector now shows "Name (highest rank)" instead of the stored rank; the highest rank was already being cast |

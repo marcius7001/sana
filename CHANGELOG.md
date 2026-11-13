@@ -14488,3 +14488,11 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 ### Geprüft
 
 `bufftracker_dry` Abschnitt 16, vier Gegenproben. Im Spiel ungeprüft.
+
+## 0.107.1 -- Klickzauber: „Max. Rang“ zeigt sich in der Auswahl
+
+- Klickzauber: Mit dem Haken „Max. Rang“ zeigt die Zauberauswahl jetzt
+  „Name (höchster Rang)“ statt des gespeicherten Rangs. Gemeldet nach
+  einem neu gelernten Rang von Heilende Berührung: gewirkt wurde bereits
+  der neue Rang (am Client gemessen: der blosse Name löst auf Rang 5
+  auf), die Liste zeigte aber weiter „Rang 4“.

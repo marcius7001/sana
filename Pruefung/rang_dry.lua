@@ -242,6 +242,22 @@ do
                 .. " (" .. tostring(F.Rahmen()) .. ") -- nichts geprüft")
         end
     end
+    -- DIE LISTE ZEIGT, WAS GEWIRKT WIRD (0.107.1).
+    pruefe("6 mit Haken zeigt die Liste den gespeicherten Rang",
+        Z.Anzeigename(Zeile({hoechsterRang = true})), "Große Heilung (höchster Rang)")
+    pruefe("6 ohne Haken greift der Anzeigename ein",
+        Z.Anzeigename(Zeile()), nil)
+    pruefe("6 ein Zauber ohne Rang bekommt den Zusatz",
+        Z.Anzeigename(Zeile({zauber = 61295, hoechsterRang = true})), nil)
+    pruefe("6 eine andere Art bekommt einen Anzeigenamen",
+        Z.Anzeigename({art = "ziel", hoechsterRang = true}), nil)
+    do
+        local q = io.open(WURZEL .. "/Oberflaeche/Fenster.lua"):read("*a")
+        wahr("6 die Klickseite fragt Z.Anzeigename nicht",
+            q:find("local zeigt = jetzt and Z.Anzeigename(z)", 1, true) ~= nil)
+        wahr("6 die Klickseite setzt den Text nicht am gewählten Eintrag",
+            q:find("if eintrag.wert == jetzt then eintrag.text = zeigt end", 1, true) ~= nil)
+    end
     -- Englisch.
     local L = S.kern.sprache
     wahr("5 kein Englisch für \"Max. Rang\"", L and L.Jetzt() == "de")

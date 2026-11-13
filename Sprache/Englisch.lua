@@ -460,6 +460,7 @@ L.Lade("en", {
     ["entfernen"] = "remove",
     ["gibt es nicht"] = "does not exist",
     ["gibt es schon"] = "already exists",
+    ["höchster Rang"] = "highest rank",
     ["kein Name"] = "no name",
     ["kein Preset mitgeliefert"] = "no preset shipped",
     ["keine Daten"] = "no data",

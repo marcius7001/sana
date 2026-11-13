@@ -271,6 +271,7 @@ E("Porträt (Charakter)", "Portrait (Character)")
 E("Porträt (Klasse)", "Portrait (Class)")
 E("Porträt (3D)", "Portrait (3D)")
 E("Max. Rang", "Max Rank")
+E("höchster Rang", "highest rank")
 E("|cffff4040Das Menü öffnet das Spiel nur auf Rechts ohne Zusatztaste.|r", "|cffff4040The game opens the menu only on right-click without a modifier.|r")
 # 0.88.0: die sechs Zustandsquellen und die zwei defensiven Aurengruppen
 E("Mein Ziel", "My Target")
