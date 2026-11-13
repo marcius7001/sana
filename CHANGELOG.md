@@ -14236,3 +14236,33 @@ aneinander übereinander liegen".
 Neuer Lauf `ordnen_dry`, acht Abschnitte, sieben Gegenproben. Das
 Beispiel mit vier Flächen füllt danach das Unitframe genau aus. Im
 Spiel ungeprüft.
+
+## 0.102.0 -- Blockliste für Buff- und Dauerbuff-Indikator
+
+Verlangt: „wir brauchen in den Dauerbuff und Buff Indikatoren eine
+Blockliste, die Liste soll automatisch gelernt werden und dann kann
+ausgewählt werden was man dort nicht sehen möchte".
+
+- **Sana lernt jetzt jeden Buff**, den es außerhalb des Kampfes an dir
+  oder einem angezeigten Gruppenmitglied sieht -- nicht mehr nur die
+  langen. Für das ganze Konto.
+- **Zwei Listen im Designer**, Lasche „Filter" eines Buff-Indikators:
+  „Buff ausblenden" bietet die gelernten Buffs an, „Ausgeblendeten Buff
+  wieder zeigen" die geblockten -- dort siehst du auch, was gerade
+  geblockt ist.
+- **Je Indikator:** jeder Buff- und Dauerbuff-Indikator hat seine
+  eigene Blockliste.
+- **Nach Namen:** ein geblockter Buff ist mit allen Rängen weg. Lernt
+  Sana später einen weiteren Rang, ist auch der geblockt.
+- Ein Dauerbuff-Indikator bietet nur lange Buffs zum Ausblenden an.
+- Neues Feld `ausNamen` in der Vorlage (Namen, mit „;" getrennt).
+
+### Grenze
+
+Angeboten wird nur, was Sana schon gesehen hat. Im Kampf lernt es
+nichts dazu -- dort sind die Auren nicht lesbar.
+
+### Geprüft
+
+Neuer Lauf `blockliste_dry`, sieben Abschnitte, vier Gegenproben. Im
+Spiel ungeprüft.

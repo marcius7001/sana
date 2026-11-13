@@ -1025,6 +1025,9 @@ local NAMEN = {
     -- Der Satz, der sagt, wofuer das Kennungsfeld gut ist (0.51.0):
     -- Dauerbuffs sortieren hinten, dafür ein eigener Indikator.
     ["aurenKennungenHinweis"] = {"Hinweis Dauerbuffs", nil},
+    -- Die Blockliste (0.102.0): ausblenden und wieder zeigen.
+    ["aurenBlocken"] = {"Buff ausblenden", nil},
+    ["aurenFreigeben"] = {"Buff wieder zeigen", nil},
     ["aurenAusKennungen"] = {"Kennungen aus", nil},
     ["aurenEntfern1"] = {"Magie", "Fluch"},
     ["aurenEntfern2"] = {"Krankheit", "Gift"},
@@ -1119,7 +1122,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 76)  -- 76 seit 0.95.0: "aurenDauer"
+pruefe("5 Zahl der Reihen", #D.reihen, 78)  -- 78 seit 0.102.0: die Blockliste
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --

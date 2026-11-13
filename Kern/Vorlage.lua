@@ -243,6 +243,11 @@ V.FELDER = {
     -- (Blizzard_AuraContainerUtil.lua:63-68, Kommentar).
     {name = "kennungen",   art = "text"},
     {name = "ausKennungen", art = "text"},
+    -- DIE BLOCKLISTE DER BUFF-INDIKATOREN (0.102.0): Buffnamen, mit
+    -- ";" getrennt. NAMEN und nicht Kennungen: ein Buff hat je Rang
+    -- eine eigene Kennung, und wer "Mal der Wildnis" nicht sehen will,
+    -- meint alle Ränge. Module/Auren macht daraus Kennungen.
+    {name = "ausNamen", art = "text"},
     -- DIE SECHS ENTFERNARTEN, jede als eigenes Feld. Regel 9 woertlich:
     -- jede Art steht ausdrücklich da, auch die ausgeschalteten. Eine
     -- Karte in EINEM Feld brauchte eine fuenfte Feldart in V.Pruefen,
@@ -638,7 +643,7 @@ local function NeuerEintrag(kennung)
         symbolGroesse = 18, abstand = 2, maxZahl = 0,
         nurEigene = true,
         laufzeit = true, stapel = true, wischer = true,
-        kennungen = "", ausKennungen = "",
+        kennungen = "", ausKennungen = "", ausNamen = "",
         entfernMagic = true, entfernCurse = true, entfernDisease = true,
         entfernPoison = true, entfernBleed = true, entfernEnrage = false,
         -- Die Flut ist AUS in der Vorgabe (Regel 9, siehe V.FELDER).

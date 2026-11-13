@@ -5370,6 +5370,75 @@ local function RechtsBauen()
             RechtsInhalt),
         linksGilt = AurenReihe("filter", "aurenBuffs")})
 
+    -------------------------------------------------
+    -- DIE BLOCKLISTE (0.102.0), für Buff- und Dauerbuff-Indikator.
+    -- Zwei Listen statt eines Textfelds: die Namen LERNT Sana, niemand
+    -- soll sie tippen. Die obere blendet einen gelernten Buff aus, die
+    -- untere holt einen ausgeblendeten zurück -- und zeigt damit auch,
+    -- was gerade geblockt ist. Ein Dauerbuff-Indikator bietet nur die
+    -- langen Buffs an; kurze zeigt er ohnehin nicht.
+    --
+    -- Die Listen fragen ihre Einträge bei jedem Öffnen (F.Liste), also
+    -- steht ein eben gelernter Buff ohne Neuaufbau darin.
+    -------------------------------------------------
+    local function Geblockt()
+        local A = S.module and S.module.auren
+        local menge = A and A.Namensmenge and A.Namensmenge(Lesen("ausNamen", "")) or nil
+        local liste = {}
+        for name in pairs(menge or {}) do liste[#liste + 1] = name end
+        table.sort(liste)
+        return liste, menge or {}
+    end
+    local function BlockSchreiben(liste)
+        table.sort(liste)
+        Schreiben("ausNamen", table.concat(liste, ";"))
+    end
+    Reihe("aurenBlocken", {hoehe = 24,
+        links = F.Liste(rechtsFach, nil,
+            function()
+                local A = S.module and S.module.auren
+                local _, menge = Geblockt()
+                local liste = {}
+                local nurDauer = Lesen("dauerbuffs", false) == true
+                for _, name in ipairs(A and A.BuffNamen and A.BuffNamen(nurDauer) or {}) do
+                    if not menge[name] then
+                        liste[#liste + 1] = {wert = name, text = name}
+                    end
+                end
+                return liste
+            end,
+            function() return "Buff ausblenden" end,
+            function(wert)
+                if type(wert) ~= "string" or wert == "" or wert:find(";", 1, true) then return end
+                local liste, menge = Geblockt()
+                if menge[wert] then return end
+                liste[#liste + 1] = wert
+                BlockSchreiben(liste)
+            end,
+            RechtsInhalt),
+        linksGilt = AurenReihe("filter", "aurenBuffs")})
+
+    Reihe("aurenFreigeben", {hoehe = 24,
+        links = F.Liste(rechtsFach, nil,
+            function()
+                local liste = {}
+                for _, name in ipairs((Geblockt())) do
+                    liste[#liste + 1] = {wert = name, text = name}
+                end
+                return liste
+            end,
+            function() return "Ausgeblendeten Buff wieder zeigen" end,
+            function(wert)
+                local alt = Geblockt()
+                local liste = {}
+                for _, name in ipairs(alt) do
+                    if name ~= wert then liste[#liste + 1] = name end
+                end
+                if #liste ~= #alt then BlockSchreiben(liste) end
+            end,
+            RechtsInhalt),
+        linksGilt = AurenReihe("filter", "aurenBuffs")})
+
     Reihe("aurenAusKennungen", {hoehe = 24,
         links = F.Feld(rechtsFach, "Diese Kennungen aus",
             function() return Lesen("ausKennungen", "") end,

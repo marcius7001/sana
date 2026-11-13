@@ -178,3 +178,4 @@ Newest version at the bottom.
 | 0.99.2 | Buff tracker: the role/class list reads Everyone instead of Select and shows the condition set |
 | 0.100.0 | Designer: adjustable grid over the preview with optional snapping while dragging |
 | 0.101.0 | Designer: Align Flush closes small gaps and overlaps between bars, boxes and portrait with one click; one step of undo |
+| 0.102.0 | Buff and long-buff indicators: block list picked from automatically learned buffs |

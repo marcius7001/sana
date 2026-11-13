@@ -1136,6 +1136,105 @@ local function DauerKarte()
 end
 M.DauerKarte = DauerKarte
 
+-------------------------------------------------
+-- ALLE GESEHENEN BUFFS, und die Blockliste (0.102.0)
+--
+-- Verlangt: "wir brauchen in den Dauerbuff- und Buff-Indikatoren eine
+-- Blockliste; die Liste soll automatisch gelernt werden, und dann kann
+-- ausgewählt werden, was man dort nicht sehen möchte."
+--
+-- GELERNT wird jeder Buff, den Sana außerhalb des Kampfes an einem
+-- angezeigten Charakter liest -- nicht nur die langen. Gemerkt ist die
+-- KENNUNG (SanaProfile["buffs"], für das Konto), der Name kommt bei
+-- Bedarf aus C_Spell.GetSpellName.
+--
+-- GEBLOCKT wird je Indikator nach NAMEN (Feld "ausNamen"). Der Filter
+-- des Behälters kennt nur Kennungen; darum: jede gelernte Kennung,
+-- deren Name auf der Liste steht. Lernt Sana später einen weiteren
+-- Rang desselben Namens, kommt er von selbst dazu (siehe Lernen).
+-------------------------------------------------
+local function BuffKarte()
+    local db = _G.SanaProfile
+    if type(db) ~= "table" then return nil end
+    if type(db["buffs"]) ~= "table" then db["buffs"] = {} end
+    return db["buffs"]
+end
+M.BuffKarte = BuffKarte
+
+local function Buffname(id)
+    local sp = C_Spell
+    if type(sp) ~= "table" then return nil end
+    local n = W.Ruf(sp.GetSpellName, id)
+    if W.Lesbar(n) and type(n) == "string" and n ~= "" then return n end
+    return nil
+end
+
+-- "A;B" -> {A = true, B = true}, und nil, wenn nichts darin steht.
+local function Namensmenge(text)
+    if type(text) ~= "string" or text == "" then return nil end
+    local menge, zahl = {}, 0
+    for stueck in text:gmatch("[^;]+") do
+        local n = stueck:match("^%s*(.-)%s*$")
+        if n ~= "" and not menge[n] then menge[n] = true zahl = zahl + 1 end
+    end
+    if zahl == 0 then return nil end
+    return menge
+end
+M.Namensmenge = Namensmenge
+
+-- Die Kennungen zu einer Blockliste: aus allem Gelernten, kurz wie lang.
+local function GeblockteKennungen(eintrag)
+    local menge = Namensmenge(eintrag.ausNamen)
+    if not menge then return nil end
+    local aus, zahl = {}, 0
+    for _, karte in ipairs({BuffKarte() or {}, _G.SanaProfile
+        and _G.SanaProfile["dauerbuffs"] or {}}) do
+        for id in pairs(karte) do
+            if not aus[id] and menge[Buffname(id) or ""] then
+                aus[id] = true
+                zahl = zahl + 1
+            end
+        end
+    end
+    if zahl == 0 then return nil end
+    return aus
+end
+M.GeblockteKennungen = GeblockteKennungen
+
+-- Die gelernten Buffnamen, sortiert. nurDauer: nur die langen.
+function M.BuffNamen(nurDauer)
+    local liste, drin = {}, {}
+    local karten = {_G.SanaProfile and _G.SanaProfile["dauerbuffs"] or {}}
+    if not nurDauer then karten[2] = BuffKarte() or {} end
+    for _, karte in ipairs(karten) do
+        for id in pairs(karte) do
+            local n = Buffname(id)
+            if n and not drin[n] then drin[n] = true liste[#liste + 1] = n end
+        end
+    end
+    table.sort(liste)
+    return liste
+end
+
+-- Steht dieser Name auf IRGENDEINER Blockliste? Dann muss ein neu
+-- gelernter Rang die Filter neu bauen lassen.
+local function IrgendwoGeblockt(name)
+    local V = S.kern.vorlage
+    if type(V) ~= "table" or type(V.Indikatoren) ~= "function"
+        or type(V.ARTEN) ~= "table" then
+        return false
+    end
+    for _, rahmen in ipairs(V.ARTEN) do
+        for _, e in ipairs(W.Ruf(V.Indikatoren, rahmen) or {}) do
+            if type(e) == "table" and e.art == "auren" then
+                local menge = Namensmenge(e.ausNamen)
+                if menge and menge[name] then return true end
+            end
+        end
+    end
+    return false
+end
+
 local function AurenLesbar()
     local cs = C_Secrets
     if type(cs) == "table" and type(cs.ShouldAurasBeSecret) == "function" then
@@ -1157,6 +1256,7 @@ local function Lernen(einheit)
     if not AurenLesbar() then return 0 end
     local karte = DauerKarte()
     if not karte then return 0 end
+    local alle = BuffKarte()
     local neu = 0
     for i = 1, 40 do
         local a = W.Ruf(cu.GetAuraDataByIndex, einheit, i, "HELPFUL")
@@ -1167,6 +1267,14 @@ local function Lernen(einheit)
             and dauer >= DAUER_AB and not karte[id] then
             karte[id] = true
             neu = neu + 1
+        end
+        -- JEDER Buff für die Blockliste (0.102.0). Ein neuer zählt nur
+        -- dann als "neu" (und baut die Filter um), wenn sein Name schon
+        -- geblockt ist -- sonst ändert er an keinem Filter etwas.
+        if alle and W.Lesbar(id) and type(id) == "number" and not alle[id] then
+            alle[id] = true
+            local name = Buffname(id)
+            if name and IrgendwoGeblockt(name) then neu = neu + 1 end
         end
     end
     return neu
@@ -1248,11 +1356,24 @@ local function Filterkarte(eintrag, mitRichtlinie, rahmen)
             local ein = {}
             for id in pairs(DauerKarte() or {}) do ein[id] = true end
             for id in pairs(ids or {}) do ein[id] = true end
+            -- Die Blockliste nimmt aus der Einschlussliste heraus.
+            for id in pairs(GeblockteKennungen(eintrag) or {}) do ein[id] = nil end
             karte.includeSpellIDs = ein
         elseif ids then
-            karte.includeSpellIDs = ids
+            local ein = {}
+            for id in pairs(ids) do ein[id] = true end
+            for id in pairs(GeblockteKennungen(eintrag) or {}) do ein[id] = nil end
+            karte.includeSpellIDs = ein
         else
+            -- Nachbarn UND Blockliste in einer Ausschlussliste.
             local aus = NachbarKennungen(eintrag, rahmen)
+            local block = GeblockteKennungen(eintrag)
+            if block then
+                local beide = {}
+                for id in pairs(aus or {}) do beide[id] = true end
+                for id in pairs(block) do beide[id] = true end
+                aus = beide
+            end
             if aus then karte.excludeSpellIDs = aus end
         end
     elseif eintrag.quelle == "aurenDebuffs" then
