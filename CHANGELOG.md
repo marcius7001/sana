@@ -14302,3 +14302,31 @@ Gruppen).
 ### Geprüft
 
 `blockliste_dry` Abschnitt 8, fünf Gegenproben. Im Spiel ungeprüft.
+
+## 0.103.1 -- Bufftracker: die Druidenform, wie sie jetzt ist
+
+Gemeldet: „der Bufftracker erkennt nicht zuverlässig die Druiden-
+Haltungen für Dornen ... ich wechsele in Katze, jetzt wird Dornen als
+missing Buff angezeigt (korrekt); ich wechsele wieder zurück zu normal,
+Anzeige von missing Buff Dornen bleibt weiterhin sichtbar (nicht
+korrekt)".
+
+- **Es zählt die Form, die der Druide gerade trägt.** Verlässt er sie,
+  ist er sofort keine Katze, kein Bär und keine Eule mehr.
+- **Sana merkt sich keine Form mehr.** Das Merken aus 0.99.1 war meine
+  Annahme, was gewollt ist; sie war falsch.
+- **Die Form geht vor der Rolle:** ein Heiler in Katzengestalt ist
+  Katze. Die Rolle Tank macht ohne Form keinen Bären mehr.
+- **Druide (Heiler):** Baumgestalt, oder ohne Form die Rolle Heiler.
+- Der Bufftracker prüft jetzt auch beim Wechsel der Kraft neu
+  (UNIT_DISPLAYPOWER), nicht nur bei einer Aurenänderung.
+
+### Folge
+
+Ein Wilder Druide, der vor dem Kampf ohne Form dasteht, wird für
+„Dornen auf Katze" nicht gemeldet, bis er die Form annimmt.
+
+### Geprüft
+
+`bufftracker_dry` Abschnitt 15 neu gefasst, drei Gegenproben. Im Spiel
+ungeprüft.

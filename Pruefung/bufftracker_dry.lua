@@ -21,7 +21,8 @@ Dauerbuffs, als eigene Liste, im Kampf ausgeblendet.
  13. Die Größe: skaliert das Fenster, die Lage bleibt, Grenzen, Kampf.
  14. Für wen: Rollen und Klassen je Buff; eines genügt; unlesbar zählt
      nicht; ohne Bedingung für alle; mit dem Buff geht die Bedingung.
- 15. Der Druide nach Form: Rolle, Kraft, Formaura, und gemerkt.
+ 15. Der Druide nach der Form, die er JETZT trägt: Kraft, Formaura;
+     nichts wird gemerkt, die Form geht vor der Rolle.
 
 WAS DIE ATTRAPPE NICHT KANN: wissen, ob die Auren eines
 Gruppenmitglieds außerhalb des Kampfes auf diesem Client wirklich alle
@@ -501,7 +502,7 @@ do
         end
         return ""
     end
-    for k in pairs(B.gesehen) do B.gesehen[k] = nil end
+    pruefe("15 es gibt noch ein Gedächtnis für Formen", B.gesehen, nil)
 
     -- Die Auswahl führt die vier Arten hinter dem Druiden.
     local liste = table.concat(B.Klassen(), " ")
@@ -516,26 +517,37 @@ do
     -- Bero steht in Katzengestalt (Energie).
     welt.kraftTypen = {party1 = {3, "ENERGY"}}
     pruefe("15 die Katze wird nicht erkannt", Fehlt(), "Bero")
-    -- Er verlässt die Form: GEMERKT.
+    -- Er verlässt die Form: SOFORT keine Katze mehr (0.103.1). Genau
+    -- der gemeldete Fall -- die Anzeige blieb stehen.
     welt.kraftTypen = nil
-    pruefe("15 AUS DER FORM UND VERGESSEN", Fehlt(), "Bero")
-    pruefe("15 nicht gemerkt", B.gesehen["Bero"], "CAT")
+    pruefe("15 AUS DER FORM UND DOCH NOCH KATZE", Fehlt(), "")
     -- Cuno trägt die Mondkin-Aura: keine Katze, aber Eule.
+    welt.kraftTypen = {party1 = {3, "ENERGY"}}
     welt.buffs.party2 = {{spellId = 24858, duration = 0, name = "Mondkingestalt"}}
     pruefe("15 die Eule zählt als Katze", Fehlt(), "Bero")
     B.FuerStellen(BUFF, "klasse", "DRUID:CAT", false)
     B.FuerStellen(BUFF, "klasse", "DRUID:OWL", true)
     pruefe("15 die Eule wird an der Aura nicht erkannt", Fehlt(), "Cuno")
-    -- Die Rolle geht vor: Bero ist jetzt Tank -- Bär, nicht mehr Katze.
+    welt.kraftTypen = nil
+    -- Die ROLLE Tank macht keinen Bären: es zählt die Form.
     welt.rollen.party1 = "TANK"
     B.FuerStellen(BUFF, "klasse", "DRUID:OWL", false)
     B.FuerStellen(BUFF, "klasse", "DRUID:BEAR", true)
-    pruefe("15 DIE ROLLE TANK MACHT KEINEN BÄREN", Fehlt(), "Bero")
+    pruefe("15 DIE ROLLE TANK MACHT OHNE FORM EINEN BÄREN", Fehlt(), "")
+    welt.kraftTypen = {party1 = {1, "RAGE"}}
+    pruefe("15 der Bär wird an der Wut nicht erkannt", Fehlt(), "Bero")
+    -- Die Form geht vor der Rolle: ein Heiler in Bärengestalt ist Bär.
     welt.rollen.party1 = "HEALER"
-    pruefe("15 der Heiler zählt als Bär", Fehlt(), "")
+    pruefe("15 DIE ROLLE HEILER VERDECKT DIE FORM", Fehlt(), "Bero")
+    welt.kraftTypen = nil
+    pruefe("15 der Heiler ohne Form zählt als Bär", Fehlt(), "")
     B.FuerStellen(BUFF, "klasse", "DRUID:BEAR", false)
     B.FuerStellen(BUFF, "klasse", "DRUID:HEAL", true)
     pruefe("15 die Rolle Heiler macht keinen Heiler", Fehlt(), "Bero")
+    -- ... aber nicht, solange er als Katze läuft.
+    welt.kraftTypen = {party1 = {3, "ENERGY"}}
+    pruefe("15 ein Heiler in Katzengestalt zählt als Heiler", Fehlt(), "")
+    welt.kraftTypen = nil
     -- "Druide" allein meint jeden Druiden, nicht den Priester.
     B.FuerStellen(BUFF, "klasse", "DRUID:HEAL", false)
     B.FuerStellen(BUFF, "klasse", "DRUID", true)

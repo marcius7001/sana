@@ -183,17 +183,19 @@ local KLASSEN_IMMER = {"WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST",
 -- Gemeldet: "für den Druiden fehlt die Form, es müsste Druide (Katze),
 -- Druide (Bär), Druide (Eule), Druide (Heiler)."
 --
--- Was ein fremder Druide SPIELT, sagt der Client nicht. Lesbar ist:
---   * seine ROLLE: Tank ist der Bär, Heiler der Heiler;
---   * seine FORM, solange er sie trägt: an der Kraft (Wut = Bär,
---     Energie = Katze, UnitPowerType) und an der Formaura (ihr Name
---     aus C_Spell.GetSpellName zur Kennung, verglichen mit den Buffs).
+-- ES ZÄHLT DIE FORM, DIE ER JETZT TRÄGT (0.103.1). Zu lesen an der
+-- Kraft (Wut = Bär, Energie = Katze, UnitPowerType) und an der
+-- Formaura (ihr Name aus C_Spell.GetSpellName zur Kennung, verglichen
+-- mit den Buffs). Ohne Form ist er weder Katze noch Bär noch Eule.
+-- "Heiler" ist, wer die Baumgestalt trägt oder -- ohne Form -- die
+-- Rolle Heiler hat.
 --
--- Gebufft wird aber oft, wenn er gerade in KEINER Form steht. Darum
--- MERKT sich Sana je Name die zuletzt gesehene Form -- für die
--- Sitzung, nicht im Profil. Die Rolle Tank oder Heiler geht vor; wer
--- als Schaden läuft und noch in keiner Form gesehen wurde, ist
--- unbekannt und zählt für eine Formbedingung NICHT.
+-- BIS 0.103.0 MERKTE SICH SANA die zuletzt gesehene Form, und die
+-- Rolle Tank oder Heiler ging vor. Gemeldet: "ich wechsele in Katze,
+-- Dornen wird als fehlend angezeigt (korrekt); ich wechsele wieder
+-- zurück zu normal, die Anzeige bleibt weiterhin sichtbar (nicht
+-- korrekt)". Das Merken war meine Annahme, was gewollt ist -- sie war
+-- falsch. Jetzt gilt, was zu sehen ist, und nichts wird behalten.
 -------------------------------------------------
 M.DRUIDENARTEN = {"CAT", "BEAR", "OWL", "HEAL"}
 local FORMAURA = {              -- Kennung -> Art; nur für den NAMEN
@@ -203,8 +205,6 @@ local FORMAURA = {              -- Kennung -> Art; nur für den NAMEN
     [33891] = "HEAL",           -- Baum des Lebens
 }
 local ARTNAME = {CAT = "Katze", BEAR = "Bär", OWL = "Eule", HEAL = "Heiler"}
-local gesehen = {}              -- [Spielername] = Art
-M.gesehen = gesehen
 
 local formname
 local function Formnamen()
@@ -240,15 +240,10 @@ end
 -- menge: die Buffnamen der Einheit (Pruefen hat sie ohnehin gelesen).
 local function DruidenArt(einheit, menge)
     local jetzt = FormJetzt(einheit, menge)
-    local wer = W.Ruf(UnitName, einheit)
-    local kennt = W.Lesbar(wer) and type(wer) == "string"
-    if jetzt and kennt then gesehen[wer] = jetzt end
+    if jetzt then return jetzt end
     local rolle = W.Ruf(UnitGroupRolesAssigned, einheit)
-    if W.Lesbar(rolle) then
-        if rolle == "TANK" then return "BEAR" end
-        if rolle == "HEALER" then return "HEAL" end
-    end
-    return jetzt or (kennt and gesehen[wer]) or nil
+    if W.Lesbar(rolle) and rolle == "HEALER" then return "HEAL" end
+    return nil
 end
 M.DruidenArt = DruidenArt
 
@@ -776,8 +771,13 @@ end
 -- Ereignisse
 -------------------------------------------------
 local lauscher = CreateFrame("Frame")
+-- UNIT_DISPLAYPOWER (0.103.1): ein Druide wechselt mit der Form die
+-- Kraft, und daran hängt die Formbedingung. UNIT_AURA kommt dabei
+-- meist auch -- aber "meist" soll nicht entscheiden, ob die Anzeige
+-- nach dem Formwechsel stimmt.
 for _, name in ipairs({"PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "UNIT_AURA",
-    "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED"}) do
+    "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
+    "UNIT_DISPLAYPOWER"}) do
     local kann = S.kern.kann
     if type(kann) ~= "table" or type(kann.EreignisGilt) ~= "function"
         or W.Bool(W.Ruf(kann.EreignisGilt, name), false) then

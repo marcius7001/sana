@@ -180,3 +180,4 @@ Newest version at the bottom.
 | 0.101.0 | Designer: Align Flush closes small gaps and overlaps between bars, boxes and portrait with one click; one step of undo |
 | 0.102.0 | Buff and long-buff indicators: block list picked from automatically learned buffs |
 | 0.103.0 | Buff indicators: with Own Only on, chosen buffs can still be shown when cast by others |
+| 0.103.1 | Buff tracker: druid form conditions follow the form worn right now; nothing is remembered |
