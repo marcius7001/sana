@@ -3348,6 +3348,21 @@ local function ZeileHolen(nr)
     end)
 
     -- DAS SYMBOL DER ART sitzt jetzt VOR dem Auge.
+    -- Unter der Maus sagt das Kästchen, was es tut (0.104.2).
+    z.auge:SetScript("OnEnter", function(self)
+        local tip = GameTooltip
+        if type(tip) ~= "table" then return end
+        local L = S.kern.sprache
+        local text = "In der Vorschau verstecken"
+        if type(L) == "table" and type(L.T) == "function" then text = L.T(text) end
+        W.Gelingt(tip.SetOwner, tip, self, "ANCHOR_RIGHT")
+        W.Gelingt(tip.SetText, tip, text)
+        W.Gelingt(tip.Show, tip)
+    end)
+    z.auge:SetScript("OnLeave", function()
+        if type(GameTooltip) == "table" then W.Gelingt(GameTooltip.Hide, GameTooltip) end
+    end)
+
     z.symbol = z:CreateTexture(nil, "ARTWORK")
     z.symbol:SetPoint("RIGHT", z.auge, "LEFT", -4, 0)
     P.Groesse(z.symbol, ART_SYMBOL_MASS, ART_SYMBOL_MASS)
@@ -3629,7 +3644,7 @@ D.Auffrischen = Auffrischen
 -------------------------------------------------
 -- ABSTAND (0.104.1): "den Indikator-Frame noch etwas tiefer" -- so viel
 -- Luft liegt zusätzlich zwischen dem Werkzeugkasten und der Tafel.
-D.Tafel = {KOPF = 26, RAUS = 6, ABSTAND = 10}
+D.Tafel = {KOPF = 26, RAUS = 6, ABSTAND = 10, LISTENKOPF = 14}
 
 function D.Tafel.Benennen()
     local t = D.Tafel.name
@@ -4043,8 +4058,36 @@ local function LinksBauen()
     -- Damit ist "keine Seitenblaetterung" erledigt (offene Schuld seit
     -- 0.5.0, in 0.21.0 auf elf Zeilen entschaerft): es gibt keinen
     -- Deckel mehr und kein "... n weitere".
+    -------------------------------------------------
+    -- DER KOPF DER LISTE (0.104.2). Gemeldet: "die Tabelle mit den
+    -- geladenen Indikatoren braucht einen kleinen Header, aus dem
+    -- hervorgeht, dass der viereckige Button zum Verstecken ist."
+    -- Zwei leise Wörter über den Spalten: links "Name", rechts --
+    -- bündig über dem Kästchen -- "Verstecken". Das Kästchen selbst
+    -- sagt es unter der Maus noch einmal genauer (siehe ZeileHolen).
+    -------------------------------------------------
+    do
+        local kopf = F.roh.Ohne("Frame", linksFach)
+        P.Punkt(kopf, "TOPLEFT", linksFach, "TOPLEFT", 0, 0)
+        P.Groesse(kopf, LINKS_INHALT, D.Tafel.LISTENKOPF)
+        local links = F.roh.Text(kopf, "GameFontDisableSmall")
+        links:SetPoint("LEFT", kopf, "LEFT", 6, 0)
+        links:SetText("Name")
+        local rechts = F.roh.Text(kopf, "GameFontDisableSmall")
+        rechts:SetPoint("RIGHT", kopf, "RIGHT", -3, 0)
+        rechts:SetText("Verstecken")
+        local rf = St.FARBE.rand
+        local linie = kopf:CreateTexture(nil, "ARTWORK")
+        linie:SetPoint("BOTTOMLEFT", kopf, "BOTTOMLEFT", 0, 0)
+        linie:SetPoint("BOTTOMRIGHT", kopf, "BOTTOMRIGHT", 0, 0)
+        linie:SetHeight(1)
+        linie:SetColorTexture(rf[1], rf[2], rf[3], 1)
+        D.Tafel.listenkopf, D.Tafel.listenkopfRechts = kopf, rechts
+    end
+
     listeFach, listeHalter = F.Rollfach(linksFach, nil, LINKS_BREITE)
-    P.Punkt(listeHalter, "TOPLEFT", linksFach, "TOPLEFT", 0, 0)
+    P.Punkt(listeHalter, "TOPLEFT", linksFach, "TOPLEFT", 0,
+        -(D.Tafel.LISTENKOPF + 2))
     P.Punkt(listeHalter, "BOTTOMRIGHT", katalogHalter, "TOPRIGHT", 0, LUFT)
 end
 

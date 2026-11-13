@@ -14374,3 +14374,15 @@ Unitframe-Header auch so färben wie den Indikator-Frame".
 - Die Überschrift „Unitframe" trägt dasselbe Band in der Akzentfarbe
   wie die Titelzeile der Tafel, mit demselben Rand. Die graue Linie
   daneben entfällt.
+
+## 0.104.2 -- Designer: Kopf über der Indikatorliste
+
+Gemeldet: „die Tabelle mit den geladenen Indikatoren braucht einen
+kleinen Header, aus dem hervorgeht, dass der viereckige Button zum
+Verstecken ist".
+
+- Über der Liste stehen zwei leise Wörter: links „Name", rechts --
+  bündig über dem Kästchen -- „Verstecken".
+- Unter der Maus sagt das Kästchen es genauer: „In der Vorschau
+  verstecken". Es blendet den Indikator nur in der Vorschau des
+  Designers aus, nicht im Spiel.

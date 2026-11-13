@@ -183,3 +183,4 @@ Newest version at the bottom.
 | 0.103.1 | Buff tracker: druid form conditions follow the form worn right now; nothing is remembered |
 | 0.104.0 | Designer: three clearly separated areas - Unit Frame heading, quiet box for layout tools, own panel naming the selected indicator |
 | 0.104.1 | Designer: indicator panel sits lower; Unit Frame heading tinted like the panel's title bar |
+| 0.104.2 | Designer: small header above the indicator list (Name / Hide) and a tooltip on the hide box |

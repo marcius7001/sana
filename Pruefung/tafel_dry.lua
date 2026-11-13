@@ -8,6 +8,8 @@ tafel_dry: die drei Bereiche des Designers (0.104.0).
   3. Die Titelzeile nennt den gewählten Indikator und folgt der Auswahl.
   4. Die Werkzeuge haben ihren Kasten, ebenfalls ohne Maus.
   5. Die nutzbare Höhe der Spalten rechnet die Titelzeile ab.
+  6. Über der Liste steht ein Kopf: "Name" und, über dem Kästchen,
+     "Verstecken"; die Liste beginnt darunter.
 
 WAS DIE ATTRAPPE NICHT KANN: zeigen, wie es aussieht.
 ]]
@@ -188,6 +190,31 @@ do
         nah("5 DIE TAFEL SITZT NICHT TIEFER", -oben[5], 8 + T.KOPF + 4 + T.ABSTAND, 0.6)
         wahr("5 kein zusätzlicher Abstand", T.ABSTAND >= 8)
     end
+end
+
+-------------------------------------------------
+-- 6. Der Kopf der Liste (0.104.2)
+-------------------------------------------------
+do
+    local kopf = T.listenkopf
+    wahr("6 KEIN KOPF ÜBER DER LISTE", type(kopf) == "table")
+    pruefe("6 das Wort über dem Kästchen", T.listenkopfRechts
+        and T.listenkopfRechts:GetText(), "Verstecken")
+    -- Die Liste beginnt UNTER dem Kopf.
+    local oben
+    for _, p in ipairs(D.listeHalter._punkte or {}) do
+        if p[1] == "TOPLEFT" then oben = p end
+    end
+    wahr("6 INSTRUMENT: kein Ankerpunkt der Liste", oben ~= nil)
+    if oben then
+        nah("6 DIE LISTE LIEGT UNTER DEM KOPF NICHT FREI", -oben[5], T.LISTENKOPF + 2, 0.6)
+    end
+    -- Das Kästchen sagt unter der Maus, was es tut.
+    local q = io.open(WURZEL .. "/Oberflaeche/Designer.lua", "rb")
+    local text = q:read("*a") q:close()
+    wahr("6 das Kästchen hat keinen Hinweis unter der Maus",
+        text:find('z.auge:SetScript("OnEnter"', 1, true) ~= nil
+        and text:find('"In der Vorschau verstecken"', 1, true) ~= nil)
 end
 
 print("---- tafel_dry" .. (KARG and " (karg)" or "") .. ": "
