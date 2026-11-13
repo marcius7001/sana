@@ -14363,3 +14363,14 @@ Einheiten Höhe (im kleinsten Fenster 160 statt 218). Sie rollen.
 
 Neuer Lauf `tafel_dry`, fünf Abschnitte, vier Gegenproben. Wie es
 aussieht, zeigt nur das Spiel -- ungeprüft.
+
+## 0.104.1 -- Designer: Tafel tiefer, Überschrift gefärbt
+
+Gemeldet am Bild: „den Indikator-Frame noch etwas tiefer und den
+Unitframe-Header auch so färben wie den Indikator-Frame".
+
+- Die Indikator-Tafel sitzt zehn Einheiten tiefer; zwischen ihr und dem
+  Werkzeugkasten ist jetzt sichtbar Luft.
+- Die Überschrift „Unitframe" trägt dasselbe Band in der Akzentfarbe
+  wie die Titelzeile der Tafel, mit demselben Rand. Die graue Linie
+  daneben entfällt.

@@ -3627,7 +3627,9 @@ D.Auffrischen = Auffrischen
 --
 -- An D.Tafel und nicht als lokale Namen -- siehe D.Ra.
 -------------------------------------------------
-D.Tafel = {KOPF = 26, RAUS = 6}
+-- ABSTAND (0.104.1): "den Indikator-Frame noch etwas tiefer" -- so viel
+-- Luft liegt zusätzlich zwischen dem Werkzeugkasten und der Tafel.
+D.Tafel = {KOPF = 26, RAUS = 6, ABSTAND = 10}
 
 function D.Tafel.Benennen()
     local t = D.Tafel.name
@@ -3684,13 +3686,22 @@ local function KopfBauen(inhalt)
     -- mit einer Linie bis an den rechten Rand.
     do
         local h = F.Ueberschrift(inhalt, "Unitframe")
-        local rf = St.FARBE.rand
-        local linie = h:CreateTexture(nil, "ARTWORK")
-        linie:SetPoint("LEFT", h, "LEFT", 96, 1)
-        linie:SetPoint("RIGHT", h, "RIGHT", 0, 1)
-        linie:SetHeight(1)
-        linie:SetColorTexture(rf[1], rf[2], rf[3], 1)
-        D.Tafel.kopf = h
+        -- GEFÄRBT WIE DIE TITELZEILE DER TAFEL (0.104.1): "den
+        -- Unitframe-Header auch so färben wie den Indikator-Frame".
+        -- Dasselbe Band in der Akzentfarbe, derselbe Rand, dieselbe
+        -- Rundung -- die beiden Überschriften sollen als Paar lesen.
+        -- Ein eigener Rahmen UNTER der Schrift; die graue Linie, die
+        -- hier bis 0.104.0 lief, ist damit überflüssig.
+        local r, g, b = St.Akzent()
+        local band = F.roh.Ohne("Frame", h)
+        band:SetPoint("TOPLEFT", h, "TOPLEFT", -D.Tafel.RAUS, 5)
+        band:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", D.Tafel.RAUS, -3)
+        W.Gelingt(band.SetFrameLevel, band,
+            W.Zahl(W.Ruf(inhalt.GetFrameLevel, inhalt)) or 1)
+        W.Gelingt(band.EnableMouse, band, false)
+        St.Flaeche(band, {radius = 6, flaeche = {r, g, b, 0.14},
+            rand = St.AkzentFarbe(0.4)})
+        D.Tafel.kopf, D.Tafel.kopfBand = h, band
     end
 
     -- Die Liste links, die beiden Maße rechts daneben. F.Spalten legt
@@ -5770,13 +5781,14 @@ local function Aufbauen(inhalt)
     -- Die Titelzeile der Indikator-Tafel (0.104.0) steht zwischen den
     -- Kopfreihen und den Spalten und zählt zur Höhe darüber.
     kopfreihenHoehe = -(inhalt._sanaY or 0) + D.Tafel.KOPF + 4
+        + D.Tafel.ABSTAND
 
     -- Der Hauptteil hängt unter der Kopfreihe und reicht bis an den
     -- unteren Rand. Zwei Punkte statt Größe: dann stimmt die Höhe
     -- auch, wenn das Fenster einmal anders bemessen wird.
     haupt = F.roh.Ohne("Frame", inhalt)
     P.Punkt(haupt, "TOPLEFT", kopfReihe, "BOTTOMLEFT", 0,
-        -(LUFT + D.Tafel.KOPF + 4))
+        -(LUFT + D.Tafel.KOPF + 4 + D.Tafel.ABSTAND))
     P.Punkt(haupt, "BOTTOMRIGHT", inhalt, "BOTTOMRIGHT", -F.RAND, LUFT)
 
     linksFach = F.roh.Ohne("Frame", haupt)

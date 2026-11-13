@@ -92,6 +92,13 @@ do
         zweiter and zweiter._sanaFaecher ~= nil)
     local q = io.open(WURZEL .. "/Oberflaeche/Designer.lua", "rb")
     local text = q:read("*a") q:close()
+    -- Gefärbt wie die Titelzeile der Tafel (0.104.1): ein Band unter
+    -- der Schrift, ohne Maus.
+    wahr("1 DIE ÜBERSCHRIFT HAT KEIN BAND", type(T.kopfBand) == "table")
+    if T.kopfBand then
+        pruefe("1 das Band hängt nicht an der Überschrift", T.kopfBand._eltern, T.kopf)
+        pruefe("1 das Band fängt die Maus", T.kopfBand._maus == true, false)
+    end
     wahr("1 die Überschrift heißt nicht Unitframe",
         text:find('F.Ueberschrift(inhalt, "Unitframe")', 1, true) ~= nil)
 end
@@ -169,7 +176,18 @@ do
     -- Die Kopfreihen enden bei -_sanaY; darunter Titelzeile und Luft.
     local kopf = -(inhalt._sanaY or 0)
     nah("5 DIE TITELZEILE IST NICHT ABGERECHNET", seite - nutz - kopf,
-        T.KOPF + 4 + 8, 0.6)
+        T.KOPF + 4 + 8 + T.ABSTAND, 0.6)
+    -- Der Abstand zum Werkzeugkasten (0.104.1): die Spalten hängen um
+    -- Luft, Titelzeile UND Abstand unter der letzten Kopfreihe.
+    local oben
+    for _, p in ipairs(D.haupt._punkte or {}) do
+        if p[1] == "TOPLEFT" then oben = p end
+    end
+    wahr("5 INSTRUMENT: kein Ankerpunkt der Spalten", oben ~= nil)
+    if oben then
+        nah("5 DIE TAFEL SITZT NICHT TIEFER", -oben[5], 8 + T.KOPF + 4 + T.ABSTAND, 0.6)
+        wahr("5 kein zusätzlicher Abstand", T.ABSTAND >= 8)
+    end
 end
 
 print("---- tafel_dry" .. (KARG and " (karg)" or "") .. ": "
