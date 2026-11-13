@@ -14461,3 +14461,30 @@ zählt Rasten und kommt mit beidem zurecht.
 Neuer Lauf `rad_dry`, fünf Abschnitte, sechs Gegenproben. Der Schnipsel
 läuft dort als gewöhnliches Lua; dass der Client ihn annimmt, zeigt nur
 das Spiel -- ungeprüft.
+
+## 0.107.0 -- Bufftracker: die Liste gehört dem Charakter
+
+Gefragt: „sind Bufftrackerlisten charakterbezogen?" -- sie hingen am
+Profil. Entschieden: „Bufftracker an den Charakter binden".
+
+- **Je Charakter:** welche Buffs überwacht werden und für wen sie
+  gelten (Rolle, Klasse, Druidenform). Zwei Charaktere mit demselben
+  Profil haben damit jeder ihre eigene Liste.
+- **Weiter im Profil:** ob der Bufftracker an ist, Größe und Lage des
+  Fensters. Die Linie: was von der Klasse abhängt, gehört dem
+  Charakter; was Geschmack ist, dem Profil.
+- **Niemand startet leer:** beim ersten Einloggen nach dem Update
+  bekommt jeder Charakter eine Kopie der Liste, die in seinem Profil
+  stand. Danach gehen die Listen getrennte Wege.
+- Die Seite sagt es in der Überschrift: „Überwacht (dieser Charakter)".
+  `/sana bufftracker` nennt, wessen Liste gezeigt wird.
+
+### Folgen
+
+- Ein Profil-Export und das Preset tragen die Bufftracker-Liste nicht
+  mehr -- nur noch den Stand von vor diesem Update, als Startwert.
+- Ein Charakter, der das Profil wechselt, behält seine Liste.
+
+### Geprüft
+
+`bufftracker_dry` Abschnitt 16, vier Gegenproben. Im Spiel ungeprüft.

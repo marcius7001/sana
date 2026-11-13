@@ -111,6 +111,57 @@ local function Einstellung()
 end
 M.Einstellung = Einstellung
 
+-------------------------------------------------
+-- DIE LISTE GEHÖRT DEM CHARAKTER (0.107.0)
+--
+-- Gefragt: "sind Bufftrackerlisten charakterbezogen?" -- sie hingen am
+-- Profil, und zwei Charaktere mit demselben Profil teilten sich eine
+-- Liste. Entschieden: "Bufftracker an den Charakter binden."
+--
+-- DIE LINIE: was von der KLASSE abhängt, gehört zum Charakter -- welche
+-- Buffs überwacht werden und für wen sie gelten. Was Geschmack ist,
+-- bleibt im Profil: ob der Tracker an ist, Größe und Lage des
+-- Fensters. Dieselbe Linie wie bei den Klickprofilen.
+--
+-- WO: SanaProfile["bufftracker"][<Name - Realm>] = {buffs, fuer}.
+-- SanaProfile gilt für das Konto und wechselt nicht mit dem Profil.
+--
+-- DER ERSTE BESUCH: hat der Charakter noch keinen Eintrag, bekommt er
+-- eine KOPIE dessen, was im Profil steht -- niemand soll nach dem
+-- Update mit leerer Liste dastehen. Danach gehen beide getrennte Wege;
+-- die Liste im Profil wird nicht mehr gelesen und nicht mehr
+-- geschrieben, sie bleibt nur Startwert für weitere Charaktere.
+--
+-- OHNE LESBAREN NAMEN (UnitName kann geheim sein) fällt Eigen() auf
+-- die Profil-Liste zurück: lieber die alte Liste als gar keine.
+-------------------------------------------------
+local function Kopie(t)
+    local k = {}
+    for a, b in pairs(type(t) == "table" and t or {}) do
+        k[a] = (type(b) == "table") and Kopie(b) or b
+    end
+    return k
+end
+
+local function Eigen()
+    local profil = Einstellung()
+    local P = S.kern.profil
+    local wer = type(P) == "table" and type(P.Charakter) == "function"
+        and P.Charakter() or nil
+    local db = _G.SanaProfile
+    if type(wer) ~= "string" or type(db) ~= "table" then return profil end
+    if type(db["bufftracker"]) ~= "table" then db["bufftracker"] = {} end
+    local t = db["bufftracker"][wer]
+    if type(t) ~= "table" then
+        t = {buffs = Kopie(profil and profil["buffs"]),
+             fuer = Kopie(profil and profil["fuer"])}
+        db["bufftracker"][wer] = t
+    end
+    if type(t["buffs"]) ~= "table" then t["buffs"] = {} end
+    return t
+end
+M.Eigen = Eigen
+
 function M.An()
     local t = Einstellung()
     return type(t) == "table" and t["an"] ~= false
@@ -148,7 +199,7 @@ M.ROLLEN = {"TANK", "HEALER", "DAMAGER"}
 local ARTEN = {klasse = "klassen", rolle = "rollen"}
 
 local function FuerVon(buff)
-    local t = Einstellung()
+    local t = Eigen()
     local alle = type(t) == "table" and t["fuer"]
     local f = type(alle) == "table" and alle[buff]
     if type(f) ~= "table" then return nil end
@@ -301,7 +352,7 @@ M.Braucht = Braucht
 
 -- art ist "klasse" oder "rolle"; an == nil schaltet um.
 function M.FuerStellen(buff, art, wert, an)
-    local t = Einstellung()
+    local t = Eigen()
     local feld = ARTEN[art]
     if type(t) ~= "table" or not feld or type(buff) ~= "string" or buff == ""
         or type(wert) ~= "string" or wert == "" then
@@ -324,7 +375,7 @@ end
 
 -- Alle Bedingungen eines Buffs weg: er gilt wieder für alle (0.99.2).
 function M.FuerLeeren(buff)
-    local t = Einstellung()
+    local t = Eigen()
     if type(t) ~= "table" or type(buff) ~= "string" or buff == "" then return false end
     if type(t["fuer"]) == "table" then t["fuer"][buff] = nil end
     M.Anstossen()
@@ -333,7 +384,7 @@ end
 
 -- Die ausgewählten Buffnamen, sortiert.
 function M.Gewaehlt()
-    local t = Einstellung()
+    local t = Eigen()
     local liste = {}
     if type(t) ~= "table" then return liste end
     for name, an in pairs(t["buffs"]) do
@@ -720,7 +771,7 @@ function M.Umschalten(an)
 end
 
 function M.Waehlen(name, an)
-    local t = Einstellung()
+    local t = Eigen()
     if type(t) ~= "table" or type(name) ~= "string" or name == "" then
         return false
     end
@@ -740,6 +791,12 @@ function M.Bericht()
         .. "   Auren lesbar: " .. (AurenLesbar() and "ja" or "nein (Kampf)")
     local gewaehlt = M.Gewaehlt()
     z[#z + 1] = string.format("Größe: %.2f", M.Groesse())
+    do
+        local P = S.kern.profil
+        local wer = type(P) == "table" and type(P.Charakter) == "function"
+            and P.Charakter() or nil
+        z[#z + 1] = "Liste von: " .. (wer or "dem Profil (Name nicht lesbar)")
+    end
     z[#z + 1] = "Überwacht (" .. #gewaehlt .. "): "
         .. (#gewaehlt > 0 and table.concat(gewaehlt, ", ") or "nichts")
     for _, buff in ipairs(gewaehlt) do

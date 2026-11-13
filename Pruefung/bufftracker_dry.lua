@@ -21,6 +21,9 @@ Dauerbuffs, als eigene Liste, im Kampf ausgeblendet.
  13. Die Größe: skaliert das Fenster, die Lage bleibt, Grenzen, Kampf.
  14. Für wen: Rollen und Klassen je Buff; eines genügt; unlesbar zählt
      nicht; ohne Bedingung für alle; mit dem Buff geht die Bedingung.
+ 16. Die Liste gehört dem CHARAKTER: Startwert aus dem Profil, danach
+     getrennt; zwei Charaktere im selben Profil stören sich nicht;
+     Größe und Lage bleiben im Profil.
  15. Der Druide nach der Form, die er JETZT trägt: Kraft, Formaura;
      nichts wird gemerkt, die Form geht vor der Rolle.
 
@@ -145,7 +148,7 @@ do
         e2[1] and e2[1].fehlt[1], "Cuno")
     B.Waehlen("Machtwort: Seelenstärke", false)
     pruefe("3 abgewählt steht noch im Profil",
-        B.Einstellung()["buffs"]["Machtwort: Seelenstärke"], nil)
+        B.Eigen()["buffs"]["Machtwort: Seelenstärke"], nil)
 end
 
 -------------------------------------------------
@@ -429,7 +432,7 @@ do
         end
         return ""
     end
-    local t = B.Einstellung()
+    local t = B.Eigen()
     t["fuer"] = nil                         -- ein Profil von vor 0.99.0
     pruefe("14 ohne Bedingung nicht für alle", Fehlt(), "Alda,Bero,Cuno")
     local k, r = B.Fuer(DORNEN)
@@ -555,6 +558,84 @@ do
     B.FuerStellen(BUFF, "klasse", "DRUID", false)
 
     welt.buffs, welt.klassen, welt.rollen, welt.zauberName = alt, nil, altRollen, altNamen
+    B.Auffrischen()
+end
+
+-------------------------------------------------
+-- 16. Die Liste gehört dem Charakter (0.107.0)
+-------------------------------------------------
+do
+    local P = S.kern.profil
+    local ich = P.Charakter()
+    wahr("16 INSTRUMENT: kein Charakterschlüssel", type(ich) == "string")
+    local konto = u.SanaProfile["bufftracker"]
+    wahr("16 KEINE ABLAGE JE CHARAKTER", type(konto) == "table" and type(konto[ich]) == "table")
+    pruefe("16 Eigen() ist nicht die Ablage des Charakters", B.Eigen(), konto[ich])
+    wahr("16 DIE LISTE LIEGT NOCH IM PROFIL", B.Eigen() ~= B.Einstellung())
+
+    local vorher = table.concat(B.Gewaehlt(), "|")
+    local profil = B.Einstellung()
+    -- Im Profil liegt eine Liste von vor dem Update: der STARTWERT.
+    local altBuffs, altFuer = profil["buffs"], profil["fuer"]
+    profil["buffs"] = {["Saat"] = true}
+    profil["fuer"] = {["Saat"] = {klassen = {WARRIOR = true}}}
+    local profilVorher = {"Saat"}
+
+    -- Wählen schreibt beim Charakter, nicht im Profil.
+    B.Waehlen("Nur Alda", true)
+    pruefe("16 nicht beim Charakter gespeichert", konto[ich]["buffs"]["Nur Alda"], true)
+    pruefe("16 DAS WÄHLEN SCHREIBT INS PROFIL", profil["buffs"]["Nur Alda"], nil)
+    B.FuerStellen("Nur Alda", "rolle", "TANK", true)
+    pruefe("16 die Bedingung liegt nicht beim Charakter",
+        konto[ich]["fuer"]["Nur Alda"]["rollen"]["TANK"], true)
+    wahr("16 die Bedingung liegt im Profil",
+        not (profil["fuer"] and profil["fuer"]["Nur Alda"]))
+
+    -- EIN ZWEITER CHARAKTER im selben Profil: Startwert aus dem
+    -- PROFIL (nicht von Alda), und danach getrennt.
+    -- Derselbe Name auf einem anderen Realm ist ein anderer Charakter.
+    local altReich = welt.reich
+    welt.reich = "Anderswo"
+    local zwei = P.Charakter()
+    wahr("16 INSTRUMENT: der Schlüssel wechselt nicht mit dem Realm", zwei ~= ich)
+    pruefe("16 der Zweite hat schon eine Ablage", konto[zwei], nil)
+    local start = table.concat(B.Gewaehlt(), "|")
+    pruefe("16 DER ZWEITE STARTET NICHT MIT DER LISTE DES PROFILS",
+        start, table.concat(profilVorher, "|"))
+    wahr("16 der Zweite sieht den Buff des Ersten", not start:find("Nur Alda", 1, true))
+    local zk = B.Fuer("Saat")
+    pruefe("16 DIE BEDINGUNG DES PROFILS KOMMT NICHT MIT", zk[1], "WARRIOR")
+    wahr("16 die Bedingung ist dieselbe Tabelle wie im Profil",
+        konto[zwei]["fuer"]["Saat"] ~= profil["fuer"]["Saat"])
+    B.Waehlen("Nur Zweitina", true)
+    pruefe("16 der Zweite speichert nicht bei sich", konto[zwei]["buffs"]["Nur Zweitina"], true)
+    -- Eine KOPIE, nicht dieselbe Tabelle wie im Profil.
+    wahr("16 DER STARTWERT IST DIESELBE TABELLE WIE IM PROFIL",
+        konto[zwei]["buffs"] ~= profil["buffs"])
+    pruefe("16 der Zweite schreibt ins Profil", profil["buffs"]["Nur Zweitina"], nil)
+    welt.reich = altReich
+    pruefe("16 DER ERSTE SIEHT DEN BUFF DES ZWEITEN", konto[ich]["buffs"]["Nur Zweitina"], nil)
+    wahr("16 der Erste hat seinen Buff verloren",
+        table.concat(B.Gewaehlt(), "|"):find("Nur Alda", 1, true) ~= nil)
+
+    -- Größe und Lage bleiben im PROFIL.
+    B.GroesseStellen(1.25)
+    pruefe("16 die Größe liegt nicht im Profil", profil["groesse"], 1.25)
+    pruefe("16 die Größe liegt beim Charakter", konto[ich]["groesse"], nil)
+    B.GroesseStellen(1)
+
+    -- Ohne lesbaren Namen: die Liste des Profils, kein Fehler.
+    local echt = P.Charakter
+    P.Charakter = function() return nil end
+    local ok, t = pcall(B.Eigen)
+    wahr("16 ohne Namen wirft Eigen()", ok)
+    pruefe("16 OHNE NAMEN NICHT DIE LISTE DES PROFILS", t, profil)
+    P.Charakter = echt
+
+    B.Waehlen("Nur Alda", false)
+    konto[zwei] = nil
+    profil["buffs"], profil["fuer"] = altBuffs, altFuer
+    pruefe("16 der Stand ist nicht wiederhergestellt", table.concat(B.Gewaehlt(), "|"), vorher)
     B.Auffrischen()
 end
 

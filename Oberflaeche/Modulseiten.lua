@@ -785,7 +785,10 @@ F.Seite("bufftracker", "Bufftracker",
             F.Alles(inhalt)
         end)
 
-    F.Ueberschrift(inhalt, "Überwacht")
+    -- "(dieser Charakter)", seit 0.107.0: die Liste und ihre
+    -- Bedingungen gehören dem Charakter, nicht dem Profil -- und das
+    -- soll dort stehen, wo man sie liest.
+    F.Ueberschrift(inhalt, "Überwacht (dieser Charakter)")
     F.Zeilen(inhalt, 6, function()
         local liste = B.Gewaehlt()
         if #liste == 0 then return {"--"} end

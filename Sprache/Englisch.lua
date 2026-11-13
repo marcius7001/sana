@@ -498,6 +498,7 @@ L.Lade("en", {
     ["Über allem"] = "Above Everything",
     ["Über den Leisten, unter dem Text"] = "Above the bars, below the text",
     ["Überwacht"] = "Tracked",
+    ["Überwacht (dieser Charakter)"] = "Tracked (This Character)",
     ["übernehmen von"] = "copy from",
 })
 
