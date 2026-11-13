@@ -3669,57 +3669,13 @@ D.Tafel = {KOPF = 26, RAUS = 6, ABSTAND = 10, LISTENKOPF = 14}
 --   * Ein Knopf, der gerade nicht zu sehen ist (kein Ziel), zeigt auch
 --     keinen Rand -- er hängt an ihm.
 -------------------------------------------------
-D.Rand = {DICKE = 2, FARBE = {1, 0.12, 0.12, 1}, offen = false}
+-- SEIT 0.105.1 ZEICHNET Oberflaeche/Fenster.lua (F.Rand): der Rand gilt
+-- jetzt auch auf den Seiten mit einer Unitframe-Auswahl, etwa
+-- Klickzauber. Der Designer meldet dort nur noch, welche Art er meint.
+D.Rand = {DICKE = F.Rand.DICKE, FARBE = F.Rand.FARBE, offen = false}
 
-function D.Rand.Bauen(knopf)
-    local eltern = knopf.ueber or knopf
-    if type(eltern) ~= "table" or type(eltern.CreateTexture) ~= "function" then
-        return nil
-    end
-    local d, f = D.Rand.DICKE, D.Rand.FARBE
-    local t = {}
-    for i = 1, 4 do
-        local x = eltern:CreateTexture(nil, "OVERLAY", nil, 7)
-        x:SetColorTexture(f[1], f[2], f[3], f[4])
-        x:Hide()
-        t[i] = x
-    end
-    -- oben, unten: über die volle Breite samt Ecken; links, rechts dazwischen.
-    t[1]:SetPoint("BOTTOMLEFT", knopf, "TOPLEFT", -d, 0)
-    t[1]:SetPoint("BOTTOMRIGHT", knopf, "TOPRIGHT", d, 0)
-    t[1]:SetHeight(d)
-    t[2]:SetPoint("TOPLEFT", knopf, "BOTTOMLEFT", -d, 0)
-    t[2]:SetPoint("TOPRIGHT", knopf, "BOTTOMRIGHT", d, 0)
-    t[2]:SetHeight(d)
-    t[3]:SetPoint("TOPRIGHT", knopf, "TOPLEFT", 0, 0)
-    t[3]:SetPoint("BOTTOMRIGHT", knopf, "BOTTOMLEFT", 0, 0)
-    t[3]:SetWidth(d)
-    t[4]:SetPoint("TOPLEFT", knopf, "TOPRIGHT", 0, 0)
-    t[4]:SetPoint("BOTTOMLEFT", knopf, "BOTTOMRIGHT", 0, 0)
-    t[4]:SetWidth(d)
-    knopf._sanaDesignerRand = t
-    return t
-end
-
--- Stellt her, dass genau die Knöpfe der gewählten Art den Rand tragen.
--- Zurück: wie viele.
 function D.Rand.Stellen()
-    local K = S.rahmen and S.rahmen.knopf
-    if type(K) ~= "table" or type(K.alle) ~= "table" then return 0 end
-    local zahl = 0
-    for knopf in pairs(K.alle) do
-        local an = D.Rand.offen and knopf.rahmen == vorlagenart
-        local t = knopf._sanaDesignerRand
-        if an and not t then t = D.Rand.Bauen(knopf) end
-        if t then
-            for i = 1, 4 do
-                if an then t[i]:Show() else t[i]:Hide() end
-            end
-            if an then zahl = zahl + 1 end
-        end
-    end
-    D.Rand.zahl = zahl
-    return zahl
+    return F.Rand.Zeigen("designer", D.Rand.offen and vorlagenart or nil)
 end
 
 function D.Rand.Oeffnen(offen)

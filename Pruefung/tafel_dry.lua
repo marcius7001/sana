@@ -12,6 +12,8 @@ tafel_dry: die drei Bereiche des Designers (0.104.0).
      "Verstecken"; die Liste beginnt darunter.
   7. Der rote Rand: an jedem echten Knopf der gewählten Art und nur
      dort; er wandert mit dem Template und verschwindet mit der Seite.
+  8. Derselbe Rand auf der Klickseite: nach der Unitframe-Auswahl, er
+     wandert mit ihr, und ein Seitenwechsel löscht nicht den falschen.
 
 WAS DIE ATTRAPPE NICHT KANN: zeigen, wie es aussieht.
 ]]
@@ -291,6 +293,78 @@ do
     pruefe("7 ein Auffrischen bei geschlossener Seite zeigt den Rand", (Zaehlen()), 0)
     anker._skripte.OnShow(anker)
     pruefe("7 nach dem Öffnen fehlt der Rand", (Zaehlen()), Soll())
+end
+
+-------------------------------------------------
+-- 8. Der rote Rand auf Seiten mit Unitframe-Auswahl (0.105.1)
+-------------------------------------------------
+do
+    local K = S.rahmen.knopf
+    local function Traeger()
+        local t = {}
+        for knopf in pairs(K.alle) do
+            local r = knopf._sanaDesignerRand
+            if r and r[1]:IsShown() then t[knopf.rahmen] = (t[knopf.rahmen] or 0) + 1 end
+        end
+        return t
+    end
+    local function Zahl(art)
+        local n = 0
+        for knopf in pairs(K.alle) do if knopf.rahmen == art then n = n + 1 end end
+        return n
+    end
+    local function Arten(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
+
+    -- Der Designer geht zu, Klickzauber geht auf.
+    local anker = D.anker
+    anker._skripte.OnHide(anker)
+    pruefe("8 INSTRUMENT: nach dem Designer steht noch ein Rand", Arten(Traeger()), 0)
+    pruefe("8 die Klickseite öffnet nicht", F.Oeffnen("klick"), true)
+    local klick = F.seiten["klick"].inhalt
+    local w = klick._sanaRandWaechter
+    wahr("8 DIE KLICKSEITE HAT KEINEN WÄCHTER FÜR DEN RAND", type(w) == "table")
+    local art = F.Rahmen()
+    wahr("8 INSTRUMENT: kein Knopf der gewählten Art", Zahl(art) > 0)
+    local t = Traeger()
+    pruefe("8 AUF DER KLICKSEITE FEHLT DER RAND", t[art], Zahl(art))
+    pruefe("8 auf der Klickseite trägt eine fremde Art den Rand", Arten(t), 1)
+
+    -- Die Auswahl wechselt: der Rand wandert.
+    local andere
+    for _, r in ipairs(F.RahmenListe()) do
+        if r ~= art and Zahl(r) > 0 then andere = r break end
+    end
+    wahr("8 INSTRUMENT: keine zweite Art mit Knöpfen", andere ~= nil)
+    local liste
+    for _, b in ipairs(klick._sanaBausteine or {}) do
+        if type(b) == "table" and b.liste and type(b.liste.Klicken) == "function" then
+            liste = b.liste break
+        end
+    end
+    if not KARG and liste and andere then
+        liste:Klicken(andere)
+        pruefe("8 INSTRUMENT: die Auswahl hat nicht gewechselt", F.Rahmen(), andere)
+        t = Traeger()
+        pruefe("8 DER RAND WANDERT NICHT MIT DER AUSWAHL", t[andere], Zahl(andere))
+        pruefe("8 der alte Rand bleibt stehen", t[art], nil)
+        liste:Klicken(art)
+    end
+
+    -- Seitenwechsel in der UNGÜNSTIGEN Reihenfolge: erst zeigt sich
+    -- der Designer, dann versteckt sich die Klickseite. Der Rand des
+    -- Designers muss stehen bleiben.
+    anker._skripte.OnShow(anker)
+    w._skripte.OnHide(w)
+    t = Traeger()
+    pruefe("8 DIE ALTE SEITE LÖSCHT DEN RAND DER NEUEN", t[D.Vorlagenart()],
+        Zahl(D.Vorlagenart()))
+    -- Alles zu: nichts mehr.
+    anker._skripte.OnHide(anker)
+    pruefe("8 alles zu und der Rand steht noch", Arten(Traeger()), 0)
+    -- Und wieder auf.
+    w._skripte.OnShow(w)
+    pruefe("8 nach dem Wiederöffnen fehlt der Rand", Traeger()[F.Rahmen()], Zahl(F.Rahmen()))
+    w._skripte.OnHide(w)
 end
 
 print("---- tafel_dry" .. (KARG and " (karg)" or "") .. ": "

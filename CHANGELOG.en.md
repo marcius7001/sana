@@ -185,3 +185,4 @@ Newest version at the bottom.
 | 0.104.1 | Designer: indicator panel sits lower; Unit Frame heading tinted like the panel's title bar |
 | 0.104.2 | Designer: small header above the indicator list (Name / Hide) and a tooltip on the hide box |
 | 0.105.0 | Designer: while it is open, the real unit frames of the selected template carry a red border; new starter preset |
+| 0.105.1 | The red border on the real unit frame now also shows on pages with a unit frame selector, such as Click Casting |

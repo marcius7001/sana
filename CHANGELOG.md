@@ -14408,3 +14408,16 @@ Verlangt: „und bitte noch ein neues Preset mitliefern". Kern/Preset.lua
 ist neu erzeugt (Werkzeug-preset.lua) aus den gespeicherten
 Einstellungen vom 13.11.2026, 13:53 Uhr, Profil „Kopie von Standard".
 Es ersetzt das Preset vom 12.11.
+
+## 0.105.1 -- Roter Rand auch bei Klickzauber
+
+Gemeldet: „bei Klickzauber auch den roten Rahmen".
+
+- Auf der Seite Klickzauber trägt das echte Unitframe, das oben unter
+  „Unitframe" gewählt ist, den roten Rand -- solange die Seite offen
+  ist. Er wandert mit der Auswahl.
+- Dasselbe gilt für jede Seite mit dieser Auswahl (Vererbung,
+  Reichweite): überall, wo ein Unitframe gewählt wird, zeigt das echte,
+  welches gemeint ist.
+- Der Rand wird jetzt in Oberflaeche/Fenster.lua gezeichnet (F.Rand);
+  der Designer meldet dort nur noch sein Template.

@@ -4137,7 +4137,109 @@ end
 -- F.Alles über ALLE Seiten wäre falsch: es würde auch die
 -- Berichtsblöcke der versteckten Seiten neu holen, und die fragen
 -- C_Secrets.
+-------------------------------------------------
+-- DER ROTE RAND AM ECHTEN UNITFRAME (0.105.0 im Designer, 0.105.1
+-- hier). Gemeldet: "bei Klickzauber auch den roten Rahmen."
+--
+-- Wer eine Seite offen hat, auf der EIN Unitframe gewählt ist, soll am
+-- echten Unitframe sehen, welches. Das gilt für den Designer (er wählt
+-- ein Template) und für jede Seite mit F.Rahmenauswahl -- Klickzauber,
+-- Vererbung, Reichweite.
+--
+--   * QUELLEN STATT EINES SCHALTERS: jede Seite meldet unter ihrem
+--     eigenen Schlüssel, welche Art sie meint, oder nil. Beim
+--     Seitenwechsel kommt das Zeigen der neuen Seite nicht zwingend
+--     nach dem Verstecken der alten; mit einem einzigen Schalter
+--     löschte die alte Seite den Rand der neuen.
+--   * VIER TEXTUREN auf knopf.ueber, knapp AUSSERHALB des Knopfes: sie
+--     verdecken nichts, und Texturen auf einem ungeschützten Kind sind
+--     auch im Kampf zu zeigen und zu verstecken.
+--   * Ein Knopf, der gerade nicht zu sehen ist (kein Ziel), zeigt auch
+--     keinen Rand -- er hängt an ihm.
+-------------------------------------------------
+F.Rand = {DICKE = 2, FARBE = {1, 0.12, 0.12, 1}, quellen = {}}
+
+function F.Rand.Bauen(knopf)
+    local eltern = knopf.ueber or knopf
+    if type(eltern) ~= "table" or type(eltern.CreateTexture) ~= "function" then
+        return nil
+    end
+    local d, f = F.Rand.DICKE, F.Rand.FARBE
+    local t = {}
+    for i = 1, 4 do
+        local x = eltern:CreateTexture(nil, "OVERLAY", nil, 7)
+        x:SetColorTexture(f[1], f[2], f[3], f[4])
+        x:Hide()
+        t[i] = x
+    end
+    -- oben, unten: über die volle Breite samt Ecken; links, rechts dazwischen.
+    t[1]:SetPoint("BOTTOMLEFT", knopf, "TOPLEFT", -d, 0)
+    t[1]:SetPoint("BOTTOMRIGHT", knopf, "TOPRIGHT", d, 0)
+    t[1]:SetHeight(d)
+    t[2]:SetPoint("TOPLEFT", knopf, "BOTTOMLEFT", -d, 0)
+    t[2]:SetPoint("TOPRIGHT", knopf, "BOTTOMRIGHT", d, 0)
+    t[2]:SetHeight(d)
+    t[3]:SetPoint("TOPRIGHT", knopf, "TOPLEFT", 0, 0)
+    t[3]:SetPoint("BOTTOMRIGHT", knopf, "BOTTOMLEFT", 0, 0)
+    t[3]:SetWidth(d)
+    t[4]:SetPoint("TOPLEFT", knopf, "TOPRIGHT", 0, 0)
+    t[4]:SetPoint("BOTTOMLEFT", knopf, "BOTTOMRIGHT", 0, 0)
+    t[4]:SetWidth(d)
+    knopf._sanaDesignerRand = t
+    return t
+end
+
+-- quelle meldet: ich meine diese Art (oder nil: keine mehr). Ohne
+-- Quelle wird nur neu gestellt. Zurück: wie viele Knöpfe ihn tragen.
+function F.Rand.Zeigen(quelle, art)
+    if quelle ~= nil then
+        F.Rand.quellen[quelle] = (type(art) == "string") and art or nil
+    end
+    local gemeint = {}
+    for _, a in pairs(F.Rand.quellen) do gemeint[a] = true end
+    local K = S.rahmen and S.rahmen.knopf
+    if type(K) ~= "table" or type(K.alle) ~= "table" then return 0 end
+    local zahl = 0
+    for knopf in pairs(K.alle) do
+        local an = gemeint[knopf.rahmen] == true
+        local t = knopf._sanaDesignerRand
+        if an and not t then t = F.Rand.Bauen(knopf) end
+        if t then
+            for i = 1, 4 do
+                if an then t[i]:Show() else t[i]:Hide() end
+            end
+            if an then zahl = zahl + 1 end
+        end
+    end
+    F.Rand.zahl = zahl
+    return zahl
+end
+
+-- Der Wächter einer Seite mit Unitframe-Auswahl: ein Kind des
+-- Seiteninhalts. Es wird mit der Seite gezeigt und versteckt
+-- (Seitenwechsel, Fenster zu) -- sein OnShow und OnHide sind das
+-- Signal. Gebaut wird eine Seite beim ersten Öffnen, also ist sie
+-- dabei zu sehen.
+function F.Rand.Waechter(inhalt)
+    local w = Ohne("Frame", inhalt)
+    w:SetSize(1, 1)
+    w:SetPoint("TOPLEFT", inhalt, "TOPLEFT", 0, 0)
+    w._sanaRandOffen = true
+    w:SetScript("OnShow", function(self)
+        self._sanaRandOffen = true
+        F.Rand.Zeigen(self, F.Rahmen())
+    end)
+    w:SetScript("OnHide", function(self)
+        self._sanaRandOffen = false
+        F.Rand.Zeigen(self, nil)
+    end)
+    inhalt._sanaRandWaechter = w
+    F.Rand.Zeigen(w, F.Rahmen())
+    return w
+end
+
 function F.Rahmenauswahl(inhalt)
+    F.Rand.Waechter(inhalt)
     -- NICHT SPERREN: auf einer geerbten Seite muss der Rahmen
     -- weiterhin zu wechseln sein, sonst ist die Seite eine Falle.
     -- Die Wahl ist Zustand der Oberfläche und keine Einstellung --
@@ -4159,6 +4261,14 @@ function F.Rahmenauswahl(inhalt)
             for i = 1, #liste do if liste[i] == wert then gilt = true end end
             if not gilt then return end
             rahmenJetzt = wert
+            -- Der rote Rand wandert mit der Auswahl -- für jede Seite,
+            -- die gerade offen ist (die Wahl gilt für alle gemeinsam).
+            for quelle in pairs(F.Rand.quellen) do
+                if type(quelle) == "table" and quelle._sanaRandOffen then
+                    F.Rand.quellen[quelle] = wert
+                end
+            end
+            F.Rand.Zeigen()
             local offen = F.Jetzt()
             local seite = offen and seiten[offen] or nil
             if seite and seite.gebaut and seite.inhalt then
