@@ -2444,7 +2444,8 @@ D.Auffrischen()
 wahr("8 Gruppenvorlage ohne Indikatoren", #V.Indikatoren("gruppe") > 0)
 
 local inhalt = F.seiten["designer"].inhalt
-local kopfReihe = inhalt._sanaBausteine and inhalt._sanaBausteine[1]
+-- [2], seit 0.104.0: davor steht die Überschrift "Unitframe".
+local kopfReihe = inhalt._sanaBausteine and inhalt._sanaBausteine[2]
 local kopfFach = kopfReihe and kopfReihe._sanaFaecher and kopfReihe._sanaFaecher[1]
 local vorlagenliste = kopfFach and kopfFach._sanaBausteine
     and kopfFach._sanaBausteine[1]
@@ -2587,7 +2588,11 @@ do
     print(string.format("   links    nutzbare Höhe der Spalten %3d",
         nutz))
     wahr("11 D.NutzHoehe gibt keine brauchbare Zahl (" .. tostring(nutz)
-        .. ")", type(nutz) == "number" and nutz > 200 and nutz < 440)
+        .. ")", type(nutz) == "number" and nutz > 140 and nutz < 440)
+    -- 140 statt 200, seit 0.104.0: die Überschrift "Unitframe" und die
+    -- Titelzeile der Indikator-Tafel kosten zusammen rund 60 Einheiten.
+    -- Vom Nutzer am Entwurf abgenommen; die Spalten rollen. Die Stube
+    -- misst das KLEINSTE Fenster (440 nutzbar).
 
     -- UND SIE HAENGT WIRKLICH AN DEN KOPFREIHEN: die Designer-Seite
     -- hat zwei davon (Vorlage/Masse und die Lupe), zusammen weit über
@@ -3965,7 +3970,7 @@ do
 
     -- Das rechte Fach der Kopfzeile, in dem die beiden Massregler
     -- stehen (KopfBauen: F.Spalten(inhalt, 2), darin F.Spalten(oben[2], 2)).
-    local kopfReihe15 = inhalt15._sanaBausteine and inhalt15._sanaBausteine[1]
+    local kopfReihe15 = inhalt15._sanaBausteine and inhalt15._sanaBausteine[2]
     local f2kopf = kopfReihe15 and kopfReihe15._sanaFaecher
         and kopfReihe15._sanaFaecher[2] or nil
     wahr("15 das rechte Fach der Kopfzeile fehlt", type(f2kopf) == "table")

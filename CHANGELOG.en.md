@@ -181,3 +181,4 @@ Newest version at the bottom.
 | 0.102.0 | Buff and long-buff indicators: block list picked from automatically learned buffs |
 | 0.103.0 | Buff indicators: with Own Only on, chosen buffs can still be shown when cast by others |
 | 0.103.1 | Buff tracker: druid form conditions follow the form worn right now; nothing is remembered |
+| 0.104.0 | Designer: three clearly separated areas - Unit Frame heading, quiet box for layout tools, own panel naming the selected indicator |

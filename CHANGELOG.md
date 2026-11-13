@@ -14330,3 +14330,36 @@ Ein Wilder Druide, der vor dem Kampf ohne Form dasteht, wird für
 
 `bufftracker_dry` Abschnitt 15 neu gefasst, drei Gegenproben. Im Spiel
 ungeprüft.
+
+## 0.104.0 -- Designer: drei Bereiche, sichtbar getrennt
+
+Gemeldet: „im Designer-Bereich müssen wir den Indikatorbereich
+deutlicher vom oberen allgemeinen Bereich abgrenzen" -- gebaut nach dem
+abgenommenen Entwurf.
+
+- **Überschrift „Unitframe"** mit Linie über Template, Maßen, Lupe und
+  Eckradius: das gilt für das ganze Unitframe.
+- **Die Werkzeuge in einem leisen Kasten** mit dem Wort „Werkzeuge zum
+  Anordnen": Raster, Fangweite, Einrasten, Ausrichten, Zurücknehmen.
+- **Der Indikator in einer eigenen Tafel** mit Rand in der Akzentfarbe.
+  Die Titelzeile nennt den gewählten Indikator („Indikator ·
+  Dauerbuffs") und folgt der Auswahl. Zwischen Liste und Eigenschaften
+  läuft eine Linie.
+
+### Anders als im Entwurf
+
+- Der Haken „Indikator an" bleibt, wo er war (neben „Was wird
+  gezeigt"), und wandert nicht in die Titelzeile.
+- Der Werkzeugkasten hat einen durchgezogenen statt gestrichelten Rand,
+  und sein Wort steht im Kasten statt als eigene Zeile darüber -- das
+  spart Höhe.
+
+### Der Preis
+
+Überschrift und Titelzeile nehmen den beiden Spalten zusammen rund 60
+Einheiten Höhe (im kleinsten Fenster 160 statt 218). Sie rollen.
+
+### Geprüft
+
+Neuer Lauf `tafel_dry`, fünf Abschnitte, vier Gegenproben. Wie es
+aussieht, zeigt nur das Spiel -- ungeprüft.

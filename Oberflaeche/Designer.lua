@@ -3557,6 +3557,7 @@ end
 Waehlen = function(kennung)
     if type(kennung) ~= "string" then kennung = nil end
     gewaehlt = kennung
+    D.Tafel.Benennen()
     ListeMarkieren()
     MarkierungStellen()
     -- EIN Aufruf für alle Bedienelemente. Genau dafür trägt jeder
@@ -3581,6 +3582,7 @@ end
 Auffrischen = function()
     if not gebaut then return false end
     ListeFuellen()
+    D.Tafel.Benennen()
     -- VOR VorschauBauen: der Anker hängt an der VORLAGE, und ein
     -- Vorlagenwechsel läuft über Auffrischen. VorschauBauen lässt
     -- den Riegel danach noch einmal auf die neue Größe laufen.
@@ -3602,7 +3604,95 @@ D.Auffrischen = Auffrischen
 -------------------------------------------------
 -- Aufbau: die Kopfzeile
 -------------------------------------------------
+-------------------------------------------------
+-- DREI BEREICHE, SICHTBAR GETRENNT (0.104.0)
+--
+-- Gemeldet: "im Designer müssen wir den Indikatorbereich deutlicher
+-- vom oberen allgemeinen Bereich abgrenzen" -- und der Entwurf dazu
+-- abgenommen ("das sieht gut aus, so bauen").
+--
+--   1. Oben "Unitframe": Template, Maße, Lupe, Eckradius. Eine
+--      Überschrift mit Linie sagt, dass das fürs Ganze gilt.
+--   2. Die Werkzeuge (Raster, Fangweite, Einrasten, Ausrichten) in
+--      einem leisen Kasten: sie stellen das Arbeiten ein, nicht das
+--      Unitframe.
+--   3. Der INDIKATOR in einer eigenen Tafel mit Rand in der
+--      Akzentfarbe und einer Titelzeile, die den gewählten Indikator
+--      beim Namen nennt. Liste und Eigenschaften liegen gemeinsam
+--      darin, mit einer Linie dazwischen.
+--
+-- DER PREIS IST HÖHE: Überschrift und Titelzeile nehmen den beiden
+-- Spalten zusammen rund 60 Einheiten. Sie rollen; im kleinsten Fenster
+-- sieht man entsprechend weniger auf einmal.
+--
+-- An D.Tafel und nicht als lokale Namen -- siehe D.Ra.
+-------------------------------------------------
+D.Tafel = {KOPF = 26, RAUS = 6}
+
+function D.Tafel.Benennen()
+    local t = D.Tafel.name
+    if not t then return end
+    local e = (V and gewaehlt) and V.Finden(vorlagenart, gewaehlt) or nil
+    t:SetText(e and Anzeigename(e) or "")
+end
+
+function D.Tafel.Bauen(inhalt, haupt, linksFach)
+    local T = D.Tafel
+    local tafel = F.roh.Ohne("Frame", inhalt)
+    P.Punkt(tafel, "TOPLEFT", haupt, "TOPLEFT", -T.RAUS, T.KOPF + 4)
+    P.Punkt(tafel, "BOTTOMRIGHT", haupt, "BOTTOMRIGHT", T.RAUS, -T.RAUS)
+    -- UNTER den Spalten: die Tafel ist Grund, kein Deckel.
+    W.Gelingt(tafel.SetFrameLevel, tafel,
+        W.Zahl(W.Ruf(inhalt.GetFrameLevel, inhalt)) or 1)
+    W.Gelingt(tafel.EnableMouse, tafel, false)
+    St.Flaeche(tafel, {radius = 6, flaeche = {0.094, 0.114, 0.169, 0.85},
+        rand = St.AkzentFarbe(0.4)})
+
+    local r, g, b = St.Akzent()
+    local band = tafel:CreateTexture(nil, "ARTWORK")
+    band:SetPoint("TOPLEFT", tafel, "TOPLEFT", 1, -1)
+    band:SetPoint("TOPRIGHT", tafel, "TOPRIGHT", -1, -1)
+    band:SetHeight(T.KOPF)
+    band:SetColorTexture(r, g, b, 0.14)
+    local strich = tafel:CreateTexture(nil, "ARTWORK")
+    strich:SetPoint("TOPLEFT", band, "BOTTOMLEFT", 0, 0)
+    strich:SetPoint("TOPRIGHT", band, "BOTTOMRIGHT", 0, 0)
+    strich:SetHeight(1)
+    strich:SetColorTexture(r, g, b, 0.4)
+
+    local wort = F.roh.Text(tafel, "GameFontHighlightLarge")
+    wort:SetPoint("LEFT", band, "LEFT", 12, 0)
+    wort:SetText("Indikator")
+    local name = F.roh.Text(tafel, "GameFontNormalLarge")
+    name:SetPoint("LEFT", wort, "RIGHT", 10, 0)
+
+    -- Die Linie zwischen Liste und Eigenschaften.
+    local rf = St.FARBE.rand
+    local naht = tafel:CreateTexture(nil, "ARTWORK")
+    naht:SetPoint("TOPLEFT", linksFach, "TOPRIGHT", SPALTE_LUFT / 2, 0)
+    naht:SetPoint("BOTTOMLEFT", linksFach, "BOTTOMRIGHT", SPALTE_LUFT / 2, 0)
+    naht:SetWidth(1)
+    naht:SetColorTexture(rf[1], rf[2], rf[3], 1)
+
+    T.rahmen, T.name, T.band, T.naht = tafel, name, band, naht
+    D.tafel = tafel
+    return tafel
+end
+
 local function KopfBauen(inhalt)
+    -- "UNITFRAME" (0.104.0): die Überschrift des allgemeinen Teils,
+    -- mit einer Linie bis an den rechten Rand.
+    do
+        local h = F.Ueberschrift(inhalt, "Unitframe")
+        local rf = St.FARBE.rand
+        local linie = h:CreateTexture(nil, "ARTWORK")
+        linie:SetPoint("LEFT", h, "LEFT", 96, 1)
+        linie:SetPoint("RIGHT", h, "RIGHT", 0, 1)
+        linie:SetHeight(1)
+        linie:SetColorTexture(rf[1], rf[2], rf[3], 1)
+        D.Tafel.kopf = h
+    end
+
     -- Die Liste links, die beiden Maße rechts daneben. F.Spalten legt
     -- die Reihe als EIN Element in den Stapel; in das rechte Fach
     -- kommen noch einmal zwei Fächer, damit Breite und Höhe
@@ -3779,6 +3869,23 @@ local function KopfBauen(inhalt)
         D.Ord.Zurueck()
         F.Alles(inhalt)
     end)
+
+    -- DER LEISE KASTEN um die Werkzeuge (0.104.0), mit einem Wort
+    -- darin. Er hängt an der Reihe und liegt unter ihren Fächern.
+    do
+        local reihe = werkzeug[1]:GetParent()
+        local kasten = F.roh.Ohne("Frame", reihe)
+        kasten:SetPoint("TOPLEFT", reihe, "TOPLEFT", -D.Tafel.RAUS, 4)
+        kasten:SetPoint("BOTTOMRIGHT", reihe, "BOTTOMRIGHT", D.Tafel.RAUS, -4)
+        W.Gelingt(kasten.SetFrameLevel, kasten,
+            W.Zahl(W.Ruf(reihe.GetFrameLevel, reihe)) or 1)
+        W.Gelingt(kasten.EnableMouse, kasten, false)
+        St.Flaeche(kasten, {radius = 4, flaeche = {0.07, 0.086, 0.13, 0.55}})
+        local wort = F.roh.Text(kasten, "GameFontDisableSmall")
+        wort:SetPoint("BOTTOMLEFT", werkzeug[3], "BOTTOMLEFT", 0, 4)
+        wort:SetText("Werkzeuge zum Anordnen")
+        D.Tafel.werkzeug = kasten
+    end
 
     -- Die Reihe selbst, damit der Hauptteil darunter hängen kann --
     -- die UNTERSTE, seit es drei sind. GetParent und nicht ein Griff in
@@ -5660,13 +5767,16 @@ local function Aufbauen(inhalt)
     -- WAS DIE KOPFREIHEN GEKOSTET HABEN, am Stapelmerker abgelesen und
     -- nicht gerechnet. Daraus und aus F.NutzHoehe() folgt, wie hoch
     -- die beiden Spalten sein dürfen -- siehe D.NutzHoehe.
-    kopfreihenHoehe = -(inhalt._sanaY or 0)
+    -- Die Titelzeile der Indikator-Tafel (0.104.0) steht zwischen den
+    -- Kopfreihen und den Spalten und zählt zur Höhe darüber.
+    kopfreihenHoehe = -(inhalt._sanaY or 0) + D.Tafel.KOPF + 4
 
     -- Der Hauptteil hängt unter der Kopfreihe und reicht bis an den
     -- unteren Rand. Zwei Punkte statt Größe: dann stimmt die Höhe
     -- auch, wenn das Fenster einmal anders bemessen wird.
     haupt = F.roh.Ohne("Frame", inhalt)
-    P.Punkt(haupt, "TOPLEFT", kopfReihe, "BOTTOMLEFT", 0, -LUFT)
+    P.Punkt(haupt, "TOPLEFT", kopfReihe, "BOTTOMLEFT", 0,
+        -(LUFT + D.Tafel.KOPF + 4))
     P.Punkt(haupt, "BOTTOMRIGHT", inhalt, "BOTTOMRIGHT", -F.RAND, LUFT)
 
     linksFach = F.roh.Ohne("Frame", haupt)
@@ -5726,6 +5836,8 @@ local function Aufbauen(inhalt)
     -- DIE SCHWEBENDE VORSCHAU, vor den beiden Spalten: VorschauBauen
     -- (im Auffrischen am Ende) braucht den Anker schon. Sie hängt
     -- NICHT in linksFach -- siehe DIE VORSCHAU SCHWEBT.
+    D.Tafel.Bauen(inhalt, haupt, linksFach)
+
     VorschauFachBauen()
 
     LinksBauen()

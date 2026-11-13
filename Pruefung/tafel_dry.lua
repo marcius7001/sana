@@ -1,0 +1,177 @@
+--[[
+tafel_dry: die drei Bereiche des Designers (0.104.0).
+
+  1. Oben steht die Überschrift "Unitframe", als ERSTER Baustein; die
+     Kopfreihe mit Vorlage und Maßen folgt.
+  2. Der Indikatorbereich hat eine Tafel: unter den Spalten, ohne Maus,
+     mit Titelzeile -- und die Spalten beginnen UNTER der Titelzeile.
+  3. Die Titelzeile nennt den gewählten Indikator und folgt der Auswahl.
+  4. Die Werkzeuge haben ihren Kasten, ebenfalls ohne Maus.
+  5. Die nutzbare Höhe der Spalten rechnet die Titelzeile ab.
+
+WAS DIE ATTRAPPE NICHT KANN: zeigen, wie es aussieht.
+]]
+local WURZEL = os.getenv("SANA") or ".."
+local Stube = dofile(WURZEL .. "/Pruefung/stube.lua")
+
+local TOC = os.getenv("TOC") or "Sana.toc"
+local KARG = os.getenv("KARG") == "1"
+local LAUT = os.getenv("LAUT") == "1"
+
+local fehler = 0
+local function melde(t) print("FEHLER: " .. t) fehler = fehler + 1 end
+local function pruefe(t, ist, soll)
+    if ist ~= soll then
+        melde(t .. " -> " .. tostring(ist) .. ", erwartet " .. tostring(soll))
+    end
+end
+local function wahr(t, ist) if not ist then melde(t) end end
+local function nah(t, ist, soll, luft)
+    if type(ist) ~= "number" or math.abs(ist - soll) > (luft or 1e-6) then
+        melde(t .. " -> " .. tostring(ist) .. ", erwartet " .. tostring(soll))
+    end
+end
+local function laeuft(t, fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then melde(t .. " wirft: " .. tostring(err)) end
+    return ok
+end
+
+local DATEIEN = Stube.AusToc(WURZEL, TOC)
+
+local welt = {print = function() end, gruppe = 5, leben = 70,
+    lebenMax = 100, name = "Nolaf", klasse = "PRIEST", kraftTyp = 0,
+    kraftToken = "MANA", zeiger = {0, 0}, keineVorlagen = KARG,
+    verbunden = true, rolle = "HEALER"}
+
+local S, u = Stube.Laden(WURZEL, DATEIEN, welt)
+
+local function Feuern(ereignis, ...)
+    for _, f in ipairs(welt.rahmen or {}) do
+        if f._ereignisse and f._ereignisse[ereignis] and f._skripte
+            and f._skripte.OnEvent then
+            local ok, err = pcall(f._skripte.OnEvent, f, ereignis, ...)
+            if not ok then melde(ereignis .. " wirft: " .. tostring(err)) end
+        end
+    end
+end
+
+Feuern("PLAYER_LOGIN")
+Feuern("PLAYER_ENTERING_WORLD")
+
+local V  = S.kern.vorlage
+local Px = S.kern.pixel
+local Sp = S.kern.speicher
+local I  = S.rahmen.indikator
+local D  = S.oberflaeche.designer
+local F  = S.oberflaeche.fenster
+
+wahr("0 Designer nicht geladen", type(D) == "table")
+wahr("0 RasterSetzen nicht nach außen gegeben",
+    type(D) == "table" and type(D.Tafel) == "table")
+if not (type(D) == "table" and type(D.Tafel) == "table") then
+    print("---- tafel_dry: " .. fehler .. " Fehler")
+    os.exit(1)
+end
+
+
+pruefe("0 F.Oeffnen meldet keinen Erfolg", F.Oeffnen("designer"), true)
+wahr("0 Vorschau nicht gebaut", D.vorschau ~= nil)
+
+local T = D.Tafel
+local inhalt = F.seiten["designer"].inhalt
+
+-------------------------------------------------
+-- 1. Die Überschrift
+-------------------------------------------------
+do
+    local erster = inhalt._sanaBausteine and inhalt._sanaBausteine[1]
+    pruefe("1 die Überschrift ist nicht der erste Baustein", erster, T.kopf)
+    local zweiter = inhalt._sanaBausteine and inhalt._sanaBausteine[2]
+    wahr("1 die Kopfreihe folgt nicht (keine Fächer)",
+        zweiter and zweiter._sanaFaecher ~= nil)
+    local q = io.open(WURZEL .. "/Oberflaeche/Designer.lua", "rb")
+    local text = q:read("*a") q:close()
+    wahr("1 die Überschrift heißt nicht Unitframe",
+        text:find('F.Ueberschrift(inhalt, "Unitframe")', 1, true) ~= nil)
+end
+
+-------------------------------------------------
+-- 2. Die Tafel
+-------------------------------------------------
+do
+    local tafel = D.tafel
+    wahr("2 keine Tafel", type(tafel) == "table")
+    pruefe("2 die Tafel hängt nicht an der Seite", tafel._eltern, inhalt)
+    wahr("2 DIE TAFEL LIEGT ÜBER DEN SPALTEN",
+        (tafel:GetFrameLevel() or 99) <= (D.haupt:GetFrameLevel() or 0))
+    pruefe("2 die Tafel fängt die Maus", tafel._maus == true, false)
+    -- Sie reicht um die Titelzeile über die Spalten hinaus.
+    local oben
+    for _, p in ipairs(tafel._punkte or {}) do
+        if p[1] == "TOPLEFT" then oben = p end
+    end
+    wahr("2 INSTRUMENT: kein Ankerpunkt oben links", oben ~= nil)
+    if oben then
+        pruefe("2 die Tafel hängt nicht an den Spalten", oben[2], D.haupt)
+        nah("2 KEIN PLATZ FÜR DIE TITELZEILE", oben[5], T.KOPF + 4, 0.6)
+        nah("2 die Tafel ragt links nicht hinaus", oben[4], -T.RAUS, 0.6)
+    end
+    wahr("2 kein Band für den Titel", T.band ~= nil)
+    wahr("2 keine Linie zwischen Liste und Eigenschaften", T.naht ~= nil)
+end
+
+-------------------------------------------------
+-- 3. Der Name in der Titelzeile
+-------------------------------------------------
+do
+    local liste = V.Indikatoren(D.Vorlagenart())
+    wahr("3 INSTRUMENT: weniger als zwei Indikatoren", #liste >= 2)
+    local a, b = liste[1], liste[2]
+    D.Waehlen(a.kennung)
+    local erster = T.name:GetText()
+    wahr("3 die Titelzeile nennt keinen Indikator",
+        type(erster) == "string" and erster ~= "")
+    D.Waehlen(b.kennung)
+    local zweiter = T.name:GetText()
+    wahr("3 DIE TITELZEILE FOLGT DER AUSWAHL NICHT: " .. tostring(zweiter),
+        type(zweiter) == "string" and zweiter ~= "" and zweiter ~= erster)
+    -- Nichts gewählt: leer, nicht der alte Name.
+    D.Waehlen(nil)
+    pruefe("3 ohne Auswahl steht noch ein Name da", T.name:GetText(), "")
+    D.Waehlen(a.kennung)
+    D.Auffrischen()
+    pruefe("3 nach dem Auffrischen fehlt der Name", T.name:GetText(), erster)
+end
+
+-------------------------------------------------
+-- 4. Der Werkzeugkasten
+-------------------------------------------------
+do
+    local k = T.werkzeug
+    wahr("4 kein Kasten um die Werkzeuge", type(k) == "table")
+    if k then
+        pruefe("4 der Kasten fängt die Maus", k._maus == true, false)
+        local reihe = D.rasterHalter and D.rasterHalter._eltern
+            and D.rasterHalter._eltern._eltern
+        pruefe("4 der Kasten hängt nicht an der Werkzeugreihe", k._eltern, reihe)
+    end
+end
+
+-------------------------------------------------
+-- 5. Die nutzbare Höhe
+-------------------------------------------------
+do
+    local seite = F.NutzHoehe and F.NutzHoehe() or 440
+    local nutz = D.NutzHoehe()
+    wahr("5 die nutzbare Höhe ist keine brauchbare Zahl: " .. tostring(nutz),
+        type(nutz) == "number" and nutz > 100 and nutz < seite)
+    -- Die Kopfreihen enden bei -_sanaY; darunter Titelzeile und Luft.
+    local kopf = -(inhalt._sanaY or 0)
+    nah("5 DIE TITELZEILE IST NICHT ABGERECHNET", seite - nutz - kopf,
+        T.KOPF + 4 + 8, 0.6)
+end
+
+print("---- tafel_dry" .. (KARG and " (karg)" or "") .. ": "
+    .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
+os.exit(fehler > 0 and 1 or 0)
