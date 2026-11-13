@@ -5039,6 +5039,34 @@ local function RechtsBauen()
         rechts = FarbFeld(rechtsFach, "Balkenfarbe", "farbe", Halb),
         rechtsGilt = IstRessourcen})
 
+    -- DER AKZENTRAND (0.110.0) um Leisten, und das feine Band auch um
+    -- Flächen. Die Felder sind die der Fläche (randAn, randDicke,
+    -- randFarbe); die Beschriftungen nennen den AKZENT, weil "Rand",
+    -- "Randdicke" und "Farbe des Randes" schon an der Fläche stehen
+    -- und zwei Reihen mit demselben Text einander in der Prüfung
+    -- verdecken.
+    --
+    -- DICKE UND FARBE NUR BEI DER LINIE: das Band bringt beides mit
+    -- (Rahmen/Indikator.Akzent tönt es nicht).
+    Reihe("akzent", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Akzentrand", "randAn", Halb),
+        linksGilt = Oder(Oder(IstRessourcenart, IstFaehigkeiten),
+            IstLebensbalken),
+        rechts = Auswahl(rechtsFach, "Akzentrahmen", "randZier",
+            {[""] = "Linie"}, Halb),
+        rechtsGilt = Oder(Oder(Oder(IstRessourcenart, IstFaehigkeiten),
+            IstLebensbalken), IstKasten)})
+
+    Reihe("akzentLinie", {hoehe = 46,
+        links = ZahlRegler(rechtsFach, "Dicke des Akzentrands",
+            "randDicke", Halb),
+        linksGilt = Und(Oder(Oder(IstRessourcenart, IstFaehigkeiten),
+            IstLebensbalken), function() return Lesen("randZier", "") == "" end),
+        rechts = FarbFeld(rechtsFach, "Farbe des Akzentrands",
+            "randFarbe", Halb),
+        rechtsGilt = Und(Oder(Oder(IstRessourcenart, IstFaehigkeiten),
+            IstLebensbalken), function() return Lesen("randZier", "") == "" end)})
+
     Reihe("textur", {hoehe = 52,
         links = F.Textur(rechtsFach, "Texturpfad",
             function() return Lesen("wert", "") end,

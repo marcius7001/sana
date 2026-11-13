@@ -662,6 +662,23 @@ A.ZIER_RAND = 20
 A.ZIERRAHMEN = {"Stahl", "Gold", "Bronze", "Eisen", "Silber", "Stein"}
 local zierMenge = {}
 for _, n in ipairs(A.ZIERRAHMEN) do zierMenge[n] = true end
+-- DIE FEINEN RAHMEN (0.110.0), fuer den Akzentrand um Leisten und
+-- Flaechen: 32 x 32, das Band rund drei Texel stark, Schnittrand 6.
+-- Gespeichert wird wieder der Name (Feld "randZier"); "" heisst: die
+-- einfarbige Linie.
+local FEIN_ORDNER = (type(S.ORDNER) == "string" and S.ORDNER ~= "")
+    and ("Interface\\AddOns\\" .. S.ORDNER .. "\\Media\\Fein\\") or nil
+A.FEIN_RAND = 6
+A.FEINRAHMEN = {"Stahl", "Gold", "Eisen", "Silber"}
+local feinMenge = {}
+for _, n in ipairs(A.FEINRAHMEN) do feinMenge[n] = true end
+function A.FeinPfad(name)
+    if not FEIN_ORDNER or type(name) ~= "string" or not feinMenge[name] then
+        return nil
+    end
+    return FEIN_ORDNER .. name .. ".tga"
+end
+
 function A.ZierPfad(name)
     if not ZIER_ORDNER or type(name) ~= "string" or not zierMenge[name] then
         return nil

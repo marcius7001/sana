@@ -1073,6 +1073,91 @@ local function KantenStellen(teil, farbe)
     end
 end
 
+-- DER AKZENTRAND (0.110.0): ein feiner Rand um eine Leiste oder
+-- Fläche. Verlangt: "um Leisten oder andere Flächen innerhalb des
+-- Unitframes noch feine Akzentrahmen setzen".
+--
+-- EIN HELFER FUER ALLE: die Leistenmodule rufen ihn an ihrem echten
+-- Balken, I.Stellen an der Vorschau -- dieselbe Funktion, also
+-- dasselbe Bild. Er hängt einen eigenen Rahmen ÜBER den Träger
+-- (zwei Ebenen höher, sonst läge die Füllung eines StatusBar darüber)
+-- und merkt ihn am Träger (sanaAkzent).
+--
+-- DIE FELDER SIND DIE DER FLAECHE (Regel 11): randAn, randDicke,
+-- randFarbe. Neu ist nur randZier -- ein gerendertes Metallband aus
+-- Media/Fein statt der Linie. Das Band wird NICHT getönt: sein
+-- Material ist das Bild, und die Vorgabe von randFarbe ist Schwarz.
+--
+-- nurBild (für die Fläche): die Linie zeichnet dort schon die Form
+-- mit ihrem Eckradius; hier kommt nur das Band dazu.
+local function Akzent(traeger, eintrag, nurBild)
+    if type(traeger) ~= "table" then return false end
+    local A = S.kern.aussehen
+    local an = type(eintrag) == "table" and eintrag.randAn == true
+    local pfad = an and type(A) == "table" and type(A.FeinPfad) == "function"
+        and A.FeinPfad(eintrag.randZier) or nil
+    if nurBild and not pfad then an = false end
+    local a = traeger.sanaAkzent
+    if not an then
+        if a then a:Hide() end
+        return false
+    end
+    if not a then
+        a = CreateFrame("Frame", nil, traeger)
+        a:SetAllPoints(traeger)
+        a.kanten = {}
+        for i = 1, 4 do a.kanten[i] = a:CreateTexture(nil, "OVERLAY") end
+        a.bild = a:CreateTexture(nil, "OVERLAY")
+        a.bild:SetAllPoints(a)
+        traeger.sanaAkzent = a
+    end
+    a:SetFrameLevel((W.Zahl(W.Ruf(traeger.GetFrameLevel, traeger)) or 0) + 2)
+
+    local rand = (type(A) == "table" and W.Zahl(A.FEIN_RAND)) or 6
+    local bild = false
+    if pfad and type(a.bild.SetTextureSliceMargins) == "function" then
+        a.bild:SetTexture(pfad)
+        bild = W.Gelingt(a.bild.SetTextureSliceMargins, a.bild,
+            rand, rand, rand, rand) and true or false
+    end
+    if bild then a.bild:Show() else a.bild:Hide() end
+
+    local k = a.kanten
+    if bild then
+        for i = 1, 4 do k[i]:Hide() end
+    else
+        local d = W.Zahl(eintrag.randDicke) or 1
+        if d < 1 then d = 1 elseif d > 4 then d = 4 end
+        local f = Farbe(eintrag.randFarbe)
+        k[1]:ClearAllPoints()
+        P.Punkt(k[1], "TOPLEFT", a, "TOPLEFT", 0, 0)
+        P.Punkt(k[1], "TOPRIGHT", a, "TOPRIGHT", 0, 0)
+        P.Hoehe(k[1], d)
+        k[2]:ClearAllPoints()
+        P.Punkt(k[2], "BOTTOMLEFT", a, "BOTTOMLEFT", 0, 0)
+        P.Punkt(k[2], "BOTTOMRIGHT", a, "BOTTOMRIGHT", 0, 0)
+        P.Hoehe(k[2], d)
+        -- Links und rechts ZWISCHEN oben und unten: bei einer
+        -- durchscheinenden Randfarbe wären die Ecken sonst doppelt.
+        k[3]:ClearAllPoints()
+        P.Punkt(k[3], "TOPLEFT", a, "TOPLEFT", 0, -d)
+        P.Punkt(k[3], "BOTTOMLEFT", a, "BOTTOMLEFT", 0, d)
+        P.Breite(k[3], d)
+        k[4]:ClearAllPoints()
+        P.Punkt(k[4], "TOPRIGHT", a, "TOPRIGHT", 0, -d)
+        P.Punkt(k[4], "BOTTOMRIGHT", a, "BOTTOMRIGHT", 0, d)
+        P.Breite(k[4], d)
+        for i = 1, 4 do
+            k[i]:SetColorTexture(f[1], f[2], f[3], f[4])
+            k[i]:Show()
+        end
+    end
+    a.sanaBild = bild or nil
+    a:Show()
+    return true
+end
+I.Akzent = Akzent
+
 -- DER ZIERRAHMEN (0.109.0): EINE Textur in neun Teilen statt der vier
 -- Linien. Angelegt erst, wenn ein Eintrag ihn verlangt -- die meisten
 -- Rahmen sind Aggro- und Zielränder und brauchen ihn nie.
@@ -1836,6 +1921,8 @@ function I.Stellen(teil, eintrag, bezug)
             teil.flaeche:SetColorTexture(f[1], f[2], f[3], f[4])
         end
         KastenSchatten(teil, eintrag)
+        -- Das feine Band über dem Rand der Fläche, wenn eines gewählt ist.
+        Akzent(region, eintrag, true)
         -- DIE EIGENE MASKE NUR OHNE FORM: der Rundrahmen rundet sich
         -- selbst, eine Maske darueber schnitte ein zweites Mal.
         if not form then KastenMaske(teil, breite, hoehe) end
@@ -1865,15 +1952,19 @@ function I.Stellen(teil, eintrag, bezug)
 
     elseif art == "faehigkeiten" then
         FaehigkeitenStellen(teil, eintrag, bezug)
+        Akzent(teil.region, eintrag)
 
     elseif art == "ressourcen" then
         RessourcenStellen(teil, eintrag, bezug)
+        Akzent(teil.region, eintrag)
 
     elseif art == "punkte" then
         PunkteStellen(teil, eintrag, bezug)
+        Akzent(teil.region, eintrag)
 
     elseif art == "lebensbalken" then
         LebensbalkenStellen(teil, eintrag, bezug)
+        Akzent(teil.region, eintrag)
     end
 end
 

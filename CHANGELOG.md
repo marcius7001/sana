@@ -14550,3 +14550,19 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   nicht -- man hätte Art und Inhalt eines Indikators von Hand umstellen
   müssen. Der Katalog führt jetzt einen Eintrag „Zierrahmen“ (Stahl, um
   den ganzen Unitframe, über den Leisten).
+
+## 0.110.0 -- Akzentrand um Leisten, feine Rahmen
+
+- Verlangt: „um Leisten oder andere Flächen innerhalb des Unitframes noch
+  feine Akzentrahmen setzen“. Gesundheits-, Ressourcen-, Zauber- und
+  Punkteleiste nehmen jetzt einen Rand an: im Designer der Haken
+  „Akzentrand“, dazu „Dicke des Akzentrands“ (1 bis 4) und „Farbe des
+  Akzentrands“. Es sind dieselben Felder wie beim Rand der Fläche.
+- Vier feine gerenderte Rahmen (Stahl, Gold, Eisen, Silber, rund drei
+  Bildpunkte stark) stehen unter „Akzentrahmen“ zur Wahl -- an den vier
+  Leisten und an der Fläche. „Linie“ ist der einfarbige Rand wie bisher.
+  Das Band wird nicht getönt; Dicke und Farbe gelten nur der Linie und
+  verschwinden, solange ein Band gewählt ist.
+- Der Rand liegt innen auf der Leiste und folgt ihr bei jeder Änderung
+  von Lage und Größe. Im Spiel ungeprüft; die neuen Dateien brauchen
+  einen Neustart des Clients.

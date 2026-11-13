@@ -321,6 +321,8 @@ local function Geometrie(b, eintrag)
         P.Punkt(b.leiste, "BOTTOMRIGHT", b.koerper, "BOTTOMRIGHT", 0, 0)
     end
     I.BalkenRichten(b.leiste, eintrag)
+    -- Der Akzentrand (0.110.0) um das Ganze, Symbol eingeschlossen.
+    I.Akzent(b, eintrag)
 
     local mass = Schriftmass(eintrag, hoehe)
     local schrift = eintrag.schrift

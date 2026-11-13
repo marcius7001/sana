@@ -422,6 +422,8 @@ local function Geometrie(balken, eintrag, knopf)
     -- Senkrecht füllt von unten (0.94.0); Module/Heilvorschau liest
     -- die Richtung am Balken ab und hängt sich an dessen Oberkante.
     I.BalkenRichten(balken, eintrag)
+    -- Der Akzentrand (0.110.0), siehe Rahmen/Indikator.Akzent.
+    I.Akzent(balken, eintrag)
     balken.eintrag = eintrag
     balken:Show()
 end

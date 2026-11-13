@@ -1117,6 +1117,9 @@ local NAMEN = {
     ["ressFarbe"] = {"Eigene Balkenfarbe", "Balkenfarbe"},
     -- Der Zierrahmen (0.109.0).
     ["zier"] = {"Zierrahmen", nil},
+    -- Der Akzentrand (0.110.0).
+    ["akzent"] = {"Akzentrand", "Akzentrahmen"},
+    ["akzentLinie"] = {"Dicke des Akzentrands", "Farbe des Akzentrands"},
     ["punkteAbstand"] = {"Abstand der Punkte", nil},
     -- Rund und eigene Farbe der Punkte (0.92.0).
     ["punkteForm"] = {"Runde Punkte", nil},
@@ -1149,7 +1152,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 82)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 84)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --

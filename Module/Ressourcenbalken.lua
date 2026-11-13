@@ -306,6 +306,8 @@ local function BalkenGeometrie(balken, eintrag, knopf)
     -- Stellen, das Anlegen einmal -- eine geaenderte Textur kaeme
     -- sonst erst nach dem Neuladen an.
     S.kern.aussehen.BalkenStellen(balken, Fuellung(eintrag))
+    -- Der Akzentrand (0.110.0), siehe Rahmen/Indikator.Akzent.
+    I.Akzent(balken, eintrag)
     balken.eintrag = eintrag
     balken:Show()
 end
@@ -666,6 +668,8 @@ local function LeisteStellen(leiste, eintrag, knopf)
             leiste.punkte[i]:SetStatusBarColor(r, gg, b, a)
         end
     end
+    -- Der Akzentrand (0.110.0) um die ganze Punkteleiste.
+    I.Akzent(leiste, eintrag)
     leiste:Show()
 end
 

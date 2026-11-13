@@ -140,6 +140,11 @@ V.FELDER = {
     {name = "randAn",      art = "auswahl", werte = {true, false}},
     {name = "randDicke",   art = "zahl", min = 1, max = 4},
     {name = "randFarbe",   art = "farbe"},
+    -- DER FEINE RAHMEN DES AKZENTRANDS (0.110.0): ein gerendertes
+    -- Metallband statt der einfarbigen Linie, an Leisten und Flächen.
+    -- "" heisst Linie. Namen wie in S.kern.aussehen.FEINRAHMEN.
+    {name = "randZier",    art = "auswahl",
+        werte = {"", "Stahl", "Gold", "Eisen", "Silber"}},
     -- DER ZIERRAHMEN (0.109.0): ein gerenderter Rahmen statt der vier
     -- Linien, nur an der Art "rahmen". "" heisst keiner. Die Namen sind
     -- die Dateinamen in Media/Zier (S.kern.aussehen.ZIERRAHMEN).
@@ -626,6 +631,7 @@ local function NeuerEintrag(kennung)
         farbe = {1, 1, 1, 1}, klassenfarbe = false,
         einkuerzen = false,
         zierrahmen = "",
+        randZier = "",
         reaktionsfarbe = false,
         -- Die Felder der Flaeche (0.63.0). ALLE Vorgaben heissen "wie
         -- eine Flaeche bisher aussah": scharfe Ecken, kein Rand, kein
