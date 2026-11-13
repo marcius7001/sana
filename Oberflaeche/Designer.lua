@@ -3527,6 +3527,7 @@ end
 Umlegen = function()
     if not rechtsFach then return 0 end
     local y = 0
+    local frei = nil
     for _, r in ipairs(reihen) do
         local l = (r.links ~= nil) and Gilt(r.linksGilt)
         local re = (r.rechts ~= nil) and Gilt(r.rechtsGilt)
@@ -3538,15 +3539,38 @@ Umlegen = function()
             if re then r.rechts:Show() else r.rechts:Hide() end
         end
 
-        if l or re then
+        -- KEIN LOCH IN DER LINKEN SPALTE (0.108.1). Gemeldet mit Bild:
+        -- an der Ressourcenleiste standen "Senkrecht füllen" und
+        -- "Klassenfarbe" rechts neben nichts, die "Reaktionsfarbe"
+        -- eine Reihe tiefer links. Zwei Regeln, beide hier und nicht
+        -- an den Reihen, damit sie für jede Art gelten:
+        --
+        --   1. Steht in einer Reihe NUR das rechte Element, rückt es
+        --      nach links.
+        --   2. Eine Reihe mit "anVorige" (der Name einer anderen
+        --      Reihe) setzt ihr linkes Element in den freien rechten
+        --      Platz jener Reihe, wenn die unmittelbar davor liegt und
+        --      dort nur EIN Element steht. Sie kostet dann keine Höhe.
+        --      Ausdrücklich benannt und kein allgemeines Auffüllen:
+        --      was nebeneinander steht, soll zusammengehören.
+        local an = r.anVorige and frei and frei.name == r.anVorige
+            and l and not re and frei.hoehe == Zahl(r.hoehe, 24)
+        if an then
+            r.links:ClearAllPoints()
+            P.Punkt(r.links, "TOPLEFT", rechtsFach, "TOPLEFT", HalbX(), frei.y)
+            frei = nil
+        elseif l or re then
             if l then
                 r.links:ClearAllPoints()
                 P.Punkt(r.links, "TOPLEFT", rechtsFach, "TOPLEFT", 0, y)
             end
             if re then
                 r.rechts:ClearAllPoints()
-                P.Punkt(r.rechts, "TOPLEFT", rechtsFach, "TOPLEFT", HalbX(), y)
+                P.Punkt(r.rechts, "TOPLEFT", rechtsFach, "TOPLEFT",
+                    l and HalbX() or 0, y)
             end
+            frei = (l ~= re) and {name = r.name, y = y,
+                hoehe = Zahl(r.hoehe, 24)} or nil
             y = y - Zahl(r.hoehe, 24) - REIHE_LUFT
         end
     end
@@ -4950,7 +4974,7 @@ local function RechtsBauen()
     Reihe("reaktion", {hoehe = 24,
         links = HakenFeld(rechtsFach, "Reaktionsfarbe (NPC)",
             "reaktionsfarbe", Halb),
-        linksGilt = KlassenhakenGilt})
+        linksGilt = KlassenhakenGilt, anVorige = "farbe"})
 
     -- WOFUER DIESER HAKEN GUT IST (0.55.0). Gemeldet war "bei den
     -- Gruppenzielen funktioniert die Klassenfarbe nicht" -- und das
@@ -4984,6 +5008,18 @@ local function RechtsBauen()
     -- bis 0.53.0 auf der Seite "Aussehen" standen. Für den Balken
     -- ist das genau richtig, und für ein Symbol war es schon immer
     -- so -- der Pfad lässt sich daneben frei eintippen.
+    -- DIE EIGENE FARBE DES BALKENS (0.108.0), dieselben zwei Felder
+    -- wie bei den Punkten. Sie steht BEI DEN ANDEREN FARBEN
+    -- (0.108.1) und nicht mehr unter "Ressourcen". Eine eigene Reihe und nicht die
+    -- der Punkte mitbenutzt: dort steht links "Runde Punkte", und ein
+    -- Balken ist nicht rund.
+    Reihe("ressFarbe", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Eigene Balkenfarbe", "eigenfarbe",
+            Halb),
+        linksGilt = IstRessourcen,
+        rechts = FarbFeld(rechtsFach, "Balkenfarbe", "farbe", Halb),
+        rechtsGilt = IstRessourcen})
+
     Reihe("textur", {hoehe = 52,
         links = F.Textur(rechtsFach, "Texturpfad",
             function() return Lesen("wert", "") end,
@@ -5351,17 +5387,6 @@ local function RechtsBauen()
             .. " Punkte zeigt nur der eigene Charakter."),
         linksGilt = IstRessourcenart})
 
-    -- DIE EIGENE FARBE DES BALKENS (0.108.0), dieselben zwei Felder
-    -- wie bei den Punkten darunter. Eine eigene Reihe und nicht die
-    -- der Punkte mitbenutzt: dort steht links "Runde Punkte", und ein
-    -- Balken ist nicht rund.
-    Reihe("ressFarbe", {hoehe = 24,
-        links = HakenFeld(rechtsFach, "Eigene Balkenfarbe", "eigenfarbe",
-            Halb),
-        linksGilt = IstRessourcen,
-        rechts = FarbFeld(rechtsFach, "Balkenfarbe", "farbe", Halb),
-        rechtsGilt = IstRessourcen})
-
     Reihe("punkteAbstand", {hoehe = 46,
         links = ZahlRegler(rechtsFach, "Abstand der Punkte",
             "abstand", Halb),
@@ -5373,14 +5398,16 @@ local function RechtsBauen()
     -- Beschriftungen nennen die PUNKTE, damit sie mit "Eigene Farbe"
     -- des Lebensbalkens und "Farbe" der alten Arten nicht
     -- zusammenfallen.
+    -- HAKEN UND FARBE NEBENEINANDER (0.108.1), wie beim Balken: bis
+    -- dahin stand die Farbe allein rechts unter ihrem Haken.
     Reihe("punkteForm", {hoehe = 24,
         links = HakenFeld(rechtsFach, "Runde Punkte", "punkteRund", Halb),
-        linksGilt = IstPunkte,
-        rechts = HakenFeld(rechtsFach, "Eigene Punktfarbe", "eigenfarbe",
-            Halb),
-        rechtsGilt = IstPunkte})
+        linksGilt = IstPunkte})
 
     Reihe("punkteFarbe", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Eigene Punktfarbe", "eigenfarbe",
+            Halb),
+        linksGilt = IstPunkte,
         rechts = FarbFeld(rechtsFach, "Punktfarbe", "farbe", Halb),
         rechtsGilt = IstPunkte})
 

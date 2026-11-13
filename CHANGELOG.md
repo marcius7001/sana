@@ -14507,3 +14507,19 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Nachgesehen, welche Balken noch keine freie Farbe hatten: Lebensbalken,
   Fähigkeitenbalken, Heilvorschau und Punkteleiste hatten sie schon. Es
   fehlte nur dieser.
+
+## 0.108.1 -- Designer: Haken ohne Lücken, Farben beieinander
+
+- Gemeldet mit Bild der Ressourcenleiste: „Senkrecht füllen“ und
+  „Klassenfarbe“ standen rechts neben einer leeren linken Spalte, die
+  „Reaktionsfarbe“ eine Reihe tiefer links, die eigene Balkenfarbe weit
+  unten unter „Ressourcen“.
+- Steht in einer Reihe nur das rechte Element, rückt es jetzt nach
+  links. Das gilt für jede Art (auch „Farbverlauf“ der Gesundheitsleiste
+  und „Höchstzahl“ der Debuffs).
+- „Klassenfarbe“ und „Reaktionsfarbe (NPC)“ teilen sich eine Zeile, wo
+  links kein Farbfeld davor steht.
+- „Eigene Balkenfarbe“ und „Balkenfarbe“ stehen direkt bei den anderen
+  Farben statt unter „Ressourcen“.
+- Punkteleiste: „Eigene Punktfarbe“ und „Punktfarbe“ stehen
+  nebeneinander wie beim Balken.

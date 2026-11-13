@@ -948,14 +948,34 @@ local function SpaltePruefen(wie, h)
 end
 local REIHE_LUFT = 6
 
+-- JE BELEGTER ZEILE EINMAL, seit 0.108.1: eine Reihe kann ihr Element
+-- in den freien Platz der Reihe davor setzen ("anVorige") und kostet
+-- dann keine Höhe. Gezählt wird darum nach der LAGE (dem y aus
+-- GetPoint) und nicht nach der Reihe -- die Regel selbst steht hier
+-- nicht noch einmal.
 local function Hoehe()
-    local summe = 0
+    local summe, gesehen = 0, {}
     for _, r in ipairs(D.reihen) do
-        local l = r.links and r.links:IsShown()
-        local re = r.rechts and r.rechts:IsShown()
-        if l or re then summe = summe + r.hoehe + REIHE_LUFT end
+        for _, seite in ipairs({"links", "rechts"}) do
+            local w = r[seite]
+            if w and w:IsShown() then
+                local _, _, _, _, y = w:GetPoint(1)
+                y = tostring(y)
+                if not gesehen[y] then
+                    gesehen[y] = true
+                    summe = summe + r.hoehe + REIHE_LUFT
+                end
+            end
+        end
     end
     return summe
+end
+
+-- Wo ein Element steht: x und y aus GetPoint.
+local function Lage(w)
+    if not (w and w:IsShown()) then return nil end
+    local _, _, _, x, y = w:GetPoint(1)
+    return tonumber(x) or 0, tonumber(y) or 0
 end
 
 -- Zu jedem Bedienelement den Namen, damit die Prüfung sagen kann,
@@ -1097,8 +1117,8 @@ local NAMEN = {
     ["ressFarbe"] = {"Eigene Balkenfarbe", "Balkenfarbe"},
     ["punkteAbstand"] = {"Abstand der Punkte", nil},
     -- Rund und eigene Farbe der Punkte (0.92.0).
-    ["punkteForm"] = {"Runde Punkte", "Eigene Punktfarbe"},
-    ["punkteFarbe"] = {nil, "Punktfarbe"},
+    ["punkteForm"] = {"Runde Punkte", nil},
+    ["punkteFarbe"] = {"Eigene Punktfarbe", "Punktfarbe"},
     ["punktMasse"] = {"Breite eines Punktes", "Höhe eines Punktes"},
     ["punkteHinweis"] = {"Hinweis Punkte", nil},
     -- Die sechs Reihen der zehnten Art (0.54.0). Der Lebensbalken war
@@ -1207,6 +1227,39 @@ do
         f and f.rechts ~= nil)
 end
 
+-- KEIN LOCH LINKS, UND DIE FARBEN STEHEN BEIEINANDER (0.108.1).
+-- Aufgerufen nach D.Waehlen, je Art einmal.
+local function LagePruefen(art)
+    -- 1. Kein Element steht allein rechts.
+    for _, r in ipairs(D.reihen) do
+        local lx = Lage(r.links)
+        local rx, ry = Lage(r.rechts)
+        if rx and not lx and rx ~= 0 then
+            -- ausser es sitzt neben einem anderen (anVorige der
+            -- Nachbarreihe steht dann links daneben) -- das gibt es
+            -- für rechte Elemente nicht, also ist es ein Loch.
+            melde("5 " .. art .. ": \"" .. tostring(r.name)
+                .. "\" steht allein rechts (x " .. tostring(rx) .. ")")
+        end
+    end
+    -- 2. Klassen- und Reaktionsfarbe teilen eine Zeile, wenn die Farbe
+    --    davor fehlt; sonst steht die Reaktionsfarbe links darunter.
+    local f, re = D.ReiheMit("farbe"), D.ReiheMit("reaktion")
+    local fx, fy = Lage(f.links)
+    local kx, ky = Lage(f.rechts)
+    local ax, ay = Lage(re.links)
+    if ax then
+        if kx and not fx then
+            pruefe("5 " .. art .. ": die Klassenfarbe steht nicht links", kx, 0)
+            wahr("5 " .. art .. ": die Reaktionsfarbe steht nicht rechts daneben",
+                ax > 0 and ay == ky)
+        else
+            wahr("5 " .. art .. ": die Reaktionsfarbe steht nicht links darunter",
+                ax == 0 and fy and ay < fy)
+        end
+    end
+end
+
 local function Sichtbar()
     local karte = {}
     for _, r in ipairs(D.reihen) do
@@ -1233,6 +1286,7 @@ local function Pruefe(art, soll)
         V.Setzen("spieler", kennung, "art", art), true)
     D.Auffrischen()
     D.Waehlen(kennung)
+    LagePruefen(art)
     local ist = Sichtbar()
     for name, wert in pairs(soll) do
         pruefe("5 " .. art .. ": " .. name, ist[name], wert)
