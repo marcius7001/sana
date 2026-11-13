@@ -1706,6 +1706,67 @@ local function BesterAnker(region, ox, oy)
     return name, besterX, besterY
 end
 
+-------------------------------------------------
+-- DAS RASTER (0.100.0)
+--
+-- Verlangt: "es wäre gut, ein Raster im Template zu haben
+-- (verstellbar), mit aktivierbarer Einrastfunktion, damit Balken
+-- passgenau angelegt werden können."
+--
+--   * DIE WEITE in Einheiten des Knopfes, 0 heißt aus. Linien liegen
+--     über der Vorschau, gezählt von OBEN LINKS -- dort beginnt man
+--     ein Unitframe zu lesen, und dort sitzen die meisten Anker.
+--   * EINRASTEN ist ein eigener Schalter: beim Ziehen springt die
+--     OBERE LINKE Ecke des Indikators auf den nächsten Rasterpunkt.
+--     Zwei Balken, deren Maße Vielfache der Weite sind, liegen damit
+--     Kante an Kante. Ohne Raster (Weite 0) rastet nichts.
+--   * EIN WERKZEUG, KEINE VORLAGE: beides liegt in SanaDB["designer"]
+--     neben der Lupe, gilt für alle Vorlagenarten und ist auch auf
+--     einer geerbten Vorlage zu stellen.
+--
+-- Das Einrasten sitzt in Mitfuehren -- der einen Stelle, die beim
+-- Ziehen die Lage rechnet. ZugEnde liest dieselben Zahlen und sucht
+-- daraus den Anker; es muss vom Raster nichts wissen.
+-------------------------------------------------
+-- ALLES VOM RASTER HÄNGT AN D.Ra und ist kein lokaler Name: der
+-- Hauptteil dieser Datei steht bei Luas Grenze von 200 lokalen
+-- Variablen, und schon EINE weitere bricht das Laden
+-- ("main function has more than 200 local variables").
+D.Ra = {MAX = 40, VORGABE = 0, linien = {}}
+
+function D.Ra.Werkzeug()
+    if not (Sp and type(Sp.Teil) == "function") then return nil end
+    local t = Sp.Teil("designer")
+    return type(t) == "table" and t or nil
+end
+
+function D.Ra.Lesen()
+    local t = D.Ra.Werkzeug()
+    local w = t and Zahl(t["raster"], nil) or nil
+    if not w then return D.Ra.VORGABE end
+    return math.floor(Klemmen(w, 0, D.Ra.MAX) + 0.5)
+end
+
+function D.Ra.EinrastenLesen()
+    local t = D.Ra.Werkzeug()
+    return (t and t["einrasten"] == true) or false
+end
+
+-- ox, oy: die untere linke Ecke der Region, gemessen von der unteren
+-- linken Ecke der Vorschau. Zurück dieselben beiden, eingerastet.
+function D.Ra.Einrasten(ox, oy, region)
+    local g = D.Ra.Lesen()
+    if g <= 0 or not D.Ra.EinrastenLesen() then return ox, oy end
+    local h = W.Zahl(W.Ruf(region.GetHeight, region))
+    local gesamt = W.Zahl(W.Ruf(vorschau.GetHeight, vorschau))
+    if not (h and gesamt) then return ox, oy end
+    local function Rund(n) return math.floor(n / g + 0.5) * g end
+    -- Von OBEN gezählt: wie weit liegt die Oberkante unter der
+    -- Oberkante der Vorschau.
+    local oben = Rund(gesamt - (oy + h))
+    return Rund(ox), gesamt - h - oben
+end
+
 local function Mitfuehren(griff)
     local teil = griff.teil
     if not (teil and teil.region) then return end
@@ -1725,6 +1786,7 @@ local function Mitfuehren(griff)
     -- obwohl der Designer sie selbst gesetzt hatte.
     local ox = mx + griff.dx - vl
     local oy = my + griff.dy - vu
+    ox, oy = D.Ra.Einrasten(ox, oy, region)
     griff.ox, griff.oy = ox, oy
     region:ClearAllPoints()
     P.Punkt(region, "BOTTOMLEFT", vorschau, "BOTTOMLEFT", ox, oy)
@@ -2398,6 +2460,74 @@ function D.Hinausragen(frei, region, eintrag, breite, hoehe)
     frei.oben = math.max(frei.oben, unten + rh - hoehe)
 end
 
+-------------------------------------------------
+-- Das Raster zeichnen. Ein eigener Rahmen über der Vorschau, unter den
+-- Griffen und ohne Maus; die Linien aus einem Vorrat. Jede Linie ist
+-- EINEN BILDPUNKT stark (P.Faktor durch die wirksame Skala) -- bei
+-- Lupe 4 wäre eine Einheit ein Balken quer durch das Bild.
+-------------------------------------------------
+function D.Ra.Zeichnen()
+    if not vorschau then return 0 end
+    if not D.Ra.rahmen then
+        D.Ra.rahmen = F.roh.Ohne("Frame", vorschau)
+        D.Ra.rahmen:SetAllPoints(vorschau)
+        W.Gelingt(D.Ra.rahmen.EnableMouse, D.Ra.rahmen, false)
+    end
+    W.Gelingt(D.Ra.rahmen.SetFrameLevel, D.Ra.rahmen,
+        (W.Zahl(W.Ruf(vorschau.GetFrameLevel, vorschau)) or 1)
+        + math.max(1, I.EbeneFrei() - 1))
+    local g = D.Ra.Lesen()
+    local breite = W.Zahl(W.Ruf(vorschau.GetWidth, vorschau)) or 0
+    local hoehe = W.Zahl(W.Ruf(vorschau.GetHeight, vorschau)) or 0
+    local stark = P.Faktor() / P.Skala(D.Ra.rahmen)
+    local n = 0
+    local function Linie()
+        n = n + 1
+        local l = D.Ra.linien[n]
+        if not l then
+            l = D.Ra.rahmen:CreateTexture(nil, "OVERLAY")
+            l:SetColorTexture(1, 1, 1, 0.22)
+            D.Ra.linien[n] = l
+        end
+        l:ClearAllPoints()
+        l:Show()
+        return l
+    end
+    if g > 0 then
+        local x = g
+        while x < breite do
+            local l = Linie()
+            l:SetPoint("TOPLEFT", D.Ra.rahmen, "TOPLEFT", x, 0)
+            l:SetPoint("BOTTOMLEFT", D.Ra.rahmen, "BOTTOMLEFT", x, 0)
+            l:SetWidth(stark)
+            x = x + g
+        end
+        local y = g
+        while y < hoehe do
+            local l = Linie()
+            l:SetPoint("TOPLEFT", D.Ra.rahmen, "TOPLEFT", 0, -y)
+            l:SetPoint("TOPRIGHT", D.Ra.rahmen, "TOPRIGHT", 0, -y)
+            l:SetHeight(stark)
+            y = y + g
+        end
+    end
+    for i = n + 1, #D.Ra.linien do D.Ra.linien[i]:Hide() end
+    D.Ra.rahmen.sanaLinien = n
+    return n
+end
+
+function D.Ra.Setzen(wert)
+    local t = D.Ra.Werkzeug()
+    if not t then return end
+    t["raster"] = math.floor(Klemmen(Zahl(wert, 0), 0, D.Ra.MAX) + 0.5)
+    D.Ra.Zeichnen()
+end
+
+function D.Ra.EinrastenSetzen(an)
+    local t = D.Ra.Werkzeug()
+    if t then t["einrasten"] = an and true or false end
+end
+
 VorschauBauen = function()
     if not (vorschau and V and I) then return 0 end
     VorschauLoesen()
@@ -2669,6 +2799,10 @@ VorschauBauen = function()
         end
     end
     MarkierungStellen()
+    -- Das Raster zuletzt: es braucht die endgültige Größe und die
+    -- Lupe von oben, und seine Linien sind einen BILDPUNKT stark --
+    -- das rechnet mit der wirksamen Skala.
+    D.Ra.Zeichnen()
     return nr
 end
 -- Nach außen wie D.Auffrischen: der Trockenlauf braucht genau DIESEN
@@ -3376,10 +3510,26 @@ local function KopfBauen(inhalt)
         RADIUS_MIN, RADIUS_MAX, 1, RadiusLesen, RadiusSetzen))
     F.Sperren(D.radiusHalter, RadiusGeerbt)
 
+    -------------------------------------------------
+    -- DAS RASTER (0.100.0), eine eigene Reihe unter der Lupe: links die
+    -- Weite (0 = aus), rechts der Schalter zum Einrasten. Nicht
+    -- gesperrt, wie die Lupe: es ist ein Werkzeug zum Ansehen und
+    -- Ziehen und schreibt nach SanaDB["designer"], nicht in die
+    -- Vorlage.
+    -------------------------------------------------
+    local raster = F.Spalten(inhalt, 2)
+    D.rasterHalter = F.KeineSperre(F.Regler(raster[1], "Raster (0 = aus)",
+        0, D.Ra.MAX, 1,
+        function() return D.Ra.Lesen() end,
+        function(wert) D.Ra.Setzen(wert) end))
+    D.einrastenHalter = F.KeineSperre(F.Haken(raster[2], "Am Raster einrasten",
+        function() return D.Ra.EinrastenLesen() end,
+        function(wert) D.Ra.EinrastenSetzen(wert) end))
+
     -- Die Reihe selbst, damit der Hauptteil darunter hängen kann --
-    -- die UNTERE, seit es zwei sind. GetParent und nicht ein Griff in
+    -- die UNTERSTE, seit es drei sind. GetParent und nicht ein Griff in
     -- die Struktur von Fenster.lua: ein Fach ist ein Kind seiner Reihe.
-    return unten[1]:GetParent()
+    return raster[1]:GetParent()
 end
 
 -------------------------------------------------
@@ -5359,6 +5509,14 @@ D.LUPE_MAX = LUPE_MAX
 D.LUPE_SCHRITT = LUPE_SCHRITT
 D.LupeLesen = LupeLesen
 D.LupeSetzen = LupeSetzen
+D.RASTER_MAX = D.Ra.MAX
+D.RasterLesen = D.Ra.Lesen
+D.RasterSetzen = D.Ra.Setzen
+D.EinrastenLesen = D.Ra.EinrastenLesen
+D.EinrastenSetzen = D.Ra.EinrastenSetzen
+D.Einrasten = D.Ra.Einrasten
+D.RasterZeichnen = D.Ra.Zeichnen
+function D.RasterLinien() return D.Ra.rahmen and D.Ra.rahmen.sanaLinien or 0 end
 
 function D.Anker()
     return ankerX, ankerY, ankerPasst
@@ -5434,6 +5592,9 @@ function D.Bericht()
     z[#z + 1] = string.format(
         "Vorschau: %d Teile, %d Griffe, Lupe %.2f (1 ist Originalgroesse)",
         #teile, #griffe, LupeLesen())
+    z[#z + 1] = string.format("Raster: %s, Einrasten %s, %d Linien",
+        D.Ra.Lesen() > 0 and tostring(D.Ra.Lesen()) or "aus",
+        D.Ra.EinrastenLesen() and "an" or "aus", D.RasterLinien())
     -- WO DER ANKER STEHT, und ob er geklemmt ist. Wer "ich sehe die
     -- Vorschau nicht" meldet, hat sie vielleicht in eine Ecke gezogen
     -- -- und wer einen 600 x 600 großen Knopf legt, soll hier lesen,

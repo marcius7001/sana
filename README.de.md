@@ -32,7 +32,8 @@ Den Ordner `Sana` nach `Interface/AddOns/` kopieren. Keine Fremdbibliotheken.
 - **Sechs Einzelrahmen**: Spieler, Ziel, Ziel des Ziels, Fokus, Begleiter — und
   das Ziel jedes Gruppenmitglieds
 - **Designer** mit Indikatorenkatalog: Drag & Drop auf einer schwebenden
-  Vorschau, Lupe 1× bis 4×, Templates je Unitframe
+  Vorschau, Lupe 1× bis 4×, verstellbares Raster mit Einrasten, Templates je
+  Unitframe
 - **Indikatoren** für Gesundheitsleiste, Ressourcenleiste, Zauberleiste,
   Heilvorschau, Name, Statustext, Rolle, Anführer, Zielmarkierung,
   Bereitschaft, Bedrohung, Hervorhebung unter der Maus und für das eigene

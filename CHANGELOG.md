@@ -14172,3 +14172,33 @@ Gefragt: „sollte dann die Auswahlliste Select nicht Everyone heißen?"
 - Hat er eine, zeigt die Liste sie in Worten („Tank, Krieger").
 - **„Alle" zu wählen, räumt die Bedingung** des Buffs.
 - Ohne gewählten Buff steht dort weiter „Auswählen".
+
+## 0.100.0 -- Designer: Raster und Einrasten
+
+Verlangt: „es wäre gut ein Raster im Template zu haben (verstellbar) mit
+aktivierbarer Einrastfunktion (damit Balken passgenau angelegt werden
+können)".
+
+- **Regler „Raster (0 = aus)"** im Designer, unter der Lupe: die Weite
+  in Einheiten des Unitframes, 1 bis 40. Die Linien liegen über der
+  Vorschau, gezählt von oben links, und sind einen Bildpunkt stark --
+  auch unter der Lupe.
+- **Haken „Am Raster einrasten":** beim Ziehen springt die obere linke
+  Ecke des Indikators auf den nächsten Rasterpunkt. Zwei Balken, deren
+  Maße Vielfache der Weite sind, liegen damit Kante an Kante.
+- Ohne Raster (Weite 0) rastet nichts; das Raster lässt sich auch ohne
+  Einrasten nur als Hilfslinien nutzen.
+- **Ein Werkzeug, keine Vorlage:** beides gilt für alle Unitframes,
+  liegt im Profil neben der Lupe und ist auch auf einer geerbten
+  Vorlage zu stellen. An den Unitframes im Spiel ändert es nichts.
+- `/sana designer` nennt Weite, Schalter und Linienzahl.
+
+### Dazu
+
+Oberflaeche/Designer.lua steht bei Luas Grenze von 200 lokalen Namen im
+Hauptteil; alles vom Raster hängt darum an `D.Ra`.
+
+### Geprüft
+
+Neuer Lauf `raster_dry`, sieben Abschnitte, sechs Gegenproben. Im Spiel
+ungeprüft.

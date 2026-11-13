@@ -30,7 +30,8 @@ Copy the `Sana` folder to `Interface/AddOns/`. No third-party libraries.
 - **Six single unit frames**: player, target, target of target, focus, pet —
   and the target of every group member
 - **Designer** with an indicator catalog: drag and drop on a floating preview,
-  magnifier from 1× to 4×, templates per unit frame
+  magnifier from 1× to 4×, adjustable grid with snapping, templates per unit
+  frame
 - **Indicators** for health bar, resource bar, cast bar, heal prediction,
   name, status text, role, leader, raid target icon, ready check, threat,
   mouseover and target highlight, phase, resurrection, summon, PvP, group
