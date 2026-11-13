@@ -10,6 +10,8 @@ tafel_dry: die drei Bereiche des Designers (0.104.0).
   5. Die nutzbare Höhe der Spalten rechnet die Titelzeile ab.
   6. Über der Liste steht ein Kopf: "Name" und, über dem Kästchen,
      "Verstecken"; die Liste beginnt darunter.
+  7. Der rote Rand: an jedem echten Knopf der gewählten Art und nur
+     dort; er wandert mit dem Template und verschwindet mit der Seite.
 
 WAS DIE ATTRAPPE NICHT KANN: zeigen, wie es aussieht.
 ]]
@@ -215,6 +217,80 @@ do
     wahr("6 das Kästchen hat keinen Hinweis unter der Maus",
         text:find('z.auge:SetScript("OnEnter"', 1, true) ~= nil
         and text:find('"In der Vorschau verstecken"', 1, true) ~= nil)
+end
+
+-------------------------------------------------
+-- 7. Der rote Rand am echten Unitframe (0.105.0)
+-------------------------------------------------
+do
+    local K = S.rahmen.knopf
+    local R = D.Rand
+    local function Zaehlen()
+        local an, falsch = 0, 0
+        for knopf in pairs(K.alle) do
+            local t = knopf._sanaDesignerRand
+            local zeigt = t and t[1]:IsShown() or false
+            if zeigt then
+                an = an + 1
+                if knopf.rahmen ~= D.Vorlagenart() then falsch = falsch + 1 end
+                -- Alle vier Seiten, oder keine.
+                for i = 2, 4 do
+                    if not t[i]:IsShown() then melde("7 dem Rand fehlt eine Seite") end
+                end
+            end
+        end
+        return an, falsch
+    end
+    local function Soll()
+        local n = 0
+        for knopf in pairs(K.alle) do
+            if knopf.rahmen == D.Vorlagenart() then n = n + 1 end
+        end
+        return n
+    end
+    D.Auffrischen()
+    wahr("7 INSTRUMENT: kein Knopf der gewählten Art", Soll() > 0)
+    local an, falsch = Zaehlen()
+    pruefe("7 NICHT JEDER KNOPF DER GEWÄHLTEN ART TRÄGT DEN RAND", an, Soll())
+    pruefe("7 ein Knopf einer ANDEREN Art trägt den Rand", falsch, 0)
+    -- Rot, und außerhalb des Knopfes.
+    for knopf in pairs(K.alle) do
+        local t = knopf._sanaDesignerRand
+        if t then
+            wahr("7 der Rand ist nicht rot", R.FARBE[1] > 0.9 and R.FARBE[2] < 0.3)
+            local p = t[1]._punkte and t[1]._punkte[1]
+            if p then pruefe("7 der Rand liegt IM Knopf", p[1], "BOTTOMLEFT") end
+            break
+        end
+    end
+
+    -- Das Template wechselt: der Rand wandert mit.
+    local kopfReihe = inhalt._sanaBausteine[2]
+    local fach = kopfReihe and kopfReihe._sanaFaecher and kopfReihe._sanaFaecher[1]
+    local wahl = fach and fach._sanaBausteine and fach._sanaBausteine[1]
+        and fach._sanaBausteine[1].liste
+    if not KARG and wahl and type(wahl.Klicken) == "function" then
+        wahl:Klicken("gruppe")
+        pruefe("7 INSTRUMENT: das Template hat nicht gewechselt", D.Vorlagenart(), "gruppe")
+        an, falsch = Zaehlen()
+        wahr("7 INSTRUMENT: kein Gruppenknopf", Soll() > 0)
+        pruefe("7 DER RAND WANDERT NICHT MIT DEM TEMPLATE", an, Soll())
+        pruefe("7 nach dem Wechsel trägt ein fremder Knopf den Rand", falsch, 0)
+        wahl:Klicken("spieler")
+    end
+
+    -- Die Seite schließt: der Anker verschwindet, der Rand mit.
+    local anker = D.anker
+    wahr("7 INSTRUMENT: der Anker hat kein OnHide", anker and anker._skripte
+        and anker._skripte.OnHide ~= nil)
+    anker._skripte.OnHide(anker)
+    an = Zaehlen()
+    pruefe("7 NACH DEM SCHLIESSEN STEHT DER RAND NOCH", an, 0)
+    -- Auch ein Auffrischen bei geschlossener Seite bringt ihn nicht zurück.
+    D.Auffrischen()
+    pruefe("7 ein Auffrischen bei geschlossener Seite zeigt den Rand", (Zaehlen()), 0)
+    anker._skripte.OnShow(anker)
+    pruefe("7 nach dem Öffnen fehlt der Rand", (Zaehlen()), Soll())
 end
 
 print("---- tafel_dry" .. (KARG and " (karg)" or "") .. ": "

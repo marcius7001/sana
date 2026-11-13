@@ -3598,6 +3598,7 @@ Auffrischen = function()
     if not gebaut then return false end
     ListeFuellen()
     D.Tafel.Benennen()
+    D.Rand.Stellen()
     -- VOR VorschauBauen: der Anker hängt an der VORLAGE, und ein
     -- Vorlagenwechsel läuft über Auffrischen. VorschauBauen lässt
     -- den Riegel danach noch einmal auf die neue Größe laufen.
@@ -3645,6 +3646,86 @@ D.Auffrischen = Auffrischen
 -- ABSTAND (0.104.1): "den Indikator-Frame noch etwas tiefer" -- so viel
 -- Luft liegt zusätzlich zwischen dem Werkzeugkasten und der Tafel.
 D.Tafel = {KOPF = 26, RAUS = 6, ABSTAND = 10, LISTENKOPF = 14}
+
+-------------------------------------------------
+-- DER ROTE RAND AM ECHTEN UNITFRAME (0.105.0)
+--
+-- Gefragt: "ist es möglich, um den Unitframe, der gerade im Designer
+-- ausgewählt wurde, an dem echten Unitframe einen roten Rahmen zu
+-- setzen -- als Verdeutlichung, welcher gerade bearbeitet wird?"
+--
+-- Solange die Designer-Seite OFFEN ist, tragen alle Knöpfe der
+-- gewählten Vorlagenart einen roten Rand -- bei "Gruppe" also jeder
+-- Gruppenknopf, denn die Vorlage gilt für alle.
+--
+--   * VIER TEXTUREN auf knopf.ueber, knapp AUSSERHALB des Knopfes: sie
+--     verdecken nichts, und Texturen auf einem ungeschützten Kind sind
+--     auch im Kampf zu zeigen und zu verstecken (dasselbe Muster wie
+--     Module/Dispelprobe).
+--   * OFFEN heißt: der Vorschau-Anker ist zu sehen. Er hängt am
+--     Seiteninhalt und verschwindet mit Seitenwechsel und Fenster von
+--     selbst (siehe VorschauFachBauen); sein OnShow und OnHide sind
+--     darum genau das Signal. Kein zweiter Haken am Fenster.
+--   * Ein Knopf, der gerade nicht zu sehen ist (kein Ziel), zeigt auch
+--     keinen Rand -- er hängt an ihm.
+-------------------------------------------------
+D.Rand = {DICKE = 2, FARBE = {1, 0.12, 0.12, 1}, offen = false}
+
+function D.Rand.Bauen(knopf)
+    local eltern = knopf.ueber or knopf
+    if type(eltern) ~= "table" or type(eltern.CreateTexture) ~= "function" then
+        return nil
+    end
+    local d, f = D.Rand.DICKE, D.Rand.FARBE
+    local t = {}
+    for i = 1, 4 do
+        local x = eltern:CreateTexture(nil, "OVERLAY", nil, 7)
+        x:SetColorTexture(f[1], f[2], f[3], f[4])
+        x:Hide()
+        t[i] = x
+    end
+    -- oben, unten: über die volle Breite samt Ecken; links, rechts dazwischen.
+    t[1]:SetPoint("BOTTOMLEFT", knopf, "TOPLEFT", -d, 0)
+    t[1]:SetPoint("BOTTOMRIGHT", knopf, "TOPRIGHT", d, 0)
+    t[1]:SetHeight(d)
+    t[2]:SetPoint("TOPLEFT", knopf, "BOTTOMLEFT", -d, 0)
+    t[2]:SetPoint("TOPRIGHT", knopf, "BOTTOMRIGHT", d, 0)
+    t[2]:SetHeight(d)
+    t[3]:SetPoint("TOPRIGHT", knopf, "TOPLEFT", 0, 0)
+    t[3]:SetPoint("BOTTOMRIGHT", knopf, "BOTTOMLEFT", 0, 0)
+    t[3]:SetWidth(d)
+    t[4]:SetPoint("TOPLEFT", knopf, "TOPRIGHT", 0, 0)
+    t[4]:SetPoint("BOTTOMLEFT", knopf, "BOTTOMRIGHT", 0, 0)
+    t[4]:SetWidth(d)
+    knopf._sanaDesignerRand = t
+    return t
+end
+
+-- Stellt her, dass genau die Knöpfe der gewählten Art den Rand tragen.
+-- Zurück: wie viele.
+function D.Rand.Stellen()
+    local K = S.rahmen and S.rahmen.knopf
+    if type(K) ~= "table" or type(K.alle) ~= "table" then return 0 end
+    local zahl = 0
+    for knopf in pairs(K.alle) do
+        local an = D.Rand.offen and knopf.rahmen == vorlagenart
+        local t = knopf._sanaDesignerRand
+        if an and not t then t = D.Rand.Bauen(knopf) end
+        if t then
+            for i = 1, 4 do
+                if an then t[i]:Show() else t[i]:Hide() end
+            end
+            if an then zahl = zahl + 1 end
+        end
+    end
+    D.Rand.zahl = zahl
+    return zahl
+end
+
+function D.Rand.Oeffnen(offen)
+    D.Rand.offen = offen and true or false
+    return D.Rand.Stellen()
+end
 
 function D.Tafel.Benennen()
     local t = D.Tafel.name
@@ -5894,6 +5975,13 @@ local function Aufbauen(inhalt)
     D.Tafel.Bauen(inhalt, haupt, linksFach)
 
     VorschauFachBauen()
+    -- Der rote Rand an den echten Unitframes folgt der Sichtbarkeit
+    -- des Ankers (siehe D.Rand). Beim Bauen ist die Seite offen.
+    if vorschauAnker then
+        vorschauAnker:SetScript("OnShow", function() D.Rand.Oeffnen(true) end)
+        vorschauAnker:SetScript("OnHide", function() D.Rand.Oeffnen(false) end)
+    end
+    D.Rand.offen = true
 
     LinksBauen()
     RechtsBauen()

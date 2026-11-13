@@ -14386,3 +14386,25 @@ Verstecken ist".
 - Unter der Maus sagt das Kästchen es genauer: „In der Vorschau
   verstecken". Es blendet den Indikator nur in der Vorschau des
   Designers aus, nicht im Spiel.
+
+## 0.105.0 -- Designer: roter Rand am echten Unitframe
+
+Gefragt: „ist es möglich, um den Unitframe, der gerade im Designer
+ausgewählt wurde, an dem echten Unitframe einen roten Rahmen zu setzen,
+so als Verdeutlichung, welcher gerade bearbeitet wird".
+
+- Solange der Designer offen ist, tragen die echten Unitframes des
+  gewählten Templates einen roten Rand, knapp außerhalb des Unitframes.
+- Bei „Gruppe" trägt ihn jeder Gruppenrahmen -- das Template gilt für
+  alle.
+- Wechselt das Template, wandert der Rand mit; mit Seitenwechsel oder
+  Schließen des Fensters verschwindet er.
+- Ein Unitframe, das gerade nicht zu sehen ist (kein Ziel), zeigt auch
+  keinen Rand.
+
+### Neues Preset
+
+Verlangt: „und bitte noch ein neues Preset mitliefern". Kern/Preset.lua
+ist neu erzeugt (Werkzeug-preset.lua) aus den gespeicherten
+Einstellungen vom 13.11.2026, 13:53 Uhr, Profil „Kopie von Standard".
+Es ersetzt das Preset vom 12.11.
