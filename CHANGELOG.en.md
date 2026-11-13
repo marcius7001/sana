@@ -175,3 +175,4 @@ Newest version at the bottom.
 | 0.98.0 | Living group preview: invented members with moving health, buffs, curse, poison and death |
 | 0.99.0 | Buff tracker: per buff, limit who needs it by role and class |
 | 0.99.1 | Buff tracker: druid by form as a condition (cat, bear, moonkin, healer) |
+| 0.99.2 | Buff tracker: the role/class list reads Everyone instead of Select and shows the condition set |

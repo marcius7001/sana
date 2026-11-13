@@ -327,6 +327,15 @@ function M.FuerStellen(buff, art, wert, an)
     return true
 end
 
+-- Alle Bedingungen eines Buffs weg: er gilt wieder für alle (0.99.2).
+function M.FuerLeeren(buff)
+    local t = Einstellung()
+    if type(t) ~= "table" or type(buff) ~= "string" or buff == "" then return false end
+    if type(t["fuer"]) == "table" then t["fuer"][buff] = nil end
+    M.Anstossen()
+    return true
+end
+
 -- Die ausgewählten Buffnamen, sortiert.
 function M.Gewaehlt()
     local t = Einstellung()

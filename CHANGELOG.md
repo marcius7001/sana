@@ -14162,3 +14162,13 @@ Druide (Bär), Druide (Eule), Druide (Heiler) -- ist halt ein Sonderfall".
 ### Geprüft
 
 `bufftracker_dry` Abschnitt 15, drei Gegenproben. Im Spiel ungeprüft.
+
+## 0.99.2 -- Bufftracker: „Alle" statt „Auswählen"
+
+Gefragt: „sollte dann die Auswahlliste Select nicht Everyone heißen?"
+
+- Die Liste „Rolle oder Klasse an/aus" zeigt **„Alle"**, solange ein
+  Buff keine Bedingung hat -- denn dann gilt er für alle.
+- Hat er eine, zeigt die Liste sie in Worten („Tank, Krieger").
+- **„Alle" zu wählen, räumt die Bedingung** des Buffs.
+- Ohne gewählten Buff steht dort weiter „Auswählen".

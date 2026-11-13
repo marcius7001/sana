@@ -714,6 +714,15 @@ F.Seite("bufftracker", "Bufftracker",
     end
     local ROLLENNAME = {TANK = "Tank", HEALER = "Heiler", DAMAGER = "Schaden"}
     local MARKE = "|cff40ff40+|r "
+    local GESETZT = "gesetzt"
+    -- Für wen ein Buff gilt, in Worten: "Tank, Krieger" oder "".
+    local function Wortlaut(buff)
+        local klassen, rollen = B.Fuer(buff)
+        local teile = {}
+        for _, r in ipairs(rollen) do teile[#teile + 1] = L.T(ROLLENNAME[r] or r) end
+        for _, k in ipairs(klassen) do teile[#teile + 1] = B.KlassenName(k) end
+        return table.concat(teile, ", ")
+    end
     local bedingung = F.Spalten(inhalt, 2)
     F.Liste(bedingung[1], "Buff",
         function()
@@ -730,10 +739,19 @@ F.Seite("bufftracker", "Bufftracker",
         end)
     F.Liste(bedingung[2], "Rolle oder Klasse an/aus",
         function()
-            local liste = {{wert = KEINER, text = "Auswählen"}}
             local buff = Bearbeitet()
-            if buff == KEINER then return liste end
+            if buff == KEINER then return {{wert = KEINER, text = "Auswählen"}} end
             local klassen, rollen = B.Fuer(buff)
+            -- DER ERSTE EINTRAG HEISST "ALLE" (0.99.2), nicht
+            -- "Auswählen": ohne Auswahl gilt der Buff für alle, und
+            -- genau das soll dort stehen. Ihn zu wählen, räumt die
+            -- Bedingung. Ist eine gesetzt, zeigt die Liste sie als
+            -- gesperrten Eintrag -- nur zum Lesen.
+            local frei = #klassen + #rollen == 0
+            local liste = {{wert = KEINER, text = (frei and MARKE or "") .. L.T("Alle")}}
+            if not frei then
+                liste[#liste + 1] = {wert = GESETZT, text = Wortlaut(buff), aus = true}
+            end
             local an = {}
             for _, r in ipairs(rollen) do an["rolle:" .. r] = true end
             for _, k in ipairs(klassen) do an["klasse:" .. k] = true end
@@ -749,12 +767,21 @@ F.Seite("bufftracker", "Bufftracker",
             end
             return liste
         end,
-        function() return KEINER end,
+        function()
+            local buff = Bearbeitet()
+            if buff == KEINER then return KEINER end
+            local klassen, rollen = B.Fuer(buff)
+            return (#klassen + #rollen > 0) and GESETZT or KEINER
+        end,
         function(wert)
             local buff = Bearbeitet()
-            if wert == KEINER or buff == KEINER then return end
-            local art, was = string.match(wert, "^(%a+):(.+)$")
-            W.Ruf(B.FuerStellen, buff, art, was)
+            if buff == KEINER or wert == GESETZT then return end
+            if wert == KEINER then
+                W.Ruf(B.FuerLeeren, buff)
+            else
+                local art, was = string.match(wert, "^(%a+):(.+)$")
+                W.Ruf(B.FuerStellen, buff, art, was)
+            end
             F.Alles(inhalt)
         end)
 
@@ -764,12 +791,8 @@ F.Seite("bufftracker", "Bufftracker",
         if #liste == 0 then return {"--"} end
         local zeilen = {}
         for _, name in ipairs(liste) do
-            local klassen, rollen = B.Fuer(name)
-            local teile = {}
-            for _, r in ipairs(rollen) do teile[#teile + 1] = L.T(ROLLENNAME[r] or r) end
-            for _, k in ipairs(klassen) do teile[#teile + 1] = B.KlassenName(k) end
-            zeilen[#zeilen + 1] = name .. ": "
-                .. (#teile > 0 and table.concat(teile, ", ") or L.T("alle"))
+            local wort = Wortlaut(name)
+            zeilen[#zeilen + 1] = name .. ": " .. (wort ~= "" and wort or L.T("alle"))
         end
         return zeilen
     end, "bufftracker")

@@ -463,6 +463,11 @@ do
     pruefe("14 DIE BEDINGUNG ÜBERLEBT DAS ABWÄHLEN", t["fuer"][DORNEN], nil)
     B.Waehlen(DORNEN, true)
     pruefe("14 neu gewählt und nicht für alle", Fehlt(), "Alda,Bero,Cuno")
+    -- Leeren (0.99.2): alle Bedingungen weg, wieder für alle.
+    B.FuerStellen(DORNEN, "klasse", "WARRIOR", true)
+    pruefe("14 lässt sich nicht leeren", B.FuerLeeren(DORNEN), true)
+    pruefe("14 GELEERT UND NICHT FÜR ALLE", Fehlt(), "Alda,Bero,Cuno")
+    pruefe("14 geleert und der Eintrag bleibt", t["fuer"][DORNEN], nil)
     -- Der Bericht nennt die Bedingung.
     B.FuerStellen(DORNEN, "klasse", "ROGUE", true)
     local gefunden = false

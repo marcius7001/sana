@@ -29,6 +29,7 @@ L.Lade("en", {
     ["Abstand senkrecht"] = "Vertical Spacing",
     ["Abstand waagerecht"] = "Horizontal Spacing",
     ["Aktiv"] = "Active",
+    ["Alle"] = "Everyone",
     ["Andere Gruppe"] = "Other Group",
     ["Andere Phase"] = "Other Phase",
     ["Anfuehrer"] = "Leader",
