@@ -2528,9 +2528,241 @@ function D.Ra.EinrastenSetzen(an)
     if t then t["einrasten"] = an and true or false end
 end
 
+-------------------------------------------------
+-- BÜNDIG AUSRICHTEN (0.101.0)
+--
+-- Verlangt: "eine Funktion, mit der ich Größen von Objekten
+-- pixelgenau anpassen kann. Beispiel: Framegröße 300 x 96, darin ein
+-- Portrait, Lebensbalken, Ressourcenbalken und eine Kopfleiste; per
+-- Knopfdruck sollen alle ihre Platzierung so optimieren, dass sie
+-- genau und gerade aneinander und übereinander liegen."
+--
+-- WAS DER KNOPF TUT: er nimmt die Lage, die der Nutzer grob gelegt
+-- hat, und zieht KANTEN ZUSAMMEN, die fast aufeinander liegen. Er
+-- erfindet keine Anordnung -- wer das Portrait links haben will, legt
+-- es nach links.
+--
+--   * Je Achse für sich. Alle linken und rechten (unteren und oberen)
+--     Kanten der Flächen, dazu die beiden Ränder des Unitframes.
+--   * Kanten, die höchstens FANG auseinander liegen, bilden einen
+--     Haufen und bekommen EINEN Wert: den Rand des Unitframes, wenn er
+--     dabei ist, sonst die Kante der GRÖSSTEN Fläche -- die bleibt
+--     stehen, die kleinen rücken heran. Immer eine ganze Zahl.
+--   * Beide Kanten DERSELBEN Fläche kommen nie in einen Haufen: ein
+--     Ressourcenbalken von vier Einheiten fiele sonst auf null.
+--   * Daraus ergibt sich Lage UND Größe: eine Lücke von zwei Einheiten
+--     schließt sich, indem die kleinere Fläche wächst.
+--
+-- WER MITMACHT: was eine Fläche ist und Breite und Höhe trägt --
+-- Lebens-, Ressourcen- und Zauberbalken, Kästen (die Kopfleiste) und
+-- das Portrait. Texte, Symbole, Auren und Punkte nicht: ein
+-- Rollensymbol soll nicht wachsen, weil es nah an einer Kante sitzt.
+--
+-- GESCHRIEBEN wird wie beim Ziehen: Anker, x, y über V.Setzen, dazu
+-- Breite und Höhe, wo sie sich ändern. Der Anker bleibt, solange die
+-- Lage damit ganzzahlig ist (ein CENTER mit ungerader Breite wäre es
+-- nicht); sonst TOPLEFT. EIN Schritt lässt sich zurücknehmen.
+--
+-- An D.Ord und nicht als lokale Namen -- siehe D.Ra.
+-------------------------------------------------
+D.Ord = {FANG = 6, FANG_MAX = 20, teil = {},
+    ARTEN = {kasten = true, lebensbalken = true, ressourcen = true,
+             faehigkeiten = true}}
+
+function D.Ord.Nimmt(e)
+    if type(e) ~= "table" then return false end
+    if D.Ord.ARTEN[e.art] then return true end
+    return e.art == "symbol" and type(e.quelle) == "string"
+        and e.quelle:find("^portrait") ~= nil
+end
+
+function D.Ord.FangLesen()
+    local t = D.Ra.Werkzeug()
+    local w = t and Zahl(t["fang"], nil) or nil
+    if not w then return D.Ord.FANG end
+    return math.floor(Klemmen(w, 1, D.Ord.FANG_MAX) + 0.5)
+end
+
+function D.Ord.FangSetzen(wert)
+    local t = D.Ra.Werkzeug()
+    if t then
+        t["fang"] = math.floor(Klemmen(Zahl(wert, D.Ord.FANG), 1, D.Ord.FANG_MAX) + 0.5)
+    end
+end
+
+-- EINE ACHSE. strecken: Liste von {lo, hi, flaeche}; laenge: das Maß
+-- des Unitframes auf dieser Achse. Zurück eine Liste von {lo, hi}.
+function D.Ord.Achse(strecken, laenge, fang)
+    local kanten = {
+        {wert = 0, fest = true}, {wert = laenge, fest = true},
+    }
+    for i, st in ipairs(strecken) do
+        kanten[#kanten + 1] = {wert = st.lo, nr = i, seite = "lo", flaeche = st.flaeche or 0}
+        kanten[#kanten + 1] = {wert = st.hi, nr = i, seite = "hi", flaeche = st.flaeche or 0}
+    end
+    table.sort(kanten, function(a, b)
+        if a.wert ~= b.wert then return a.wert < b.wert end
+        if (a.fest and 1 or 0) ~= (b.fest and 1 or 0) then return a.fest == true end
+        if (a.nr or 0) ~= (b.nr or 0) then return (a.nr or 0) < (b.nr or 0) end
+        return (a.seite or "") < (b.seite or "")
+    end)
+    local haufen, h = {}, nil
+    for _, k in ipairs(kanten) do
+        if not h or (k.wert - h.erste) > fang or (k.nr and h.hat[k.nr]) then
+            h = {erste = k.wert, kanten = {}, hat = {}}
+            haufen[#haufen + 1] = h
+        end
+        h.kanten[#h.kanten + 1] = k
+        if k.nr then h.hat[k.nr] = true end
+    end
+    local neu = {}
+    for i, st in ipairs(strecken) do neu[i] = {lo = st.lo, hi = st.hi} end
+    for _, hf in ipairs(haufen) do
+        local ziel, gross = nil, -1
+        for _, k in ipairs(hf.kanten) do
+            if k.fest then ziel, gross = k.wert, math.huge
+            elseif k.flaeche > gross then ziel, gross = k.wert, k.flaeche end
+        end
+        ziel = math.floor(ziel + 0.5)
+        for _, k in ipairs(hf.kanten) do
+            if k.nr then neu[k.nr][k.seite] = ziel end
+        end
+    end
+    -- Nichts fällt zusammen: wer danach keine Ausdehnung hätte,
+    -- behält seine alte, auf ganze Zahlen gerundet.
+    for i, st in ipairs(strecken) do
+        if neu[i].hi - neu[i].lo < 1 then
+            local lo = math.floor(st.lo + 0.5)
+            neu[i].lo, neu[i].hi = lo, lo + math.max(1, math.floor(st.hi - st.lo + 0.5))
+        end
+    end
+    return neu
+end
+
+-- BEIDE ACHSEN. rechtecke: Liste von {l, u, b, h}; zurück dasselbe.
+function D.Ord.Rechnen(rechtecke, breite, hoehe, fang)
+    local wx, wy = {}, {}
+    for i, r in ipairs(rechtecke) do
+        local fl = r.b * r.h
+        wx[i] = {lo = r.l, hi = r.l + r.b, flaeche = fl}
+        wy[i] = {lo = r.u, hi = r.u + r.h, flaeche = fl}
+    end
+    local nx = D.Ord.Achse(wx, breite, fang)
+    local ny = D.Ord.Achse(wy, hoehe, fang)
+    local neu = {}
+    for i in ipairs(rechtecke) do
+        neu[i] = {l = nx[i].lo, u = ny[i].lo,
+                  b = nx[i].hi - nx[i].lo, h = ny[i].hi - ny[i].lo}
+    end
+    return neu
+end
+
+-- Die Flächen der Vorlage, wie die Vorschau sie gerade zeigt: die
+-- Größe von der Region, die Lage aus Anker und Versatz gerechnet --
+-- dieselbe Rechnung wie I.Stellen, rückwärts.
+function D.Ord.Sammeln()
+    local liste = {}
+    if not (vorschau and V and vorlagenart) then return liste, 0, 0 end
+    -- GANZE ZAHLEN: Maße sind in der Vorlage ganze Einheiten, aber
+    -- P.Groesse legt sie auf das Bildpunktgitter -- aus 140 werden
+    -- 140,27. Gerechnet wird mit dem, was GEMEINT ist; sonst wäre
+    -- kein Versatz von der rechten Kante je ganzzahlig.
+    local function R(n) return n and math.floor(n + 0.5) or nil end
+    local B = R(W.Zahl(W.Ruf(vorschau.GetWidth, vorschau))) or 0
+    local H = R(W.Zahl(W.Ruf(vorschau.GetHeight, vorschau))) or 0
+    for _, e in ipairs(V.Indikatoren(vorlagenart) or {}) do
+        local teil = D.Ord.teil[e.kennung]
+        if teil and teil.region and D.Ord.Nimmt(e) then
+            local b = R(W.Zahl(W.Ruf(teil.region.GetWidth, teil.region)))
+            local h = R(W.Zahl(W.Ruf(teil.region.GetHeight, teil.region)))
+            if b and h and b > 0 and h > 0 then
+                local anker = type(e.anker) == "string" and e.anker or "CENTER"
+                local fx, fy = PunktAuf(0, 0, B, H, anker)
+                local px, py = PunktAuf(0, 0, b, h, anker)
+                liste[#liste + 1] = {eintrag = e, anker = anker,
+                    l = fx + Zahl(e.x, 0) - px, u = fy + Zahl(e.y, 0) - py,
+                    b = b, h = h}
+            end
+        end
+    end
+    return liste, B, H
+end
+
+function D.Ord.Ganz(n) return math.abs(n - math.floor(n + 0.5)) < 0.001 end
+
+-- Der Knopf. Zurück: wie viele Indikatoren sich geändert haben.
+function D.Ord.Ausrichten()
+    if not (V and vorlagenart) then return 0 end
+    if type(V.Gesperrt) == "function" and V.Gesperrt(vorlagenart) then return 0 end
+    local liste, B, H = D.Ord.Sammeln()
+    if #liste == 0 then return 0 end
+    local neu = D.Ord.Rechnen(liste, B, H, D.Ord.FangLesen())
+    local schritt, zahl = {}, 0
+    local function Schreiben(e, feld, wert)
+        if e[feld] == wert then return end
+        schritt[#schritt + 1] = {kennung = e.kennung, feld = feld, alt = e[feld]}
+        V.Setzen(vorlagenart, e.kennung, feld, wert)
+    end
+    local function Grenze(feld, wert)
+        local f = Beschreibung(feld)
+        return math.floor(Klemmen(wert, Zahl(f and f.min, -600), Zahl(f and f.max, 600)) + 0.5)
+    end
+    eigeneAenderung = true
+    for i, r in ipairs(liste) do
+        local n, e = neu[i], r.eintrag
+        local lage = math.abs(n.l - r.l) > 0.01 or math.abs(n.u - r.u) > 0.01
+        local bAnders = math.abs(n.b - r.b) > 0.01
+        local hAnders = math.abs(n.h - r.h) > 0.01
+        if lage or bAnders or hAnders then
+            local vorher = #schritt
+            local anker = r.anker
+            local fx, fy = PunktAuf(0, 0, B, H, anker)
+            local px, py = PunktAuf(n.l, n.u, n.b, n.h, anker)
+            if not (D.Ord.Ganz(px - fx) and D.Ord.Ganz(py - fy)) then
+                anker = "TOPLEFT"
+                fx, fy = PunktAuf(0, 0, B, H, anker)
+                px, py = PunktAuf(n.l, n.u, n.b, n.h, anker)
+            end
+            Schreiben(e, "anker", anker)
+            Schreiben(e, "x", Grenze("x", px - fx))
+            Schreiben(e, "y", Grenze("y", py - fy))
+            if bAnders then Schreiben(e, "breite", Grenze("breite", n.b)) end
+            if hAnders then Schreiben(e, "hoehe", Grenze("hoehe", n.h)) end
+            if #schritt > vorher then zahl = zahl + 1 end
+        end
+    end
+    if #schritt > 0 then
+        D.Ord.letzter = {art = vorlagenart, schritt = schritt}
+        V.Geaendert(vorlagenart)
+    end
+    eigeneAenderung = false
+    if #schritt > 0 then Auffrischen() end
+    return zahl
+end
+
+function D.Ord.Kann() return D.Ord.letzter ~= nil and D.Ord.letzter.art == vorlagenart end
+
+-- Den letzten Schritt zurücknehmen -- einen, nicht eine Geschichte.
+function D.Ord.Zurueck()
+    local l = D.Ord.letzter
+    if not (l and V and l.art == vorlagenart) then return 0 end
+    if type(V.Gesperrt) == "function" and V.Gesperrt(vorlagenart) then return 0 end
+    eigeneAenderung = true
+    for i = #l.schritt, 1, -1 do
+        local s = l.schritt[i]
+        V.Setzen(l.art, s.kennung, s.feld, s.alt)
+    end
+    V.Geaendert(l.art)
+    eigeneAenderung = false
+    D.Ord.letzter = nil
+    Auffrischen()
+    return #l.schritt
+end
+
 VorschauBauen = function()
     if not (vorschau and V and I) then return 0 end
     VorschauLoesen()
+    D.Ord.teil = {}
 
     local bMin, bMax = Grenzen("breite")
     local hMin, hMax = Grenzen("hoehe")
@@ -2630,6 +2862,7 @@ VorschauBauen = function()
         if teil then
             nr = nr + 1
             teile[nr] = teil
+            D.Ord.teil[eintrag.kennung] = teil
             -- Ausgeschaltete Indikatoren bleiben sichtbar, nur blass:
             -- sonst wären sie im Designer nicht anzufassen. "an" ist
             -- eine Nutzereinstellung und nie geheim, der Test also
@@ -3511,25 +3744,46 @@ local function KopfBauen(inhalt)
     F.Sperren(D.radiusHalter, RadiusGeerbt)
 
     -------------------------------------------------
-    -- DAS RASTER (0.100.0), eine eigene Reihe unter der Lupe: links die
-    -- Weite (0 = aus), rechts der Schalter zum Einrasten. Nicht
-    -- gesperrt, wie die Lupe: es ist ein Werkzeug zum Ansehen und
-    -- Ziehen und schreibt nach SanaDB["designer"], nicht in die
-    -- Vorlage.
+    -- RASTER UND AUSRICHTEN (0.100.0, 0.101.0) IN EINER REIHE unter der
+    -- Lupe: Rasterweite (0 = aus), Fangweite, der Schalter zum
+    -- Einrasten, und rechts die beiden Knöpfe ÜBEREINANDER.
+    --
+    -- EINE REIHE, NICHT ZWEI: jede Reihe hier oben kostet die beiden
+    -- Spalten darunter 54 Einheiten. Mit zwei Reihen blieben ihnen 174
+    -- von einst 282 -- Pruefung/designer_dry.lua hat das gemeldet.
+    -- Zwei Knöpfe übereinander sind so hoch wie ein Regler.
+    --
+    -- Raster, Fangweite und Einrasten sind WERKZEUGE wie die Lupe: sie
+    -- schreiben nach SanaDB["designer"], nicht in die Vorlage, und
+    -- bleiben auf einer geerbten Vorlage stellbar. Die beiden Knöpfe
+    -- SCHREIBEN in die Vorlage und sind dort gesperrt wie jeder Regler
+    -- darunter.
     -------------------------------------------------
-    local raster = F.Spalten(inhalt, 2)
-    D.rasterHalter = F.KeineSperre(F.Regler(raster[1], "Raster (0 = aus)",
+    local werkzeug = F.Spalten(inhalt, 4)
+    D.rasterHalter = F.KeineSperre(F.Regler(werkzeug[1], "Raster (0 = aus)",
         0, D.Ra.MAX, 1,
         function() return D.Ra.Lesen() end,
         function(wert) D.Ra.Setzen(wert) end))
-    D.einrastenHalter = F.KeineSperre(F.Haken(raster[2], "Am Raster einrasten",
+    D.fangHalter = F.KeineSperre(F.Regler(werkzeug[2], "Fangweite",
+        1, D.Ord.FANG_MAX, 1,
+        function() return D.Ord.FangLesen() end,
+        function(wert) D.Ord.FangSetzen(wert) end))
+    D.einrastenHalter = F.KeineSperre(F.Haken(werkzeug[3], "Einrasten",
         function() return D.Ra.EinrastenLesen() end,
         function(wert) D.Ra.EinrastenSetzen(wert) end))
+    D.ordnenHalter = F.Knopf(werkzeug[4], "Bündig ausrichten", function()
+        D.Ord.Ausrichten()
+        F.Alles(inhalt)
+    end)
+    D.zurueckHalter = F.Knopf(werkzeug[4], "Zurücknehmen", function()
+        D.Ord.Zurueck()
+        F.Alles(inhalt)
+    end)
 
     -- Die Reihe selbst, damit der Hauptteil darunter hängen kann --
     -- die UNTERSTE, seit es drei sind. GetParent und nicht ein Griff in
     -- die Struktur von Fenster.lua: ein Fach ist ein Kind seiner Reihe.
-    return raster[1]:GetParent()
+    return werkzeug[1]:GetParent()
 end
 
 -------------------------------------------------

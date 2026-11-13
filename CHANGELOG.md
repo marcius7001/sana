@@ -14183,7 +14183,7 @@ können)".
   in Einheiten des Unitframes, 1 bis 40. Die Linien liegen über der
   Vorschau, gezählt von oben links, und sind einen Bildpunkt stark --
   auch unter der Lupe.
-- **Haken „Am Raster einrasten":** beim Ziehen springt die obere linke
+- **Haken „Einrasten":** beim Ziehen springt die obere linke
   Ecke des Indikators auf den nächsten Rasterpunkt. Zwei Balken, deren
   Maße Vielfache der Weite sind, liegen damit Kante an Kante.
 - Ohne Raster (Weite 0) rastet nichts; das Raster lässt sich auch ohne
@@ -14202,3 +14202,37 @@ Hauptteil; alles vom Raster hängt darum an `D.Ra`.
 
 Neuer Lauf `raster_dry`, sieben Abschnitte, sechs Gegenproben. Im Spiel
 ungeprüft.
+
+## 0.101.0 -- Designer: Bündig ausrichten
+
+Verlangt: „eine Funktion, mit der ich Größen von Objekten pixelgenau
+anpassen kann. Beispiel: Framegröße 300*96, darin ein Portrait,
+Lebensbalken, Ressourcenbalken und noch eine Kopfleiste; per Knopfdruck
+sollen alle ihre Platzierung so optimieren, dass sie genau und gerade
+aneinander übereinander liegen".
+
+- **Knopf „Bündig ausrichten"** im Designer, rechts in der Reihe mit
+  dem Raster. Er zieht Kanten zusammen, die fast aufeinander liegen:
+  kleine Lücken und Überlappungen zwischen den Flächen verschwinden,
+  und was knapp neben dem Rand des Unitframes liegt, schließt mit ihm
+  ab. Lage UND Größe werden angepasst, immer auf ganze Einheiten.
+- **Er erfindet keine Anordnung.** Die grobe Lage legst du selbst; der
+  Knopf macht sie genau.
+- **Wer mitmacht:** Lebens-, Ressourcen- und Zauberbalken, Kästen (die
+  Kopfleiste) und das Portrait. Texte, Auren, Punkte und kleine Symbole
+  bleiben, wo sie sind.
+- **Wer nachgibt:** der Rand des Unitframes geht vor; sonst bleibt die
+  größte Fläche stehen, und die kleineren rücken heran.
+- **Regler „Fangweite"** (1 bis 20, Vorgabe 6): wie weit zwei Kanten
+  auseinander liegen dürfen, um noch zusammengezogen zu werden.
+- **Knopf „Zurücknehmen"** nimmt den letzten Schritt zurück -- einen.
+- Auf einer geerbten Vorlage tun beide Knöpfe nichts.
+- Raster, Fangweite, Einrasten und die beiden Knöpfe teilen sich EINE
+  Reihe; der Haken heißt jetzt kurz „Einrasten". Eine zweite Reihe hätte
+  den Spalten darunter zu viel Höhe genommen.
+
+### Geprüft
+
+Neuer Lauf `ordnen_dry`, acht Abschnitte, sieben Gegenproben. Das
+Beispiel mit vier Flächen füllt danach das Unitframe genau aus. Im
+Spiel ungeprüft.
