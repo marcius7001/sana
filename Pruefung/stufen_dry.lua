@@ -304,6 +304,22 @@ do
         werte = table.concat(werte, " ")
         wahr("10 DIE PROFILE STEHEN NICHT IN DER LISTE DES DESIGNERS (" .. werte .. ")",
             werte:find("gruppe gruppe@25 gruppe@40 ", 1, true) ~= nil)
+        -- Der Grundeintrag trägt die 5, solange es andere gibt (0.113.3).
+        local function Grundtext(liste)
+            for _, e in ipairs(liste) do
+                if e.wert == "gruppe" then return e.text end
+            end
+        end
+        pruefe("10 \"Gruppe\" trägt im Designer nicht die 5",
+            Grundtext(D.Stufe.Eintraege()), "Gruppe (bis 5)")
+        pruefe("10 \"Gruppe\" trägt auf den Seiten nicht die 5",
+            Grundtext(F.RahmenEintraege()), "Gruppe (bis 5)")
+        G.StufeSchalten(25, false); G.StufeSchalten(40, false); Kampf.Nachholen()
+        pruefe("10 ohne andere Profile trägt \"Gruppe\" im Designer die 5",
+            Grundtext(D.Stufe.Eintraege()), "Gruppe")
+        pruefe("10 ohne andere Profile trägt \"Gruppe\" auf den Seiten die 5",
+            Grundtext(F.RahmenEintraege()), "Gruppe")
+        G.StufeSchalten(25, true); G.StufeSchalten(40, true); Kampf.Nachholen()
         for _, e in ipairs(D.Stufe.Eintraege()) do
             if e.wert == "gruppe@40" then
                 pruefe("10 der Eintrag heisst nicht wie gedacht", e.text, "Gruppe (bis 40)")

@@ -3775,10 +3775,18 @@ function D.Stufe.Eintraege()
         if type(L) == "table" and type(L.T) == "function" then return L.T(t) end
         return t
     end
+    local eigene = D.Stufe.Eigene()
     for _, art in ipairs(V.ARTEN) do
         liste[#liste + 1] = {wert = art, text = VorlagenName(art)}
         if art == "gruppe" then
-            for _, n in ipairs(D.Stufe.Eigene()) do
+            -- "Gruppe (bis 5)", SOBALD es andere Grössen gibt (0.113.3,
+            -- gewünscht): neben "(bis 25)" sagt ein blosses "Gruppe"
+            -- nicht, für welche Grösse es gilt.
+            if #eigene > 0 then
+                liste[#liste].text = T(VorlagenName("gruppe")) .. " ("
+                    .. T("bis") .. " 5)"
+            end
+            for _, n in ipairs(eigene) do
                 liste[#liste + 1] = {wert = "gruppe@" .. n,
                     text = T(VorlagenName("gruppe")) .. " (" .. T("bis")
                         .. " " .. n .. ")"}

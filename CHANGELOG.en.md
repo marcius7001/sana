@@ -202,3 +202,4 @@ Newest version at the bottom.
 | 0.113.0 | Separate unit frame profiles per group size (up to 10, 25, 40): own look and grid per size, edited via the group preview (settings page "Raid") |
 | 0.113.1 | Group size profiles now appear as entries in the unit frame list ("Group (up to 25)"); picking one edits that profile regardless of the current group size |
 | 0.113.2 | Group size profiles now also appear in the designer's "Template" list, where they were meant to be |
+| 0.113.3 | The base entry reads "Group (up to 5)" as soon as profiles for other group sizes are active |

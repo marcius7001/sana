@@ -4319,11 +4319,17 @@ function F.RahmenEintraege()
         if type(L) == "table" and type(L.T) == "function" then return L.T(t) end
         return t
     end
+    local eigene = F.RahmenStufen()
     for i = 1, #liste do
         e[#e + 1] = {wert = liste[i],
                      text = F.RAHMEN_NAME[liste[i]] or liste[i]}
         if liste[i] == "gruppe" then
-            for _, n in ipairs(F.RahmenStufen()) do
+            -- "Gruppe (bis 5)", sobald es andere Grössen gibt (0.113.3).
+            if #eigene > 0 then
+                e[#e].text = T(F.RAHMEN_NAME["gruppe"] or "Gruppe")
+                    .. " (" .. T("bis") .. " 5)"
+            end
+            for _, n in ipairs(eigene) do
                 e[#e + 1] = {wert = "gruppe@" .. n,
                     text = T(F.RAHMEN_NAME["gruppe"] or "Gruppe")
                         .. " (" .. T("bis") .. " " .. n .. ")"}

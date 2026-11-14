@@ -14688,3 +14688,10 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   bearbeitet dieses Profil; die Seite „Gruppe“ stellt danach dessen
   Raster. Beim Schließen des Designers richtet sich die Gruppe wieder
   nach ihrer Größe.
+
+## 0.113.3 -- „Gruppe (bis 5)“ neben den Größenprofilen
+
+- Gewünscht: den Eintrag „Gruppe“ mit einer 5 versehen, sobald Profile
+  für andere Größen aktiv sind. Er heißt dann „Gruppe (bis 5)“ -- in
+  der Liste „Template“ des Designers und in der Liste „Unitframe“ der
+  Seiten. Ohne andere Profile bleibt es bei „Gruppe“.
