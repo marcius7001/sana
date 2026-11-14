@@ -744,6 +744,33 @@ do
     F.rahmen:SetWidth(breitVorher)
     D.Dock.Folgen()
 
+    -- DIE LUPE VERSCHIEBT DIE VERANKERTE VORSCHAU NICHT (0.114.1,
+    -- gemeldet mit Video). Der Ort auf dem Schirm ist Versatz mal
+    -- Lupe, und der muss bei jeder Lupe rechts am Fenster liegen.
+    for _, lupe in ipairs({1.75, 2, 2.25, 2.5, 4, 1}) do
+        D.LupeSetzen(lupe)
+        local lx, ly = D.Anker()
+        -- Rechts am Fenster -- oder, wenn sie dort nicht mehr auf den
+        -- Schirm passt, am Bildrand (AnkerKlemmen). Beides gerechnet
+        -- aus dem, was JETZT gilt; ein stehengebliebener Versatz
+        -- träfe keines von beiden.
+        local kasten = D.AnkerBand():GetParent():GetWidth()
+        local soll = math.min(F.rahmen:GetRight() + 8,
+            math.max(0, u.UIParent:GetWidth() - kasten * lupe))
+        nah("9 Lupe " .. lupe .. ": DIE VORSCHAU WANDERT VOM FENSTER WEG (x)",
+            lx * lupe, soll)
+        -- UND AM RAHMEN SELBST, nicht nur an der gemerkten Zahl: der
+        -- Fehler von 0.114.0 war genau, dass die Zahl mitgerechnet
+        -- wurde und der PUNKT stehenblieb.
+        local _, _, _, px = D.AnkerBand():GetParent():GetPoint(1)
+        nah("9 Lupe " .. lupe .. ": DER PUNKT DES RAHMENS IST NICHT NEU GELEGT",
+            (px or -1) * lupe, soll)
+        nah("9 Lupe " .. lupe .. ": die Vorschau wandert in der Höhe",
+            ly * lupe, F.rahmen:GetTop() - schirmH)
+        pruefe("9 Lupe " .. lupe .. ": verankert wurde gespeichert",
+            t["position"][3] ~= nil and D.Dock.an, true)
+    end
+
     -- Ein Zug am Band löst.
     local band = D.AnkerBand and D.AnkerBand() or nil
     wahr("9 INSTRUMENT: kein Band zu bekommen", type(band) == "table")

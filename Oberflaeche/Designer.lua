@@ -3119,9 +3119,16 @@ VorschauBauen = function()
         end
         D.freiVorher = {art = vorlagenart, links = frei.links,
                         oben = frei.oben}
-        -- Verankert legt AnkerStellen die Lage; hier würde sie sonst
-        -- verschoben UND gespeichert.
-        if ankerX and not D.Dock.an then
+        -- VERANKERT WIRD HIER NEU GELEGT, nicht verschoben (0.114.1).
+        -- Gemeldet mit Video: mit der Lupe wanderte die verankerte
+        -- Vorschau vom Fenster weg (über 2,0) oder über es (unter
+        -- 2,0). 0.114.0 hatte diesen Zweig für "verankert" nur
+        -- übersprungen -- dann stand der alte Versatz unter der neuen
+        -- Skala, und Versatz mal Lupe ist der Ort auf dem Schirm.
+        -- D.Dock.Lage teilt durch die Lupe, die JETZT gilt.
+        if D.Dock.an then
+            AnkerStellen()
+        elseif ankerX then
             local x, y = AnkerLegen(ankerX - dl, ankerY + dob)
             if (dl ~= 0 or dob ~= 0) and x then
                 local t = AnkerSpeicher()

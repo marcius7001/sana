@@ -14711,3 +14711,16 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   sie wieder verankert. Immer rechts, auch wenn dort kein Platz ist;
   dann hält sie der Bildrand. Bis dahin wich sie in dem Fall nach links
   aus.
+
+## 0.114.1 -- Verankerte Vorschau bleibt mit der Lupe am Fenster
+
+- Gemeldet mit Video: ist die Vorschau verankert und man stellt die
+  Lupe, wandert sie vom Fenster weg (über dem Ausgangswert) oder über
+  das Fenster (darunter).
+- Ursache: beim Lupenwechsel wurde die verankerte Vorschau nicht neu
+  gelegt. Der alte Versatz stand unter der neuen Skala, und Versatz mal
+  Lupe ist der Ort auf dem Schirm. 0.114.0 hatte den Zweig, der die Lage
+  nachführt, für „verankert“ nur übersprungen.
+- Jetzt wird sie bei jedem Lupenschritt neu am Fenster ausgerichtet.
+  Der Trockenlauf misst es am Ankerpunkt des Rahmens selbst; die
+  gemerkte Zahl allein hatte den Fehler nicht gezeigt.

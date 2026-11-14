@@ -204,3 +204,4 @@ Newest version at the bottom.
 | 0.113.2 | Group size profiles now also appear in the designer's "Template" list, where they were meant to be |
 | 0.113.3 | The base entry reads "Group (up to 5)" as soon as profiles for other group sizes are active |
 | 0.114.0 | Designer: the preview window is docked to the right of the settings window at every start and follows it; drag its title bar to detach, right-click to dock again |
+| 0.114.1 | Designer: the docked preview no longer drifts away from the settings window when the zoom is changed |
