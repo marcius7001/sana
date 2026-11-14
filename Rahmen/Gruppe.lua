@@ -646,7 +646,9 @@ local function AuslegenMitTiteln(a, h, breite, hoehe)
 end
 
 local function AuslegenJetzt()
-    local a = Einstellung()
+    -- Das Raster der Stufe (0.113.0), nicht mehr die Grundeinstellung;
+    -- G.Raster steht weiter unten in der Datei und ist beim Aufruf da.
+    local a = G.Raster()
     local h = Halter()
     if bloecke then
         local tb, th = Masse()
@@ -707,9 +709,198 @@ G.Auslegen = Auslegen
 G.AuslegenJetzt = AuslegenJetzt
 
 -- Baut die Knöpfe auf die Zahl der Charaktere aus und weist zu.
+-------------------------------------------------
+-- PROFILE JE GRUPPENGROESSE (0.113.0): die Stufe und ihr Raster
+--
+-- Die Vorlage je Stufe trägt Kern/Vorlage.lua (dort steht, warum es
+-- kein neuer Rahmen ist). Hier: WELCHE Stufe gilt, und das RASTER dazu
+-- -- "Unitframes je Block", Richtung und die beiden Abstände.
+--
+-- DIE STUFE richtet sich nach der Zahl der Plätze, und die VORSCHAU
+-- zählt mit: wer die Vorschau auf 25 stellt, sieht und bearbeitet das
+-- Profil "bis 25" -- im Designer wie auf der Seite Gruppe. So wird
+-- ein Schlachtzugsprofil eingerichtet, ohne im Schlachtzug zu sein.
+--
+-- OHNE EIGENES PROFIL erbt eine Stufe von der nächstkleineren, die
+-- eines hat, zuletzt von der Grundeinstellung (bis 5).
+--
+-- GEWECHSELT WIRD NUR AUSSERHALB DES KAMPFES (Kern/Kampf): eine andere
+-- Vorlage heisst andere Masse an geschützten Knöpfen.
+-------------------------------------------------
+local STUFEN = {5, 10, 25, 40}
+G.STUFEN = STUFEN
+local RASTER = {"jeBlock", "senkrecht", "abstandX", "abstandY"}
+G.RASTER = RASTER
+
+-- Die Stufe zur jetzigen Zahl der Plätze: 5, 10, 25 oder 40.
+function G.Stufe()
+    local n = math.max(echte or 0, vorschau or 0)
+    for _, s in ipairs(STUFEN) do
+        if n <= s then return s end
+    end
+    return STUFEN[#STUFEN]
+end
+
+local function StufenTabelle(anlegen)
+    local e = Einstellung()
+    if type(e) ~= "table" then return nil end
+    if type(e["stufen"]) ~= "table" then
+        if not anlegen then return nil end
+        e["stufen"] = {}
+    end
+    return e["stufen"]
+end
+
+-- Hat die Stufe ein eigenes Profil, UND ist es eingeschaltet? "aus"
+-- schaltet es ab, ohne es zu löschen: ein abgewählter Haken soll
+-- keine gestaltete Vorlage kosten.
+function G.StufeEigen(n)
+    local t = StufenTabelle(false)
+    local r = t and t[tostring(n)]
+    return type(r) == "table" and r["aus"] ~= true
+end
+
+-- Die Stufe, deren Profil gerade GILT: die höchste eigene, die nicht
+-- über der jetzigen liegt -- oder 5.
+function G.WirksameStufe()
+    local jetzt = G.Stufe()
+    for i = #STUFEN, 2, -1 do
+        local s = STUFEN[i]
+        if s <= jetzt and G.StufeEigen(s) then return s end
+    end
+    return STUFEN[1]
+end
+
+-- Das Raster, das gerade gilt: die Tabelle der Stufe oder die
+-- Grundeinstellung. Wer liest UND schreibt (die Seite Gruppe), nimmt
+-- diese Tabelle -- dann trifft ein Regler das Profil, das man sieht.
+function G.Raster()
+    local e = Einstellung()
+    local w = G.WirksameStufe()
+    if w > STUFEN[1] then
+        local t = StufenTabelle(false)
+        local r = t and t[tostring(w)]
+        if type(r) == "table" then
+            -- Was fehlt, gilt aus der Grundeinstellung.
+            for _, k in ipairs(RASTER) do
+                if r[k] == nil then r[k] = e[k] end
+            end
+            return r
+        end
+    end
+    return e
+end
+
+local aktiveStufe = STUFEN[1]
+function G.AktiveStufe() return aktiveStufe end
+
+-- Zieht die Vorlage nach, wenn eine andere Stufe gilt.
+local function StufeAnwendenJetzt()
+    local w = G.WirksameStufe()
+    local Vorl = S.kern.vorlage
+    if type(Vorl) ~= "table" or type(Vorl.StufeStellen) ~= "function" then
+        return false
+    end
+    local geaendert = Vorl.StufeStellen(w > STUFEN[1] and w or nil)
+    if w == aktiveStufe and not geaendert then return false end
+    aktiveStufe = w
+    -- EINE ZEILE IM CHAT, wenn das Profil wechselt: Designer und Seite
+    -- Gruppe bearbeiten ab jetzt ein anderes, und das soll niemand
+    -- erst am Ergebnis merken.
+    print("|cff66ccff" .. S.NAME .. "|r " .. G.StufenWort(w))
+    -- Für die Module eine Vorlagenänderung wie jede andere.
+    Vorl.Geaendert("gruppe")
+    return true
+end
+local function StufeAnwenden()
+    return Kampf.Aufschieben("gruppe:stufe", StufeAnwendenJetzt)
+end
+G.StufeAnwenden = StufeAnwenden
+
+-- Ein eigenes Profil für eine Stufe anlegen: Vorlage UND Raster als
+-- Kopie dessen, was dort bisher galt.
+function G.StufeAnlegen(n)
+    local gueltig = false
+    for i = 2, #STUFEN do if STUFEN[i] == n then gueltig = true end end
+    if not gueltig then return false end
+    local Vorl = S.kern.vorlage
+    if type(Vorl) ~= "table" or type(Vorl.StufeAnlegen) ~= "function" then
+        return false
+    end
+    -- Das Raster, das für n bisher galt.
+    local quelle = Einstellung()
+    for i = #STUFEN, 2, -1 do
+        local s = STUFEN[i]
+        if s < n and G.StufeEigen(s) then
+            quelle = StufenTabelle(false)[tostring(s)]
+            break
+        end
+    end
+    local t = StufenTabelle(true)
+    if not t then return false end
+    if type(t[tostring(n)]) ~= "table" then
+        local r = {}
+        for _, k in ipairs(RASTER) do r[k] = quelle[k] end
+        t[tostring(n)] = r
+    end
+    Vorl.StufeAnlegen(n)
+    StufeAnwenden()
+    return true
+end
+
+-- Der Haken der Seite "Schlachtzug": an legt das Profil an (oder
+-- schaltet ein abgeschaltetes wieder ein), aus schaltet es AB.
+function G.StufeSchalten(n, an)
+    local t = StufenTabelle(false)
+    local r = t and t[tostring(n)]
+    if an then
+        if type(r) == "table" then
+            r["aus"] = nil
+            local Vorl = S.kern.vorlage
+            if type(Vorl) == "table" and type(Vorl.StufeAnlegen) == "function" then
+                Vorl.StufeAnlegen(n)        -- falls die Vorlage fehlt
+            end
+            StufeAnwenden()
+            Auslegen()
+            return true
+        end
+        local ok = G.StufeAnlegen(n)
+        Auslegen()
+        return ok
+    end
+    if type(r) == "table" then r["aus"] = true end
+    StufeAnwenden()
+    Auslegen()
+    return true
+end
+
+-- "Unitframe-Profil: bis 25 Mitglieder" -- für Chat und Bericht.
+function G.StufenWort(n)
+    local L = S.kern.sprache
+    local function T(t)
+        if type(L) == "table" and type(L.T) == "function" then return L.T(t) end
+        return t
+    end
+    return T("Unitframe-Profil:") .. " " .. T("bis") .. " " .. tostring(n)
+        .. " " .. T("Mitglieder")
+end
+
+function G.StufeLoeschen(n)
+    local t = StufenTabelle(false)
+    if t then t[tostring(n)] = nil end
+    local Vorl = S.kern.vorlage
+    if type(Vorl) == "table" and type(Vorl.StufeLoeschen) == "function" then
+        Vorl.StufeLoeschen(n)
+    end
+    StufeAnwenden()
+    return true
+end
+
 function G.Aufbauen()
     local charaktere = G.Charaktere()
     local h = Halter()
+    -- Die Stufe VOR dem Auslegen: Auslegen misst an der Vorlage.
+    StufeAnwenden()
 
     for i = 1, #charaktere do
         if not knoepfe[i] then

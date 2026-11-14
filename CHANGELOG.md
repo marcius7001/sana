@@ -14642,3 +14642,22 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   wechselt, steht bis zum Kampfende unter dem alten Titel.
 - Die Gruppenvorschau zeigt die Titel ab sechs Plätzen, in Blöcken zu
   fünf. Im Spiel ungeprüft.
+
+## 0.113.0 -- Eigene Unitframes je Gruppengröße
+
+- Verlangt: „die Möglichkeit, für Gruppengrößen eigene
+  Unitframeprofile anzulegen“. Auf der Seite „Schlachtzug“ gibt es je
+  einen Haken für die Stufen bis 10, bis 25 und bis 40 Mitglieder; die
+  Grundeinstellung gilt bis 5.
+- Ein Profil trägt das Aussehen der Unitframes (Maße, Indikatoren) und
+  ihr Raster (je Block, Richtung, Abstände). Es beginnt als Kopie
+  dessen, was für diese Größe bisher galt. Die Position des Fensters
+  und die Klickbelegung bleiben gemeinsam.
+- Bearbeitet wird über die Gruppenvorschau: steht sie auf 25, zeigen und
+  ändern Designer und Seite „Gruppe“ das Profil „bis 25“. Eine Zeile im
+  Chat nennt das Profil, wenn es wechselt.
+- Ohne eigenes Profil gilt das der nächstkleineren Größe. Ein
+  abgewählter Haken schaltet das Profil ab, löscht es aber nicht.
+- Gewechselt wird nur außerhalb des Kampfes. Es ist kein neuer Rahmen:
+  dieselben Knöpfe und Module, nur eine andere Vorlage
+  (Kern/Vorlage.lua, „gruppe@10“ usw.). Im Spiel ungeprüft.

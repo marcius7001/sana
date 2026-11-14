@@ -869,7 +869,7 @@ end)
 -- alles, was nur den Schlachtzug angeht.
 -------------------------------------------------
 F.Seite("schlachtzug", "Schlachtzug",
-    "Was nur den Schlachtzug angeht: die Titelleisten seiner Gruppen.",
+    "Titelleisten der Schlachtzugsgruppen und eigene Unitframes je Gruppengröße.",
     function(inhalt)
     local G = S.rahmen and S.rahmen.gruppe
     if not (type(G) == "table" and type(G.TitelStellen) == "function") then
@@ -890,4 +890,23 @@ F.Seite("schlachtzug", "Schlachtzug",
         .. " stellt die Gruppen als Spalten nebeneinander, sonst als Zeilen"
         .. " untereinander. Umgeordnet wird nur außerhalb des Kampfes."
         .. " Die Gruppenvorschau zeigt die Titel ab sechs Plätzen.")
+
+    -- EIGENE UNITFRAMES JE GRUPPENGROESSE (0.113.0).
+    if type(G.StufeSchalten) ~= "function" then return end
+    F.Trenner(inhalt)
+    F.Ueberschrift(inhalt, "Eigene Unitframes je Gruppengröße")
+    local st = F.Spalten(inhalt, 3)
+    for i, n in ipairs({10, 25, 40}) do
+        F.Haken(st[i], "Eigenes Profil bis " .. n,
+            function() return G.StufeEigen(n) end,
+            function(wert) G.StufeSchalten(n, wert and true or false) end)
+    end
+    F.Hinweis(inhalt, "Ein Profil trägt das Aussehen der Unitframes"
+        .. " (Maße, Indikatoren) und ihr Raster (je Block, Richtung,"
+        .. " Abstände). Es beginnt als Kopie dessen, was für diese Größe"
+        .. " bisher galt. Zum Bearbeiten die Gruppenvorschau auf die Größe"
+        .. " stellen: Designer und Seite Gruppe bearbeiten dann dieses"
+        .. " Profil. Ohne eigenes Profil gilt das der nächstkleineren"
+        .. " Größe. Ein abgewählter Haken schaltet das Profil ab, löscht"
+        .. " es aber nicht. Gewechselt wird nur außerhalb des Kampfes.")
 end)

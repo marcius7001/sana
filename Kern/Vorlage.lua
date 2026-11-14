@@ -851,6 +851,101 @@ local gerichtet = {}
 -- V.Hinzufuegen und V.Setzen gebraucht.
 local QuellenFrisch
 
+-------------------------------------------------
+-- VORLAGEN JE GRUPPENGROESSE (0.113.0)
+--
+-- Verlangt: "die Möglichkeit, für Gruppengrössen eigene
+-- Unitframeprofile anzulegen" -- auf Nachfrage: feste Stufen bis 5,
+-- 10, 25 und 40, und zu einem Profil gehören die Vorlage UND das
+-- Raster (das Raster trägt Rahmen/Gruppe.lua).
+--
+-- KEIN NEUER RAHMEN. Es bleibt bei "gruppe": dieselben Knöpfe,
+-- dieselbe Klickbelegung, dieselben Module. Geändert ist nur, WELCHE
+-- Tabelle V.Holen("gruppe") herausgibt -- die der Stufe, wenn es sie
+-- gibt. Wer V.Holen und V.Indikatoren fragt (alle), bekommt damit von
+-- selbst das Richtige; ein Wechsel der Stufe ist für die Module eine
+-- Vorlagenänderung wie jede andere (V.Geaendert).
+--
+-- ABGELEGT unter db.vorlagen["gruppe@10"], "gruppe@25", "gruppe@40",
+-- neben der Grundvorlage "gruppe" (bis 5). Der Klammeraffe kann in
+-- keinem Rahmennamen stehen; MASSE kennt die Schlüssel nicht, also
+-- holt sie niemand versehentlich als Rahmen.
+--
+-- DIE AKTIVE STUFE setzt Rahmen/Gruppe.lua (nur ausserhalb des
+-- Kampfes): V.StufeStellen(10) oder nil für die Grundvorlage.
+-------------------------------------------------
+V.STUFEN = {10, 25, 40}
+local stufe = nil
+local function StufenSchluessel(n)
+    return "gruppe@" .. tostring(n)
+end
+V.StufenSchluessel = StufenSchluessel
+
+local function Tiefkopie(t)
+    if type(t) ~= "table" then return t end
+    local k = {}
+    for s, w in pairs(t) do k[s] = Tiefkopie(w) end
+    return k
+end
+
+local function Vorlagen()
+    local db = Sp.db or Sp.Laden()
+    if type(db) ~= "table" then return nil end
+    if type(db["vorlagen"]) ~= "table" then db["vorlagen"] = {} end
+    return db["vorlagen"]
+end
+
+function V.StufeEigen(n)
+    local v = Vorlagen()
+    return v ~= nil and type(v[StufenSchluessel(n)]) == "table"
+end
+
+function V.Stufe() return stufe end
+
+-- Welche Stufe gilt -- n oder nil. Nur eine, die es gibt.
+function V.StufeStellen(n)
+    if n ~= nil and not V.StufeEigen(n) then n = nil end
+    if stufe == n then return false end
+    stufe = n
+    return true
+end
+
+-- Die Vorlage einer Stufe OHNE sie zu aktivieren: die eigene, sonst
+-- die der nächstkleineren eigenen, sonst die Grundvorlage.
+local function StufenVorlage(n)
+    local v = Vorlagen()
+    if not v then return nil end
+    for i = #V.STUFEN, 1, -1 do
+        local s = V.STUFEN[i]
+        if s <= n and type(v[StufenSchluessel(s)]) == "table" then
+            return v[StufenSchluessel(s)]
+        end
+    end
+    return v["gruppe"]
+end
+
+-- Legt die eigene Vorlage einer Stufe an: als KOPIE dessen, was dort
+-- bisher galt. Der Nutzer beginnt mit seinem Aussehen, nicht leer.
+function V.StufeAnlegen(n)
+    local gueltig = false
+    for _, s in ipairs(V.STUFEN) do if s == n then gueltig = true end end
+    if not gueltig then return false end
+    local v = Vorlagen()
+    if not v then return false end
+    if type(v[StufenSchluessel(n)]) == "table" then return true end
+    V.Holen("gruppe")           -- die Grundvorlage gibt es danach sicher
+    v[StufenSchluessel(n)] = Tiefkopie(StufenVorlage(n))
+    return true
+end
+
+function V.StufeLoeschen(n)
+    local v = Vorlagen()
+    if not v or type(v[StufenSchluessel(n)]) ~= "table" then return false end
+    v[StufenSchluessel(n)] = nil
+    if stufe == n then stufe = nil end
+    return true
+end
+
 function V.Holen(art)
     if not MASSE[art] then return nil end
     -- AB HIER IST art DIE QUELLE. Das ist die eine Stelle, an der
@@ -863,6 +958,14 @@ function V.Holen(art)
     if type(db["vorlagen"]) ~= "table" then db["vorlagen"] = {} end
     if type(db["vorlagen"][art]) ~= "table" then db["vorlagen"][art] = {} end
     local v = db["vorlagen"][art]
+    -- Die Stufe (0.113.0): nur für die Gruppe selbst, und nur, wenn
+    -- sie ihre Vorlage nicht von einem anderen Rahmen erbt.
+    local platz = art
+    if art == "gruppe" and stufe ~= nil
+        and type(db["vorlagen"][StufenSchluessel(stufe)]) == "table" then
+        platz = StufenSchluessel(stufe)
+        v = db["vorlagen"][platz]
+    end
 
     -- Sp.Auffuellen bekommt NUR die Maße, nie die Indikatoren. Grund:
     -- Auffüllen ergänzt Fehlendes, bei einer Liste also Eintrag für
@@ -876,9 +979,9 @@ function V.Holen(art)
         v["indikatoren"] = Vorgaben(art)
         v["eingerichtet"] = true
     end
-    if not gerichtet[art] then
+    if not gerichtet[platz] then
         Richten(v["indikatoren"])
-        gerichtet[art] = true
+        gerichtet[platz] = true
     end
     return v
 end

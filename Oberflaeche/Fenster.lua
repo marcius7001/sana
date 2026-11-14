@@ -5410,8 +5410,13 @@ F.Seite("gruppe", "Gruppe", "Wie viele Unitframes nebeneinander stehen,"
         return
     end
 
+    -- DAS RASTER DER STUFE (0.113.0): je Block, Richtung und Abstände
+    -- gehören zum Profil der Gruppengrösse. G.Raster gibt die Tabelle,
+    -- die gerade gilt -- mit der Vorschau auf 25 stellen diese Regler
+    -- also das Profil "bis 25".
     local function e()
-        local t = G.Einstellung()
+        local t = (type(G.Raster) == "function") and G.Raster()
+            or G.Einstellung()
         return type(t) == "table" and t or {}
     end
     local function Setzen(schluessel, wert)

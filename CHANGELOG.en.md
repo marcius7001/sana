@@ -199,3 +199,4 @@ Newest version at the bottom.
 | 0.111.2 | Live group preview: health bars now move smoothly (staggered small hits and heal ticks instead of large simultaneous jumps); diseases and magic debuffs are simulated alongside curses and poisons |
 | 0.111.3 | Live group preview: dispellable debuffs now also show their colored area or gradient, not just the icon |
 | 0.112.0 | Raid: optional title bars "Group 1", "Group 2" ...; with them, members are arranged by their real raid group (new settings page "Raid") |
+| 0.113.0 | Separate unit frame profiles per group size (up to 10, 25, 40): own look and grid per size, edited via the group preview (settings page "Raid") |

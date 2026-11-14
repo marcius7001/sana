@@ -1,0 +1,215 @@
+--[==[
+Trockenlauf 0.113.0: Profile je Gruppengrösse (Kern/Vorlage.lua,
+Rahmen/Gruppe.lua).
+
+  1. Die Stufe folgt der Zahl der Plätze, die Vorschau zählt mit.
+  2. Ohne eigenes Profil gilt überall die Grundvorlage.
+  3. Ein eigenes Profil beginnt als KOPIE (Vorlage und Raster) und ist
+     danach unabhängig: Änderungen treffen nur diese Stufe.
+  4. Vererbung: eine Stufe ohne eigenes Profil nimmt das der
+     nächstkleineren, die eines hat.
+  5. Der Wechsel der Stufe erreicht Knöpfe und Module.
+  6. Im Kampf wird nicht gewechselt; danach nachgeholt.
+  7. Abschalten löscht nicht.
+  8. Die Seite Gruppe stellt das Raster der Stufe.
+
+Umgebungsvariablen: SANA, TOC, KARG.
+]==]
+local WURZEL = os.getenv("SANA") or ".."
+local Stube = dofile(WURZEL .. "/Pruefung/stube.lua")
+local TOC = os.getenv("TOC") or "Sana.toc"
+local KARG = os.getenv("KARG") == "1"
+
+local fehler = 0
+local function melde(t) print("FEHLER: " .. t) fehler = fehler + 1 end
+local function pruefe(t, ist, soll)
+    if ist ~= soll then
+        melde(t .. " -> " .. tostring(ist) .. ", erwartet " .. tostring(soll))
+    end
+end
+local function wahr(t, ist) if not ist then melde(t) end end
+
+local gedruckt = {}
+local welt = {
+    -- Nur die Zeilen zum Profil; die Begrüssung beim Laden zählt nicht.
+    print = function(...)
+        local z = table.concat({...}, " ")
+        if z:find("Profil", 1, true) then gedruckt[#gedruckt + 1] = z end
+    end,
+    gruppe = 0, leben = 70, lebenMax = 100,
+    name = "Nolaf", reich = "Thrall", klasse = "PRIEST", kraftTyp = 0,
+    kraftToken = "MANA", zeiger = {0, 0}, keineVorlagen = KARG,
+    verbunden = true, rolle = "HEALER",
+}
+local S, u = Stube.Laden(WURZEL, Stube.AusToc(WURZEL, TOC), welt)
+local function Feuern(ereignis, ...)
+    for _, f in ipairs(welt.rahmen or {}) do
+        if f._ereignisse and f._ereignisse[ereignis] and f._skripte
+            and f._skripte.OnEvent then
+            pcall(f._skripte.OnEvent, f, ereignis, ...)
+        end
+    end
+end
+Feuern("PLAYER_LOGIN"); Feuern("PLAYER_ENTERING_WORLD")
+local G, V, Kampf, Sp = S.rahmen.gruppe, S.kern.vorlage, S.kern.kampf, S.kern.speicher
+Kampf.Nachholen()
+local function Vor(n) G.VorschauStellen(n); Kampf.Nachholen() end
+
+-------------------------------------------------
+-- 1. Die Stufe
+-------------------------------------------------
+pruefe("1 allein", G.Stufe(), 5)
+for _, p in ipairs({{5, 5}, {6, 10}, {10, 10}, {11, 25}, {25, 25}, {26, 40}, {40, 40}}) do
+    Vor(p[1])
+    pruefe("1 Stufe bei " .. p[1] .. " Plätzen", G.Stufe(), p[2])
+end
+
+-------------------------------------------------
+-- 2. Ohne eigenes Profil
+-------------------------------------------------
+local grund = V.Holen("gruppe")
+for _, n in ipairs({5, 10, 25, 40}) do
+    Vor(n)
+    pruefe("2 bei " .. n .. " wirkt nicht die Grundstufe", G.WirksameStufe(), 5)
+    wahr("2 bei " .. n .. " ist es nicht die Grundvorlage", V.Holen("gruppe") == grund)
+    wahr("2 bei " .. n .. " ist es nicht das Grundraster", G.Raster() == G.Einstellung())
+end
+pruefe("2 ohne Profil wurde etwas gemeldet", #gedruckt, 0)
+
+-------------------------------------------------
+-- 3. Ein eigenes Profil für 25
+-------------------------------------------------
+Vor(25)
+local b0, h0 = grund.breite, grund.hoehe
+pruefe("3 lässt sich nicht anlegen", G.StufeSchalten(25, true), true)
+Kampf.Nachholen()
+wahr("3 nicht eigen", G.StufeEigen(25) and V.StufeEigen(25))
+pruefe("3 wirksam", G.WirksameStufe(), 25)
+pruefe("3 aktiv", G.AktiveStufe(), 25)
+local v25 = V.Holen("gruppe")
+wahr("3 die Vorlage ist noch die Grundvorlage", v25 ~= grund)
+pruefe("3 die Kopie hat nicht die Breite", v25.breite, b0)
+pruefe("3 die Kopie hat nicht gleich viele Indikatoren",
+    #v25.indikatoren, #grund.indikatoren)
+wahr("3 die Indikatoren sind dieselbe Tabelle (keine Kopie)",
+    v25.indikatoren ~= grund.indikatoren
+    and v25.indikatoren[1] ~= grund.indikatoren[1])
+wahr("3 es wurde nichts gemeldet", #gedruckt == 1
+    and gedruckt[1]:find("25", 1, true) ~= nil)
+-- Unabhängig: kleiner machen trifft nur die 25.
+v25.breite, v25.hoehe = 60, 30
+V.Geaendert("gruppe"); Kampf.Nachholen()
+pruefe("3 die Grundvorlage hat sich mitgeändert", grund.breite, b0)
+do
+    local bb, hh = G.Masse()
+    pruefe("3 G.Masse gibt nicht die Breite der Stufe", bb, 60)
+    local k = G.knoepfe[1]
+    wahr("3 DER KNOPF HAT NICHT DIE BREITE DER STUFE (" .. tostring(k:GetWidth()) .. ")",
+        math.abs(k:GetWidth() - 60) < 1.5)
+end
+-- Das Raster: eigene Tabelle, mit den bisherigen Werten.
+do
+    local r = G.Raster()
+    wahr("3 das Raster ist noch die Grundeinstellung", r ~= G.Einstellung())
+    pruefe("3 das Raster hat nicht den bisherigen Wert", r.jeBlock, G.Einstellung().jeBlock)
+    r.jeBlock = 8
+    pruefe("3 die Grundeinstellung hat sich mitgeändert", G.Einstellung().jeBlock ~= 8, true)
+    G.AuslegenJetzt()
+    local _, _, _, x8, y8 = G.knoepfe[8]:GetPoint(1)
+    local _, _, _, x9, y9 = G.knoepfe[9]:GetPoint(1)
+    wahr("3 je Block 8: Platz 8 und 9 stehen in derselben Reihe", y8 ~= y9 or x9 < x8)
+end
+
+-------------------------------------------------
+-- 4. Vererbung
+-------------------------------------------------
+Vor(40)
+pruefe("4 die 40 erbt nicht von der 25", G.WirksameStufe(), 25)
+wahr("4 bei 40 ist es nicht die Vorlage der 25", V.Holen("gruppe") == v25)
+Vor(10)
+pruefe("4 die 10 erbt von der 25 (nach oben wird nicht geerbt)", G.WirksameStufe(), 5)
+wahr("4 bei 10 ist es nicht die Grundvorlage", V.Holen("gruppe") == grund)
+do
+    local k = G.knoepfe[1]
+    wahr("4 zurück in der Grundstufe hat der Knopf nicht die alte Breite ("
+        .. tostring(k:GetWidth()) .. ")", math.abs(k:GetWidth() - b0) < 1.5)
+end
+-- Eine 10 anlegen: kopiert die GRUNDvorlage, nicht die 25.
+G.StufeSchalten(10, true); Kampf.Nachholen()
+pruefe("4 die 10 hat nicht die Grundbreite kopiert", V.Holen("gruppe").breite, b0)
+-- Eine 40 anlegen: kopiert die 25.
+Vor(40)
+G.StufeSchalten(40, true); Kampf.Nachholen()
+pruefe("4 die 40 hat nicht die 25 kopiert", V.Holen("gruppe").breite, 60)
+pruefe("4 die 40 hat nicht das Raster der 25 kopiert", G.Raster().jeBlock, 8)
+wahr("4 die 40 ist dieselbe Tabelle wie die 25", V.Holen("gruppe") ~= v25)
+
+-------------------------------------------------
+-- 5. Die Module folgen: ein Indikator nur in der 25
+-------------------------------------------------
+do
+    Vor(25)
+    wahr("5 kein Eintrag in die Stufe", V.Hinzufuegen("gruppe",
+        {art = "kasten", kennung = "nurin25", quelle = "fest"}) ~= nil)
+    wahr("5 der Eintrag steht nicht in der 25", V.Finden("gruppe", "nurin25") ~= nil)
+    Vor(5)
+    pruefe("5 der Eintrag steht auch in der Grundvorlage",
+        V.Finden("gruppe", "nurin25"), nil)
+    local function Hat(knopf)
+        for _, st in ipairs(knopf.teile.indikatoren or {}) do
+            if st.eintrag and st.eintrag.kennung == "nurin25" then return true end
+        end
+        return false
+    end
+    pruefe("5 in der Grundstufe trägt der Knopf den Indikator der 25", Hat(G.knoepfe[1]), false)
+    Vor(25)
+    pruefe("5 IN DER 25 TRÄGT DER KNOPF IHREN INDIKATOR NICHT", Hat(G.knoepfe[1]), true)
+end
+
+-------------------------------------------------
+-- 6. Im Kampf
+-------------------------------------------------
+Vor(25)
+welt.kampf = true
+G.VorschauStellen(5)
+pruefe("6 IM KAMPF WURDE DIE STUFE GEWECHSELT", G.AktiveStufe(), 25)
+wahr("6 im Kampf gibt V.Holen schon die andere Vorlage", V.Holen("gruppe") == v25)
+welt.kampf = false
+Feuern("PLAYER_REGEN_ENABLED"); Kampf.Nachholen()
+pruefe("6 nach dem Kampf wurde nicht gewechselt", G.AktiveStufe(), 5)
+
+-------------------------------------------------
+-- 7. Abschalten löscht nicht
+-------------------------------------------------
+Vor(25)
+G.StufeSchalten(25, false); Kampf.Nachholen()
+pruefe("7 abgeschaltet gilt die 25 noch", G.StufeEigen(25), false)
+pruefe("7 abgeschaltet wirkt nicht die 10", G.WirksameStufe(), 10)
+wahr("7 DIE VORLAGE IST GELÖSCHT", V.StufeEigen(25))
+G.StufeSchalten(25, true); Kampf.Nachholen()
+pruefe("7 wieder an: die Breite ist verloren", V.Holen("gruppe").breite, 60)
+pruefe("7 wieder an: das Raster ist verloren", G.Raster().jeBlock, 8)
+wahr("7 wieder an: der Indikator ist verloren", V.Finden("gruppe", "nurin25") ~= nil)
+pruefe("7 eine ungültige Stufe lässt sich anlegen", G.StufeAnlegen(17), false)
+pruefe("7 die 5 lässt sich als eigene anlegen", G.StufeAnlegen(5), false)
+
+-------------------------------------------------
+-- 8. Gespeichert wird, wo es das Profil mitnimmt
+-------------------------------------------------
+do
+    local db = Sp.db
+    wahr("8 die Vorlage steht nicht unter vorlagen",
+        type(db["vorlagen"]["gruppe@25"]) == "table")
+    wahr("8 das Raster steht nicht unter gruppe.stufen",
+        type(db["gruppe"]["stufen"]) == "table"
+        and type(db["gruppe"]["stufen"]["25"]) == "table")
+    for _, r in ipairs(Sp.RAHMEN) do
+        wahr("8 ein Stufenschlüssel ist ein Rahmen", r:find("@", 1, true) == nil)
+    end
+    pruefe("8 der Stufenschlüssel lässt sich als Rahmen holen", V.Holen("gruppe@25"), nil)
+end
+Vor(0)
+
+print("---- stufen_dry" .. (KARG and " (karg)" or "") .. ": "
+    .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
+os.exit(fehler > 0 and 1 or 0)
