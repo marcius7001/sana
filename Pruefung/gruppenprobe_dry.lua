@@ -173,9 +173,10 @@ end
 -- 5. Tot und wiederbelebt
 -------------------------------------------------
 do
-    -- Ein Treffer, der reicht: der Wurf gelingt, der Schaden ist die
-    -- untere Grenze (6), das Leben steht auf 5.
+    -- Ein Treffer, der reicht: der Hieb ist fällig, der erste Wurf
+    -- gelingt (ein grosser, untere Grenze 14), das Leben steht auf 5.
     s2.leben, s2.hots = 5, 2
+    s2.hiebAb = 0
     local wuerfe = 0
     Gp.Zufall = function(a, b)
         if a then return a end
@@ -221,7 +222,7 @@ do
         local k = st.teil.kaestchen[1]
         pruefe("6 ohne Fluch ist der Platz zu sehen", k:IsShown(), false)
         local D = S.module.dispelbilder
-        for _, art in ipairs({"Curse", "Poison"}) do
+        for _, art in ipairs({"Curse", "Poison", "Disease", "Magic"}) do
             s2.art, s2.artBis = art, s2.uhr + 5
             Gp.Takt(0)
             pruefe("6 " .. art .. ": der Platz ist nicht zu sehen", k:IsShown(), true)
@@ -261,6 +262,9 @@ end
 -------------------------------------------------
 do
     s2.leben, s2.tot = 61, false
+    -- Die Probe steht still: seit 0.111.2 hat jedes Mitglied eigene
+    -- Zeiten, und ein fälliger Hieb verschöbe die 61.
+    s2.hiebAb, s2.tickAb, s2.heilAb = 1e9, 1e9, 1e9
     Gp.Takt(0)
     K.Auffrischen(k2, "leben")
     pruefe("8 NACH DEM AUFFRISCHEN ZEIGT DER BALKEN DEN SPIELER",
@@ -349,6 +353,76 @@ do
 end
 
 -------------------------------------------------
+-- 12b. Sanft statt ruckartig (0.111.2)
+-------------------------------------------------
+do
+    math.randomseed(7)
+    Gp.Zufall = math.random
+    G.VorschauStellen(10)
+    Gp.Schalten(true)
+    Gp.Takt(0)
+    -- a) NICHT ALLE ZUGLEICH: in einem Zehntel bewegt sich höchstens
+    --    ein Teil der Gruppe. Früher sprang jeder zweite im selben Takt.
+    -- b) KLEINE SCHRITTE: die allermeisten Änderungen bleiben unter 10.
+    local takte, zugleich, schritte, grosse = 0, 0, 0, 0
+    for _ = 1, 600 do
+        local vor = {}
+        for i = 2, 10 do vor[i] = Gp.Schein(G.knoepfe[i]).leben end
+        Gp.Takt(0.1, true)
+        local bewegt = 0
+        for i = 2, 10 do
+            local s = Gp.Schein(G.knoepfe[i])
+            local d = math.abs(s.leben - vor[i])
+            if d > 0 and not s.tot and vor[i] > 0 then
+                bewegt = bewegt + 1
+                schritte = schritte + 1
+                if d > 10 then grosse = grosse + 1 end
+            end
+        end
+        takte = takte + 1
+        if bewegt >= 5 then zugleich = zugleich + 1 end
+    end
+    wahr("12b zu oft bewegen sich fünf oder mehr im selben Zehntel ("
+        .. zugleich .. " von " .. takte .. ")", zugleich < takte * 0.06)
+    -- Die Schwelle: bei neun Mitgliedern mit eigenen Zeiten trifft es
+    -- zufällig rund 2 von 100 Zehnteln; im Gleichtakt (alle 0,5 s)
+    -- wären es 20 von 100. Sechs trennt beides in jeder Welt.
+    wahr("12b es bewegt sich gar nichts", schritte > 200)
+    wahr("12b zu viele grosse Sprünge (" .. grosse .. " von " .. schritte .. ")",
+        grosse < schritte * 0.35)
+    -- c) DER LEICHTE STRICH SETZT DIE GRENZEN NICHT NEU.
+    local Lm = S.module.leben
+    local k3 = G.knoepfe[3]
+    local b3
+    for _, e in ipairs(S.kern.vorlage.Holen("gruppe").indikatoren or {}) do
+        if e.art == "lebensbalken" and not b3 then b3 = Lm.Balken(k3, e.kennung) end
+    end
+    wahr("12b INSTRUMENT: kein Balken an Knopf 3", b3 ~= nil)
+    if b3 then
+        local s3 = Gp.Schein(k3)
+        s3.tot = false; s3.leben = 50
+        s3.hiebAb, s3.tickAb, s3.heilAb = 1e9, 1e9, 1e9
+        -- Auch die Art steht still: ein gewürfelter Fluch änderte den
+        -- Zustand, und dann ist der volle Strich richtig.
+        s3.art, s3.artBis = "Curse", 1e9
+        -- ... und kein HoT läuft ab (auch das ändert den Zustand).
+        s3.hots, s3.hotBis = 0, 1e9
+        Gp.Takt(0)
+        local gerufen = 0
+        local alt = b3.SetMinMaxValues
+        b3.SetMinMaxValues = function(...) gerufen = gerufen + 1 return alt(...) end
+        s3.hiebAb = 0
+        Gp.Takt(0.1, true)
+        wahr("12b INSTRUMENT: der Hieb hat das Leben nicht bewegt", s3.leben ~= 50)
+        pruefe("12b DER LEICHTE STRICH SETZT DIE GRENZEN NEU", gerufen, 0)
+        pruefe("12b der leichte Strich setzt den Wert nicht", b3:GetValue(), s3.leben)
+        b3.SetMinMaxValues = alt
+    end
+    Gp.Schalten(false)
+    G.VorschauStellen(0)
+end
+
+-------------------------------------------------
 -- 13. Mit echtem Zufall: 400 Takte, und alles bleibt im Rahmen
 -------------------------------------------------
 do
@@ -377,6 +451,22 @@ do
     -- ist nicht die verlangte.
     wahr("13 in 400 Takten stirbt niemand", tote > 0)
     wahr("13 in 400 Takten kein Fluch und kein Gift", arten > 0)
+    -- ALLE VIER ARTEN kommen vor (0.111.2) -- gezählt in einem
+    -- eigenen Lauf über die Schritte, damit keine übersehen wird.
+    do
+        local gesehen = {}
+        for _ = 1, 3000 do
+            Gp.Takt(0.1, true)
+            for i = 2, 10 do
+                local s = Gp.Schein(G.knoepfe[i])
+                if s and s.art then gesehen[s.art] = true end
+            end
+        end
+        for _, art in ipairs({"Curse", "Poison", "Disease", "Magic"}) do
+            wahr("13 die Art " .. art .. " kommt nie vor", gesehen[art])
+        end
+        pruefe("13 nicht vier Arten in M.ARTEN", #Gp.ARTEN, 4)
+    end
     Gp.Schalten(false)
     G.VorschauStellen(0)
     pruefe("13 nach dem Ende steht noch ein Schein", next({Gp.Schein(G.knoepfe[2])}), nil)

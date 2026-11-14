@@ -14598,3 +14598,20 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Die Vorschau gilt auch allein und in jeder Gruppenart, solange das
   Fenster eingeschaltet ist. Echte Begleiter stehen vor den
   Vorschauplätzen.
+
+## 0.111.2 -- Probegruppe: Lebensbalken bewegen sich sanft
+
+- Gemeldet: „die Simulation der Lebensbalken wirkt so ruckartig, das
+  sieht mit echten Werten smoother aus“. Drei Ursachen:
+  alle Balken sprangen im selben Augenblick, zweimal je Sekunde; ein
+  Schritt nahm bis zu 28 und gab bis zu 24 zugleich; und bei jedem
+  Strich wurden die Grenzen des Balkens neu gesetzt.
+- Jedes erfundene Mitglied hat jetzt eigene, versetzte Zeiten. Schaden
+  kommt in vielen kleinen Hieben (selten ein grosser), Heilung als Ticks
+  über Zeit und gelegentlich direkt. Der Takt ist ein Zehntel statt
+  einer halben Sekunde; Texte und Auren werden nur neu gelegt, wenn sich
+  der Zustand ändert, und der Balken bekommt im laufenden Takt nur noch
+  seinen Wert.
+- Verlangt: „Flüche, Krankheiten, Gifte sollten auch mit simuliert
+  werden“. Fluch und Gift gab es schon; neu sind Krankheit und Magie,
+  alle vier gleich häufig und etwas öfter als zuvor.

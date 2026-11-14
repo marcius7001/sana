@@ -64,7 +64,23 @@ local I = S.rahmen.indikator
 local M = {}
 S.module.gruppenprobe = M
 
-local TAKT = 0.5
+-- DER TAKT IST EIN ZEHNTEL (0.111.2), nicht mehr ein halbes. Gemeldet:
+-- "die Simulation der Lebensbalken wirkt so ruckartig, das sieht mit
+-- echten Werten smoother aus". Drei Ursachen, alle hier:
+--
+--   1. Alle Balken sprangen IM SELBEN AUGENBLICK, zweimal je Sekunde.
+--      Jetzt hat jedes Mitglied seine eigenen Zeiten (hiebAb, tickAb,
+--      heilAb), zufällig versetzt -- wie Treffer in einem Kampf.
+--   2. Ein Schritt nahm bis zu 28 und gab bis zu 24 zugleich. Jetzt
+--      kommen viele kleine Hiebe, selten ein grosser, und Heilung als
+--      Ticks über Zeit plus gelegentlich eine direkte.
+--   3. SetMinMaxValues lief bei JEDEM Strich mit. Im leichten Strich
+--      (nur das Leben hat sich bewegt) wird nur noch der Wert gesetzt,
+--      damit die Glättung des Balkens (L.GLATT) ungestört ausläuft.
+--
+-- Der feinere Takt zeichnet NICHT mehr: Texte und Auren werden nur
+-- neu gelegt, wenn sich der Zustand ändert (tot, Fluch, Zahl der HoTs).
+local TAKT = 0.1
 local MINDESTENS = 5        -- so groß wird die Vorschau, wenn sie aus war
 local WAS_NEU = {groesse = true, indikatoren = true}
 
@@ -81,8 +97,13 @@ local KLASSEN = {"WARRIOR", "PRIEST", "DRUID", "MAGE", "ROGUE", "PALADIN",
 -- Client eine nicht, bleibt das Kästchen grau wie im Designer.
 local BILD_HOT = {774, 139, 8936}           -- Verjüngung, Erneuerung, Nachwachsen
 local BILD_DAUER = {1126, 1243, 1459}       -- Mal der Wildnis, Seelenstärke, Arkane Intelligenz
-local BILD_ART = {Curse = 702, Poison = 2818}   -- Fluch der Schwäche, Tödliches Gift
-M.ARTEN = {"Curse", "Poison"}
+-- ALLE VIER ARTEN (0.111.2). Verlangt: "Flüche, Krankheiten, Gifte
+-- sollten auch mit simuliert werden" -- bis dahin gab es nur Fluch und
+-- Gift, und die Krankheit fehlte. Magie ist dazugekommen, weil sie die
+-- vierte Art ist, die das Dispelbild kennt.
+-- Fluch der Schwäche, Tödliches Gift, Verschlingende Seuche, Frostnova.
+local BILD_ART = {Curse = 702, Poison = 2818, Disease = 2944, Magic = 122}
+M.ARTEN = {"Curse", "Poison", "Disease", "Magic"}
 
 -- Der Zufall, austauschbar: der Trockenlauf setzt hier eine Folge ein.
 M.Zufall = math.random
@@ -115,6 +136,12 @@ local function NeuerSchein(i)
         hots = Zahl(0, 2), hotBis = Zahl(3, 6),
         dauer = Zahl(2, 3),
         uhr = 0,
+        -- Die eigenen Zeiten dieses Mitglieds, in Sekunden seiner Uhr:
+        -- der nächste Hieb, der nächste Tick der HoTs, die nächste
+        -- direkte Heilung. Versetzt, damit nicht alle zugleich zucken.
+        hiebAb = Zahl(0, 20) / 10,
+        tickAb = Zahl(0, 10) / 10,
+        heilAb = Zahl(5, 30) / 10,
         teile = {},
     }
 end
@@ -128,11 +155,39 @@ local function Schritt(s, dt)
         if s.uhr >= s.totBis then s.tot, s.leben = false, 40 end
         return
     end
-    if Wurf(0.30) then s.leben = s.leben - Zahl(6, 28) end
-    if Wurf(0.40) and s.leben < 100 then
-        s.leben = s.leben + Zahl(8, 24)
-        s.hots = math.min(3, s.hots + 1)
-        s.hotBis = s.uhr + Zahl(4, 8)
+    -- HIEBE: meist klein, manchmal gross, selten einer, der fast
+    -- umwirft. Die Schleife holt nach, wenn dt mehrere Hiebe fasst --
+    -- begrenzt, damit ein Sprung der Uhr (Takt(20) im Trockenlauf)
+    -- nicht hundertmal würfelt.
+    local runden = 0
+    while s.uhr >= (s.hiebAb or 0) and runden < 6 do
+        runden = runden + 1
+        if Wurf(0.15) then
+            s.leben = s.leben - Zahl(14, 26)
+        elseif Wurf(0.04) then
+            s.leben = s.leben - Zahl(45, 80)
+        else
+            s.leben = s.leben - Zahl(3, 9)
+        end
+        s.hiebAb = math.max(s.hiebAb or 0, s.uhr - 3) + Zahl(4, 22) / 10
+    end
+    -- TICKS der HoTs, einmal je Sekunde.
+    runden = 0
+    while s.uhr >= (s.tickAb or 0) and runden < 6 do
+        runden = runden + 1
+        if s.hots > 0 and s.leben > 0 and s.leben < 100 then
+            s.leben = s.leben + Zahl(2, 3) * s.hots
+        end
+        s.tickAb = math.max(s.tickAb or 0, s.uhr - 3) + 1
+    end
+    -- DIREKTE HEILUNG, wenn es nötig ist -- und mit ihr ein HoT.
+    if s.uhr >= (s.heilAb or 0) then
+        if s.leben > 0 and s.leben < 75 then
+            s.leben = s.leben + Zahl(15, 32)
+            s.hots = math.min(3, s.hots + 1)
+            s.hotBis = s.uhr + Zahl(4, 8)
+        end
+        s.heilAb = s.uhr + Zahl(10, 30) / 10
     end
     if s.hots > 0 and s.uhr >= s.hotBis then
         s.hots = s.hots - 1
@@ -147,8 +202,10 @@ local function Schritt(s, dt)
     if s.art then
         -- "Entfernt" nach ein paar Sekunden.
         if s.uhr >= s.artBis then s.art = nil end
-    elseif Wurf(0.05) then
-        s.art = Wurf(0.5) and "Curse" or "Poison"
+    elseif Wurf(math.min(1, 0.15 * dt)) then
+        -- Je Sekunde rund eins zu sieben, gleich bei welchem Takt; die
+        -- Art gleichverteilt über alle vier.
+        s.art = M.ARTEN[Zahl(1, #M.ARTEN)]
         s.artBis = s.uhr + Zahl(5, 10)
     end
 end
@@ -195,14 +252,20 @@ local function DauerBilder()
     return ids
 end
 
-local function LebenZeichnen(knopf, s)
+local function LebenZeichnen(knopf, s, leicht)
     local L = S.module.leben
     if type(L) ~= "table" or type(L.Balken) ~= "function" then return end
     for _, e in ipairs(Eintraege(knopf)) do
         if e.art == "lebensbalken" and e.an ~= false then
             local balken = L.Balken(knopf, e.kennung)
             if type(balken) == "table" then
-                W.Gelingt(balken.SetMinMaxValues, balken, 0, 100)
+                -- Im leichten Strich NUR der Wert: die Grenzen stehen
+                -- seit dem letzten vollen Strich, und sie neu zu
+                -- setzen, während der Balken noch gleitet, ist genau
+                -- das, was nicht sein soll.
+                if not leicht then
+                    W.Gelingt(balken.SetMinMaxValues, balken, 0, 100)
+                end
                 W.Gelingt(balken.SetValue, balken, s.leben, L.GLATT)
                 local tex = W.Ruf(balken.GetStatusBarTexture, balken)
                 if type(tex) == "table" then
@@ -377,13 +440,28 @@ end
 local taktgeber = CreateFrame("Frame")
 local seit = 0
 
--- Ein Takt von Hand -- für den Trockenlauf und den ersten Strich.
-function M.Takt(dt)
+-- Was Texte und Auren bestimmt -- ändert es sich nicht, braucht es
+-- keinen vollen Strich.
+local function Zustand(s)
+    return (s.tot and "t" or "l") .. tostring(s.art) .. s.hots
+end
+
+-- Ein Takt von Hand -- für den Trockenlauf und den ersten Strich:
+-- zeichnet ALLES. Mit leicht (der laufende Takt) nur, was sich
+-- bewegt hat.
+function M.Takt(dt, leicht)
     if not laeuft then return 0 end
     local zahl = Abgleichen()
     for knopf, s in pairs(alle) do
+        local leben, zustand = s.leben, Zustand(s)
+        local neu = not s.gezeichnet
         Schritt(s, dt)
-        Zeichnen(knopf, s)
+        if not leicht or neu or Zustand(s) ~= zustand then
+            Zeichnen(knopf, s)
+            s.gezeichnet = true
+        elseif s.leben ~= leben then
+            LebenZeichnen(knopf, s, true)
+        end
     end
     return zahl
 end
@@ -391,8 +469,11 @@ end
 local function BeiUpdate(_, vergangen)
     seit = seit + (W.Zahl(vergangen) or 0)
     if seit < TAKT then return end
+    -- Die WIRKLICH vergangene Zeit, nicht der Sollwert: bei niedriger
+    -- Bildrate liefe die Probe sonst langsamer als die Uhr.
+    local dt = seit
     seit = 0
-    M.Takt(TAKT)
+    M.Takt(dt, true)
 end
 
 -------------------------------------------------
