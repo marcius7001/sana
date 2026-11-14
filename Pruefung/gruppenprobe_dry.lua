@@ -455,7 +455,11 @@ do
     wahr("12b INSTRUMENT: kein Balken an Knopf 3", b3 ~= nil)
     if b3 then
         local s3 = Gp.Schein(k3)
-        s3.tot = false; s3.leben = 50
+        -- 100 und nicht 50: der seltene grosse Hieb nimmt bis zu 80.
+        -- Mit 50 starb das Mitglied in einer von sechs Welten, der
+        -- Zustand wechselte -- und der volle Strich war dann richtig,
+        -- die Prüfung aber rot (so gesehen in 0.113.0 und 0.114.0).
+        s3.tot = false; s3.leben = 100
         s3.hiebAb, s3.tickAb, s3.heilAb = 1e9, 1e9, 1e9
         -- Auch die Art steht still: ein gewürfelter Fluch änderte den
         -- Zustand, und dann ist der volle Strich richtig.
@@ -468,7 +472,8 @@ do
         b3.SetMinMaxValues = function(...) gerufen = gerufen + 1 return alt(...) end
         s3.hiebAb = 0
         Gp.Takt(0.1, true)
-        wahr("12b INSTRUMENT: der Hieb hat das Leben nicht bewegt", s3.leben ~= 50)
+        wahr("12b INSTRUMENT: der Hieb hat das Leben nicht bewegt", s3.leben ~= 100)
+        wahr("12b INSTRUMENT: der Hieb hat getötet", not s3.tot)
         pruefe("12b DER LEICHTE STRICH SETZT DIE GRENZEN NEU", gerufen, 0)
         pruefe("12b der leichte Strich setzt den Wert nicht", b3:GetValue(), s3.leben)
         b3.SetMinMaxValues = alt

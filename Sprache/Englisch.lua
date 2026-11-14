@@ -335,6 +335,7 @@ L.Lade("en", {
     ["Rechts"] = "Right",
     ["Rechts: Unitframes freigeben und festsetzen"] = "Right: unlock and lock unit frames",
     ["Rechtsbündig"] = "Right",
+    ["Rechtsklick: andocken"] = "Right-click: dock",
     ["Reichweite"] = "Range",
     ["Reihenfolge"] = "Order",
     ["Ressource"] = "Resource",

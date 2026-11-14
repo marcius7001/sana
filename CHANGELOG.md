@@ -14695,3 +14695,19 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   für andere Größen aktiv sind. Er heißt dann „Gruppe (bis 5)“ -- in
   der Liste „Template“ des Designers und in der Liste „Unitframe“ der
   Seiten. Ohne andere Profile bleibt es bei „Gruppe“.
+
+## 0.114.0 -- Vorschau des Designers hängt am Fenster
+
+- Gewünscht: „das Template-Fenster am Hauptfenster initial verankern,
+  aber lösbar machen; es soll bei Start aber immer rechts verankert
+  sein“.
+- Die Vorschau steht jetzt zu Beginn jeder Sitzung rechts am
+  Einstellungsfenster, oben bündig, und folgt ihm, wenn man es
+  verschiebt.
+- Ein Zug am Band der Vorschau löst sie; sie bleibt dann, wo man sie
+  loslässt (je Vorlage gemerkt wie bisher). Ein Rechtsklick auf das Band
+  verankert sie wieder -- das Band sagt es, solange sie gelöst ist.
+- Der Zustand wird nicht gespeichert: nach `/reload` oder Anmelden ist
+  sie wieder verankert. Immer rechts, auch wenn dort kein Platz ist;
+  dann hält sie der Bildrand. Bis dahin wich sie in dem Fall nach links
+  aus.

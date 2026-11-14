@@ -2299,8 +2299,94 @@ end
 -- Vorgabe -- und in BEIDEN Fällen durch den Riegel. Eine Position,
 -- die auf einem größeren Bildschirm gespeichert wurde, laege sonst
 -- außerhalb, und die Vorschau wäre nach einem Monitorwechsel weg.
+-------------------------------------------------
+-- DIE VORSCHAU HAENGT AM FENSTER, UND LAESST SICH LOESEN (0.114.0)
+--
+-- Gewünscht: "das Template-Fenster am Hauptfenster initial verankern,
+-- aber lösbar machen; es soll bei Start aber immer rechts verankert
+-- sein."
+--
+--   VERANKERT (so beginnt JEDE Sitzung): die Vorschau steht rechts
+--   neben dem Fenster, oben bündig, und FOLGT ihm, wenn man es
+--   verschiebt (D.Dock.Folgen fragt die Lage des Fensters ab). Immer
+--   rechts -- auch wenn dort kein Platz ist; dann hält sie der
+--   Bildrand (SetClampedToScreen) und sie überdeckt den Fensterrand.
+--   Die gespeicherte Lage wird in diesem Zustand NICHT gelesen und
+--   nicht geschrieben.
+--
+--   GELOEST: ein Zug am Band löst sie. Sie bleibt, wo man sie
+--   loslässt; die Lage wird je Vorlage gemerkt wie bisher, gilt aber
+--   nur, solange sie gelöst ist.
+--
+--   WIEDER VERANKERN: Rechtsklick auf das Band.
+--
+-- Der Zustand ist NICHT gespeichert -- "bei Start immer verankert".
+-- An D gehängt: der Hauptteil der Datei hat keine Lokalen mehr frei.
+-------------------------------------------------
+D.Dock = {an = true, rechts = nil, oben = nil}
+
+-- Die verankerte Lage, in den Einheiten des Ankers (wie AnkerVorgabe:
+-- am Fenster gemessen, EINMAL durch die Lupe geteilt). nil, wenn das
+-- Fenster nicht zu messen ist.
+function D.Dock.Lage()
+    local f = (type(F) == "table") and F.rahmen or nil
+    if type(f) ~= "table" then return nil end
+    local rechts = W.Zahl(W.Ruf(f.GetRight, f))
+    local oben = W.Zahl(W.Ruf(f.GetTop, f))
+    if not (rechts and oben) then return nil end
+    local _, schirmH = Schirm()
+    local lupe = LupeLesen()
+    if not (type(lupe) == "number" and lupe > 0) then lupe = 1 end
+    D.Dock.rechts, D.Dock.oben = rechts, oben
+    return (rechts + LUFT) / lupe, (oben - schirmH) / lupe
+end
+
+-- Hat sich das Fenster bewegt? Dann nachziehen. Billig genug für
+-- jedes Bild: zwei Abfragen und zwei Vergleiche.
+function D.Dock.Folgen()
+    if not D.Dock.an or not vorschauAnker then return false end
+    local f = (type(F) == "table") and F.rahmen or nil
+    if type(f) ~= "table" then return false end
+    local rechts = W.Zahl(W.Ruf(f.GetRight, f))
+    local oben = W.Zahl(W.Ruf(f.GetTop, f))
+    if rechts == D.Dock.rechts and oben == D.Dock.oben then return false end
+    AnkerStellen()
+    return true
+end
+
+-- Das Band sagt gelöst, wie man zurückkommt.
+function D.Dock.Beschriften()
+    if not (ankerText and D.Dock.text) then return end
+    local zusatz = ""
+    if not D.Dock.an then
+        local L = S.kern.sprache
+        local t = "Rechtsklick: andocken"
+        if type(L) == "table" and type(L.T) == "function" then t = L.T(t) end
+        zusatz = "   |cffa0a0a0" .. t .. "|r"
+    end
+    ankerText:SetText(D.Dock.text .. zusatz)
+end
+
+-- Für den Trockenlauf: das Band und sein Text.
+function D.AnkerBand() return ankerBand end
+function D.BandText() return ankerText and ankerText:GetText() or nil end
+
+function D.Dock.Stellen(an)
+    D.Dock.an = an and true or false
+    if D.Dock.Beschriften then D.Dock.Beschriften() end
+    if D.Dock.an then AnkerStellen() end
+    return D.Dock.an
+end
+
 AnkerStellen = function()
     if not vorschauAnker then return false end
+    if D.Dock.an then
+        local dx, dy = D.Dock.Lage()
+        if dx then
+            AnkerLegen(dx, dy)
+            return true
+        end
+    end
     local t = AnkerSpeicher()
     local pos = (type(t) == "table") and t["position"] or nil
     local x, y
@@ -2794,8 +2880,9 @@ VorschauBauen = function()
         W.Gelingt(vorschauAnker.SetScale, vorschauAnker, LupeLesen())
     end
     if ankerText then
-        ankerText:SetText(string.format("%s  %d x %d",
-            VorlagenName(vorlagenart), breite, hoehe))
+        D.Dock.text = string.format("%s  %d x %d",
+            VorlagenName(vorlagenart), breite, hoehe)
+        D.Dock.Beschriften()
     end
 
     local nr = 0
@@ -3032,7 +3119,9 @@ VorschauBauen = function()
         end
         D.freiVorher = {art = vorlagenart, links = frei.links,
                         oben = frei.oben}
-        if ankerX then
+        -- Verankert legt AnkerStellen die Lage; hier würde sie sonst
+        -- verschoben UND gespeichert.
+        if ankerX and not D.Dock.an then
             local x, y = AnkerLegen(ankerX - dl, ankerY + dob)
             if (dl ~= 0 or dob ~= 0) and x then
                 local t = AnkerSpeicher()
@@ -3147,8 +3236,18 @@ local function VorschauFachBauen()
     -- (SimpleFrameAPIDocumentation.lua:1548), und ein Lua-Fehler im
     -- OnDragStart nimmt die ganze Seite mit.
     ankerBand:SetScript("OnDragStart", function()
+        -- Der Zug LOEST die Vorschau vom Fenster (0.114.0).
+        D.Dock.Stellen(false)
         W.Gelingt(vorschauAnker.StartMoving, vorschauAnker)
     end)
+    -- Rechtsklick verankert wieder.
+    ankerBand:SetScript("OnMouseUp", function(_, knopf)
+        if knopf == "RightButton" then D.Dock.Stellen(true) end
+    end)
+    -- Dem Fenster folgen, solange verankert. Ein eigener kleiner
+    -- Rahmen: sein OnUpdate läuft nur, wenn die Vorschau zu sehen ist.
+    D.Dock.waechter = F.roh.Ohne("Frame", vorschauAnker)
+    D.Dock.waechter:SetScript("OnUpdate", function() D.Dock.Folgen() end)
     ankerBand:SetScript("OnDragStop", function()
         W.Gelingt(vorschauAnker.StopMovingOrSizing, vorschauAnker)
         AnkerMerken()

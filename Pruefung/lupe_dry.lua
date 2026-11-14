@@ -313,6 +313,10 @@ end
 -- ankerX/ankerY UND an der gespeicherten Position -- die muss den
 -- nächsten Anmeldevorgang überleben, und nur sie wird gelesen.
 -------------------------------------------------
+-- GELOEST (0.114.0): die Abschnitte 6 bis 8 messen die Lage, die der
+-- Nutzer gezogen hat. Verankert am Fenster wird sie gar nicht gelesen
+-- -- das misst Abschnitt 9.
+D.Dock.Stellen(false)
 do
     local alle = Sp.Teil("designer")
     local t = alle and alle[ART]
@@ -707,6 +711,76 @@ do
 end
 
 -- Aufraeumen: der Probeindikator gehört nicht in die Vorlage.
+-------------------------------------------------
+-- 9. Am Fenster verankert, und lösbar (0.114.0)
+-------------------------------------------------
+do
+    local alle = Sp.Teil("designer")
+    local t = alle and alle[ART]
+    D.LupeSetzen(1)
+    local _, schirmH = u.UIParent:GetWidth(), u.UIParent:GetHeight()
+    -- Eine gezogene Lage liegt in der Datenbank ...
+    t["position"] = {"TOPLEFT", "TOPLEFT", 120, -80}
+    -- ... aber verankert zählt sie nicht.
+    pruefe("9 lässt sich nicht verankern", D.Dock.Stellen(true), true)
+    D.Auffrischen()
+    local x, y = D.Anker()
+    local rechts, oben = F.rahmen:GetRight(), F.rahmen:GetTop()
+    nah("9 VERANKERT STEHT DIE VORSCHAU NICHT RECHTS AM FENSTER", x, rechts + 8)
+    nah("9 verankert steht sie nicht auf Höhe des Fensterkopfes", y, oben - schirmH)
+    pruefe("9 verankert wurde die gespeicherte Lage überschrieben",
+        t["position"][3], 120)
+
+    -- Das Fenster wird schmaler: die Vorschau folgt.
+    local breitVorher = F.rahmen:GetWidth()
+    pruefe("9 ohne Bewegung zieht Folgen nach", D.Dock.Folgen(), false)
+    F.rahmen:SetWidth(breitVorher - 100)
+    pruefe("9 DIE VORSCHAU FOLGT DEM FENSTER NICHT", D.Dock.Folgen(), true)
+    local x2 = D.Anker()
+    nah("9 nach dem Folgen steht sie nicht wieder rechts am Fenster",
+        x2, F.rahmen:GetRight() + 8)
+    pruefe("9 ein zweites Folgen zieht noch einmal", D.Dock.Folgen(), false)
+    pruefe("9 beim Folgen wurde gespeichert", t["position"][3], 120)
+    F.rahmen:SetWidth(breitVorher)
+    D.Dock.Folgen()
+
+    -- Ein Zug am Band löst.
+    local band = D.AnkerBand and D.AnkerBand() or nil
+    wahr("9 INSTRUMENT: kein Band zu bekommen", type(band) == "table")
+    if type(band) == "table" then
+        band._skripte.OnDragStart(band)
+        pruefe("9 DER ZUG LÖST NICHT", D.Dock.an, false)
+        band._skripte.OnDragStop(band)
+        wahr("9 gelöst sagt das Band nicht, wie man zurückkommt",
+            tostring(D.BandText and D.BandText() or ""):find("andocken", 1, true) ~= nil)
+        -- Gelöst gilt die gespeicherte Lage.
+        t["position"] = {"TOPLEFT", "TOPLEFT", 140, -90}
+        D.Auffrischen()
+        local x3, y3 = D.Anker()
+        nah("9 gelöst gilt nicht die gespeicherte Lage (x)", x3, 140)
+        nah("9 gelöst gilt nicht die gespeicherte Lage (y)", y3, -90)
+        pruefe("9 gelöst zieht Folgen trotzdem nach", D.Dock.Folgen(), false)
+        -- Rechtsklick verankert wieder.
+        band._skripte.OnMouseUp(band, "LeftButton")
+        pruefe("9 ein Linksklick verankert", D.Dock.an, false)
+        band._skripte.OnMouseUp(band, "RightButton")
+        pruefe("9 DER RECHTSKLICK VERANKERT NICHT", D.Dock.an, true)
+        local x4 = D.Anker()
+        nah("9 wieder verankert steht sie nicht rechts am Fenster",
+            x4, F.rahmen:GetRight() + 8)
+        pruefe("9 beim Verankern ging die gezogene Lage verloren",
+            t["position"][3], 140)
+        wahr("9 verankert steht der Hinweis noch im Band",
+            tostring(D.BandText and D.BandText() or ""):find("andocken", 1, true) == nil)
+    end
+    -- Der Zustand steht NICHT in der Datenbank.
+    for k in pairs(alle) do
+        wahr("9 der Zustand wird gespeichert (" .. tostring(k) .. ")",
+            k ~= "dock" and k ~= "verankert")
+    end
+    t["position"] = nil
+end
+
 if KENNUNG then V.Entfernen(ART, KENNUNG) end
 D.LupeSetzen(1)
 
