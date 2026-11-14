@@ -3710,12 +3710,82 @@ D.Tafel = {KOPF = 26, RAUS = 6, ABSTAND = 10, LISTENKOPF = 14}
 D.Rand = {DICKE = F.Rand.DICKE, FARBE = F.Rand.FARBE, offen = false}
 
 function D.Rand.Stellen()
+    -- Die Stufe der Gruppe geht denselben Weg wie der Rand: beide
+    -- gelten, solange der Designer offen ist (D.Stufe weiter unten).
+    if D.Stufe then D.Stufe.Anwenden() end
     return F.Rand.Zeigen("designer", D.Rand.offen and vorlagenart or nil)
 end
 
 function D.Rand.Oeffnen(offen)
     D.Rand.offen = offen and true or false
     return D.Rand.Stellen()
+end
+
+-------------------------------------------------
+-- DIE PROFILE DER GRUPPENGROESSEN IN DER LISTE "Template" (0.113.2)
+--
+-- Gemeldet mit Bild dieser Liste: "hier steht es schonmal nicht".
+-- 0.113.1 hatte die Einträge in die Liste "Unitframe" der Seiten
+-- gesetzt (F.Rahmenauswahl) -- der Designer hat aber SEINE EIGENE
+-- Liste, und gemeint war diese.
+--
+-- Der Wert ist "gruppe@25": die Vorlagenart bleibt "gruppe", dazu die
+-- Stufe, die Rahmen/Gruppe.lua bearbeiten lässt. Der einfache Eintrag
+-- "Gruppe" ist die Grundeinstellung bis 5. An D gehängt: der
+-- Hauptteil dieser Datei steht an der Grenze von 200 Lokalen.
+-------------------------------------------------
+D.Stufe = {jetzt = nil}
+
+-- Die eingeschalteten Profile, aufsteigend.
+function D.Stufe.Eigene()
+    if type(F.RahmenStufen) == "function" then return F.RahmenStufen() end
+    return {}
+end
+
+-- Die Stufe zur jetzigen Wahl, oder nil (kein Eingriff).
+function D.Stufe.Wirksam()
+    if vorlagenart ~= "gruppe" then return nil end
+    local eigene = D.Stufe.Eigene()
+    if #eigene == 0 then return nil end
+    for _, n in ipairs(eigene) do
+        if n == D.Stufe.jetzt then return n end
+    end
+    return 5
+end
+
+function D.Stufe.Anwenden()
+    local G = S.rahmen and S.rahmen.gruppe
+    if type(G) ~= "table" or type(G.BearbeitenStellen) ~= "function" then
+        return false
+    end
+    return G.BearbeitenStellen(D.Rand.offen and D.Stufe.Wirksam() or nil)
+end
+
+function D.Stufe.Wert()
+    local n = D.Stufe.Wirksam()
+    if n and n > 5 then return "gruppe@" .. n end
+    return vorlagenart
+end
+
+function D.Stufe.Eintraege()
+    local liste = {}
+    if not (V and type(V.ARTEN) == "table") then return liste end
+    local L = S.kern.sprache
+    local function T(t)
+        if type(L) == "table" and type(L.T) == "function" then return L.T(t) end
+        return t
+    end
+    for _, art in ipairs(V.ARTEN) do
+        liste[#liste + 1] = {wert = art, text = VorlagenName(art)}
+        if art == "gruppe" then
+            for _, n in ipairs(D.Stufe.Eigene()) do
+                liste[#liste + 1] = {wert = "gruppe@" .. n,
+                    text = T(VorlagenName("gruppe")) .. " (" .. T("bis")
+                        .. " " .. n .. ")"}
+            end
+        end
+    end
+    return liste
 end
 
 function D.Tafel.Benennen()
@@ -3805,18 +3875,21 @@ local function KopfBauen(inhalt)
     -- des Nutzers. Ein D.VorlagenartSetzen waere der Griff in einen
     -- inneren Wert, vor dem der Kommentar bei D.Vorlagenart warnt.
     D.vorlagenwahl = F.KeineSperre(F.Liste(oben[1], "Template",
-        function()
-            local liste = {}
-            if not (V and type(V.ARTEN) == "table") then return liste end
-            for i, art in ipairs(V.ARTEN) do
-                liste[i] = {wert = art, text = VorlagenName(art)}
-            end
-            return liste
-        end,
-        function() return vorlagenart end,
+        D.Stufe.Eintraege,
+        D.Stufe.Wert,
         function(wert)
             if type(wert) ~= "string" then return end
+            -- "gruppe@25": die Art "gruppe" und die Stufe 25 (0.113.2).
+            local stufe = tonumber(wert:match("^gruppe@(%d+)$"))
+            if stufe then wert = "gruppe" end
             vorlagenart = wert
+            D.Stufe.jetzt = stufe
+            -- Auch die Seiten merken es sich: die Seite "Gruppe" stellt
+            -- das Raster des Profils, das hier zuletzt gewählt war.
+            if type(F.RahmenMerken) == "function" then
+                F.RahmenMerken(wert, stufe)
+            end
+            D.Stufe.Anwenden()
             ErstenWaehlen()
             Auffrischen()
         end))

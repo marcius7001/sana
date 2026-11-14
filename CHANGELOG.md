@@ -14676,3 +14676,15 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Nur solange eine dieser Seiten offen ist: danach richtet sich die
   Gruppe wieder nach ihrer Größe. Die Chatzeile zum Profilwechsel
   entfällt, während die Auswahl bestimmt.
+
+## 0.113.2 -- Größenprofile in der Liste „Template“ des Designers
+
+- Gemeldet mit Bild: in der Liste „Template“ des Designers standen die
+  Profile nicht. 0.113.1 hatte sie in die Liste „Unitframe“ der übrigen
+  Seiten gesetzt; der Designer hat aber seine eigene Liste, und gemeint
+  war diese.
+- „Gruppe (bis 10)“, „(bis 25)“ und „(bis 40)“ stehen jetzt auch dort,
+  je eines für jedes eingeschaltete Profil. Wer einen Eintrag wählt,
+  bearbeitet dieses Profil; die Seite „Gruppe“ stellt danach dessen
+  Raster. Beim Schließen des Designers richtet sich die Gruppe wieder
+  nach ihrer Größe.

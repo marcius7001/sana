@@ -905,7 +905,7 @@ F.Seite("schlachtzug", "Schlachtzug",
         .. " (Maße, Indikatoren) und ihr Raster (je Block, Richtung,"
         .. " Abstände). Es beginnt als Kopie dessen, was für diese Größe"
         .. " bisher galt. Zum Bearbeiten im Designer in der Liste"
-        .. " \"Unitframe\" den Eintrag \"Gruppe (bis 25)\" wählen; die"
+        .. " \"Template\" den Eintrag \"Gruppe (bis 25)\" wählen; die"
         .. " Seite Gruppe stellt dann das Raster dieses Profils."
         .. " Ohne eigenes Profil gilt das der nächstkleineren"
         .. " Größe. Ein abgewählter Haken schaltet das Profil ab, löscht"

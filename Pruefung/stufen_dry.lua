@@ -288,6 +288,54 @@ do
     end
 end
 
+-------------------------------------------------
+-- 10. Die Liste "Template" des DESIGNERS (0.113.2) -- dort war es
+--     gemeint, und dort stand es nicht.
+-------------------------------------------------
+do
+    local F = S.oberflaeche.fenster
+    local D = S.oberflaeche.designer
+    pruefe("10 der Designer öffnet nicht", F.Oeffnen("designer"), true)
+    local wahl = D.vorlagenwahl and D.vorlagenwahl.liste
+    wahr("10 INSTRUMENT: keine Vorlagenwahl im Designer", wahl ~= nil)
+    if wahl then
+        local werte = {}
+        for _, e in ipairs(D.Stufe.Eintraege()) do werte[#werte + 1] = e.wert end
+        werte = table.concat(werte, " ")
+        wahr("10 DIE PROFILE STEHEN NICHT IN DER LISTE DES DESIGNERS (" .. werte .. ")",
+            werte:find("gruppe gruppe@25 gruppe@40 ", 1, true) ~= nil)
+        for _, e in ipairs(D.Stufe.Eintraege()) do
+            if e.wert == "gruppe@40" then
+                pruefe("10 der Eintrag heisst nicht wie gedacht", e.text, "Gruppe (bis 40)")
+            end
+        end
+        D.Rand.Oeffnen(true)
+        wahl:Klicken("gruppe@25"); Kampf.Nachholen()
+        pruefe("10 die Vorlagenart ist nicht die Gruppe", D.Vorlagenart(), "gruppe")
+        pruefe("10 die Liste zeigt nicht das Profil", D.Stufe.Wert(), "gruppe@25")
+        pruefe("10 DER DESIGNER BEARBEITET NICHT DIE 25", G.Bearbeiten(), 25)
+        wahr("10 V.Holen gibt nicht die Vorlage der 25", V.Holen("gruppe") == v25)
+        -- Breite über den Designer ändern trifft die 25, nicht den Grund.
+        local vorher = grund.breite
+        V.Holen(D.Vorlagenart()).breite = 64
+        pruefe("10 die Änderung trifft die Grundvorlage", grund.breite, vorher)
+        pruefe("10 die Änderung trifft die 25 nicht", v25.breite, 64)
+        -- Die Seiten wissen es auch.
+        pruefe("10 die Seiten kennen die Wahl des Designers nicht", F.RahmenWert(), "gruppe@25")
+        wahl:Klicken("gruppe"); Kampf.Nachholen()
+        pruefe("10 \"Gruppe\" bearbeitet nicht die Grundstufe", G.Bearbeiten(), 5)
+        wahl:Klicken("spieler"); Kampf.Nachholen()
+        pruefe("10 bei \"spieler\" bleibt die Bearbeitung", G.Bearbeiten(), nil)
+        wahl:Klicken("gruppe@40"); Kampf.Nachholen()
+        pruefe("10 die 40 wird nicht bearbeitet", G.Bearbeiten(), 40)
+        D.Rand.Oeffnen(false); Kampf.Nachholen()
+        pruefe("10 NACH DEM SCHLIESSEN BLEIBT DIE BEARBEITUNG", G.Bearbeiten(), nil)
+        D.Rand.Oeffnen(true); Kampf.Nachholen()
+        pruefe("10 beim Öffnen kommt die Wahl nicht zurück", G.Bearbeiten(), 40)
+        D.Rand.Oeffnen(false); Kampf.Nachholen()
+    end
+end
+
 print("---- stufen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)

@@ -4300,6 +4300,18 @@ function F.StufenWaechter(inhalt)
     return w
 end
 
+-- Der Designer hat seine eigene Liste ("Template") und reicht seine
+-- Wahl herein (0.113.2): die Seite "Gruppe" stellt das Raster des
+-- Profils, das DORT zuletzt gewählt war. Nur die Stufe -- welcher
+-- Rahmen auf den Seiten gewählt ist, bleibt deren Sache, ausser es
+-- ist die Gruppe selbst.
+function F.RahmenMerken(rahmen, stufe)
+    if rahmen ~= "gruppe" then return false end
+    rahmenJetzt = "gruppe"
+    F.stufeJetzt = stufe
+    return true
+end
+
 function F.RahmenEintraege()
     local liste, e = RahmenListe(), {}
     local function T(t)
