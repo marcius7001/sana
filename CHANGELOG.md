@@ -14661,3 +14661,18 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Gewechselt wird nur außerhalb des Kampfes. Es ist kein neuer Rahmen:
   dieselben Knöpfe und Module, nur eine andere Vorlage
   (Kern/Vorlage.lua, „gruppe@10“ usw.). Im Spiel ungeprüft.
+
+## 0.113.1 -- Größenprofile in der Unitframe-Auswahl
+
+- Gewünscht: „die Profile für die Schlachtzüge sollen ganz normal in
+  der Liste auftauchen, wo auch die anderen Frames im Designer
+  ausgewählt werden“. Unter „Gruppe“ stehen in der Liste „Unitframe“
+  jetzt „Gruppe (bis 10)“, „(bis 25)“ und „(bis 40)“ -- je eines für
+  jedes eingeschaltete Profil. Der einfache Eintrag „Gruppe“ ist die
+  Grundeinstellung bis 5.
+- Wer einen Eintrag wählt, sieht und ändert dieses Profil, gleich wie
+  groß die Gruppe oder die Vorschau gerade ist. Die Seite „Gruppe“
+  stellt das Raster des zuletzt gewählten Profils.
+- Nur solange eine dieser Seiten offen ist: danach richtet sich die
+  Gruppe wieder nach ihrer Größe. Die Chatzeile zum Profilwechsel
+  entfällt, während die Auswahl bestimmt.

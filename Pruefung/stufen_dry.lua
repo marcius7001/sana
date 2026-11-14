@@ -210,6 +210,84 @@ do
 end
 Vor(0)
 
+-------------------------------------------------
+-- 9. Die Profile in der Unitframe-Auswahl (0.113.1)
+-------------------------------------------------
+do
+    local F = S.oberflaeche.fenster
+    -- a) Die Bearbeitungsstufe selbst.
+    gedruckt = {}
+    pruefe("9a ohne Vorschau gilt nicht die Grundstufe", G.Stufe(), 5)
+    pruefe("9a lässt sich nicht stellen", G.BearbeitenStellen(25), true)
+    Kampf.Nachholen()
+    pruefe("9a die Stufe folgt nicht der Bearbeitung", G.Stufe(), 25)
+    wahr("9a V.Holen gibt nicht die Vorlage der 25", V.Holen("gruppe") == v25)
+    pruefe("9a beim Bearbeiten wurde in den Chat geschrieben", #gedruckt, 0)
+    Vor(40)
+    pruefe("9a die Vorschau überstimmt die Bearbeitung", G.Stufe(), 25)
+    G.BearbeitenStellen(5); Kampf.Nachholen()
+    wahr("9a die Grundstufe lässt sich nicht erzwingen", V.Holen("gruppe") == grund)
+    pruefe("9a eine ungültige Stufe wird angenommen", G.BearbeitenStellen(17), false)
+    G.BearbeitenStellen(nil); Kampf.Nachholen()
+    pruefe("9a ohne Bearbeitung gilt nicht wieder die Grösse", G.Stufe(), 40)
+    Vor(0)
+
+    -- b) Die Einträge der Liste.
+    local function Werte()
+        local t = {}
+        for _, e in ipairs(F.RahmenEintraege()) do t[#t + 1] = e.wert end
+        return table.concat(t, " ")
+    end
+    wahr("9b die eigenen Profile stehen nicht unter der Gruppe",
+        Werte():find("gruppe gruppe@10 gruppe@25 gruppe@40 ", 1, true) ~= nil)
+    for _, e in ipairs(F.RahmenEintraege()) do
+        if e.wert == "gruppe@25" then
+            pruefe("9b der Eintrag heisst nicht wie gedacht", e.text, "Gruppe (bis 25)")
+        end
+    end
+    G.StufeSchalten(10, false); Kampf.Nachholen()
+    wahr("9b ein abgeschaltetes Profil steht noch in der Liste",
+        Werte():find("gruppe@10", 1, true) == nil)
+    pruefe("9b nicht ein Eintrag je Rahmen plus zwei Profile",
+        #F.RahmenEintraege(), #Sp.RAHMEN + 2)
+
+    -- c) Wählen über die Oberfläche: eine Seite mit Rahmenauswahl (es
+    --    ist auf jeder dieselbe, F.Rahmenauswahl).
+    pruefe("9c die Seite öffnet nicht", F.Oeffnen("vererbung"), true)
+    local seite = F.seiten["vererbung"]
+    local wahl
+    for _, b in ipairs((seite and seite.inhalt and seite.inhalt._sanaBausteine) or {}) do
+        if b.liste and not wahl then wahl = b end
+    end
+    wahr("9c INSTRUMENT: keine Auswahl auf der Seite", wahl ~= nil)
+    if wahl then
+        wahl.liste:Klicken("gruppe@25"); Kampf.Nachholen()
+        pruefe("9c gewählt ist nicht die Gruppe", F.Rahmen(), "gruppe")
+        pruefe("9c die Liste zeigt nicht das Profil", F.RahmenWert(), "gruppe@25")
+        pruefe("9c DIE GRUPPE BEARBEITET NICHT DIE 25", G.Bearbeiten(), 25)
+        wahr("9c der Designer bekäme nicht die Vorlage der 25", V.Holen("gruppe") == v25)
+        -- Der einfache Eintrag ist die Grundeinstellung.
+        wahl.liste:Klicken("gruppe"); Kampf.Nachholen()
+        pruefe("9c \"Gruppe\" bearbeitet nicht die Grundstufe", G.Bearbeiten(), 5)
+        wahr("9c \"Gruppe\" gibt nicht die Grundvorlage", V.Holen("gruppe") == grund)
+        -- Ein anderer Rahmen: kein Eingriff.
+        wahl.liste:Klicken("spieler"); Kampf.Nachholen()
+        pruefe("9c bei \"spieler\" bleibt die Bearbeitung stehen", G.Bearbeiten(), nil)
+        -- Zurück auf das Profil, dann die Seite schliessen.
+        wahl.liste:Klicken("gruppe@25"); Kampf.Nachholen()
+        local w = seite.inhalt._sanaStufenWaechter
+        wahr("9c INSTRUMENT: kein Stufenwächter", w ~= nil)
+        if w then
+            w._skripte.OnHide(w); Kampf.Nachholen()
+            pruefe("9c NACH DEM SCHLIESSEN BLEIBT DIE BEARBEITUNG", G.Bearbeiten(), nil)
+            pruefe("9c nach dem Schliessen gilt nicht die Grösse", G.Stufe(), 5)
+            w._skripte.OnShow(w); Kampf.Nachholen()
+            pruefe("9c beim Öffnen kommt die Wahl nicht zurück", G.Bearbeiten(), 25)
+            w._skripte.OnHide(w); Kampf.Nachholen()
+        end
+    end
+end
+
 print("---- stufen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)

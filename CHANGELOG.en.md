@@ -200,3 +200,4 @@ Newest version at the bottom.
 | 0.111.3 | Live group preview: dispellable debuffs now also show their colored area or gradient, not just the icon |
 | 0.112.0 | Raid: optional title bars "Group 1", "Group 2" ...; with them, members are arranged by their real raid group (new settings page "Raid") |
 | 0.113.0 | Separate unit frame profiles per group size (up to 10, 25, 40): own look and grid per size, edited via the group preview (settings page "Raid") |
+| 0.113.1 | Group size profiles now appear as entries in the unit frame list ("Group (up to 25)"); picking one edits that profile regardless of the current group size |

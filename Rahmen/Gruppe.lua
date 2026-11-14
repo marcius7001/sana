@@ -732,8 +732,19 @@ G.STUFEN = STUFEN
 local RASTER = {"jeBlock", "senkrecht", "abstandX", "abstandY"}
 G.RASTER = RASTER
 
+-- DIE STUFE, DIE GERADE BEARBEITET WIRD (0.113.1). Gewünscht: "die
+-- Profile für die Schlachtzüge sollen ganz normal in der Liste
+-- auftauchen, wo auch die anderen Frames im Designer ausgewählt
+-- werden". Wer dort "Gruppe (bis 25)" wählt, sieht und ändert dieses
+-- Profil -- gleich, wie gross die Gruppe oder die Vorschau gerade ist.
+-- Die Auswahl setzt es beim Öffnen und nimmt es beim Schliessen weg
+-- (Oberflaeche/Fenster.lua); nil heisst: nach der Zahl der Plätze.
+local bearbeiten = nil
+function G.Bearbeiten() return bearbeiten end
+
 -- Die Stufe zur jetzigen Zahl der Plätze: 5, 10, 25 oder 40.
 function G.Stufe()
+    if bearbeiten then return bearbeiten end
     local n = math.max(echte or 0, vorschau or 0)
     for _, s in ipairs(STUFEN) do
         if n <= s then return s end
@@ -807,7 +818,11 @@ local function StufeAnwendenJetzt()
     -- EINE ZEILE IM CHAT, wenn das Profil wechselt: Designer und Seite
     -- Gruppe bearbeiten ab jetzt ein anderes, und das soll niemand
     -- erst am Ergebnis merken.
-    print("|cff66ccff" .. S.NAME .. "|r " .. G.StufenWort(w))
+    -- Nicht, während die Auswahl im Fenster das Profil bestimmt: dort
+    -- steht es in der Liste, und jede Wahl schriebe eine Zeile.
+    if not bearbeiten then
+        print("|cff66ccff" .. S.NAME .. "|r " .. G.StufenWort(w))
+    end
     -- Für die Module eine Vorlagenänderung wie jede andere.
     Vorl.Geaendert("gruppe")
     return true
@@ -816,6 +831,19 @@ local function StufeAnwenden()
     return Kampf.Aufschieben("gruppe:stufe", StufeAnwendenJetzt)
 end
 G.StufeAnwenden = StufeAnwenden
+
+function G.BearbeitenStellen(n)
+    if n ~= nil then
+        local gueltig = false
+        for _, s in ipairs(STUFEN) do if s == n then gueltig = true end end
+        if not gueltig then return false end
+    end
+    if bearbeiten == n then return false end
+    bearbeiten = n
+    StufeAnwenden()
+    G.Auslegen()
+    return true
+end
 
 -- Ein eigenes Profil für eine Stufe anlegen: Vorlage UND Raster als
 -- Kopie dessen, was dort bisher galt.

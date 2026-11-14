@@ -904,9 +904,10 @@ F.Seite("schlachtzug", "Schlachtzug",
     F.Hinweis(inhalt, "Ein Profil trägt das Aussehen der Unitframes"
         .. " (Maße, Indikatoren) und ihr Raster (je Block, Richtung,"
         .. " Abstände). Es beginnt als Kopie dessen, was für diese Größe"
-        .. " bisher galt. Zum Bearbeiten die Gruppenvorschau auf die Größe"
-        .. " stellen: Designer und Seite Gruppe bearbeiten dann dieses"
-        .. " Profil. Ohne eigenes Profil gilt das der nächstkleineren"
+        .. " bisher galt. Zum Bearbeiten im Designer in der Liste"
+        .. " \"Unitframe\" den Eintrag \"Gruppe (bis 25)\" wählen; die"
+        .. " Seite Gruppe stellt dann das Raster dieses Profils."
+        .. " Ohne eigenes Profil gilt das der nächstkleineren"
         .. " Größe. Ein abgewählter Haken schaltet das Profil ab, löscht"
         .. " es aber nicht. Gewechselt wird nur außerhalb des Kampfes.")
 end)

@@ -4239,29 +4239,117 @@ function F.Rand.Waechter(inhalt)
     return w
 end
 
+-------------------------------------------------
+-- DIE PROFILE DER GRUPPENGROESSEN IN DER AUSWAHL (0.113.1)
+--
+-- Gewünscht: "die Profile für die Schlachtzüge sollen ganz normal in
+-- der Liste auftauchen, wo auch die anderen Frames im Designer
+-- ausgewählt werden". Unter "Gruppe" stehen darum "Gruppe (bis 10)",
+-- "(bis 25)", "(bis 40)" -- je eines für jedes eingeschaltete Profil.
+--
+-- ES BLEIBT DER RAHMEN "gruppe". Der Wert der Liste ist "gruppe@25";
+-- gewählt wird damit der Rahmen "gruppe" UND die Stufe, die
+-- Rahmen/Gruppe.lua dann bearbeiten lässt (G.BearbeitenStellen). Der
+-- einfache Eintrag "Gruppe" ist die Grundeinstellung bis 5.
+--
+-- NUR SOLANGE EINE SEITE MIT WAECHTER OFFEN IST: er nimmt die Stufe
+-- beim Schliessen weg, und die Gruppe richtet sich wieder nach ihrer
+-- Grösse. Alles an F, keine neuen Lokalen: die Datei hat davon genug.
+-------------------------------------------------
+function F.RahmenStufen()
+    local G = S.rahmen and S.rahmen.gruppe
+    local t = {}
+    if type(G) == "table" and type(G.StufeEigen) == "function" then
+        for _, n in ipairs({10, 25, 40}) do
+            if G.StufeEigen(n) then t[#t + 1] = n end
+        end
+    end
+    return t
+end
+
+-- Die Stufe, die zur jetzigen Wahl gehört -- oder nil (kein Eingriff).
+function F.RahmenStufe()
+    if rahmenJetzt ~= "gruppe" then return nil end
+    local eigene = F.RahmenStufen()
+    if #eigene == 0 then return nil end
+    for _, n in ipairs(eigene) do
+        if n == F.stufeJetzt then return n end
+    end
+    return 5
+end
+
+function F.RahmenStufeAnwenden(offen)
+    local G = S.rahmen and S.rahmen.gruppe
+    if type(G) ~= "table" or type(G.BearbeitenStellen) ~= "function" then
+        return false
+    end
+    return G.BearbeitenStellen(offen and F.RahmenStufe() or nil)
+end
+
+-- Ein Wächter für die Stufe: setzt sie, solange sein Inhalt zu sehen
+-- ist. Die Seite "Gruppe" hat keine Rahmenauswahl, stellt aber das
+-- Raster des Profils -- sie bekommt ihn allein.
+function F.StufenWaechter(inhalt)
+    local w = Ohne("Frame", inhalt)
+    w:SetSize(1, 1)
+    w:SetPoint("TOPLEFT", inhalt, "TOPLEFT", 0, 0)
+    w:SetScript("OnShow", function() F.RahmenStufeAnwenden(true) end)
+    w:SetScript("OnHide", function() F.RahmenStufeAnwenden(false) end)
+    inhalt._sanaStufenWaechter = w
+    F.RahmenStufeAnwenden(true)
+    return w
+end
+
+function F.RahmenEintraege()
+    local liste, e = RahmenListe(), {}
+    local function T(t)
+        local L = S.kern.sprache
+        if type(L) == "table" and type(L.T) == "function" then return L.T(t) end
+        return t
+    end
+    for i = 1, #liste do
+        e[#e + 1] = {wert = liste[i],
+                     text = F.RAHMEN_NAME[liste[i]] or liste[i]}
+        if liste[i] == "gruppe" then
+            for _, n in ipairs(F.RahmenStufen()) do
+                e[#e + 1] = {wert = "gruppe@" .. n,
+                    text = T(F.RAHMEN_NAME["gruppe"] or "Gruppe")
+                        .. " (" .. T("bis") .. " " .. n .. ")"}
+            end
+        end
+    end
+    return e
+end
+
+function F.RahmenWert()
+    local r = F.Rahmen()
+    local n = F.RahmenStufe()
+    if r == "gruppe" and n and n > 5 then return "gruppe@" .. n end
+    return r
+end
+
 function F.Rahmenauswahl(inhalt)
     F.Rand.Waechter(inhalt)
+    F.StufenWaechter(inhalt)
     -- NICHT SPERREN: auf einer geerbten Seite muss der Rahmen
     -- weiterhin zu wechseln sein, sonst ist die Seite eine Falle.
     -- Die Wahl ist Zustand der Oberfläche und keine Einstellung --
     -- sie ändert nichts, was geerbt werden könnte.
     return F.KeineSperre(F.Liste(inhalt, "Unitframe",
-        function()
-            local liste, e = RahmenListe(), {}
-            for i = 1, #liste do
-                e[i] = {wert = liste[i],
-                        text = F.RAHMEN_NAME[liste[i]] or liste[i]}
-            end
-            return e
-        end,
-        F.Rahmen,
+        F.RahmenEintraege,
+        F.RahmenWert,
         function(wert)
-            if type(wert) ~= "string" or wert == rahmenJetzt then return end
+            if type(wert) ~= "string" then return end
+            local stufe = tonumber(wert:match("^gruppe@(%d+)$"))
+            if stufe then wert = "gruppe" end
+            if wert == rahmenJetzt and stufe == F.stufeJetzt then return end
             local liste = RahmenListe()
             local gilt = false
             for i = 1, #liste do if liste[i] == wert then gilt = true end end
             if not gilt then return end
             rahmenJetzt = wert
+            F.stufeJetzt = stufe
+            F.RahmenStufeAnwenden(true)
             -- Der rote Rand wandert mit der Auswahl -- für jede Seite,
             -- die gerade offen ist (die Wahl gilt für alle gemeinsam).
             for quelle in pairs(F.Rand.quellen) do
@@ -5414,6 +5502,11 @@ F.Seite("gruppe", "Gruppe", "Wie viele Unitframes nebeneinander stehen,"
     -- gehören zum Profil der Gruppengrösse. G.Raster gibt die Tabelle,
     -- die gerade gilt -- mit der Vorschau auf 25 stellen diese Regler
     -- also das Profil "bis 25".
+    -- Das Profil, das in der Auswahl "Unitframe" zuletzt gewählt war,
+    -- gilt auch hier (0.113.1) -- sonst stellte diese Seite ein
+    -- anderes Raster als das, was der Designer gerade zeigt.
+    if type(F.StufenWaechter) == "function" then F.StufenWaechter(inhalt) end
+
     local function e()
         local t = (type(G.Raster) == "function") and G.Raster()
             or G.Einstellung()
