@@ -645,6 +645,9 @@ local VORGABEN = {
         -- senkrecht ist ein Block eine Spalte -- 5 heißt also: eine
         -- Spalte je Gruppe, und ein Schlachtzug bekommt eine Spalte je
         -- Gruppe nebeneinander.
+        -- Titelleisten je Schlachtzugsgruppe (0.112.0); mit ihnen wird
+        -- nach den echten Gruppen geordnet (Rahmen/Gruppe.NachGruppen).
+        ["titel"] = false,
         ["jeBlock"] = 5,
         ["abstandX"] = 3,
         ["abstandY"] = 3,

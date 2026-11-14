@@ -14625,3 +14625,20 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Die Probe zeichnet die Flut jetzt selbst, mit denselben Zutaten wie
   die Vorschau im Designer: Fläche oder Verlauf nach „flutArt“, Farbe
   der Debuffart, Deckkraft und Höhe aus dem Indikator. Tote tragen keine.
+
+## 0.112.0 -- Titelleisten für die Gruppen des Schlachtzugs
+
+- Verlangt: „Titelleisten für die Gruppen in einem Raid, ‚Gruppe 1‘
+  usw.“ Neu ist die Seite „Schlachtzug“ mit dem Haken dafür.
+- Mit Titelleisten stehen die Mitglieder nach ihrer ECHTEN
+  Schlachtzugsgruppe: jede Gruppe ist ein Block mit ihrem Titel darüber,
+  leere Gruppen fallen weg. Bis dahin stand der Schlachtzug in der
+  Reihenfolge seiner Nummern in Blöcken, und die Nummer sagt nichts über
+  die Gruppe.
+- „Senkrecht anordnen“ stellt die Gruppen als Spalten nebeneinander,
+  sonst als Zeilen untereinander. „Unitframes je Block“ gilt mit
+  Titelleisten nicht.
+- Umgeordnet wird nur außerhalb des Kampfes: wer im Kampf die Gruppe
+  wechselt, steht bis zum Kampfende unter dem alten Titel.
+- Die Gruppenvorschau zeigt die Titel ab sechs Plätzen, in Blöcken zu
+  fünf. Im Spiel ungeprüft.

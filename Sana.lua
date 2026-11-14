@@ -255,7 +255,7 @@ local WORT_EN = {
     -- die Seiten (für "/sana page <name>")
     unitframes = "rahmen", clickcasting = "klick", inheritance = "vererbung",
     editmode = "anordnen", range = "reichweite", profiles = "profile",
-    bufftracker = "bufftracker",
+    bufftracker = "bufftracker", raid = "schlachtzug",
 }
 S.BEFEHL_EN, S.WORT_EN = BEFEHL_EN, WORT_EN
 

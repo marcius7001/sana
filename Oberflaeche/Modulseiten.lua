@@ -860,3 +860,34 @@ F.Seite("gruppenbegleiter", "Gruppenbegleiter",
         .. "\"; die Klickbelegung erbt zunächst von der Gruppe. Wer im"
         .. " Kampf einen Begleiter ruft, rückt danach auf.")
 end)
+
+-------------------------------------------------
+-- Die Seite "Schlachtzug" (0.112.0)
+--
+-- Verlangt: "Titelleisten für die Gruppen in einem Raid". EINE EIGENE
+-- SEITE: "Gruppe" ist voll (voll_dry misst es), und hierher gehört
+-- alles, was nur den Schlachtzug angeht.
+-------------------------------------------------
+F.Seite("schlachtzug", "Schlachtzug",
+    "Was nur den Schlachtzug angeht: die Titelleisten seiner Gruppen.",
+    function(inhalt)
+    local G = S.rahmen and S.rahmen.gruppe
+    if not (type(G) == "table" and type(G.TitelStellen) == "function") then
+        Fehlt(inhalt, "Rahmen/Gruppe.lua")
+        return
+    end
+
+    F.Ueberschrift(inhalt, "Gruppen des Schlachtzugs")
+
+    F.Haken(inhalt, "Titelleisten \"Gruppe 1\", \"Gruppe 2\" ... zeigen",
+        function() return G.TitelAn() end,
+        function(wert) G.TitelStellen(wert and true or false) end)
+
+    F.Hinweis(inhalt, "Mit Titelleisten stehen die Mitglieder nach ihrer"
+        .. " Schlachtzugsgruppe: jede Gruppe ist ein Block mit ihrem Titel"
+        .. " darüber, leere Gruppen fallen weg. \"Unitframes je Block\""
+        .. " gilt dann nicht. \"Senkrecht anordnen\" auf der Seite Gruppe"
+        .. " stellt die Gruppen als Spalten nebeneinander, sonst als Zeilen"
+        .. " untereinander. Umgeordnet wird nur außerhalb des Kampfes."
+        .. " Die Gruppenvorschau zeigt die Titel ab sechs Plätzen.")
+end)

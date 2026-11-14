@@ -231,6 +231,16 @@ end
 -- ZUWEISUNG (Knopf i bekommt einen anderen Charakter), nicht die
 -- Auslegung (wo Knopf i steht). Ein Auslegen allein setzte nur die
 -- Anker neu, und die Reihenfolge blieb die alte.
+-- Titelleisten an oder aus (0.112.0). Über G.Aufbauen wie die
+-- Rollen: der Schalter ändert die ZUWEISUNG, nicht nur die Lage.
+function G.TitelStellen(an)
+    local e = Einstellung()
+    if type(e) ~= "table" then return false end
+    e["titel"] = an and true or false
+    G.Aufbauen()
+    return true
+end
+
 function G.RollenStellen(an)
     local e = Einstellung()
     if type(e) ~= "table" then return false end
@@ -389,6 +399,113 @@ end
 -- Knopf i zu, AuslegenJetzt setzt nur Geometrie: die Sortierung
 -- ändert also die ZUWEISUNG, nicht die Auslegung.
 -------------------------------------------------
+-------------------------------------------------
+-- TITELLEISTEN UND ECHTE SCHLACHTZUGSGRUPPEN (0.112.0)
+--
+-- Verlangt: "Titelleisten für die Gruppen in einem Raid, 'Gruppe 1'
+-- usw." -- und auf Nachfrage: nach den ECHTEN Schlachtzugsgruppen
+-- geordnet, leere übersprungen.
+--
+-- Bis dahin standen raid1..raidN in der Reihenfolge ihrer Nummern in
+-- Blöcken zu "jeBlock"; die Nummer sagt aber nichts über die Gruppe.
+-- Mit dem Schalter "titel" wird die Liste nach der Untergruppe
+-- geordnet (GetRaidRosterInfo, dritte Rückgabe -- so liest sie auch
+-- Blizzards CompactRaidGroup.lua:59), und JEDE GRUPPE IST EIN BLOCK.
+-- "jeBlock" gilt dann nicht: ein Block ist so lang wie seine Gruppe,
+-- höchstens fünf.
+--
+-- DIE VORSCHAU bekommt Titel wie ein Schlachtzug: was aufgefüllt
+-- wird, steht in Blöcken zu fünf mit den nächsten Nummern. Sonst
+-- wäre das Raster eines Schlachtzugs ohne Schlachtzug nicht
+-- einzurichten.
+--
+-- UMGEORDNET WIRD WIE IMMER NUR AUSSERHALB DES KAMPFES: G.Aufbauen
+-- weist Einheiten zu, und das läuft über Kern/Kampf. Wer im Kampf die
+-- Gruppe wechselt, steht bis zum Kampfende unter dem alten Titel.
+--
+-- bloecke: {{nr = 3, von = 6, bis = 9}, ...} -- Plätze in knoepfe --
+-- oder nil, wenn es keine Titel gibt.
+-------------------------------------------------
+local GRUPPE_GROESSE = 5
+local bloecke = nil
+function G.Bloecke() return bloecke end
+
+function G.TitelAn()
+    return Einstellung()["titel"] == true
+end
+
+-- Die Schlachtzugsgruppe einer Einheit "raidN", 1..8, oder nil.
+local function Untergruppe(einheit)
+    local n = type(einheit) == "string" and einheit:match("^raid(%d+)$")
+    if not n or type(GetRaidRosterInfo) ~= "function" then return nil end
+    local _, _, g = W.Ruf(GetRaidRosterInfo, tonumber(n))
+    g = W.Zahl(g)
+    if g and g >= 1 and g <= 8 then return g end
+    return nil
+end
+G.Untergruppe = Untergruppe
+
+-- Ordnet die echten Einheiten nach ihrer Gruppe (stabil: innerhalb
+-- einer Gruppe bleibt die Reihenfolge, die NachRollen gab) und baut
+-- die Blöcke. Gibt die Liste zurück; setzt bloecke.
+local function NachGruppen(liste, echteZahl, gesamt)
+    bloecke = nil
+    if not G.TitelAn() then return liste end
+    -- Eine Fünfergruppe ohne Vorschau braucht keinen Titel.
+    if not IsInRaid() and gesamt <= GRUPPE_GROESSE then return liste end
+
+    local neu, b = {}, {}
+    local letzteNr = 0
+    local function Block(nr)
+        b[#b + 1] = {nr = nr, von = #neu + 1, bis = #neu}
+        if nr > letzteNr then letzteNr = nr end
+        return b[#b]
+    end
+    local function Hinein(block, einheit)
+        neu[#neu + 1] = einheit
+        block.bis = #neu
+    end
+
+    if IsInRaid() then
+        local eimer = {}
+        for i = 1, echteZahl do
+            -- Ohne lesbare Gruppe ans Ende (9): lieber sichtbar unter
+            -- einem eigenen Titel als gar nicht.
+            local g = Untergruppe(liste[i]) or 9
+            eimer[g] = eimer[g] or {}
+            eimer[g][#eimer[g] + 1] = liste[i]
+        end
+        for g = 1, 9 do
+            local e = eimer[g]
+            if e then
+                local block
+                for i = 1, #e do
+                    -- Mehr als fünf in einer Gruppe gibt es im Spiel
+                    -- nicht; kommt es doch, wird ein zweiter Block
+                    -- daraus statt einer Spalte, die aus dem Raster ragt.
+                    if not block or (block.bis - block.von + 1) >= GRUPPE_GROESSE then
+                        block = Block(g)
+                    end
+                    Hinein(block, e[i])
+                end
+            end
+        end
+    end
+    -- Ohne Schlachtzug (eine Fünfergruppe, oder allein) und für alles,
+    -- was die Vorschau auffüllt: Blöcke zu fünf, weitergezählt. Im
+    -- Schlachtzug beginnt die Vorschau einen NEUEN Block -- sie soll
+    -- keine echte Gruppe auffüllen, deren Titel dann nicht stimmte.
+    local block
+    for i = (IsInRaid() and echteZahl or 0) + 1, gesamt do
+        if not block or (block.bis - block.von + 1) >= GRUPPE_GROESSE then
+            block = Block(letzteNr + 1)
+        end
+        Hinein(block, liste[i])
+    end
+    bloecke = b
+    return neu
+end
+
 function G.Charaktere()
     local liste = {}
     local anzahl = GetNumGroupMembers() or 0
@@ -409,7 +526,7 @@ function G.Charaktere()
     liste = NachRollen(liste)
     echte = #liste
     for i = #liste + 1, vorschau do liste[i] = "player" end
-    return liste
+    return NachGruppen(liste, echte, #liste)
 end
 
 -------------------------------------------------
@@ -449,9 +566,94 @@ local function Belegte()
 end
 G.Belegte = Belegte
 
+-- DIE TITEL SELBST: Schriftzüge auf einem eigenen, ungeschützten
+-- Rahmen im Halter. Ein Vorrat, der wächst und nie schrumpft.
+local TITEL_HOEHE = 14
+G.TITEL_HOEHE = TITEL_HOEHE
+local titelRahmen, titel = nil, {}
+G.titel = titel
+local function Titel(i)
+    if not titelRahmen then
+        titelRahmen = CreateFrame("Frame", nil, Halter())
+        titelRahmen:SetAllPoints(Halter())
+    end
+    if not titel[i] then
+        titel[i] = titelRahmen:CreateFontString(nil, "OVERLAY",
+            "GameFontNormalSmall")
+    end
+    return titel[i]
+end
+local function TitelWort(nr)
+    local L = S.kern.sprache
+    local wort = "Gruppe"
+    if type(L) == "table" and type(L.T) == "function" then wort = L.T(wort) end
+    return wort .. " " .. tostring(nr)
+end
+
+-- Das Raster MIT Titeln: ein Block je Gruppe.
+--   senkrecht:  die Gruppen stehen als Spalten nebeneinander, der
+--               Titel über jeder Spalte.
+--   waagerecht: die Gruppen stehen als Zeilen untereinander, der
+--               Titel über jeder Zeile.
+local function AuslegenMitTiteln(a, h, breite, hoehe)
+    local laengste = 1
+    for bi, block in ipairs(bloecke) do
+        local n = block.bis - block.von + 1
+        if n > laengste then laengste = n end
+        local bx, by
+        if a.senkrecht then
+            bx = (bi - 1) * (breite + a.abstandX)
+            by = 0
+        else
+            bx = 0
+            by = -(bi - 1) * (hoehe + a.abstandY + TITEL_HOEHE)
+        end
+        local t = Titel(bi)
+        t:ClearAllPoints()
+        P.Punkt(t, "TOPLEFT", h, "TOPLEFT", bx, by)
+        P.Groesse(t, breite, TITEL_HOEHE)
+        t:SetJustifyH(a.senkrecht and "CENTER" or "LEFT")
+        t:SetText(TitelWort(block.nr))
+        t:Show()
+        for i = block.von, block.bis do
+            local knopf = knoepfe[i]
+            if knopf then
+                local k = i - block.von
+                local x, y
+                if a.senkrecht then
+                    x = bx
+                    y = -(TITEL_HOEHE + k * (hoehe + a.abstandY))
+                else
+                    x = k * (breite + a.abstandX)
+                    y = by - TITEL_HOEHE
+                end
+                knopf:ClearAllPoints()
+                P.Punkt(knopf, "TOPLEFT", h, "TOPLEFT", x, y)
+                P.Groesse(knopf, breite, hoehe)
+                K.Auffrischen(knopf, "groesse")
+            end
+        end
+    end
+    for i = #bloecke + 1, #titel do titel[i]:Hide() end
+    local nb = math.max(1, #bloecke)
+    if a.senkrecht then
+        P.Groesse(h, nb * breite + (nb - 1) * a.abstandX,
+            TITEL_HOEHE + laengste * hoehe + (laengste - 1) * a.abstandY)
+    else
+        P.Groesse(h, laengste * breite + (laengste - 1) * a.abstandX,
+            nb * (hoehe + TITEL_HOEHE) + (nb - 1) * a.abstandY)
+    end
+end
+
 local function AuslegenJetzt()
     local a = Einstellung()
     local h = Halter()
+    if bloecke then
+        local tb, th = Masse()
+        AuslegenMitTiteln(a, h, tb, th)
+        return
+    end
+    for i = 1, #titel do titel[i]:Hide() end
     -- jeBlock: wie viele Knöpfe in einen Block gehen. Bei senkrecht
     -- ist ein Block eine Spalte, sonst eine Zeile.
     local jeBlock = math.max(1, a.jeBlock or 5)

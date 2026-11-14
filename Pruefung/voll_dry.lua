@@ -3458,7 +3458,7 @@ local seiten = F.Seiten()
 -- NEUN SEIT 0.78.0: die Seite "Aussehen" ist weg. Sie trug zuletzt
 -- einen Regler (den Eckradius), und der steht im Designer.
 -- ACHT SEIT 0.80.0: auch "aggro" ist in den Designer gezogen.
-pruefe("7 Zahl der Seiten", #seiten, 10)  -- 9 seit 0.96.0: bufftracker
+pruefe("7 Zahl der Seiten", #seiten, 11)  -- 9 seit 0.96.0: bufftracker
 do
     local da = {}
     for _, k in ipairs(seiten) do da[k] = true end
