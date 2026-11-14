@@ -806,3 +806,57 @@ F.Seite("bufftracker", "Bufftracker",
         .. " Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt."
         .. " Ohne gewählte Rolle oder Klasse gilt ein Buff für alle.")
 end)
+
+-------------------------------------------------
+-- Die Seite "Gruppenbegleiter" (0.111.0)
+--
+-- Verlangt: "ein eigenes Begleiterfenster ... einschaltbar für 5er und
+-- Raid". EINE EIGENE SEITE und kein Abschnitt auf "Gruppe": die ist mit
+-- dem Ziel des Mitglieds bis an ihre Höhe gefüllt, und sieben
+-- Bausteine mehr ragten unten heraus (voll_dry misst es).
+--
+-- DIE SEITE SCHREIBT NICHTS SELBST: sie ruft Bg.Stellen, und
+-- Rahmen/Gruppenbegleiter baut sein Fenster neu.
+-------------------------------------------------
+F.Seite("gruppenbegleiter", "Gruppenbegleiter",
+    "Die Begleiter der Gruppenmitglieder in einem eigenen Fenster.",
+    function(inhalt)
+    local Bg = S.rahmen and S.rahmen.gruppenbegleiter
+    if not (type(Bg) == "table" and type(Bg.Stellen) == "function") then
+        Fehlt(inhalt, "Rahmen/Gruppenbegleiter.lua")
+        return
+    end
+
+    F.Ueberschrift(inhalt, "Begleiter der Gruppe")
+
+    local b1 = F.Spalten(inhalt, 2)
+    F.Haken(b1[1], "Begleiter in eigenem Fenster zeigen",
+        function() return Bg.An() end,
+        function(wert) Bg.Stellen("an", wert and true or false) end)
+    F.Haken(b1[2], "Begleiter untereinander",
+        function() return Bg.Einstellung()["senkrecht"] and true or false end,
+        function(wert) Bg.Stellen("senkrecht", wert and true or false) end)
+
+    local b2 = F.Spalten(inhalt, 2)
+    F.Haken(b2[1], "Begleiter in der 5er-Gruppe",
+        function() return Bg.Einstellung()["inGruppe"] ~= false end,
+        function(wert) Bg.Stellen("inGruppe", wert and true or false) end)
+    F.Haken(b2[2], "Begleiter im Schlachtzug",
+        function() return Bg.Einstellung()["imRaid"] ~= false end,
+        function(wert) Bg.Stellen("imRaid", wert and true or false) end)
+
+    local b3 = F.Spalten(inhalt, 2)
+    F.Regler(b3[1], "Begleiter je Reihe", 1, 10, 1,
+        function() return Bg.Einstellung()["jeBlock"] or 5 end,
+        function(w) Bg.Stellen("jeBlock", w) end)
+    F.Regler(b3[2], "Abstand der Begleiter", 0, 20, 1,
+        function() return Bg.Einstellung()["abstandX"] or 3 end,
+        function(w) Bg.Stellen("abstandX", w) Bg.Stellen("abstandY", w) end)
+
+    F.Hinweis(inhalt, "Das Fenster lässt sich wie die Gruppe verschieben."
+        .. " Aussehen, Maße, Indikatoren und Klickbelegung stehen unter"
+        .. " dem Unitframe \""
+        .. (F.RAHMEN_NAME["gruppenbegleiter"] or "gruppenbegleiter")
+        .. "\"; die Klickbelegung erbt zunächst von der Gruppe. Wer im"
+        .. " Kampf einen Begleiter ruft, rückt danach auf.")
+end)

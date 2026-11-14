@@ -120,6 +120,7 @@ local function HilfeEnglisch()
     print("    indicators, state, roleslots, portrait, click, round, roles,")
     print("    health, resources, auras, healprediction, abilities,")
     print("    characters (also: page, new, reset), grouptarget (also: new)")
+    print("    grouppets (also: on, off, new)")
     print("  After threat, health, resources, auras, click, round: \"page\" or a")
     print("    unit frame -- player, target, targettarget, focus, pet, group,")
     print("    grouptarget.")
@@ -206,6 +207,8 @@ local function Hilfe(sprache)
         .. " dazu: seite, neu, zurück")
     print("  /" .. S.BEFEHL .. " gruppenziel  -- Ziel des Mitglieds je"
         .. " Gruppenknopf; dazu: neu")
+    print("  /" .. S.BEFEHL .. " gruppenbegleiter  -- Begleiter der Gruppe"
+        .. " im eigenen Fenster; dazu: an, aus, neu")
     print("  English: /" .. S.BEFEHL .. " help")
 end
 
@@ -235,6 +238,7 @@ local BEFEHL_EN = {
     round = "rund", health = "leben", resources = "ressourcen",
     auras = "auren", abilities = "faehigkeiten",
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
+    grouppets = "gruppenbegleiter",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
     buffs = "bufftracker", simulate = "gruppenprobe",
@@ -247,7 +251,7 @@ local WORT_EN = {
     -- die sieben Unitframes
     player = "spieler", target = "ziel", targettarget = "zielziel",
     focus = "fokus", pet = "begleiter", group = "gruppe",
-    grouptarget = "gruppenziel",
+    grouptarget = "gruppenziel", grouppets = "gruppenbegleiter",
     -- die Seiten (für "/sana page <name>")
     unitframes = "rahmen", clickcasting = "klick", inheritance = "vererbung",
     editmode = "anordnen", range = "reichweite", profiles = "profile",
@@ -660,6 +664,24 @@ SlashCmdList["SANA"] = function(eingabe)
             print("|cff66ccff" .. S.NAME .. "|r Zielknoepfe neu nachgezogen")
         else
             Zeilen("Ziel des Mitglieds", Zg.Bericht)
+        end
+
+    elseif befehl == "gruppenbegleiter" then
+        -- Der Bericht nennt je Knopf Token, Sichtbarkeit und was
+        -- UnitExists sagt: ob der Client die Begleiter eines
+        -- Schlachtzugs meldet, ist nur im Spiel zu sehen.
+        local Bg = S.rahmen.gruppenbegleiter
+        if not Bg then
+            print("|cff66ccff" .. S.NAME .. "|r Gruppenbegleiter nicht geladen")
+        elseif rest == "an" or rest == "aus" then
+            Bg.Stellen("an", rest == "an")
+            print("|cff66ccff" .. S.NAME .. "|r Gruppenbegleiter "
+                .. (rest == "an" and "an" or "aus"))
+        elseif rest == "neu" then
+            Bg.Aufbauen()
+            print("|cff66ccff" .. S.NAME .. "|r Gruppenbegleiter neu aufgebaut")
+        else
+            Zeilen("Gruppenbegleiter", Bg.Bericht)
         end
 
     elseif befehl == "preset" then

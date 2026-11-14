@@ -4085,6 +4085,7 @@ F.RAHMEN_NAME = {
     -- und für die Vorlagenliste im Designer. "Ziel eines
     -- Gruppenmitglieds" wäre richtig und zu lang.
     gruppenziel = "Ziel des Mitglieds",
+    gruppenbegleiter = "Gruppenbegleiter",
 }
 
 -- Deutsche Beschriftung je Seite, an der das Ziel eines Mitglieds

@@ -237,7 +237,7 @@ local Sp = S.kern.speicher
 -- Gruppenmitglieds (Rahmen/Gruppenziel.lua). Die feste Zahl steht mit
 -- Absicht hier -- ein Rahmen, der aus der Liste fällt, verliert seine
 -- Einstellungen still.
-wahr("W Sp.RAHMEN fehlt", type(Sp.RAHMEN) == "table" and #Sp.RAHMEN == 7)
+wahr("W Sp.RAHMEN fehlt", type(Sp.RAHMEN) == "table" and #Sp.RAHMEN == 8)
 -- DREI SEIT 0.53.0 (vier seit 0.20.0, davor fünf): "auren" fiel
 -- 0.20.0, "ressourcen" 0.53.0 -- beide Male, weil aus der Einstellung
 -- Indikatoren wurden, die in der Vorlage liegen. Die feste Zahl steht
@@ -815,8 +815,8 @@ do
         if Sp.IstEinzel(r) then gezaehlt = gezaehlt + 1 end
     end
     pruefe("E nicht fünf Einzelrahmen in Sp.RAHMEN", gezaehlt, 5)
-    pruefe("E nicht zwei Mehrfachrahmen in Sp.RAHMEN",
-        #Sp.RAHMEN - gezaehlt, 2)
+    pruefe("E nicht drei Mehrfachrahmen in Sp.RAHMEN",
+        #Sp.RAHMEN - gezaehlt, 3)
     -- Die Karte selbst: ein Schlüssel darin, der kein Rahmen ist,
     -- wäre eine Ausnahme, die nie greift.
     for r in pairs(Sp.MEHRFACH or {}) do

@@ -157,7 +157,7 @@ do
     local inListe = false
     for _, r in ipairs(Sp.RAHMEN) do if r == RAHMEN then inListe = true end end
     wahr("1 " .. RAHMEN .. " fehlt in Sp.RAHMEN", inListe)
-    pruefe("1 Sp.RAHMEN ist nicht sieben lang", #Sp.RAHMEN, 7)
+    pruefe("1 Sp.RAHMEN ist nicht sieben lang", #Sp.RAHMEN, 8)
     pruefe("1 " .. RAHMEN .. " ist kein Rahmen", Sp.IstRahmen(RAHMEN), true)
     -- KEIN Einzelrahmen: es gibt ihn je Gruppenknopf, also vielfach.
     pruefe("1 " .. RAHMEN .. " gilt als Einzelrahmen",
@@ -187,7 +187,7 @@ do
     local inArten = false
     for _, a in ipairs(V.ARTEN) do if a == RAHMEN then inArten = true end end
     wahr("1b " .. RAHMEN .. " fehlt in V.ARTEN", inArten)
-    pruefe("1b V.ARTEN ist nicht sieben lang", #V.ARTEN, 7)
+    pruefe("1b V.ARTEN ist nicht sieben lang", #V.ARTEN, 8)
     local v = V.Holen(RAHMEN)
     wahr("1b Vorlage " .. RAHMEN .. " fehlt", type(v) == "table")
     pruefe("1b Vorlage nicht 60 breit", v and v["breite"], 60)

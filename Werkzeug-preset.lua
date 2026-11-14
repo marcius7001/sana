@@ -52,7 +52,8 @@ setfenv(laden, umgebung)
 laden()
 local db = assert(umgebung.SanaDB, "keine SanaDB in " .. pfad)
 
-local OBEN = {"vorlagen", "rahmen", "gruppe", "gruppenziel", "charaktere",
+local OBEN = {"vorlagen", "rahmen", "gruppe", "gruppenziel",
+              "gruppenbegleiter", "charaktere",
               "deckkraft", "reichweite"}
 -- 0.84.0: HAT DER AUTOR IM SPIEL "/sana preset schreiben" GESAGT, steht
 -- der gewollte Stand in SanaProfile.preset -- dann ist DAS die Quelle,

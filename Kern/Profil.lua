@@ -547,7 +547,8 @@ end
 -- WAS HINEINKOMMT: dasselbe wie im Werkzeug, und aus demselben Grund
 -- (siehe dort). Die Liste steht hier ein zweites Mal, weil das Werkzeug
 -- ausserhalb des Spiels laeuft; profil_dry haelt beide gleich.
-P.PRESET_TEILE = {"vorlagen", "rahmen", "gruppe", "gruppenziel", "charaktere",
+P.PRESET_TEILE = {"vorlagen", "rahmen", "gruppe", "gruppenziel",
+                  "gruppenbegleiter", "charaktere",
                   "deckkraft", "reichweite"}
 
 local function Tief(t)

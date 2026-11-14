@@ -446,6 +446,8 @@ local ZAUBERLISTE = {
     -- aus Sp.IstEinzel wäre auch hier falsch (sie sagt "mehrfach",
     -- nicht "freundlich") -- darum steht es in dieser Tabelle.
     ["gruppenziel"] = "alle",
+    -- Begleiter der Gruppe (0.111.0): Verbündete wie die Gruppe.
+    ["gruppenbegleiter"] = "freundlich",
 }
 Z.ZAUBERLISTE = ZAUBERLISTE
 

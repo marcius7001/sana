@@ -25,6 +25,7 @@ L.Lade("en", {
     ["Abklingleiste"] = "Cooldown Bar",
     ["Absorption"] = "Absorb",
     ["Abstand"] = "Spacing",
+    ["Abstand der Begleiter"] = "Pet Spacing",
     ["Abstand der Punkte"] = "Point Spacing",
     ["Abstand senkrecht"] = "Vertical Spacing",
     ["Abstand waagerecht"] = "Horizontal Spacing",
@@ -63,6 +64,12 @@ L.Lade("en", {
     ["Bedrohung (Leiste)"] = "Threat (Bar)",
     ["Bedrohung (Rand)"] = "Threat (Border)",
     ["Begleiter"] = "Pet",
+    ["Begleiter der Gruppe"] = "Group Pets",
+    ["Begleiter im Schlachtzug"] = "Pets in Raids",
+    ["Begleiter in der 5er-Gruppe"] = "Pets in 5-Player Groups",
+    ["Begleiter in eigenem Fenster zeigen"] = "Show Pets in Their Own Window",
+    ["Begleiter je Reihe"] = "Pets per Row",
+    ["Begleiter untereinander"] = "Stack Pets Vertically",
     ["Bei senkrechter Anordnung ist ein Block eine Spalte: 5 heißt eine Spalte je Gruppe. Die Maße eines einzelnen Unitframes gehören zum Template und stehen auf der Seite \"Designer\"."] = "With a vertical layout a block is a column: 5 means one column per group. The size of a single unit frame belongs to the template and is set on the \"Designer\" page.",
     ["Belebung"] = "Resurrecting",
     ["Bereich von UnitHealthPercent"] = "Range of UnitHealthPercent",
@@ -104,6 +111,7 @@ L.Lade("en", {
     ["Deutsch"] = "Deutsch",
     ["Diamant"] = "Diamond",
     ["Dicke des Akzentrands"] = "Accent Border Thickness",
+    ["Die Begleiter der Gruppenmitglieder in einem eigenen Fenster."] = "The pets of your group members in a window of their own.",
     ["Die Sprache wechselt nach /reload."] = "The language changes after /reload.",
     ["Diese Kennungen aus"] = "Exclude These IDs",
     ["Ebene"] = "Layer",
@@ -183,6 +191,7 @@ L.Lade("en", {
     ["Grau, klein"] = "Gray, Small",
     ["Gruppe"] = "Group",
     ["Gruppe zur Probe"] = "Test Group",
+    ["Gruppenbegleiter"] = "Group Pets",
     ["Gruppennummer"] = "Group Number",
     ["Größe"] = "Size",
     ["Größe und Deckkraft aller Unitframes"] = "Size and Opacity of All Unit Frames",
@@ -573,6 +582,10 @@ L.Muster("en", {
         function(a)
             return "Appearance, size, indicators and click bindings are under the unit frame \""
                 .. T(a) .. "\". No target, no unit frame; none is created in combat." end},
+    {"^Das Fenster lässt sich wie die Gruppe verschieben%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; die Klickbelegung erbt zunächst von der Gruppe%. Wer im Kampf einen Begleiter ruft, rückt danach auf%.$",
+        function(a)
+            return "The window can be moved like the group. Appearance, size, indicators and click bindings are under the unit frame \""
+                .. T(a) .. "\"; click bindings initially inherit from the group. A pet summoned in combat moves up afterwards." end},
     {"^Außerhalb steht ein Unitframe auf ([%d%.,]+) statt 1,00%.$",
         "Out of range a unit frame is at %1 instead of 1.00."},
     {"^|cffff4040Im Kampf%.|r Geschützte Unitframes lassen sich jetzt nicht verschieben %-%- was hier angestossen wird, holt (.-) nach dem Kampf nach%.$",

@@ -90,7 +90,7 @@ local W = S.kern.werte
 -- Lückenlose Liste: ipairs bricht am ersten nil ab.
 -------------------------------------------------
 local RAHMEN = {"spieler", "ziel", "zielziel", "fokus", "begleiter",
-                "gruppe", "gruppenziel"}
+                "gruppe", "gruppenziel", "gruppenbegleiter"}
 Sp.RAHMEN = RAHMEN
 
 -- Welcher Rahmen gemeint ist, wenn keiner genannt wurde. Der
@@ -141,7 +141,8 @@ end
 -- Die Rahmen, die es VIELFACH gibt. Eine Karte und keine Kette von
 -- Vergleichen: ein achter Rahmen trägt sich hier mit einer Zeile
 -- ein, und die Frage bleibt eine.
-local MEHRFACH = {["gruppe"] = true, ["gruppenziel"] = true}
+local MEHRFACH = {["gruppe"] = true, ["gruppenziel"] = true,
+    ["gruppenbegleiter"] = true}
 Sp.MEHRFACH = MEHRFACH
 
 function Sp.IstEinzel(rahmen)
@@ -719,6 +720,18 @@ local VORGABEN = {
     --
     -- seite: "rechts", "links", "oben", "unten" -- deutsche
     -- Schlüssel, die Anker stehen in Rahmen/Gruppenziel.lua.
+    -- Die Begleiter der Gruppe im eigenen Fenster (0.111.0,
+    -- Rahmen/Gruppenbegleiter.lua). Aus, bis es jemand einschaltet;
+    -- die beiden Gruppenarten sind dann beide an.
+    ["gruppenbegleiter"] = {
+        ["an"] = false,
+        ["inGruppe"] = true,
+        ["imRaid"] = true,
+        ["jeBlock"] = 5,
+        ["abstandX"] = 3,
+        ["abstandY"] = 3,
+        ["senkrecht"] = false,
+    },
     ["gruppenziel"] = {
         ["an"] = false,
         ["seite"] = "rechts",

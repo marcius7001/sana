@@ -58,7 +58,7 @@ local W = S.kern.werte
 -- still Sp.RAHMEN verändert.
 local ARTEN_RUECKFALL =
     {"spieler", "ziel", "zielziel", "fokus", "begleiter", "gruppe",
-     "gruppenziel"}
+     "gruppenziel", "gruppenbegleiter"}
 
 V.ARTEN = {}
 for i, rahmen in ipairs((Sp and Sp.RAHMEN) or ARTEN_RUECKFALL) do
@@ -521,6 +521,9 @@ local MASSE = {
     -- Gruppe. 20 ist zugleich das Mindestmass aus V.MASSE_GRENZEN --
     -- kleiner lässt der Designer es gar nicht stellen.
     ["gruppenziel"] = {["breite"] = 60, ["hoehe"] = 20},
+    -- Der Begleiter eines Mitglieds im eigenen Fenster (0.111.0):
+    -- flacher als ein Gruppenknopf, breit genug für einen Namen.
+    ["gruppenbegleiter"] = {["breite"] = 80, ["hoehe"] = 24},
 }
 
 -------------------------------------------------

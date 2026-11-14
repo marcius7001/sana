@@ -14566,3 +14566,25 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Der Rand liegt innen auf der Leiste und folgt ihr bei jeder Änderung
   von Lage und Größe. Im Spiel ungeprüft; die neuen Dateien brauchen
   einen Neustart des Clients.
+
+## 0.111.0 -- Begleiter der Gruppe im eigenen Fenster
+
+- Verlangt: „ein eigenes Begleiterfenster -- in größeren Gruppen macht
+  sich das besser, als wenn die Begleiter am Frame hängen“, einschaltbar
+  für 5er und Raid. Neu ist der achte Rahmen „Gruppenbegleiter“
+  (Rahmen/Gruppenbegleiter.lua): ein verschiebbares Fenster mit einem
+  Unitframe je Begleiter eines Gruppenmitglieds.
+- Eigene Seite „Gruppenbegleiter“ in den Einstellungen: an/aus, je ein
+  Haken für die 5er-Gruppe und den Schlachtzug, Begleiter je Reihe,
+  nebeneinander oder untereinander, Abstand. Befehl
+  `/sana gruppenbegleiter` (dazu: an, aus, neu; englisch `grouppets`).
+- Eigene Vorlage im Designer (Vorgabe 80 × 24) mit eigenen Indikatoren.
+  Die Klickbelegung erbt beim ersten Einschalten einmal von der Gruppe.
+- Die vorhandenen Begleiter stehen lückenlos vorn. Wer im Kampf einen
+  Begleiter ruft, erscheint sofort auf einem hinteren Platz und rückt
+  nach dem Kampf auf -- umsortiert wird wie bei der Gruppe nur außerhalb
+  des Kampfes.
+- Ohne Gruppe bleibt das Fenster leer; den eigenen Begleiter zeigt dann
+  der Einzelrahmen „Begleiter“.
+- Im Spiel ungeprüft. Neue Lua-Datei: der Client muss neu gestartet
+  werden.
