@@ -198,6 +198,68 @@ do
         Sp.ErbtVon("gruppenbegleiter", "klick"), nil)
 end
 
+-------------------------------------------------
+-- 9. Die Vorschau (0.111.1)
+-------------------------------------------------
+do
+    local G = S.rahmen.gruppe
+    -- Allein, ohne Gruppe: nichts Echtes.
+    welt.schlachtzug = false; welt.gruppe = 0
+    welt.vorhanden = {player = true}
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+    pruefe("9 allein gilt das Fenster", B.Gilt(), false)
+    local belegt = 0
+    for i = 1, #B.knoepfe do if Token(i) then belegt = belegt + 1 end end
+    pruefe("9 allein ohne Vorschau sind Plätze belegt", belegt, 0)
+
+    pruefe("9 Vorschauzahl bei 5", (function() G.VorschauStellen(5) return B.VorschauZahl() end)(), 2)
+    Kampf.Nachholen()
+    pruefe("9 die Vorschau zeigt nicht zwei", (function()
+        local n = 0
+        for i = 1, #B.knoepfe do if Token(i) == "player" then n = n + 1 end end
+        return n end)(), 2)
+    wahr("9 ein Vorschauknopf ist nicht sichtbar", B.knoepfe[1]:IsShown())
+    G.VorschauStellen(25); Kampf.Nachholen()
+    pruefe("9 Vorschauzahl bei 25", B.VorschauZahl(), 10)
+    do
+        local n = 0
+        for i = 1, #B.knoepfe do if Token(i) == "player" then n = n + 1 end end
+        pruefe("9 bei 25 stehen nicht zehn", n, 10)
+        local b = B.Masse()
+        local hw = B.Halter():GetWidth()
+        wahr("9 der Halter umschliesst die Vorschau nicht (" .. tostring(hw) .. ")", hw > 3 * b)
+    end
+    -- Ausgeschaltetes Fenster: keine Vorschau.
+    B.Stellen("an", false); Kampf.Nachholen()
+    do
+        local n = 0
+        for i = 1, #B.knoepfe do if Token(i) then n = n + 1 end end
+        pruefe("9 ausgeschaltet zeigt die Vorschau trotzdem", n, 0)
+    end
+    B.Stellen("an", true); Kampf.Nachholen()
+    -- Vorschau aus: wieder leer.
+    G.VorschauStellen(0); Kampf.Nachholen()
+    do
+        local n = 0
+        for i = 1, #B.knoepfe do if Token(i) then n = n + 1 end end
+        pruefe("9 nach der Vorschau bleiben Plätze belegt", n, 0)
+    end
+    -- Echte Begleiter stehen VOR der Vorschau.
+    welt.gruppe = 5
+    welt.vorhanden = {player = true, party1 = true, party2 = true,
+        party3 = true, party4 = true, partypet3 = true}
+    G.VorschauStellen(10); Kampf.Nachholen()
+    pruefe("9 der echte Begleiter steht nicht vorn", Token(1), "partypet3")
+    pruefe("9 dahinter steht keine Vorschau", Token(2), "player")
+    pruefe("9 nicht vier gezeigte bei 10", Token(4), "player")
+    wahr("9 Platz 5 ist kein fehlender echter", Token(5) ~= "player" and Token(5) ~= nil)
+    G.VorschauStellen(0); Kampf.Nachholen()
+    -- Für Abschnitt 8: wieder ein Schlachtzug.
+    welt.schlachtzug = true; welt.gruppe = 3
+    welt.vorhanden = {raid1 = true, raid2 = true, raid3 = true, raidpet2 = true}
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+end
+
 -- Der Bericht bricht nicht und nennt die Token.
 do
     local ok, z = pcall(B.Bericht)

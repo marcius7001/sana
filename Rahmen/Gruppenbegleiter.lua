@@ -101,13 +101,39 @@ function B.Gilt()
     return false
 end
 
+-- DIE VORSCHAU (0.111.1). Verlangt: "wir brauchen dafuer auch eine
+-- Gruppenvorschau". Sie haengt an der der Gruppe (G.Vorschau, die Liste
+-- auf der Seite "Bearbeitungsmodus"): wer dort 25 waehlt, will das
+-- ganze Bild sehen, nicht zwei Schalter bedienen.
+--
+-- ZWEI BEGLEITER JE FUENF MITGLIEDER, aufgerundet -- 5 -> 2, 10 -> 4,
+-- 25 -> 10, 40 -> 16. Genug, um Raster und Groesse einzurichten, und
+-- nah an dem, was eine Gruppe wirklich mitbringt.
+--
+-- AUFGEFUELLT WIRD MIT "player", wie in Rahmen/Gruppe.lua: es ist der
+-- eine Token, den es immer gibt -- die Wache zeigt den Knopf also. Die
+-- Vorschau gilt auch ALLEIN und in jeder Gruppenart; die beiden Haken
+-- entscheiden ueber echte Begleiter, nicht ueber das Einrichten.
+local function VorschauZahl()
+    local G = S.rahmen.gruppe
+    local v = (type(G) == "table" and type(G.Vorschau) == "function")
+        and W.Zahl(G.Vorschau()) or 0
+    if not v or v < 1 then return 0 end
+    return math.ceil(v * 2 / 5)
+end
+B.VorschauZahl = VorschauZahl
+
 -- Die Token aller Mitglieder, die vorhandenen Begleiter zuerst. Zweite
--- Rueckgabe: wie viele es gibt.
+-- Rueckgabe: wie viele es gibt (in der Vorschau: wie viele gezeigt
+-- werden).
 function B.Einheiten()
     local alle = {}
-    if not B.Gilt() then return alle, 0 end
-    local n = GetNumGroupMembers() or 0
-    if IsInRaid() then
+    local probe = B.An() and VorschauZahl() or 0
+    if not B.Gilt() and probe == 0 then return alle, 0 end
+    local n = B.Gilt() and (GetNumGroupMembers() or 0) or 0
+    if n == 0 then
+        -- nichts Echtes: nur die Vorschau unten
+    elseif IsInRaid() then
         for i = 1, n do alle[#alle + 1] = "raidpet" .. i end
     else
         alle[#alle + 1] = "pet"
@@ -122,6 +148,8 @@ function B.Einheiten()
             fehlt[#fehlt + 1] = alle[i]
         end
     end
+    -- Die Vorschau fuellt HINTER den echten auf, vor den fehlenden.
+    for _ = #da + 1, probe do da[#da + 1] = "player" end
     local zahl = #da
     for i = 1, #fehlt do da[#da + 1] = fehlt[i] end
     return da, zahl
@@ -295,6 +323,7 @@ function B.Bericht()
         .. "   5er: " .. tostring(e["inGruppe"] ~= false)
         .. "   Schlachtzug: " .. tostring(e["imRaid"] ~= false)
         .. "   gilt jetzt: " .. tostring(B.Gilt())
+        .. "   Vorschau: " .. tostring(VorschauZahl())
     z[#z + 1] = "Masse aus der Vorlage \"" .. RAHMEN .. "\": "
         .. tostring(breite) .. "x" .. tostring(hoehe)
         .. "   je Reihe: " .. tostring(e["jeBlock"])

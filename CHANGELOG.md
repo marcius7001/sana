@@ -14588,3 +14588,13 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   der Einzelrahmen „Begleiter“.
 - Im Spiel ungeprüft. Neue Lua-Datei: der Client muss neu gestartet
   werden.
+
+## 0.111.1 -- Vorschau für das Begleiterfenster
+
+- Verlangt: „wir brauchen dafür auch eine Gruppenvorschau“. Das
+  Begleiterfenster zeigt seine Vorschau jetzt zusammen mit der der
+  Gruppe (Liste auf der Seite „Bearbeitungsmodus“): zwei Begleiter je
+  fünf Mitglieder, also 2 bei 5, 4 bei 10, 10 bei 25 und 16 bei 40.
+- Die Vorschau gilt auch allein und in jeder Gruppenart, solange das
+  Fenster eingeschaltet ist. Echte Begleiter stehen vor den
+  Vorschauplätzen.

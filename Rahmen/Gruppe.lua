@@ -372,6 +372,12 @@ function G.VorschauStellen(n)
     if z == vorschau then return vorschau end
     vorschau = z
     G.Aufbauen()
+    -- Das Begleiterfenster zeigt seine Vorschau mit (0.111.1). Es lädt
+    -- NACH dieser Datei, darum erst hier nachgesehen.
+    local Bg = S.rahmen.gruppenbegleiter
+    if type(Bg) == "table" and type(Bg.Aufbauen) == "function" then
+        Bg.Aufbauen()
+    end
     return vorschau
 end
 
