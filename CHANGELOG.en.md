@@ -197,3 +197,4 @@ Newest version at the bottom.
 | 0.111.0 | New unit frame "Group Pets": the pets of group members in a movable window of their own, switchable for 5-player groups and raids, with its own template and settings page |
 | 0.111.1 | The group pets window now has a preview, shown together with the group preview (two pets per five members) |
 | 0.111.2 | Live group preview: health bars now move smoothly (staggered small hits and heal ticks instead of large simultaneous jumps); diseases and magic debuffs are simulated alongside curses and poisons |
+| 0.111.3 | Live group preview: dispellable debuffs now also show their colored area or gradient, not just the icon |

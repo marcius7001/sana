@@ -238,6 +238,60 @@ do
 end
 
 -------------------------------------------------
+-- 6b. Die Flut: Fläche oder Verlauf in der Farbe der Art (0.111.3)
+-------------------------------------------------
+do
+    local D = S.module.dispelbilder
+    local V6 = S.kern.vorlage
+    local function Flut() return k2._sanaProbeFlut end
+    -- Ohne das Feld: keine.
+    s2.tot = false
+    s2.art, s2.artBis = "Curse", s2.uhr + 50
+    V6.Setzen("gruppe", "aurenentfernbar", "flut", false)
+    Gp.Takt(0)
+    wahr("6b ohne das Feld steht eine Flut", not (Flut() and Flut():IsShown()))
+    pruefe("6b flut lässt sich nicht setzen",
+        V6.Setzen("gruppe", "aurenentfernbar", "flut", true), true)
+    V6.Setzen("gruppe", "aurenentfernbar", "flutStaerke", 60)
+    for _, art in ipairs({"Curse", "Poison", "Disease", "Magic"}) do
+        s2.art, s2.artBis = art, s2.uhr + 50
+        Gp.Takt(0)
+        local f = Flut()
+        wahr("6b " .. art .. ": DIE FLUT STEHT NICHT", f ~= nil and f:IsShown())
+        if f then
+            pruefe("6b " .. art .. ": die falsche Datei", f.bild._textur,
+                D.FlutDatei("verlauf"))
+            local r, g, b = D.FarbeVon(art)
+            local vf = f.bild._vertex or {}
+            wahr("6b " .. art .. ": nicht die Farbe der Art",
+                vf[1] == r and vf[2] == g and vf[3] == b)
+            pruefe("6b " .. art .. ": nicht die Stärke", vf[4], 0.6)
+        end
+    end
+    -- Flach: die andere Datei.
+    V6.Setzen("gruppe", "aurenentfernbar", "flutArt", "flach")
+    Gp.Takt(0)
+    pruefe("6b flach: die falsche Datei", Flut() and Flut().bild._textur,
+        D.FlutDatei("flach"))
+    wahr("6b INSTRUMENT: flach und verlauf sind dieselbe Datei",
+        D.FlutDatei("flach") ~= D.FlutDatei("verlauf"))
+    V6.Setzen("gruppe", "aurenentfernbar", "flutArt", "verlauf")
+    -- Ein Toter trägt keine.
+    s2.tot, s2.totBis, s2.leben = true, s2.uhr + 50, 0
+    Gp.Takt(0)
+    wahr("6b ein Toter trägt eine Flut", not Flut():IsShown())
+    s2.tot, s2.leben = false, 60
+    Gp.Takt(0)
+    wahr("6b lebend kommt die Flut nicht wieder", Flut():IsShown())
+    -- Entfernt: weg.
+    s2.art = nil
+    Gp.Takt(0)
+    wahr("6b ohne Debuff steht die Flut noch", not Flut():IsShown())
+    -- Für die Abschnitte danach wie vorgefunden.
+    V6.Setzen("gruppe", "aurenentfernbar", "flut", false)
+end
+
+-------------------------------------------------
 -- 7. Die Aurenbehälter sind aus
 -------------------------------------------------
 if A.Kann and A.Kann() then
@@ -288,6 +342,7 @@ do
     local raster = s2.teile.aurendauer and s2.teile.aurendauer.teil
     pruefe("9 lässt sich nicht ausschalten", Gp.Schalten(false), false)
     pruefe("9 der Schein steht noch", Gp.Schein(k2), nil)
+    wahr("9 die Flut steht noch", not (k2._sanaProbeFlut and k2._sanaProbeFlut:IsShown()))
     pruefe("9 der Knopf trägt ihn noch", k2.schein, nil)
     if raster then
         pruefe("9 DAS RASTER STEHT NOCH", raster.kaestchen[1]:IsShown(), false)

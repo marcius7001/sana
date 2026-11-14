@@ -14615,3 +14615,13 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Verlangt: „Flüche, Krankheiten, Gifte sollten auch mit simuliert
   werden“. Fluch und Gift gab es schon; neu sind Krankheit und Magie,
   alle vier gleich häufig und etwas öfter als zuvor.
+
+## 0.111.3 -- Probegruppe zeigt Fläche und Verlauf der bannbaren Debuffs
+
+- Gemeldet: „bei den bannbaren Debuffs kommt die Fläche und Verlauf
+  nicht, die Icons schon“. In der Probegruppe fehlte die Flut: im Spiel
+  zeichnet sie Blizzards Aurenbehälter, und den schaltet die Probe ab.
+  Das Symbol legte die Probe selbst nach, die Flut nicht.
+- Die Probe zeichnet die Flut jetzt selbst, mit denselben Zutaten wie
+  die Vorschau im Designer: Fläche oder Verlauf nach „flutArt“, Farbe
+  der Debuffart, Deckkraft und Höhe aus dem Indikator. Tote tragen keine.

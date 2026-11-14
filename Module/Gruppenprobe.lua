@@ -373,8 +373,85 @@ local function AurenZeichnen(s)
     end
 end
 
+-- DIE FLUT (0.111.3): die Fläche oder der Verlauf in der Farbe der
+-- Debuffart, die "Bannbare Debuffs" über den Knopf legt. Gemeldet:
+-- "bei den bannbaren Debuffs kommt die Fläche und Verlauf nicht, die
+-- Icons schon".
+--
+-- Im Spiel zeichnet sie Blizzards Aurenbehälter (AddDispelTypeTexture
+-- in Module/Auren.lua). Den schaltet die Probe AB -- er zeigte sonst
+-- die Auren des Spielers --, und damit fiel die Flut weg; nur das
+-- Symbol legte die Probe selbst nach. Hier dasselbe für die Flut, mit
+-- DENSELBEN Zutaten wie die Vorschau im Designer
+-- (Oberflaeche/Designer.lua, FlutLegen): Datei nach Spielart, Farbe
+-- der Art, Deckkraft aus flutStaerke, Oberkante aus flutHoehe.
+--
+-- EIN RAHMEN JE KNOPF, einmal gebaut und am Knopf gemerkt: ein Schein
+-- kommt und geht mit jeder Vorschau, der Knopf bleibt.
+local function FlutZeichnen(knopf, s)
+    local eintrag = nil
+    for _, e in ipairs(Eintraege(knopf)) do
+        if e.art == "auren" and e.quelle == "aurenEntfernbar"
+            and e.an ~= false and e.flut == true then
+            eintrag = e
+            break
+        end
+    end
+    local D = S.module.dispelbilder
+    local flaeche = knopf.flaeche
+    local zeigen = eintrag ~= nil and s ~= nil and s.art ~= nil
+        and not s.tot and type(D) == "table"
+        and type(D.FlutDatei) == "function" and type(flaeche) == "table"
+    local f = knopf._sanaProbeFlut
+    if not zeigen then
+        if f then f:Hide() end
+        return false
+    end
+    local spielart = eintrag.flutArt
+    if spielart ~= "flach" then spielart = "verlauf" end
+    local pfad = D.FlutDatei(spielart)
+    if type(pfad) ~= "string" then
+        if f then f:Hide() end
+        return false
+    end
+    if not f then
+        f = CreateFrame("Frame", nil, flaeche)
+        f.bild = f:CreateTexture(nil, "BACKGROUND")
+        f.bild:SetAllPoints(f)
+        knopf._sanaProbeFlut = f
+    end
+    -- Auf der Ebene des Indikators, wie im Spiel: dort hängt die Flut
+    -- eine Stufe unter dem Behälter.
+    local eltern = (eintrag.ebene == "flaeche") and flaeche
+        or knopf.ueber or flaeche
+    W.Gelingt(f.SetParent, f, eltern)
+    f:ClearAllPoints()
+    f:SetAllPoints(flaeche)
+    W.Gelingt(f.SetFrameLevel, f,
+        W.Zahl(W.Ruf(eltern.GetFrameLevel, eltern)) or 1)
+    local staerke = W.Zahl(eintrag.flutStaerke) or 70
+    if staerke < 0 then staerke = 0 elseif staerke > 100 then staerke = 100 end
+    local r, g, b = 1, 1, 1
+    if type(D.FarbeVon) == "function" then
+        local rr, gg, bb = D.FarbeVon(s.art)
+        if rr then r, g, b = rr, gg, bb end
+    end
+    f.bild:SetTexture(pfad)
+    f.bild:SetVertexColor(r, g, b, staerke / 100)
+    if spielart == "verlauf" and type(D.OberkanteFuer) == "function" then
+        f.bild:SetTexCoord(0, 1, D.OberkanteFuer(eintrag.flutHoehe), 1)
+    else
+        f.bild:SetTexCoord(0, 1, 0, 1)
+    end
+    f.art = s.art
+    f:Show()
+    return true
+end
+M.FlutZeichnen = FlutZeichnen
+
 local function Zeichnen(knopf, s)
     LebenZeichnen(knopf, s)
+    FlutZeichnen(knopf, s)
     TexteZeichnen(knopf, s)
     AurenBauen(knopf, s)
     AurenZeichnen(s)
@@ -399,6 +476,7 @@ local function Entlassen(knopf, still)
     local s = alle[knopf]
     if not s then return end
     AurenLoesen(s)
+    FlutZeichnen(knopf, nil)
     alle[knopf] = nil
     knopf.schein = nil
     local A = S.module.auren
