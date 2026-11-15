@@ -52,6 +52,8 @@ H["designer"] = {
         "Was der Indikator zeigt, zum Beispiel Name, Gesundheit, Bedrohung oder Buffs. Die Auswahl hängt von der Art ab.",
     ["Text"] =
         "Der feste Text, den der Indikator zeigt. Gilt nur beim Inhalt „Fester Text“.",
+    ["Schrift"] =
+        "Die Schriftart des Textes. „Wählen“ öffnet eine Liste mit Vorschau; ohne Auswahl gilt die Schrift des Spiels.",
     ["Ausrichtung"] =
         "Ob der Text links, mittig oder rechts an seinem Punkt steht.",
     ["Größe"] =
@@ -276,4 +278,135 @@ H["allgemein.gruppentanks"] = {
         "Nach so vielen Tanks beginnt eine neue Reihe oder Spalte.",
     ["Abstand der Tanks"] =
         "Der Zwischenraum zwischen zwei Tanks, in Bildpunkten.",
+}
+
+H["allgemein.gruppe"] = {
+    ["Unitframes je Block"] =
+        "Nach so vielen Unitframes beginnt eine neue Reihe oder Spalte.",
+    ["Senkrecht anordnen"] =
+        "Stellt die Unitframes eines Blocks untereinander statt nebeneinander.",
+    ["Abstand waagerecht"] =
+        "Der Zwischenraum zwischen zwei Unitframes nebeneinander, in Bildpunkten.",
+    ["Abstand senkrecht"] =
+        "Der Zwischenraum zwischen zwei Unitframes untereinander, in Bildpunkten.",
+    ["Nach Rollen sortieren"] =
+        "Ordnet die Gruppe nach Rolle in der Reihenfolge darunter. Umgeordnet wird nur außerhalb des Kampfes.",
+    ["Ziel jedes Mitglieds zeigen"] =
+        "Hängt an jedes Unitframe der Gruppe ein kleines zweites, das zeigt, wen dieses Mitglied im Ziel hat.",
+    ["Seite"] =
+        "An welcher Seite des Unitframes das Ziel des Mitglieds hängt.",
+    ["Versatz waagerecht"] =
+        "Verschiebt das Ziel des Mitglieds waagerecht, in Bildpunkten.",
+    ["Versatz senkrecht"] =
+        "Verschiebt das Ziel des Mitglieds senkrecht, in Bildpunkten.",
+}
+
+H["allgemein.schlachtzug"] = {
+    ["Titelleisten \"Gruppe 1\", \"Gruppe 2\" ... zeigen"] =
+        "Setzt über jede Schlachtzugsgruppe einen Titel und ordnet die Mitglieder nach ihrer echten Gruppe. Leere Gruppen fallen weg.",
+    ["Eigenes Profil bis 10"] =
+        "Gibt Gruppen mit bis zu 10 Mitgliedern ein eigenes Aussehen und Raster. Es beginnt als Kopie und wird im Designer unter „Gruppe (bis 10)“ gestaltet.",
+    ["Eigenes Profil bis 25"] =
+        "Gibt Gruppen mit bis zu 25 Mitgliedern ein eigenes Aussehen und Raster. Es beginnt als Kopie und wird im Designer unter „Gruppe (bis 25)“ gestaltet.",
+    ["Eigenes Profil bis 40"] =
+        "Gibt Gruppen mit bis zu 40 Mitgliedern ein eigenes Aussehen und Raster. Es beginnt als Kopie und wird im Designer unter „Gruppe (bis 40)“ gestaltet.",
+}
+
+H["allgemein.gruppenbegleiter"] = {
+    ["Begleiter in eigenem Fenster zeigen"] =
+        "Führt die Begleiter aller Gruppenmitglieder in einem eigenen, verschiebbaren Fenster.",
+    ["Begleiter untereinander"] =
+        "Stapelt die Begleiter senkrecht. Ohne Haken stehen sie nebeneinander.",
+    ["Begleiter in der 5er-Gruppe"] =
+        "Zeigt das Fenster in der 5er-Gruppe.",
+    ["Begleiter im Schlachtzug"] =
+        "Zeigt das Fenster im Schlachtzug.",
+    ["Begleiter je Reihe"] =
+        "Nach so vielen Begleitern beginnt eine neue Reihe oder Spalte.",
+    ["Abstand der Begleiter"] =
+        "Der Zwischenraum zwischen zwei Begleitern, in Bildpunkten.",
+}
+
+H["allgemein.bufftracker"] = {
+    ["Bufftracker anzeigen"] =
+        "Zeigt außerhalb des Kampfes ein kleines Fenster mit allen, denen ein überwachter Dauerbuff fehlt.",
+    ["Buff überwachen"] =
+        "Nimmt einen Dauerbuff in die Überwachung auf. Die Liste zeigt Buffs, die Sana schon gesehen hat.",
+    ["Buff nicht mehr überwachen"] =
+        "Nimmt einen Buff wieder aus der Überwachung.",
+    ["Buff"] =
+        "Wählt einen überwachten Buff, um daneben einzugrenzen, für wen er gilt.",
+    ["Rolle oder Klasse an/aus"] =
+        "Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. Ohne Auswahl gilt er für alle.",
+    ["Größe von Schrift und Symbolen"] =
+        "Wie groß das Fenster des Bufftrackers zeichnet.",
+}
+
+H["allgemein.reichweite"] = {
+    ["Unitframes außerhalb der Reichweite abblenden"] =
+        "Macht Unitframes durchsichtiger, deren Einheit außerhalb der Reichweite deines Messzaubers steht.",
+    ["Deckkraft außerhalb"] =
+        "Wie deckend ein Unitframe außerhalb der Reichweite bleibt. 1,00 heißt: nicht abblenden.",
+    ["Freundlich"] =
+        "Der Zauber, mit dem die Reichweite zu Verbündeten gemessen wird. „Vorgabe“ nimmt den üblichen Zauber deiner Klasse.",
+    ["Feindlich"] =
+        "Der Zauber, mit dem die Reichweite zu Gegnern gemessen wird, etwa beim Ziel oder Fokus.",
+    ["Begleiter"] =
+        "Der Zauber, mit dem die Reichweite zu Begleitern gemessen wird.",
+    ["Tot"] =
+        "Der Zauber, mit dem die Reichweite zu Toten gemessen wird. Ein Heilzauber misst dort nicht, eine Wiederbelebung schon.",
+}
+
+H["anordnen"] = {
+    ["Skala"] =
+        "Vergrößert oder verkleinert alle Unitframes von Sana gemeinsam.",
+    ["Deckkraft"] =
+        "Wie deckend alle Unitframes von Sana gezeichnet werden.",
+    ["Gruppe zur Probe"] =
+        "Zeigt eine Gruppe dieser Größe aus Platzhaltern, um Lage, Raster und Maße ohne echte Gruppe einzurichten.",
+    ["Probegruppe beleben (Leben, Buffs, Fluch, Gift, Tod)"] =
+        "Lässt in der Probegruppe Gesundheit, Buffs und Debuffs laufen, damit die Indikatoren etwas zu zeigen haben.",
+    ["Knopf an der Minimap zeigen"] =
+        "Zeigt den Knopf an der Minimap, der dieses Fenster öffnet.",
+}
+
+H["klick"] = {
+    ["Unitframe"] =
+        "Für welches Unitframe die Belegung darunter gilt. Erbt es seine Klickzauber von einem anderen Unitframe, ist die Belegung gesperrt und dort zu ändern.",
+    ["Tote"] =
+        "Der Zauber wirkt auf tote statt auf lebende Einheiten -- für Wiederbelebungen.",
+    ["Max. Rang"] =
+        "Wirkt immer den höchsten Rang, den du kennst, auch nach dem Lernen eines neuen.",
+    ["Mausrad: Rasten bis zum Auslösen (1 = sofort)"] =
+        "Wie weit das Mausrad drehen muss, bevor eine Mausrad-Belegung auslöst. Mehr als 1 schützt vor versehentlichem Drehen.",
+}
+
+H["profile.einstellungen"] = {
+    ["Aktiv"] =
+        "Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um.",
+    ["Sprache"] =
+        "Die Sprache dieses Fensters und der Meldungen, für alle Charaktere. Ein Wechsel gilt nach /reload.",
+}
+
+H["profile.klick"] = {
+    ["Aktiv"] =
+        "Die Klickbelegung, die dieser Charakter benutzt.",
+}
+
+H["rahmen"] = {
+    ["Unitframe zeigen"] =
+        "Zeigt Sanas Unitframe für diese Einheit. Ohne Haken gibt es dort keines von Sana.",
+    ["Blizzards Unitframe aus"] =
+        "Blendet das Unitframe des Spiels für diese Einheit aus, damit es nicht doppelt dasteht.",
+}
+
+H["vererbung"] = {
+    ["Unitframe"] =
+        "Für welches Unitframe die Vererbung darunter gilt.",
+    ["Template (Maße und Indikatoren)"] =
+        "Von welchem Unitframe Maße und Indikatoren übernommen werden. „eigen“ heißt: dieses Unitframe hat seine eigene Vorlage.",
+    ["Klickzauber"] =
+        "Von welchem Unitframe die Klickbelegung übernommen wird. „eigen“ heißt: eigene Belegung.",
+    ["Eckradius des Unitframes"] =
+        "Von welchem Unitframe die Eckenrundung übernommen wird.",
 }

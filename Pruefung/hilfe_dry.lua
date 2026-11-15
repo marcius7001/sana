@@ -63,12 +63,15 @@ wahr("1 keine Hilfetexte geladen", type(H) == "table" and type(H.designer) == "t
 -- 2. und 3. Der Designer: alles erklärt, nichts verwaist
 -------------------------------------------------
 local gefragt = {}
+local gefragtJe = {}
 local roh = F.Info
-F.Info = function(halter, schluessel, marke)
-    if type(schluessel) == "string" and F.hilfeSeite == "designer" then
-        gefragt[schluessel] = true
+F.Info = function(halter, schluessel, marke, titel)
+    if type(schluessel) == "string" and type(F.hilfeSeite) == "string" then
+        if F.hilfeSeite == "designer" then gefragt[schluessel] = true end
+        gefragtJe[F.hilfeSeite] = gefragtJe[F.hilfeSeite] or {}
+        gefragtJe[F.hilfeSeite][schluessel] = true
     end
-    return roh(halter, schluessel, marke)
+    return roh(halter, schluessel, marke, titel)
 end
 pruefe("2 Designer öffnen", F.Oeffnen("designer"), true)
 pruefe("2 die Seite bleibt gesetzt", F.hilfeSeite, nil)
@@ -89,6 +92,64 @@ do
 end
 
 -------------------------------------------------
+-- 2b. ALLE SEITEN UND LASCHEN (0.119.1). Verlangt: "jetzt die
+--     restlichen Hilfetooltips fertigstellen". Jede Seite öffnen; was
+--     dann noch ohne Text ist, oder ein Text ohne Bedienelement, fällt
+--     hier auf -- auch bei einer Seite, die es heute noch nicht gibt.
+-------------------------------------------------
+do
+    local namen = {}
+    for k in pairs(F.seiten) do namen[#namen + 1] = k end
+    table.sort(namen)
+    for _, k in ipairs(namen) do
+        pruefe("2b Seite " .. k .. " öffnet", F.Oeffnen(k), true)
+    end
+    local kaputt = {}
+    for k, v in pairs(F.laschenFehler or {}) do kaputt[#kaputt + 1] = k .. ": " .. v end
+    pruefe("2b Laschen mit Fehler: " .. table.concat(kaputt, " | "), #kaputt, 0)
+
+    local teile = {}
+    for k in pairs(F.infoOhne) do teile[#teile + 1] = k end
+    table.sort(teile)
+    for _, k in ipairs(teile) do
+        local ohne = {}
+        for b in pairs(F.infoOhne[k]) do ohne[#ohne + 1] = b end
+        table.sort(ohne)
+        pruefe("2b " .. k .. ": ohne Hilfetext: " .. table.concat(ohne, " | "), #ohne, 0)
+    end
+
+    local tafeln, texte = 0, 0
+    for seite, tafel in pairs(H) do
+        tafeln = tafeln + 1
+        local waise = {}
+        for k in pairs(tafel) do
+            texte = texte + 1
+            if not (gefragtJe[seite] and gefragtJe[seite][k]) then waise[#waise + 1] = k end
+        end
+        table.sort(waise)
+        pruefe("2b " .. seite .. ": Texte ohne Bedienelement: "
+            .. table.concat(waise, " | "), #waise, 0)
+    end
+    wahr("2b verdächtig wenige Tafeln: " .. tafeln, tafeln >= 14)
+    wahr("2b verdächtig wenige Texte: " .. texte, texte >= 165)
+    -- Die fünf Einzelrahmen: Name vom Client, Schlüssel fest.
+    local fach = F.seiten["rahmen"].inhalt
+    local mitTitel = 0
+    for _, b in ipairs(fach._sanaBausteine or {}) do
+        for _, f2 in ipairs(b._sanaFaecher or {}) do
+            for _, h in ipairs(f2._sanaBausteine or {}) do
+                if h.infoText == H.rahmen["Unitframe zeigen"] then
+                    mitTitel = mitTitel + 1
+                    wahr("2b der Titel ist der Schlüssel statt des Namens",
+                        h.infoTitel ~= "Unitframe zeigen")
+                end
+            end
+        end
+    end
+    pruefe("2b Einzelrahmen mit Hilfetext", mitTitel, 5)
+end
+
+-------------------------------------------------
 -- 4. Die Texte selbst
 -------------------------------------------------
 do
@@ -96,13 +157,16 @@ do
     u.SanaProfile = u.SanaProfile or {}
     wahr("4 Sprache setzen", L.Setzen(L.EN))
     L.Festlegen()
-    for k, text in pairs(H.designer) do
-        wahr("4 kein Punkt am Ende: " .. k, text:sub(-1) == ".")
-        wahr("4 zu lang (" .. #text .. "): " .. k, #text <= 260)
-        local en = L.T(text)
-        wahr("4 keine englische Fassung: " .. k, en ~= text)
-        wahr("4 englische Fassung ohne Punkt: " .. k,
-            type(en) == "string" and en:sub(-1) == ".")
+    for seite, tafel in pairs(H) do
+        for k, text in pairs(tafel) do
+            local wo = seite .. " / " .. k
+            wahr("4 kein Punkt am Ende: " .. wo, text:sub(-1) == ".")
+            wahr("4 zu lang (" .. #text .. "): " .. wo, #text <= 260)
+            local en = L.T(text)
+            wahr("4 keine englische Fassung: " .. wo, en ~= text)
+            wahr("4 englische Fassung ohne Punkt: " .. wo,
+                type(en) == "string" and en:sub(-1) == ".")
+        end
     end
     L.Setzen(L.DE)
     L.Festlegen()

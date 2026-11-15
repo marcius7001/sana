@@ -889,6 +889,10 @@ local function Schriftwahl(eltern, beschriftung, lesen, schreiben, breite)
     halter.probeText = probeText
     halter.knopf = knopf
     halter.Auffrischen = R.Auffrischer(halter, Stellen)
+    -- Das Info-Symbol (0.119.1), wie bei jedem Baustein des Fensters.
+    if type(F) == "table" and type(F.Info) == "function" then
+        F.Info(halter, beschriftung or "Schrift")
+    end
     return halter
 end
 

@@ -1874,25 +1874,35 @@ function F.InfoText(schluessel, seite)
     return (type(text) == "string" and text ~= "") and text or nil
 end
 
-function F.Info(halter, schluessel, marke)
+-- "titel" (0.119.1): die Ueberschrift des Hinweisfensters, wenn sie
+-- NICHT der Schluessel ist. Gebraucht, wo die Beschriftung vom Client
+-- kommt ("Ziel" heisst im englischen Client "Target") und darum kein
+-- Schluessel sein kann: die Seite reicht dann einen festen Schluessel
+-- und die Beschriftung als Titel. Der Baustein hat mit der Beschriftung
+-- schon selbst gefragt und nichts gefunden; dieser Vermerk faellt weg.
+function F.Info(halter, schluessel, marke, titel)
     if type(halter) ~= "table" or type(schluessel) ~= "string"
         or schluessel == "" then return nil end
     local seite = F.hilfeSeite
     if type(seite) ~= "string" then return nil end
+    if type(titel) == "string" and F.infoOhne[seite] then
+        F.infoOhne[seite][titel] = nil
+    end
     local text = F.InfoText(schluessel, seite)
     if not text then
         F.infoOhne[seite] = F.infoOhne[seite] or {}
         F.infoOhne[seite][schluessel] = true
         return nil
     end
-    halter.infoText, halter.infoTitel = text, schluessel
+    local kopf = (type(titel) == "string" and titel ~= "") and titel or schluessel
+    halter.infoText, halter.infoTitel = text, kopf
 
     marke = marke or halter.marke or halter.text
     if type(marke) ~= "table" then
         local ziel = halter.liste or halter.knopf or halter.kasten
         if type(ziel) == "table" and type(ziel.HookScript) == "function" then
             W.Gelingt(ziel.HookScript, ziel, "OnEnter", function(selbst)
-                InfoZeigen(selbst, schluessel, text)
+                InfoZeigen(selbst, kopf, text)
             end)
             W.Gelingt(ziel.HookScript, ziel, "OnLeave", InfoWeg)
             halter.infoAn = ziel
@@ -1949,7 +1959,7 @@ function F.Info(halter, schluessel, marke)
     W.Gelingt(k.EnableMouse, k, true)
     k:SetScript("OnEnter", function(selbst)
         St.RandFarbe(selbst, St.AkzentFarbe(1))
-        InfoZeigen(selbst, schluessel, text)
+        InfoZeigen(selbst, kopf, text)
     end)
     k:SetScript("OnLeave", function(selbst)
         St.RandFarbe(selbst, St.FARBE.kasten)
@@ -6009,9 +6019,13 @@ F.Seite("rahmen", "Unitframes", "Welche Unitframes Sana zeigt, und ob Blizzards"
     for _, eintrag in ipairs(E.RAHMEN or {}) do
         local schluessel = eintrag.schluessel
         local zeile = F.Spalten(inhalt, 2)
-        F.Haken(zeile[1], F.RAHMEN_NAME[schluessel] or schluessel,
+        local name = F.RAHMEN_NAME[schluessel] or schluessel
+        local zeigen = F.Haken(zeile[1], name,
             function() return E.An(schluessel) end,
             function(wert) E.Umschalten(schluessel, wert) end)
+        -- Der Name kommt vom Client und taugt nicht als Schlüssel für
+        -- den Hilfetext; darum ein fester, und der Name als Titel.
+        F.Info(zeigen, "Unitframe zeigen", nil, name)
         -- ZWEITER HAKEN JE ZEILE und keine zweite Reihe: fünf Reihen
         -- kosten 150 Einheiten, zehn kosteten 300 -- die Seite steht
         -- dann über den 440 (Regel 15, gemessen statt geschätzt).

@@ -213,3 +213,4 @@ Newest version at the bottom.
 | 0.117.2 | Color themes now switch instantly, without reloading the interface; the designer's panels follow the theme |
 | 0.118.0 | New optional "Tanks" window: everyone with the tank role (or assigned as main tank in a raid) is listed once more in a movable window of their own; it inherits look and click bindings from the group |
 | 0.119.0 | Six sidebar pages become one: "General" with the tabs Group, Raid, Tanks, Pets, Buff Tracker and Range; contents and saved settings are unchanged |
+| 0.119.1 | Info icons on every page: 54 more help texts for General (all six tabs), Unit Frames, Click Casting, Inheritance, Edit Mode and Profiles, plus the font picker |

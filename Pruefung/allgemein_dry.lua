@@ -145,8 +145,22 @@ do
     wahr("7 Hilfetexte der Tanks stehen nicht unter allgemein.gruppentanks",
         type(H["allgemein.gruppentanks"]) == "table")
     pruefe("7 alter Schlüssel", H["gruppentanks"], nil)
-    wahr("7 die Lasche hat nicht nach ihren Texten gefragt",
-        F.infoOhne["allgemein.gruppe"] ~= nil)
+    -- Seit 0.119.1 hat jede Lasche ihre Texte: gefragt hat sie, wenn
+    -- ein Baustein ihres Fachs sein Symbol trägt.
+    local function Hat(fach)
+        for _, bst in ipairs(fach and fach._sanaBausteine or {}) do
+            if type(bst.info) == "table" or type(bst.infoText) == "string" then return true end
+            for _, f2 in ipairs(bst._sanaFaecher or {}) do
+                if Hat(f2) then return true end
+            end
+        end
+        return false
+    end
+    for _, k in ipairs(SECHS) do
+        wahr("7 die Lasche " .. k .. " hat keine Info-Symbole",
+            Hat(F.LascheInhalt("allgemein", k)))
+        wahr("7 keine Texte für allgemein." .. k, type(H["allgemein." .. k]) == "table")
+    end
     pruefe("7 hilfeSeite bleibt gesetzt", F.hilfeSeite, nil)
     local L = S.kern.sprache
     _G = u

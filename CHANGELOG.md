@@ -14922,3 +14922,22 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   `page tanks`, `page pets`.
 - Zwei Hinweistexte sagen jetzt „Lasche Gruppe“ statt „Seite Gruppe“.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit fünf Gegenproben.
+
+## 0.119.1 -- Info-Symbole auf allen Seiten
+
+- Verlangt: „jetzt die restlichen Hilfetooltips fertigstellen“.
+- Jede Beschriftung im Fenster hat jetzt ihr **i**: zu den 110 des
+  Designers kommen 54 auf den übrigen Seiten -- Allgemein (alle sechs
+  Laschen), Unitframes, Klickzauber, Vererbung, Bearbeitungsmodus und
+  Profile. Deutsch und englisch.
+- Auch die Schriftauswahl im Designer hat eines.
+- Auf der Seite „Unitframes“ kommen die Namen (Spieler, Ziel ...) vom
+  Client; das Hinweisfenster trägt dort den Namen als Titel und einen
+  gemeinsamen Text.
+- Weiter ohne Symbol: Knöpfe -- ihre Beschriftung sagt, was sie tun.
+- Der Trockenlauf öffnet jetzt jede Seite und jede Lasche und meldet
+  jede Beschriftung ohne Text, jeden Text ohne Bedienelement und jeden
+  ohne englische Fassung -- auch für Seiten, die erst noch kommen.
+- Drei Texte nach dem Code berichtigt (Sprache, Unitframe der
+  Klickzauber, Unitframes je Block).
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit vier Gegenproben.
