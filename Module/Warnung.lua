@@ -124,18 +124,23 @@ local function Bauen(punkte)
 end
 M.Bauen = Bauen
 
-local function Punkte(schwelle)
+-- hoch: was die Kurve unter der Schwelle liefert -- das Alpha der
+-- eingestellten Farbe (0.123.5), sonst 1.
+local function Punkte(schwelle, hoch)
     local s = schwelle / 100
-    return {{0, 1}, {s * 0.999, 1}, {s, 0}, {1, 0},
-            {1.001, 1}, {100 * s * 0.999, 1}, {100 * s, 0}, {100, 0}}
+    local h = W.Zahl(hoch) or 1
+    return {{0, h}, {s * 0.999, h}, {s, 0}, {1, 0},
+            {1.001, h}, {100 * s * 0.999, h}, {100 * s, 0}, {100, 0}}
 end
 M.Punkte = Punkte
 
-local function Kurve(schwelle)
-    local kurve = kurven[schwelle]
+local function Kurve(schwelle, hoch)
+    local h = W.Zahl(hoch) or 1
+    local schluessel = schwelle * 1000 + math.floor(h * 100 + 0.5)
+    local kurve = kurven[schluessel]
     if kurve == false then return nil end
     if kurve ~= nil then return kurve end
-    kurven[schwelle] = false
+    kurven[schluessel] = false
     local erzeuger = C_CurveUtil and C_CurveUtil.CreateCurve
     if type(erzeuger) ~= "function" then
         grund = "C_CurveUtil.CreateCurve fehlt"
@@ -155,7 +160,7 @@ local function Kurve(schwelle)
         grund = "SetType wirft"
         return nil
     end
-    local PUNKTE = Punkte(schwelle)
+    local PUNKTE = Punkte(schwelle, h)
     for i = 1, #PUNKTE do
         if not W.Gelingt(kurve.AddPoint, kurve, PUNKTE[i][1], PUNKTE[i][2]) then
             grund = "AddPoint wirft"
@@ -167,7 +172,7 @@ local function Kurve(schwelle)
         return nil
     end
     grund = "traegt"
-    kurven[schwelle] = kurve
+    kurven[schluessel] = kurve
     return kurve
 end
 M.Kurve = Kurve
@@ -180,30 +185,62 @@ local function Warnt(p, schwelle)
 end
 M.Warnt = Warnt
 
--- Die Stufe auf alles, was Farbe trägt: Kanten, Fläche und die zwei
--- Hälften eines Lauflichts (Module/Aggro kennt sie). wert darf geheim
--- sein und wird nur durchgereicht -- als Alpha der Scheitelfarbe.
+-- DIE STUFE GEHT IN DAS ALPHA DER FARBE (0.123.5).
+--
+-- Gemessen mit der Sichtprobe (Video vom 15.11., sechs Schritte):
+--     Hide auf dem Indikator                 -> weg
+--     SetAlpha(0) auf den Linien             -> PULSIERT WEITER
+--     SetColorTexture(r, g, b, 0)            -> weg
+--     SetVertexColor(1, 1, 1, 0)             -> PULSIERT WEITER
+--     Animation angehalten                   -> steht, voll sichtbar
+-- Solange die Alpha-Animation auf dem Rahmen spielt, gilt auf Forever
+-- also weder die Deckkraft noch die Scheitelfarbe einer Linie darunter
+-- -- nur das Alpha der FARBE selbst. Das war der Fehler von 0.123.0 bis
+-- 0.123.2, nicht die Kurve und nicht der Wertebereich.
+--
+-- SetColorTexture nimmt Geheimwerte an (SecretArguments =
+-- "AllowedWhenTainted", SimpleTextureBaseAPIDocumentation.lua:403).
+-- Multiplizieren lässt sich ein Geheimwert nicht; die Deckkraft der
+-- eingestellten Farbe steckt darum schon in der KURVE (sie liefert
+-- unter der Schwelle das Alpha der Farbe statt 1).
+local function Farbwerte(teil)
+    local f = teil.sanaWarnFarbe
+    if type(f) ~= "table" then f = FARBE_VORGABE end
+    return f[1], f[2], f[3], f[4] or 1
+end
+
 local function Deckkraft(teil, wert)
-    local Ag = S.module.aggro
-    if type(Ag) ~= "table" or type(Ag.Region) ~= "function" then return false end
-    local gut = true
-    for i = 1, 6 do
-        local region = Ag.Region(teil, i)
-        if region then
-            local ok, err = pcall(region.SetVertexColor, region, 1, 1, 1, wert)
-            if ok then
-                M.setzerGut = M.setzerGut + 1
-            else
-                gut = false
-                M.setzerSchlecht = M.setzerSchlecht + 1
-                M.letzterFehler = tostring(err)
-            end
+    local r, g, b = Farbwerte(teil)
+    local gut, eine = true, false
+    local function Zaehlen(ok, err)
+        eine = true
+        if ok then
+            M.setzerGut = M.setzerGut + 1
+        else
+            gut = false
+            M.setzerSchlecht = M.setzerSchlecht + 1
+            M.letzterFehler = tostring(err)
         end
     end
-    return gut
+    if teil.art == "rahmen" and type(teil.kanten) == "table" then
+        for i = 1, 4 do
+            local k = teil.kanten[i]
+            if k then Zaehlen(pcall(k.SetColorTexture, k, r, g, b, wert)) end
+        end
+    else
+        -- Kasten: die Fläche oder ihre Form, wie Rahmen/Indikator sie färbt.
+        local I = S.rahmen.indikator
+        if type(I) == "table" and type(I.Faerben) == "function" then
+            Zaehlen(pcall(I.Faerben, teil, r, g, b, wert))
+        end
+    end
+    return gut and eine
 end
 M.Deckkraft = Deckkraft
 
+-- Die Farbe wird nur GEMERKT; gesetzt wird sie mit der Stufe zusammen.
+-- Ein Setzen mit vollem Alpha davor ließe den Rand stehen, wenn danach
+-- nichts mehr kommt.
 local function Faerben(teil, eintrag)
     local f = type(eintrag) == "table" and eintrag.farbe or nil
     if type(f) ~= "table" then f = FARBE_VORGABE end
@@ -211,15 +248,29 @@ local function Faerben(teil, eintrag)
     if not r or not g or not b then
         r, g, b, a = FARBE_VORGABE[1], FARBE_VORGABE[2], FARBE_VORGABE[3], 1
     end
+    a = a or 1
+    if a < 0 then a = 0 elseif a > 1 then a = 1 end
+    local alt = teil.sanaWarnFarbe
+    if type(alt) ~= "table" then alt = {} teil.sanaWarnFarbe = alt end
+    alt[1], alt[2], alt[3], alt[4] = r, g, b, a
+    return a
+end
+
+-- DIE ANIMATION. Ein Lauflicht hat eigene Flächen mit Verlauf, die sich
+-- so nicht ausblenden lassen -- an der Warnung pulsiert es stattdessen.
+local function Animieren(teil, eintrag)
     local Ag = S.module.aggro
-    if type(Ag) == "table" and type(Ag.Faerben) == "function" then
-        Ag.Faerben(teil, r, g, b, a or 1)
-        return
+    if type(Ag) ~= "table" or type(Ag.AnimationStellen) ~= "function" then return end
+    local e = eintrag
+    local name = type(eintrag) == "table" and eintrag.aggroEffekt or nil
+    if name == "lauflicht" or name == "lauflichtSenkrecht" then
+        e = teil.sanaWarnErsatz
+        if type(e) ~= "table" then e = {} teil.sanaWarnErsatz = e end
+        e.aggroEffekt = "pulsieren"
+        e.aggroTempo = eintrag.aggroTempo
+        e.aggroGleichtakt = eintrag.aggroGleichtakt
     end
-    local I = S.rahmen.indikator
-    if type(I) == "table" and type(I.Faerben) == "function" then
-        W.Gelingt(I.Faerben, teil, r, g, b, a or 1)
-    end
+    Ag.AnimationStellen(teil, e)
 end
 
 -- Zurück in den Vorrat: Animation aus, Deckkraft voll.
@@ -229,7 +280,7 @@ local function Loesen(teil)
     if type(Ag) == "table" and type(Ag.AnimationLoesen) == "function" then
         Ag.AnimationLoesen(teil)
     end
-    Deckkraft(teil, 1)
+    -- Die Farbe setzt der nächste Benutzer des Teils neu (I.Stellen).
 end
 M.Loesen = Loesen
 
@@ -246,15 +297,12 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
         -- Während der Probe gehört die Anzeige der Probe.
         if M.probeLaeuft then return end
     end
-    local Ag = S.module.aggro
-    if type(Ag) == "table" and type(Ag.AnimationStellen) == "function" then
-        Ag.AnimationStellen(teil, eintrag)
-    end
-    Faerben(teil, eintrag)
+    Animieren(teil, eintrag)
+    local voll = Faerben(teil, eintrag)
 
     if charakter == nil then
         -- Designer-Vorschau: zeigen, wie es aussehen wird.
-        Deckkraft(teil, 1)
+        Deckkraft(teil, voll)
         return
     end
     M.gefuellt = M.gefuellt + 1
@@ -276,7 +324,7 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
     end
 
     local schwelle = Schwelle(eintrag)
-    local kurve = Kurve(schwelle)
+    local kurve = Kurve(schwelle, voll)
     if kurve then
         -- Eine geheime Zahl, direkt in den Setter. Kein Lesen.
         local gut, wert = pcall(UnitHealthPercent, charakter, false, kurve)
@@ -307,7 +355,7 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
         M.letzter[charakter] = "unlesbar, nichts gesetzt"
         return
     end
-    Deckkraft(teil, Warnt(p, schwelle) and 1 or 0)
+    Deckkraft(teil, Warnt(p, schwelle) and voll or 0)
     M.perVergleich = M.perVergleich + 1
     M.letzter[charakter] = "Vergleich"
 end
@@ -386,14 +434,10 @@ local function Zurueck(teil, satz)
         W.Gelingt(region.Show, region)
         W.Gelingt(region.SetAlpha, region, 1)
     end
-    Kanten(teil, function(k) k:SetAlpha(1) end)
-    Faerben(teil, satz[1])
-    Deckkraft(teil, 1)
-    local Ag = S.module.aggro
-    if type(Ag) == "table" and type(Ag.AnimationStellen) == "function" then
-        teil.sanaAggroStand = nil
-        Ag.AnimationStellen(teil, satz[1])
-    end
+    Kanten(teil, function(k) k:SetAlpha(1) k:SetVertexColor(1, 1, 1, 1) end)
+    Deckkraft(teil, Faerben(teil, satz[1]))
+    teil.sanaAggroStand = nil
+    Animieren(teil, satz[1])
 end
 M.Zurueck = Zurueck
 
@@ -406,7 +450,7 @@ local SCHRITTE = {
     {"3/6  Farbe mit Alpha 0 (SetColorTexture) -- WEG",
         function(teil) Kanten(teil, function(k) k:SetColorTexture(1, 0, 0, 0) end) end},
     {"4/6  Scheitelfarbe mit Alpha 0 (SetVertexColor) -- WEG",
-        function(teil) Deckkraft(teil, 0) end},
+        function(teil) Kanten(teil, function(k) k:SetVertexColor(1, 1, 1, 0) end) end},
     {"5/6  Animation angehalten, Rand voll sichtbar -- DA, ohne zu pulsieren",
         function(teil)
             local Ag = S.module.aggro
@@ -414,13 +458,15 @@ local SCHRITTE = {
                 Ag.AnimationLoesen(teil)
             end
         end},
-    {"6/6  Kurve, die immer 0 liefert, in SetAlpha -- WEG",
+    {"6/6  Kurve, die immer 0 liefert, in das Alpha der Farbe -- WEG",
         function(teil, satz)
             local kurve, warum = Bauen({{0, 0}, {1, 0}, {100, 0}})
             if not kurve then Sagen("   Kurve nicht zu bauen: " .. tostring(warum)) return end
             local gut, wert = pcall(UnitHealthPercent, satz[2], false, kurve)
             if not gut then Sagen("   die Abfrage warf: " .. tostring(wert)) return end
-            Kanten(teil, function(k) k:SetAlpha(wert) end)
+            if not Deckkraft(teil, wert) then
+                Sagen("   der Setter lehnte ab: " .. tostring(M.letzterFehler))
+            end
         end},
 }
 M.SCHRITTE = SCHRITTE

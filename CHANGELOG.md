@@ -15163,3 +15163,34 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
   zu sehen ist, seine Größe, die Liniendicke und ob die Animation läuft.
 - An der Anzeige selbst ist wieder nichts geändert -- gemessen wird,
   bevor zum dritten Mal umgebaut wird.
+
+## 0.123.5 -- Gesundheitswarnung: die Ursache des Dauerblinkens
+
+- **Gemessen** mit der zweiten Sichtprobe (Video, sechs Schritte, die
+  Röte des Rands Bild für Bild ausgewertet):
+
+  | Schritt | Ergebnis |
+  |---|---|
+  | `Hide` auf dem Indikator | weg |
+  | `SetAlpha(0)` auf den Linien | **pulsiert weiter** |
+  | `SetColorTexture(r, g, b, 0)` | weg |
+  | `SetVertexColor(1, 1, 1, 0)` | **pulsiert weiter** |
+  | Animation angehalten | steht, voll sichtbar |
+  | Kurve aus Nullen in `SetAlpha` | **pulsiert weiter** |
+
+- **Die Ursache:** solange die Alpha-Animation (Pulsieren, Blinken) auf
+  dem Rahmen des Indikators spielt, gilt auf Forever weder die Deckkraft
+  noch die Scheitelfarbe einer Linie darunter -- nur das Alpha der Farbe
+  selbst. 0.123.0 setzte die Stufe in `SetAlpha`, 0.123.2 in die
+  Scheitelfarbe; beides konnte nicht wirken. Kurve und Wertebereich
+  waren nie der Fehler.
+- **Behoben:** die Stufe geht jetzt in das Alpha der Farbe
+  (`SetColorTexture(r, g, b, wert)`; nimmt laut Doku Geheimwerte an).
+  Die Deckkraft der eingestellten Farbe steckt dafür in der Kurve.
+- Ein Lauflicht pulsiert an der Warnung stattdessen -- seine Flächen
+  tragen einen Verlauf und lassen sich so nicht ausblenden.
+- `/sana warnung probe` bleibt; Schritt 6 prüft jetzt den neuen Weg
+  (Kurve aus Nullen in das Alpha der Farbe).
+- Im Spiel ungeprüft: ob `SetColorTexture` den GEHEIMEN Wert wirklich
+  annimmt. Fest gesetzt (Schritt 3) ist der Weg bewiesen. Geprüft per
+  Trockenlauf mit sieben Gegenproben.

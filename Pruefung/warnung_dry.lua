@@ -68,9 +68,10 @@ local function Neu(zusatz)
 end
 local function Alphas(t)
     local a = {}
-    -- Die Stufe steht im ALPHA DER SCHEITELFARBE (0.123.2), nicht in SetAlpha.
+    -- Die Stufe steht im ALPHA DER FARBE (0.123.5) -- der einzige Weg,
+    -- der in der Sichtprobe unter der laufenden Animation ausblendete.
     for i = 1, 4 do
-        local v = t.kanten and t.kanten[i] and t.kanten[i]._vertex
+        local v = t.kanten and t.kanten[i] and t.kanten[i]._farbe
         a[i] = v and v[4]
     end
     return a
@@ -291,10 +292,10 @@ do
     pruefe("6 abgelehnte Setter", Wa.setzerSchlecht, 0)
     -- Lehnt der Setter ab, wird das gezählt und nicht verschluckt.
     local kante = t.kanten[1]
-    local echt = kante.SetVertexColor
-    kante.SetVertexColor = function() error("kein Geheimwert erlaubt") end
+    local echt = kante.SetColorTexture
+    kante.SetColorTexture = function() error("kein Geheimwert erlaubt") end
     wahr("6 Deckkraft meldet die Ablehnung nicht", Wa.Deckkraft(t, 0) == false)
-    kante.SetVertexColor = echt
+    kante.SetColorTexture = echt
     pruefe("6 die Ablehnung ist gezählt", Wa.setzerSchlecht, 1)
     wahr("6 der Grund fehlt", tostring(Wa.letzterFehler):find("kein Geheimwert", 1, true) ~= nil)
 end
@@ -314,9 +315,11 @@ do
     wahr("7 die Stufe steht auf dem Rahmen statt auf den Kanten", tp.region._alpha ~= 0.5)
     -- SetAlpha der Linien bleibt unangetastet: nur die Scheitelfarbe.
     wahr("7 die Stufe steht in SetAlpha der Kante", tp.kanten[1]._alpha ~= 0.5)
+    wahr("7 die Stufe steht in der Scheitelfarbe", (tp.kanten[1]._vertex or {})[4] ~= 0.5)
+    wahr("7 die Farbe selbst ging verloren", tp.kanten[1]._farbe[1] == 0.2
+        and tp.kanten[1]._farbe[2] == 0.4 and tp.kanten[1]._farbe[3] == 0.6)
     I.Loesen(tp)
     wahr("7 nach dem Lösen läuft die Animation weiter", not (g and g:IsPlaying()))
-    wahr("7 nach dem Lösen sind die Kanten nicht wieder voll", Alle(tp, 1))
     pruefe("7 nach dem Lösen ist der Rahmen nicht voll", tp.region._alpha, 1)
 
     local ta, ea = Neu({aggroEffekt = "aus"})
@@ -332,7 +335,7 @@ do
     welt.prozent = 0.25
     I.Fuellen(tk, ek, "player", "gruppe")
     wahr("8 kein Kasten", tk.flaeche ~= nil)
-    pruefe("8 die Fläche des Kastens", tk.flaeche and (tk.flaeche._vertex or {})[4], 0.25)
+    pruefe("8 die Fläche des Kastens", tk.flaeche and (tk.flaeche._farbe or {})[4], 0.25)
 
     -- Ein Zierrahmen wird nur an der festen Quelle gezeichnet; an der
     -- Warnung gibt es keinen, der neben der Stufe stehenbliebe.
@@ -341,6 +344,39 @@ do
     wahr("8 an der Warnung steht ein sichtbarer Zierrahmen",
         tz.zier == nil or not tz.zier:IsShown())
     wahr("8 die Kanten tragen die Stufe nicht", Alle(tz, 0.25))
+end
+
+-------------------------------------------------
+-- 8a. Das Alpha der eingestellten Farbe steckt in der Kurve (0.123.5)
+-------------------------------------------------
+do
+    local th, eh = Neu({farbe = {1, 0, 0, 0.5}})
+    I.Fuellen(th, eh, nil, "gruppe")
+    wahr("8a Vorschau zeigt nicht das Alpha der Farbe", Alle(th, 0.5))
+    welt.prozent = 0.77
+    I.Fuellen(th, eh, "player", "gruppe")
+    local k = welt.prozentKurven[#welt.prozentKurven]
+    pruefe("8a die Kurve liefert unter der Schwelle nicht 0,5", k._punkte[1][2], 0.5)
+    pruefe("8a zweiter Bereich", k._punkte[5][2], 0.5)
+    pruefe("8a über der Schwelle nicht 0", k._punkte[3][2], 0)
+    wahr("8a der Kurvenwert kommt nicht an", Alle(th, 0.77))
+    -- Ohne Kurve: lesbar und unter der Schwelle -> das Alpha der Farbe.
+    local erzeuger = u.C_CurveUtil.CreateCurve
+    u.C_CurveUtil.CreateCurve = nil
+    eh.warnSchwelle = 60                       -- eine Kurve, die es noch nicht gibt
+    welt.prozent = 0.1
+    I.Fuellen(th, eh, "player", "gruppe")
+    u.C_CurveUtil.CreateCurve = erzeuger
+    wahr("8a ohne Kurve nicht das Alpha der Farbe", Alle(th, 0.5))
+    -- Ein Lauflicht pulsiert an der Warnung stattdessen.
+    local tl, el = Neu({aggroEffekt = "lauflicht"})
+    welt.prozent = 0.3
+    I.Fuellen(tl, el, "player", "gruppe")
+    wahr("8a Lauflicht: keine Alpha-Animation", tl.sanaAggroAnim and tl.sanaAggroAnim:IsPlaying())
+    wahr("8a Lauflicht: das Lauflicht läuft",
+        not (tl.sanaAggroLauf and tl.sanaAggroLauf:IsPlaying()))
+    pruefe("8a der Eintrag wurde umgeschrieben", el.aggroEffekt, "lauflicht")
+    wahr("8a Lauflicht: die Stufe fehlt", Alle(tl, 0.3))
 end
 
 -------------------------------------------------
@@ -484,10 +520,11 @@ do
     -- Schritt 4: Scheitelfarbe 0, Farbe zurück.
     warten[4][2]()
     pruefe("10 Schritt 4: die Farbe ist nicht zurück", (tp.kanten[1]._farbe or {})[4], 1)
-    wahr("10 Schritt 4 setzt die Scheitelfarbe nicht", Alle(tp, 0))
+    pruefe("10 Schritt 4 setzt die Scheitelfarbe nicht", (tp.kanten[3]._vertex or {})[4], 0)
     -- Schritt 5: alles sichtbar, keine Animation.
     warten[5][2]()
-    wahr("10 Schritt 5: Scheitelfarbe nicht zurück", Alle(tp, 1))
+    pruefe("10 Schritt 5: Scheitelfarbe nicht zurück", (tp.kanten[3]._vertex or {})[4], 1)
+    wahr("10 Schritt 5: der Rand ist nicht voll sichtbar", Alle(tp, 1))
     wahr("10 Schritt 5: die Animation läuft",
         not (tp.sanaAggroAnim and tp.sanaAggroAnim:IsPlaying()))
     -- Schritt 6: eine Kurve, die immer 0 liefert, in SetAlpha.
@@ -496,7 +533,8 @@ do
     local k = welt.prozentKurven[#welt.prozentKurven]
     wahr("10 Schritt 6: keine Kurve aus lauter Nullen",
         #k._punkte == 3 and k._punkte[1][2] == 0 and k._punkte[2][2] == 0 and k._punkte[3][2] == 0)
-    pruefe("10 Schritt 6: der Kurvenwert in SetAlpha", tp.kanten[2]._alpha, 0.6)
+    wahr("10 Schritt 6: der Kurvenwert steht nicht im Alpha der Farbe", Alle(tp, 0.6))
+    pruefe("10 Schritt 6 fasst SetAlpha an", tp.kanten[2]._alpha, 1)
     wahr("10 die Probe läuft nicht mehr", Wa.probeLaeuft == true)
     welt.prozent = 0.25
     warten[7][2]()
