@@ -698,6 +698,8 @@ SlashCmdList["SANA"] = function(eingabe)
         local Wa = S.module.warnung
         if not Wa then
             print("|cff66ccff" .. S.NAME .. "|r Gesundheitswarnung nicht geladen")
+        elseif rest == "probe" then
+            Wa.Probe()
         else
             Zeilen("Gesundheitswarnung", Wa.Bericht)
         end

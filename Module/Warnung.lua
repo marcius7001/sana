@@ -102,6 +102,28 @@ M.Schwelle = Schwelle
 -- Eine Kurve je Schwelle, für BEIDE Bereiche (siehe oben). false:
 -- schon gescheitert.
 local kurven = {}
+
+-- Eine lineare Zahlkurve aus Punkten, oder nil und der Grund.
+local function Bauen(punkte)
+    local erzeuger = C_CurveUtil and C_CurveUtil.CreateCurve
+    if type(erzeuger) ~= "function" then return nil, "C_CurveUtil.CreateCurve fehlt" end
+    if not (Enum and Enum.LuaCurveType and Enum.LuaCurveType.Linear) then
+        return nil, "Enum.LuaCurveType fehlt"
+    end
+    local kurve = W.Ruf(erzeuger)
+    if not kurve then return nil, "CreateCurve liefert nichts" end
+    if not W.Gelingt(kurve.SetType, kurve, Enum.LuaCurveType.Linear) then
+        return nil, "SetType wirft"
+    end
+    for i = 1, #punkte do
+        if not W.Gelingt(kurve.AddPoint, kurve, punkte[i][1], punkte[i][2]) then
+            return nil, "AddPoint wirft"
+        end
+    end
+    return kurve
+end
+M.Bauen = Bauen
+
 local function Punkte(schwelle)
     local s = schwelle / 100
     return {{0, 1}, {s * 0.999, 1}, {s, 0}, {1, 0},
@@ -211,8 +233,19 @@ local function Loesen(teil)
 end
 M.Loesen = Loesen
 
+-- Welche Teile gerade an einem Charakter hängen, und welchen Weg das
+-- letzte Füllen je Charakter nahm -- für /sana warnung und die Probe.
+M.teile = setmetatable({}, {__mode = "k"})
+M.letzter = {}
+M.probeLaeuft = false
+
 local function Fuellen(teil, eintrag, charakter, rahmen)
     if type(teil) ~= "table" then return end
+    if charakter ~= nil then
+        M.teile[teil] = {eintrag, charakter, rahmen}
+        -- Während der Probe gehört die Anzeige der Probe.
+        if M.probeLaeuft then return end
+    end
     local Ag = S.module.aggro
     if type(Ag) == "table" and type(Ag.AnimationStellen) == "function" then
         Ag.AnimationStellen(teil, eintrag)
@@ -230,12 +263,14 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
     local tot = W.Ruf(UnitIsDeadOrGhost, charakter)
     if W.Lesbar(tot) and tot then
         M.tot = M.tot + 1
+        M.letzter[charakter] = "tot"
         Deckkraft(teil, 0)
         return
     end
     local da = W.Ruf(UnitIsConnected, charakter)
     if W.Lesbar(da) and da == false then
         M.abwesend = M.abwesend + 1
+        M.letzter[charakter] = "abwesend"
         Deckkraft(teil, 0)
         return
     end
@@ -246,11 +281,13 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
         -- Eine geheime Zahl, direkt in den Setter. Kein Lesen.
         local gut, wert = pcall(UnitHealthPercent, charakter, false, kurve)
         if gut then
-            Deckkraft(teil, wert)
+            local nahm = Deckkraft(teil, wert)
             M.perKurve = M.perKurve + 1
+            M.letzter[charakter] = nahm and "Kurve" or "Kurve, Setter lehnte ab"
             return
         end
         M.geworfen = M.geworfen + 1
+        M.letzter[charakter] = "Abfrage warf"
         M.letzterFehler = tostring(wert)
     end
 
@@ -259,11 +296,20 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
     -- aus Kern/Werte.
     if type(UnitHealthPercent) ~= "function" then return end
     local p = W.Ruf(UnitHealthPercent, charakter, false)
-    if not W.Lesbar(p) then M.unlesbar = M.unlesbar + 1 return end
+    if not W.Lesbar(p) then
+        M.unlesbar = M.unlesbar + 1
+        M.letzter[charakter] = "unlesbar, nichts gesetzt"
+        return
+    end
     p = W.Zahl(p)
-    if not p then M.unlesbar = M.unlesbar + 1 return end
+    if not p then
+        M.unlesbar = M.unlesbar + 1
+        M.letzter[charakter] = "unlesbar, nichts gesetzt"
+        return
+    end
     Deckkraft(teil, Warnt(p, schwelle) and 1 or 0)
     M.perVergleich = M.perVergleich + 1
+    M.letzter[charakter] = "Vergleich"
 end
 M.Fuellen = Fuellen
 
@@ -300,6 +346,89 @@ M.Anmelden = Anmelden
 M.NAME = NAME
 Anmelden()
 
+-------------------------------------------------
+-- DIE PROBE (0.123.3): /sana warnung probe
+--
+-- Gemeldet, mit Video: bei voller Gesundheit pulsiert die Warnung
+-- weiter, auch nach 0.123.2. Der Wert ist geheim, das Addon kann also
+-- nicht nachsehen, was die Kurve liefert -- aber der SPIELER kann es
+-- sehen. Die Probe stellt nacheinander sechs Lagen her, je drei
+-- Sekunden, und sagt im Chat, was zu sehen sein müsste. Was davon
+-- abweicht, ist die Antwort.
+-------------------------------------------------
+local SCHRITTE = {
+    {"1/6  fester Wert 0 -- der Rand muss WEG sein", function(teil) Deckkraft(teil, 0) end},
+    {"2/6  fester Wert 1 -- der Rand muss DA sein", function(teil) Deckkraft(teil, 1) end},
+    {"3/6  Kurve, die immer 0 liefert -- WEG", {{0, 0}, {1, 0}, {100, 0}}},
+    {"4/6  Kurve, die immer 1 liefert -- DA", {{0, 1}, {1, 1}, {100, 1}}},
+    {"5/6  Kurve \"unter 50 %\" im Bereich 0 bis 1 -- bei voller Gesundheit WEG",
+        {{0, 1}, {0.499, 1}, {0.5, 0}, {1, 0}}},
+    {"6/6  Kurve \"unter 50\" im Bereich 0 bis 100 -- bei voller Gesundheit WEG,"
+        .. " wenn der Client 0 bis 100 liefert; DA, wenn 0 bis 1",
+        {{0, 1}, {49.9, 1}, {50, 0}, {100, 0}}},
+}
+M.SCHRITTE = SCHRITTE
+
+local function Sagen(text)
+    print("|cff66ccff" .. tostring(S.NAME) .. "|r " .. text)
+end
+
+function M.Schritt(i)
+    local s = SCHRITTE[i]
+    if not s then return false end
+    Sagen(s[1])
+    local kurve, warum
+    if type(s[2]) == "table" then
+        kurve, warum = Bauen(s[2])
+        if not kurve then Sagen("   Kurve nicht zu bauen: " .. tostring(warum)) return false end
+    end
+    for teil, satz in pairs(M.teile) do
+        if type(s[2]) == "function" then
+            s[2](teil)
+        else
+            local gut, wert = pcall(UnitHealthPercent, satz[2], false, kurve)
+            if gut then
+                if not Deckkraft(teil, wert) then
+                    Sagen("   der Setter lehnte ab: " .. tostring(M.letzterFehler))
+                end
+            else
+                Sagen("   die Abfrage warf: " .. tostring(wert))
+            end
+        end
+    end
+    return true
+end
+
+function M.ProbeEnde()
+    M.probeLaeuft = false
+    for teil, satz in pairs(M.teile) do
+        Fuellen(teil, satz[1], satz[2], satz[3])
+    end
+    Sagen("Probe zu Ende. Welche Schritte sahen anders aus als angesagt?")
+end
+
+function M.Probe()
+    local n = 0
+    for _ in pairs(M.teile) do n = n + 1 end
+    if n == 0 then
+        Sagen("Kein Warnindikator an einem Unitframe -- erst einen hinzufügen.")
+        return false
+    end
+    if M.probeLaeuft then return false end
+    if not (C_Timer and type(C_Timer.After) == "function") then
+        Sagen("C_Timer.After fehlt -- keine Probe.")
+        return false
+    end
+    M.probeLaeuft = true
+    Sagen("Probe an " .. n .. " Indikator(en), sechs Schritte zu je drei Sekunden."
+        .. " Bitte bei voller Gesundheit zusehen.")
+    for i = 1, #SCHRITTE do
+        C_Timer.After((i - 1) * 3 + 1, function() M.Schritt(i) end)
+    end
+    C_Timer.After(#SCHRITTE * 3 + 1, M.ProbeEnde)
+    return true
+end
+
 -- Was dieses Modul weiß -- für /sana warnung.
 function M.Bericht()
     local z = {}
@@ -312,6 +441,15 @@ function M.Bericht()
         .. "   Abfrage warf: " .. M.geworfen .. "   unlesbar: " .. M.unlesbar
     z[#z + 1] = "Setter nahm an: " .. M.setzerGut .. "   lehnte ab: " .. M.setzerSchlecht
     z[#z + 1] = "letzter Fehler: " .. tostring(M.letzterFehler or "keiner")
+    local namen = {}
+    for c in pairs(M.letzter) do namen[#namen + 1] = c end
+    table.sort(namen)
+    for i = 1, #namen do
+        z[#z + 1] = "  " .. namen[i] .. ": " .. M.letzter[namen[i]]
+    end
+    local n = 0
+    for _ in pairs(M.teile) do n = n + 1 end
+    z[#z + 1] = "Indikatoren an Charakteren: " .. n
     local p = (type(UnitHealthPercent) == "function")
         and W.Ruf(UnitHealthPercent, "player", false) or nil
     z[#z + 1] = "eigene Gesundheit (UnitHealthPercent): "

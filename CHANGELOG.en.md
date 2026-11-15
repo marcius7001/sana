@@ -221,3 +221,4 @@ Newest version at the bottom.
 | 0.123.0 | New indicator "Low Health Warning (Border)": appears while health is below a threshold (default 35 %), pulsing red; works in combat through a health curve; `/sana warnung` shows diagnostics |
 | 0.123.1 | New slider "Border Thickness" (1 to 8) for every border-type indicator, including the low health warning |
 | 0.123.2 | Low health warning no longer relies on the health range setting (its curve covers both ranges) and fades through vertex alpha, aimed at the warning blinking permanently; `/sana warnung` reports more detail |
+| 0.123.3 | Diagnostics only: `/sana warnung probe` steps the low health warning through six test states so the cause of the permanent blinking can be seen in game |

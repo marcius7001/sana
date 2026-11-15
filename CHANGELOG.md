@@ -15128,3 +15128,21 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 - Offen: an einem Kasten mit Eckradius oder Rand trägt die Stufe
   vermutlich nicht (die Fläche zeichnet dann eine eigene Form).
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit acht Gegenproben.
+
+## 0.123.3 -- Gesundheitswarnung: Sichtprobe
+
+- Gemeldet, mit Video: bei voller Gesundheit pulsiert die Warnung auch
+  nach 0.123.2 weiter. Der Wert der Kurve ist geheim -- das Addon kann
+  nicht nachsehen, was der Client liefert, der Spieler schon.
+- Neu: **`/sana warnung probe`**. Stellt an jedem Warnindikator
+  nacheinander sechs Lagen her, je drei Sekunden, und sagt im Chat, was
+  zu sehen sein müsste: fester Wert 0 und 1, eine Kurve, die immer 0
+  bzw. immer 1 liefert, und je eine Kurve „unter 50 %“ für den Bereich
+  0 bis 1 und für 0 bis 100. Welche Schritte anders aussehen als
+  angesagt, sagt, wo der Fehler liegt (Setter, Kurve oder Bereich).
+- `/sana warnung` nennt zusätzlich je Charakter den Weg des letzten
+  Füllens und die Zahl der Indikatoren.
+- An der Anzeige selbst ist nichts geändert -- diese Fassung misst nur.
+- Gelesen in Blizzards Quelltext: `CurveConstants.ScaleTo100` trägt den
+  Kommentar „re-scales any percentage value from [0, 1] to [0, 100]“ --
+  das spricht dafür, dass `UnitHealthPercent` 0 bis 1 liefert.

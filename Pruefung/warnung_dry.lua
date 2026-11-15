@@ -437,6 +437,78 @@ do
     wahr("9 /sana warnung druckt nichts", #gedruckt >= 4)
 end
 
+-------------------------------------------------
+-- 10. Die Sichtprobe (0.123.3)
+-------------------------------------------------
+do
+    local warten = {}
+    u.C_Timer = u.C_Timer or {}
+    u.C_Timer.After = function(sek, fn) warten[#warten + 1] = {sek, fn} end
+    for k in pairs(Wa.teile) do Wa.teile[k] = nil end
+    gedruckt = {}
+    pruefe("10 Probe ohne Indikator", Wa.Probe(), false)
+    wahr("10 ohne Indikator keine Auskunft", #gedruckt == 1)
+
+    local tp, ep = Neu()
+    welt.prozent = 0.6
+    I.Fuellen(tp, ep, "player", "gruppe")
+    wahr("10 Ausgangslage", Alle(tp, 0.6))
+    local n = 0
+    for _ in pairs(Wa.teile) do n = n + 1 end
+    pruefe("10 ein Indikator gemerkt", n, 1)
+
+    gedruckt = {}
+    pruefe("10 Probe startet", Wa.Probe(), true)
+    pruefe("10 sechs Schritte und das Ende geplant", #warten, 7)
+    pruefe("10 eine zweite Probe daneben", Wa.Probe(), false)
+    table.sort(warten, function(a, b) return a[1] < b[1] end)
+    wahr("10 die Schritte liegen keine drei Sekunden auseinander",
+        warten[2][1] - warten[1][1] == 3 and warten[7][1] - warten[6][1] == 3)
+
+    -- Während der Probe fasst ein Ereignis die Anzeige nicht an.
+    warten[1][2]()
+    wahr("10 Schritt 1 setzt nicht 0", Alle(tp, 0))
+    welt.prozent = 0.9
+    I.Fuellen(tp, ep, "player", "gruppe")
+    wahr("10 ein Ereignis hat die Probe überschrieben", Alle(tp, 0))
+    warten[2][2]()
+    wahr("10 Schritt 2 setzt nicht 1", Alle(tp, 1))
+
+    local SOLL = {[3] = {{0, 0}, {1, 0}, {100, 0}}, [4] = {{0, 1}, {1, 1}, {100, 1}},
+        [5] = {{0, 1}, {0.499, 1}, {0.5, 0}, {1, 0}}, [6] = {{0, 1}, {49.9, 1}, {50, 0}, {100, 0}}}
+    for i = 3, 6 do
+        welt.prozent = i / 10
+        warten[i][2]()
+        local k = welt.prozentKurven[#welt.prozentKurven]
+        pruefe("10 Schritt " .. i .. ": Punktzahl", #k._punkte, #SOLL[i])
+        for j, p in ipairs(SOLL[i]) do
+            wahr("10 Schritt " .. i .. ", Punkt " .. j,
+                k._punkte[j] and k._punkte[j][1] == p[1] and k._punkte[j][2] == p[2])
+        end
+        wahr("10 Schritt " .. i .. ": der Kurvenwert kommt nicht an", Alle(tp, i / 10))
+    end
+    wahr("10 die Probe läuft nicht mehr", Wa.probeLaeuft == true)
+    welt.prozent = 0.25
+    warten[7][2]()
+    pruefe("10 nach dem Ende läuft sie noch", Wa.probeLaeuft, false)
+    wahr("10 nach dem Ende wird nicht neu gefüllt", Alle(tp, 0.25))
+    wahr("10 zu wenig angesagt: " .. #gedruckt, #gedruckt >= 8)
+    for i = 1, 6 do
+        local da = false
+        for _, z in ipairs(gedruckt) do if z:find(i .. "/6", 1, true) then da = true end end
+        wahr("10 Schritt " .. i .. " wurde nicht angesagt", da)
+    end
+    gedruckt = {}
+    warten = {}
+    pcall(u.SlashCmdList["SANA"], "warnung probe")
+    pruefe("10 /sana warnung probe plant nichts", #warten, 7)
+    for i = 1, 7 do warten[i][2]() end
+    local z = Wa.Bericht()
+    local hat = false
+    for _, zeile in ipairs(z) do if zeile:find("player: Kurve", 1, true) then hat = true end end
+    wahr("10 der Bericht nennt den Weg je Charakter nicht", hat)
+end
+
 print("---- warnung_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)
