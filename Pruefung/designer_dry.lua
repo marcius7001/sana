@@ -1041,6 +1041,9 @@ local NAMEN = {
     -- 0.115.0: Fläche, Verlauf oder Form statt des Zaubersymbols.
     ["aurenBild"] = {"Darstellung", "Farbe der Darstellung"},
     ["aurenBildHinweis"] = {"Hinweis Darstellung", nil},
+    -- 0.116.0: je Zauber eine eigene Darstellung.
+    ["aurenUnterZiel"] = {"Einstellen für", "Übrige Buffs zeigen"},
+    ["aurenUnterDazu"] = {"Eigenen Zauber hinzufügen", "Eigenen Zauber entfernen"},
     ["aurenFilterKopf"] = {"Überschrift Filter", nil},
     ["aurenGrenzen"] = {"Nur eigene", "Höchstzahl"},
     ["aurenDauer"] = {"Nur Dauerbuffs", nil},
@@ -1155,7 +1158,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 86)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 88)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -3604,7 +3607,8 @@ do
         -- nicht verstanden.
         local JE_LASCHE = {
             ["anzeige"] = {"wo", "punkt", "versatz", "aurenMasse",
-                "aurenBild", "aurenBildHinweis"},
+                "aurenBild", "aurenUnterZiel", "aurenUnterDazu",
+                "aurenBildHinweis"},
             ["filter"] = {"aurenFilterKopf", "aurenGrenzen"},
             ["zeit"] = {"aurenZeitKopf", "aurenZeit", "aurenWischer"},
         }

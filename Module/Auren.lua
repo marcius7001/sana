@@ -492,7 +492,7 @@ end
 -- Mehr ist nicht zu haben -- an die gebauten Knöpfe kommen wir nicht
 -- heran, und ClearDurationText & Co. sind Methoden AUF ihnen.
 -------------------------------------------------
-local function AusstattenJe(rahmen, kennung, ak, knopf)
+local function AusstattenJe(rahmen, kennung, ak, knopf, unter)
     -- MITZAEHLEN, BEVOR IRGENDETWAS SCHIEFGEHEN KANN (0.72.2).
     --
     -- Das ist die Frage, die der Bericht bisher nicht beantworten
@@ -512,6 +512,14 @@ local function AusstattenJe(rahmen, kennung, ak, knopf)
     if type(eintrag) ~= "table" then
         M.ohneEintrag = (M.ohneEintrag or 0) + 1
         return
+    end
+    -- EIN EIGENER ZAUBER (0.116.0): Darstellung und Farbe von ihm,
+    -- alles andere vom Indikator. Gibt es die Nummer nicht mehr (die
+    -- Liste wurde gekürzt, der Behälter steht noch), bleibt der Knopf
+    -- leer -- seine Gruppe hat dann ohnehin keinen Filter mehr.
+    if unter then
+        eintrag = I.AurenUnterEintrag(eintrag, unter)
+        if not eintrag then return end
     end
     local groesse = Zahl(eintrag.symbolGroesse,
         Vorgabe("symbolGroesse", 18), 8, 64)
@@ -949,9 +957,12 @@ local ausstatter = {}
 -- OHNE KNOPF geht es weiter wie vorher: dann gibt es keine Flut (siehe
 -- AusstattenJe), aber alles andere wird ausgestattet. Ein Trockenlauf
 -- oder ein Aufrufer von außen soll daran nicht scheitern.
-local function Ausstatter(rahmen, kennung, knopf)
+local function Ausstatter(rahmen, kennung, knopf, unter)
     local r = (type(rahmen) == "string" and rahmen ~= "") and rahmen or "gruppe"
     local schluessel = r .. "/" .. tostring(kennung)
+    -- Ein eigener Zauber (0.116.0) bekommt seine eigene Schale: sie
+    -- weiß die Nummer, und AusstattenJe legt seinen Eintrag darüber.
+    if unter then schluessel = schluessel .. "#" .. tostring(unter) end
     if type(knopf) == "table" then
         local eigen = knopf._sanaAusstatter
         if type(eigen) ~= "table" then
@@ -960,14 +971,14 @@ local function Ausstatter(rahmen, kennung, knopf)
         end
         local fn = eigen[schluessel]
         if not fn then
-            fn = function(ak) return AusstattenJe(r, kennung, ak, knopf) end
+            fn = function(ak) return AusstattenJe(r, kennung, ak, knopf, unter) end
             eigen[schluessel] = fn
         end
         return fn
     end
     local fn = ausstatter[schluessel]
     if not fn then
-        fn = function(ak) return AusstattenJe(r, kennung, ak, nil) end
+        fn = function(ak) return AusstattenJe(r, kennung, ak, nil, unter) end
         ausstatter[schluessel] = fn
     end
     return fn
@@ -1060,6 +1071,10 @@ local function BrauchtRichtlinie(eintrag)
     end
     if eintrag.dauerbuffs == true then return false end
     if Kennungen(eintrag.kennungen) then return false end
+    -- Nur die eigenen Zauber (0.116.0): auch das ist eine eigene Liste.
+    if eintrag.restBuffs == false and #I.AurenUnter(eintrag) > 0 then
+        return false
+    end
     -- Mit Ausnahmen von "nur eigene" (0.103.0) ebenfalls nicht: die
     -- Richtlinie gilt für den ganzen Behälter und nähme der zweiten
     -- Gruppe im Kampf genau die Buffs, um die es geht.
@@ -1099,6 +1114,11 @@ local function Abdruck(eintrag)
         local r, g, b, a = I.AurenFarbe(eintrag)
         teile[#teile + 1] = string.format("%.3f/%.3f/%.3f/%.3f", r, g, b, a)
     end
+    -- DIE EIGENEN ZAUBER (0.116.0) sind ganz baugebunden: jede Gruppe
+    -- entsteht beim Bau, und ihr Aussehen steht in initializeFrame.
+    if eintrag.quelle == "aurenBuffs" then
+        teile[#teile + 1] = I.AurenUnterText(I.AurenUnter(eintrag))
+    end
     return table.concat(teile, "\30")
 end
 M.Abdruck = Abdruck
@@ -1117,7 +1137,7 @@ M.behaelter = behaelter
 -- Gezählt, damit der Bericht es sagen kann.
 local verwaist = 0
 
-local function Auslegung(eintrag)
+local function Auslegung(eintrag, vorn)
     local groesse = Zahl(eintrag.symbolGroesse,
         Vorgabe("symbolGroesse", 18), 8, 64)
     local abstand = Zahl(eintrag.abstand, Vorgabe("abstand", 2), 0, 20)
@@ -1130,7 +1150,16 @@ local function Auslegung(eintrag)
         -- EIN Teil je Behälter: es gibt nichts, wovor oder worunter
         -- diese Gruppe liegen müsste.
         forceNewLine = false,
-        layoutIndex = 1,
+        -- Die Gruppen der eigenen Zauber (0.116.0) stehen VOR der
+        -- Hauptgruppe: kleinerer layoutIndex zuerst, untereinander in
+        -- der Reihenfolge ihrer Anmeldung
+        -- (Blizzard_CustomAuraContainer.lua:716-730). KEIN groupSpacing:
+        -- jedes Symbol rückt den Zeiger schon um elementSpacing weiter,
+        -- ein Gruppenabstand käme OBENDRAUF (AnchorUtil.lua:688-703).
+        -- Und leere Gruppen zählen nicht: "Empty groups do not
+        -- contribute spacing" (ebd.:615) -- fehlt ein Buff, rücken die
+        -- anderen auf.
+        layoutIndex = vorn and 0 or 1,
     }
 end
 
@@ -1311,9 +1340,68 @@ M.GeblockteKennungen = GeblockteKennungen
 -------------------------------------------------
 local GRUPPE_FREMD = "buffsFremd"
 
+-------------------------------------------------
+-- DIE EIGENEN ZAUBER (0.116.0): je Zauber eine eigene Gruppe im
+-- Behälter des Buff-Indikators.
+--
+-- WARUM EINE GRUPPE JE ZAUBER. initializeFrame stattet einen Knopf aus,
+-- BEVOR eine Aura darin steht, und welche es dann ist, bleibt im Kampf
+-- geheim -- die Farbe muss also feststehen, bevor der Buff da ist. Ein
+-- Behälter trägt aber mehrere Gruppen, jede mit eigenem Filter und
+-- eigenem initializeFrame, und legt sie in EINER Flussauslegung aus:
+-- geordnet nach layoutIndex, bei Gleichstand nach der Anmeldung
+-- (Blizzard_CustomAuraContainer.lua:675-730). Fehlt ein Buff, ist
+-- seine Gruppe leer und die nächsten rücken auf.
+--
+-- NAMEN, NICHT KENNUNGEN, wie bei der Blockliste: ein Buff hat je Rang
+-- eine eigene Kennung. Die Kennungen kommen aus den gelernten Karten
+-- und werden am stehenden Behälter nachgezogen.
+-------------------------------------------------
+local GRUPPE_UNTER = "buffsUnter"
+
+local function NamenKennungen(menge)
+    local ein = {}
+    for _, karte in ipairs({BuffKarte() or {}, _G.SanaProfile
+        and _G.SanaProfile["dauerbuffs"] or {}}) do
+        for id in pairs(karte) do
+            if menge[Buffname(id) or ""] then ein[id] = true end
+        end
+    end
+    return ein
+end
+
+-- Die Kennungen EINES eigenen Zaubers. Immer eine Tabelle: eine leere
+-- Einschlussliste heißt "zeige nichts", und das ist richtig, solange
+-- der Zauber noch nicht gelernt ist.
+local function UnterKennungen(eintrag, nummer)
+    local u = I.AurenUnter(eintrag)[nummer]
+    if not u then return {} end
+    return NamenKennungen({[u.name] = true})
+end
+M.UnterKennungen = UnterKennungen
+
+-- Die Kennungen ALLER eigenen Zauber -- die nimmt die Hauptgruppe
+-- heraus, sonst stünde jeder doppelt da. nil: es gibt keine.
+local function UnterAlle(eintrag)
+    local liste = I.AurenUnter(eintrag)
+    if #liste == 0 then return nil end
+    local menge = {}
+    for _, u in ipairs(liste) do menge[u.name] = true end
+    return NamenKennungen(menge)
+end
+
+-- Zeigt der Indikator NUR seine eigenen Zauber?
+local function NurUnter(eintrag)
+    return type(eintrag) == "table" and eintrag.restBuffs == false
+        and #I.AurenUnter(eintrag) > 0
+end
+M.NurUnter = NurUnter
+
 local function FremdKennungen(eintrag)
     if type(eintrag) ~= "table" or eintrag.quelle ~= "aurenBuffs" then return nil end
     if eintrag.nurEigene == false then return nil end
+    -- Nur die eigenen Zauber (0.116.0): dann auch keine Ausnahmen.
+    if NurUnter(eintrag) then return nil end
     local menge = Namensmenge(eintrag.auchFremde)
     if not menge then return nil end
     local ein = {}
@@ -1517,6 +1605,24 @@ local function Filterkarte(eintrag, mitRichtlinie, rahmen)
                 karte.excludeSpellIDs = aus
             end
         end
+        -- DIE EIGENEN ZAUBER (0.116.0) zeigt je eine eigene Gruppe;
+        -- aus der Hauptgruppe kommen sie heraus. Und soll der
+        -- Indikator NUR sie zeigen, bekommt die Hauptgruppe eine leere
+        -- Einschlussliste -- "nichts zulassen".
+        local unter = UnterAlle(eintrag)
+        if unter then
+            if eintrag.restBuffs == false then
+                karte.includeSpellIDs = {}
+                karte.excludeSpellIDs = nil
+            elseif karte.includeSpellIDs then
+                for id in pairs(unter) do karte.includeSpellIDs[id] = nil end
+            else
+                local aus = {}
+                for id in pairs(karte.excludeSpellIDs or {}) do aus[id] = true end
+                for id in pairs(unter) do aus[id] = true end
+                karte.excludeSpellIDs = aus
+            end
+        end
     elseif eintrag.quelle == "aurenDebuffs" then
         local ids = Kennungen(eintrag.ausKennungen)
         if ids then karte.excludeSpellIDs = ids end
@@ -1614,6 +1720,26 @@ local function BehaelterAnlegen(knopf, eintrag)
                     layout = Auslegung(eintrag),
                 })
             if okFremd then b.gruppeFremd = GRUPPE_FREMD end
+
+            -- JE EIGENEM ZAUBER EINE GRUPPE (0.116.0), in Listenfolge.
+            -- EIN Knopf je Zauber: der Farbfleck sagt "der Buff ist
+            -- da", und zwei gleiche nebeneinander sagten nichts mehr.
+            b.unter = {}
+            for nummer = 1, #I.AurenUnter(eintrag) do
+                local name = GRUPPE_UNTER .. nummer
+                local okUnter = pcall(rahmen.AddAuraGroup, rahmen, name,
+                    Filtertext(eintrag),
+                    {
+                        initializeFrame = Ausstatter(knopf.rahmen,
+                            eintrag.kennung, knopf, nummer),
+                        candidateFilters = {includeSpellIDs =
+                            UnterKennungen(eintrag, nummer)},
+                        sortMethod = AuraContainerSortMethod.Expiration,
+                        maxFrameCount = 1,
+                        layout = Auslegung(eintrag, true),
+                    })
+                if okUnter then b.unter[#b.unter + 1] = {name = name, nummer = nummer} end
+            end
         end
     end
 
@@ -1722,6 +1848,14 @@ local function Geometrie(b)
                     b.gruppeFremd, (max > 0) and max or nil)
             end
         end
+        for _, u in ipairs(b.unter or {}) do
+            W.Gelingt(rahmen.SetAuraGroupLayout, rahmen, u.name,
+                Auslegung(eintrag, true))
+            if type(rahmen.SetAuraGroupFilterString) == "function" then
+                W.Gelingt(rahmen.SetAuraGroupFilterString, rahmen, u.name,
+                    Filtertext(eintrag))
+            end
+        end
     end
 
     -- c) Die Filterkarte. Je Teil der passende Setzer; sie laufen durch
@@ -1744,6 +1878,12 @@ local function Geometrie(b)
             pcall(rahmen.SetAuraGroupEnabled, rahmen, b.gruppeFremd,
                 (b.an ~= false) and b.fremdAn)
         end
+        -- Die Kennungen der eigenen Zauber WACHSEN: ein Rang, der
+        -- gestern noch nicht gelernt war, gehört heute dazu.
+        for _, u in ipairs(b.unter or {}) do
+            W.Gelingt(rahmen.SetAuraGroupCandidateFilters, rahmen, u.name,
+                {includeSpellIDs = UnterKennungen(eintrag, u.nummer)})
+        end
     end
 end
 
@@ -1758,6 +1898,9 @@ local function Schalten(b, an)
         if b.gruppeFremd then
             pcall(rahmen.SetAuraGroupEnabled, rahmen, b.gruppeFremd,
                 wert and (b.fremdAn == true))
+        end
+        for _, u in ipairs(b.unter or {}) do
+            pcall(rahmen.SetAuraGroupEnabled, rahmen, u.name, wert)
         end
     elseif b.platzname then
         pcall(rahmen.SetAuraSlotEnabled, rahmen, b.platzname, wert)

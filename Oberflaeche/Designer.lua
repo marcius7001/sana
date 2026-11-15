@@ -4908,6 +4908,111 @@ local function Entfernliste()
     return liste
 end
 
+D.Unter = {ziel = 0, fuer = nil,
+    NAMEN = {symbol = "Zaubersymbol", flaeche = "Farbfläche",
+        verlauf = "Farbverlauf", quadrat = "Quadrat",
+        kreis = "Kreis", raute = "Raute", dreieck = "Dreieck",
+        stern = "Stern"},
+    -- Die Farbe eines NEUEN Zaubers: der Reihe nach, damit zwei
+    -- nacheinander angelegte nicht gleich aussehen.
+    PALETTE = {{0.30, 0.90, 0.40}, {0.25, 0.60, 1.00}, {1.00, 0.85, 0.20},
+        {1.00, 0.35, 0.30}, {0.75, 0.45, 1.00}, {0.25, 0.90, 0.90},
+        {1.00, 0.60, 0.20}, {1.00, 1.00, 1.00}}}
+function D.Unter.Liste()
+    return I.AurenUnter(Eintrag())
+end
+-- Wessen Einstellung die Felder zeigen: 0 = die übrigen Buffs.
+-- Wechselt der Indikator, gilt wieder 0; ist die Liste kürzer
+-- geworden, auch.
+function D.Unter.Ziel()
+    if D.Unter.fuer ~= gewaehlt then
+        D.Unter.fuer, D.Unter.ziel = gewaehlt, 0
+    end
+    if D.Unter.ziel > #D.Unter.Liste() then D.Unter.ziel = 0 end
+    return D.Unter.ziel
+end
+function D.Unter.Ablegen(liste)
+    Schreiben("unterBuffs", I.AurenUnterText(liste))
+    F.Alles(rechtsFach)
+end
+function D.Unter.Lesen(name)
+    local u = D.Unter.Liste()[D.Unter.Ziel()]
+    if u then return u[name] end
+    return Lesen(name, Vorgabe(name))
+end
+function D.Unter.Schreiben(name, wert)
+    local liste = D.Unter.Liste()
+    local u = liste[D.Unter.Ziel()]
+    if not u then return Schreiben(name, wert) end
+    u[name] = wert
+    D.Unter.Ablegen(liste)
+end
+function D.Unter.Dazu(name)
+    if type(name) ~= "string" or name == ""
+        or name:find("[;=]") then return end
+    local liste = D.Unter.Liste()
+    if #liste >= I.UNTER_MAX then return end
+    for _, u in ipairs(liste) do if u.name == name then return end end
+    local f = D.Unter.PALETTE[#liste % #D.Unter.PALETTE + 1]
+    liste[#liste + 1] = {name = name, darstellung = "quadrat",
+        farbe = {f[1], f[2], f[3], 1}}
+    D.Unter.fuer, D.Unter.ziel = gewaehlt, #liste
+    D.Unter.Ablegen(liste)
+end
+function D.Unter.Weg(name)
+    local alt, liste = D.Unter.Liste(), {}
+    for _, u in ipairs(alt) do
+        if u.name ~= name then liste[#liste + 1] = u end
+    end
+    if #liste == #alt then return end
+    D.Unter.ziel = 0
+    D.Unter.Ablegen(liste)
+end
+
+function D.Unter.Werte()
+    local liste = {}
+    local feld = Beschreibung("darstellung")
+    for i, wert in ipairs(feld and feld.werte or {}) do
+        liste[i] = {wert = wert, text = Wort(D.Unter.NAMEN, wert)}
+    end
+    return liste
+end
+function D.Unter.Farbe()
+    local f = D.Unter.Lesen("farbe")
+    if type(f) ~= "table" then return 1, 1, 1, 1 end
+    return Zahl(f[1], 1), Zahl(f[2], 1), Zahl(f[3], 1), Zahl(f[4], 1)
+end
+function D.Unter.Ziele()
+    local liste = {{wert = 0, text = "Übrige Buffs"}}
+    for i, u in ipairs(D.Unter.Liste()) do
+        liste[#liste + 1] = {wert = i, text = u.name}
+    end
+    return liste
+end
+function D.Unter.Waehlen(wert)
+    D.Unter.fuer = gewaehlt
+    D.Unter.ziel = tonumber(wert) or 0
+    F.Alles(rechtsFach)
+end
+-- Die gelernten Buffs, die noch keinen eigenen Eintrag haben.
+function D.Unter.Frei()
+    local A = S.module and S.module.auren
+    local drin, liste = {}, {}
+    for _, u in ipairs(D.Unter.Liste()) do drin[u.name] = true end
+    local nurDauer = Lesen("dauerbuffs", false) == true
+    for _, name in ipairs(A and A.BuffNamen and A.BuffNamen(nurDauer) or {}) do
+        if not drin[name] then liste[#liste + 1] = {wert = name, text = name} end
+    end
+    return liste
+end
+function D.Unter.Belegt()
+    local liste = {}
+    for _, u in ipairs(D.Unter.Liste()) do
+        liste[#liste + 1] = {wert = u.name, text = u.name}
+    end
+    return liste
+end
+
 local function RechtsBauen()
     local ENTFERN_ARTEN = Entfernliste()
     -- Ohne Auswahl keine Eigenschaften, sondern ein Satz. Vierzehn
@@ -5807,20 +5912,52 @@ local function RechtsBauen()
     -- Zaubersymbol, eine Farbfläche, ein Farbverlauf oder eine Form.
     -- Die Farbe daneben ist das Feld "farbe" (Regel 11) und gilt auch
     -- für den Restzeit-Balken auf der Lasche "Zeit".
+    --
+    -- UND JE ZAUBER EINE EIGENE (0.116.0). Verlangt: "einzelne
+    -- Indikatoren, die sozusagen als Subindikatoren in Buffs oder
+    -- Dauerbuffs liegen". Die Liste "Einstellen für" sagt, WESSEN
+    -- Darstellung und Farbe die zwei Felder darüber gerade zeigen und
+    -- schreiben: die der übrigen Buffs (Felder "darstellung" und
+    -- "farbe") oder die eines eigenen Zaubers (Feld "unterBuffs").
+    -- Zwei Felder für alle statt zwei je Zauber -- acht Zauber wären
+    -- sonst sechzehn Bedienelemente.
+    --
+    -- An D.Unter und nicht als Lokale: diese Datei steht an der
+    -- 200-Lokale-Grenze.
     Reihe("aurenBild", {hoehe = 24,
-        links = Auswahl(rechtsFach, "Darstellung", "darstellung",
-            {symbol = "Zaubersymbol", flaeche = "Farbfläche",
-             verlauf = "Farbverlauf", quadrat = "Quadrat",
-             kreis = "Kreis", raute = "Raute", dreieck = "Dreieck",
-             stern = "Stern"}, Halb),
-        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
-        rechts = FarbFeld(rechtsFach, "Farbe der Darstellung", "farbe",
+        links = F.Liste(rechtsFach, "Darstellung", D.Unter.Werte,
+            function() return D.Unter.Lesen("darstellung") end,
+            function(wert) D.Unter.Schreiben("darstellung", wert) end,
             Halb),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
+        rechts = F.Farbe(rechtsFach, "Farbe der Darstellung",
+            D.Unter.Farbe,
+            function(r, g, b, a) D.Unter.Schreiben("farbe", {r, g, b, a}) end,
+            Halb),
+        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
+
+    Reihe("aurenUnterZiel", {hoehe = 24,
+        links = F.Liste(rechtsFach, "Einstellen für", D.Unter.Ziele,
+            D.Unter.Ziel, D.Unter.Waehlen, Halb),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
+        rechts = HakenFeld(rechtsFach, "Übrige Buffs zeigen", "restBuffs",
+            Halb),
+        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
+
+    -- Dazu und weg wie bei der Blockliste: die Namen LERNT Sana.
+    Reihe("aurenUnterDazu", {hoehe = 24,
+        links = F.Liste(rechtsFach, nil, D.Unter.Frei,
+            function() return "Eigenen Zauber hinzufügen" end,
+            D.Unter.Dazu, Halb),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
+        rechts = F.Liste(rechtsFach, nil, D.Unter.Belegt,
+            function() return "Eigenen Zauber entfernen" end,
+            D.Unter.Weg, Halb),
         rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
 
     Reihe("aurenBildHinweis", {hoehe = 20,
         links = Hinweis(rechtsFach,
-            "Die Farbe färbt Fläche, Verlauf, Formen und Restzeit-Balken.",
+            "Eigene Zauber stehen vorn, jeder in seiner Form und Farbe.",
             RechtsInhalt),
         linksGilt = AurenReihe("anzeige", "aurenBuffs")})
 

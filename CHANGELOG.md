@@ -14751,3 +14751,35 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Fünf neue Grafiken unter `Media/Formen` -- nach dem Update den Client
   einmal ganz neu starten, `/reload` lädt neue Dateien nicht.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit fünf Gegenproben.
+
+## 0.116.0 -- Eigene Zauber am Buff-Indikator: je Zauber Form und Farbe
+
+- Verlangt: verschiedenfarbige Symbole, „einzelne Indikatoren, die
+  sozusagen als Subindikatoren in Buffs oder Dauerbuffs liegen“.
+- Neu am Indikator **Buffs** (auch Dauerbuffs), Lasche „Anzeige“:
+  - **Eigenen Zauber hinzufügen / entfernen** -- aus der Liste der
+    gelernten Buffs, wie bei der Blockliste. Alle Ränge sind damit
+    abgedeckt. Höchstens acht je Indikator.
+  - **Einstellen für** -- wählt, wessen Darstellung und Farbe die zwei
+    Felder darüber zeigen und ändern: die eines eigenen Zaubers oder
+    die der „Übrigen Buffs“.
+  - **Übrige Buffs zeigen** -- ohne Haken zeigt der Indikator nur noch
+    die eigenen Zauber.
+- Die eigenen Zauber stehen vorn, in der Reihenfolge, in der sie
+  angelegt wurden, je mit einem Symbol. Fehlt ein Buff, rücken die
+  anderen auf. Ein neuer Zauber beginnt als Quadrat in der nächsten von
+  acht Farben.
+- Größe, Abstand, Laufzeit, Stapel, Wischer und Restzeit-Balken gelten
+  vom Indikator für alle; der Balken trägt die Farbe des Zaubers.
+- Wie es gebaut ist: je Zauber eine eigene Aurengruppe im Behälter des
+  Indikators. Nachgelesen: Gruppen ordnen sich nach `layoutIndex`, bei
+  Gleichstand nach der Anmeldung
+  (`Blizzard_CustomAuraContainer.lua:716-730`), und leere Gruppen nehmen
+  keinen Platz (`AnchorUtil.lua:615`). Es geht nur für Buffs -- bei
+  Debuffs lässt der Client den Einschluss nach Zauber nicht zu.
+- Eine geänderte Liste baut die Behälter neu, außerhalb des Kampfes.
+- Vorschau im Designer und Probegruppe zeigen je Zauber ein Kästchen in
+  seiner Darstellung.
+- Umsortieren gibt es noch nicht: entfernen und in der gewünschten
+  Reihenfolge neu anlegen.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit neun Gegenproben.

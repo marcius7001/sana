@@ -1371,6 +1371,70 @@ function I.AurenBild(tex, eintrag)
     return true
 end
 
+-------------------------------------------------
+-- DIE EIGENEN ZAUBER (0.116.0)
+--
+-- Verlangt: "wie bekommen wir jetzt verschiedenfarbige Symbole hin ...
+-- einzelne Indikatoren, die sozusagen als Subindikatoren in Buffs oder
+-- Dauerbuffs liegen". Je Zauber Name, Darstellung, Farbe -- gespeichert
+-- als Text im Feld "unterBuffs" ("Name=darstellung=rrggbb;...").
+--
+-- HÖCHSTENS ACHT: jeder ist im Spiel eine eigene Aurengruppe mit einem
+-- eigenen Vorrat an Knöpfen (Module/Auren), und mehr als acht Farben
+-- hält auf einem Unitframe niemand auseinander.
+--
+-- I.AurenUnterEintrag legt den Zauber ÜBER den Eintrag des Indikators:
+-- Darstellung und Farbe vom Zauber, alles andere (Größe, Laufzeit,
+-- Restzeit-Balken) geerbt. So brauchen die Malfunktion und der
+-- Ausstatter keinen zweiten Weg.
+-------------------------------------------------
+I.UNTER_MAX = 8
+local UNTER_ART = {symbol = true, flaeche = true, verlauf = true,
+    quadrat = true, kreis = true, raute = true, dreieck = true, stern = true}
+
+function I.AurenUnter(eintrag)
+    local liste = {}
+    if type(eintrag) ~= "table" or eintrag.quelle ~= "aurenBuffs" then return liste end
+    local text = eintrag.unterBuffs
+    if type(text) ~= "string" or text == "" then return liste end
+    local drin = {}
+    for stueck in text:gmatch("[^;]+") do
+        local name, art, hex = stueck:match("^%s*([^=]-)%s*=%s*(%a+)%s*=%s*(%x%x%x%x%x%x)%s*$")
+        if name and name ~= "" and UNTER_ART[art] and not drin[name]
+            and #liste < I.UNTER_MAX then
+            drin[name] = true
+            liste[#liste + 1] = {name = name, darstellung = art,
+                farbe = {tonumber(hex:sub(1, 2), 16) / 255,
+                         tonumber(hex:sub(3, 4), 16) / 255,
+                         tonumber(hex:sub(5, 6), 16) / 255, 1}}
+        end
+    end
+    return liste
+end
+
+function I.AurenUnterText(liste)
+    local teile = {}
+    for _, u in ipairs(liste or {}) do
+        local f = type(u.farbe) == "table" and u.farbe or {1, 1, 1}
+        local function h(v)
+            v = tonumber(v) or 1
+            if v < 0 then v = 0 elseif v > 1 then v = 1 end
+            return math.floor(v * 255 + 0.5)
+        end
+        teile[#teile + 1] = string.format("%s=%s=%02x%02x%02x", tostring(u.name),
+            UNTER_ART[u.darstellung] and u.darstellung or "quadrat",
+            h(f[1]), h(f[2]), h(f[3]))
+    end
+    return table.concat(teile, ";")
+end
+
+function I.AurenUnterEintrag(eintrag, nummer)
+    local u = I.AurenUnter(eintrag)[nummer]
+    if not u then return nil end
+    return setmetatable({darstellung = u.darstellung, farbe = u.farbe,
+        unterName = u.name}, {__index = eintrag})
+end
+
 -- Die Höhe des Restzeit-Balkens zu einer Symbolgröße: ein Sechstel,
 -- mindestens zwei Bildpunkte. Öffentlich, weil der echte Knopf und das
 -- Abbild dieselbe Zahl brauchen.
@@ -1403,6 +1467,14 @@ local function AurenStellen(teil, eintrag)
     -- SENKRECHT (0.94.0): dieselben Kästchen als Spalte, von oben
     -- nach unten -- so legt der Client eine Gruppe mit senkrechter
     -- Achse aus (Module/Auren, SetFlowLayoutAxis).
+    -- MIT EIGENEN ZAUBERN (0.116.0): je Zauber ein Kästchen in seiner
+    -- Darstellung, dahinter eines für die übrigen Buffs, wenn sie
+    -- erscheinen sollen.
+    local unter = I.AurenUnter(eintrag)
+    if #unter > 0 then
+        zahl = #unter + ((eintrag.restBuffs ~= false) and 1 or 0)
+    end
+
     local hoch = eintrag.senkrecht == true and zahl > 1
     local lang = zahl * g + (zahl - 1) * abstand
     if hoch then P.Groesse(region, g, lang) else P.Groesse(region, lang, g) end
@@ -1420,7 +1492,7 @@ local function AurenStellen(teil, eintrag)
         W.Gelingt(k.SetVertexColor, k, 1, 1, 1, 1)
         k:SetColorTexture(AUREN_GRAU[1], AUREN_GRAU[2], AUREN_GRAU[3],
             AUREN_GRAU[4])
-        I.AurenBild(k, eintrag)
+        I.AurenBild(k, I.AurenUnterEintrag(eintrag, i) or eintrag)
         k:ClearAllPoints()
         if hoch then
             P.Punkt(k, "TOPLEFT", region, "TOPLEFT", 0, -(i - 1) * (g + abstand))

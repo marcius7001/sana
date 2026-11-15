@@ -251,6 +251,14 @@ V.FELDER = {
     -- Ein schmaler Balken am unteren Rand des Buffs, der mit der
     -- Restzeit schrumpft (SetDurationBar, Blizzard fuellt ihn).
     {name = "restBalken",  art = "auswahl", werte = {true, false}},
+    -- DIE EIGENEN ZAUBER EINES BUFF-INDIKATORS (0.116.0): je Zauber
+    -- eine eigene Darstellung und Farbe. ALS TEXT wie die Blockliste,
+    -- "Name=darstellung=rrggbb", mit ";" getrennt, in der Reihenfolge,
+    -- in der sie stehen sollen. Rahmen/Indikator.AurenUnter liest ihn.
+    {name = "unterBuffs",  art = "text"},
+    -- Ob die Buffs OHNE eigenen Eintrag dahinter weiter erscheinen.
+    -- Wirkt nur, wenn es eigene Zauber gibt.
+    {name = "restBuffs",   art = "auswahl", werte = {true, false}},
     -- ZAUBERKENNUNGEN ALS TEXT, nicht als Karte. Zwei Gründe: V.Pruefen
     -- kennt vier Feldarten und eine fuenfte nur für diese beiden
     -- Felder wäre Aufwand ohne Gewinn, und der Nutzer tippt sie
@@ -677,6 +685,7 @@ local function NeuerEintrag(kennung)
         nurEigene = true,
         laufzeit = true, stapel = true, wischer = true,
         darstellung = "symbol", restBalken = false,
+        unterBuffs = "", restBuffs = true,
         kennungen = "", ausKennungen = "", ausNamen = "", auchFremde = "",
         entfernMagic = true, entfernCurse = true, entfernDisease = true,
         entfernPoison = true, entfernBleed = true, entfernEnrage = false,

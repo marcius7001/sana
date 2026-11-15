@@ -354,7 +354,7 @@ local function AurenZeichnen(s)
                         if type(A) == "table" and type(A.DispelbildLegen) == "function" then
                             A.DispelbildLegen(teil, e, s.art)
                         end
-                    elseif I.AurenBild(k, e) then
+                    elseif I.AurenBild(k, I.AurenUnterEintrag(e, i) or e) then
                         -- Fläche, Verlauf oder Form (0.115.0): gemalt
                         -- von derselben Stelle wie im Spiel, hier
                         -- bleibt nichts zu tun.
