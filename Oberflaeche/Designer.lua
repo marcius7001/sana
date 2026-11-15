@@ -4994,13 +4994,49 @@ function D.Unter.Waehlen(wert)
     D.Unter.ziel = tonumber(wert) or 0
     F.Alles(rechtsFach)
 end
+-------------------------------------------------
+-- DIE LANGE LISTE KURZ MACHEN (0.116.1). Gemeldet: "die Liste der
+-- filterbaren Buffs ist sehr lang ... auf die eigene Klasse beschränken
+-- ... ein kleines Suchfeld". Beides ist ANSICHT, nicht Vorlage: es
+-- steht hier und in keinem Feld, gilt für alle drei Buff-Listen
+-- (eigene Zauber, ausblenden, auch von anderen zeigen) und fängt nach
+-- jedem Neuladen bei "nur meine Klasse, keine Suche" an.
+--
+-- Die Suche vergleicht in Kleinbuchstaben und OHNE Muster (find mit
+-- plain): ein "(" oder "-" im Suchwort ist ein Zeichen, kein Befehl.
+-------------------------------------------------
+D.Unter.nurKlasse = true
+D.Unter.suche = ""
+function D.Unter.Namen(nurDauer)
+    local A = S.module and S.module.auren
+    local alle = A and A.BuffNamen
+        and A.BuffNamen(nurDauer, D.Unter.nurKlasse) or {}
+    local wort = type(D.Unter.suche) == "string"
+        and D.Unter.suche:match("^%s*(.-)%s*$"):lower() or ""
+    if wort == "" then return alle end
+    local liste = {}
+    for _, name in ipairs(alle) do
+        if name:lower():find(wort, 1, true) then liste[#liste + 1] = name end
+    end
+    return liste
+end
+function D.Unter.SucheSetzen(wert)
+    D.Unter.suche = type(wert) == "string" and wert or ""
+    F.Alles(rechtsFach)
+end
+function D.Unter.KlasseSetzen(an)
+    D.Unter.nurKlasse = an and true or false
+    F.Alles(rechtsFach)
+end
+function D.Unter.SucheLesen() return D.Unter.suche end
+function D.Unter.KlasseLesen() return D.Unter.nurKlasse == true end
+
 -- Die gelernten Buffs, die noch keinen eigenen Eintrag haben.
 function D.Unter.Frei()
-    local A = S.module and S.module.auren
     local drin, liste = {}, {}
     for _, u in ipairs(D.Unter.Liste()) do drin[u.name] = true end
     local nurDauer = Lesen("dauerbuffs", false) == true
-    for _, name in ipairs(A and A.BuffNamen and A.BuffNamen(nurDauer) or {}) do
+    for _, name in ipairs(D.Unter.Namen(nurDauer)) do
         if not drin[name] then liste[#liste + 1] = {wert = name, text = name} end
     end
     return liste
@@ -5944,6 +5980,17 @@ local function RechtsBauen()
             Halb),
         rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
 
+    -- Suche und Klassenfilter für die Liste darunter (0.116.1). Auf der
+    -- Lasche "Filter" stehen dieselben zwei noch einmal -- EIN Stand,
+    -- zwei Stellen, weil eine Reihe nur auf einer Lasche steht.
+    Reihe("aurenUnterSuche", {hoehe = 24,
+        links = F.Feld(rechtsFach, "Buff suchen", D.Unter.SucheLesen,
+            D.Unter.SucheSetzen, nil, Halb),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
+        rechts = F.Haken(rechtsFach, "Nur Zauber meiner Klasse",
+            D.Unter.KlasseLesen, D.Unter.KlasseSetzen, Halb),
+        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
+
     -- Dazu und weg wie bei der Blockliste: die Namen LERNT Sana.
     Reihe("aurenUnterDazu", {hoehe = 24,
         links = F.Liste(rechtsFach, nil, D.Unter.Frei,
@@ -6039,11 +6086,10 @@ local function RechtsBauen()
         Reihe(reiheDazu, {hoehe = 24,
             links = F.Liste(rechtsFach, nil,
                 function()
-                    local A = S.module and S.module.auren
                     local _, menge = Gewaehlt()
                     local liste = {}
                     local nurDauer = Lesen("dauerbuffs", false) == true
-                    for _, name in ipairs(A and A.BuffNamen and A.BuffNamen(nurDauer) or {}) do
+                    for _, name in ipairs(D.Unter.Namen(nurDauer)) do
                         if not menge[name] then
                             liste[#liste + 1] = {wert = name, text = name}
                         end
@@ -6082,6 +6128,14 @@ local function RechtsBauen()
                 RechtsInhalt),
             linksGilt = AurenReihe("filter", "aurenBuffs")})
     end
+
+    Reihe("aurenNamenSuche", {hoehe = 24,
+        links = F.Feld(rechtsFach, "Buff suchen", D.Unter.SucheLesen,
+            D.Unter.SucheSetzen, nil, Halb),
+        linksGilt = AurenReihe("filter", "aurenBuffs"),
+        rechts = F.Haken(rechtsFach, "Nur Zauber meiner Klasse",
+            D.Unter.KlasseLesen, D.Unter.KlasseSetzen, Halb),
+        rechtsGilt = AurenReihe("filter", "aurenBuffs")})
 
     NamenListen("ausNamen", "aurenBlocken", "Buff ausblenden",
         "aurenFreigeben", "Ausgeblendeten Buff wieder zeigen")

@@ -1044,6 +1044,9 @@ local NAMEN = {
     -- 0.116.0: je Zauber eine eigene Darstellung.
     ["aurenUnterZiel"] = {"Einstellen für", "Übrige Buffs zeigen"},
     ["aurenUnterDazu"] = {"Eigenen Zauber hinzufügen", "Eigenen Zauber entfernen"},
+    -- 0.116.1: Suche und Klassenfilter, je Lasche einmal.
+    ["aurenUnterSuche"] = {"Buff suchen", "Nur Zauber meiner Klasse"},
+    ["aurenNamenSuche"] = {"Buff suchen (Filter)", "Nur Zauber meiner Klasse (Filter)"},
     ["aurenFilterKopf"] = {"Überschrift Filter", nil},
     ["aurenGrenzen"] = {"Nur eigene", "Höchstzahl"},
     ["aurenDauer"] = {"Nur Dauerbuffs", nil},
@@ -1158,7 +1161,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 88)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 90)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -3607,7 +3610,8 @@ do
         -- nicht verstanden.
         local JE_LASCHE = {
             ["anzeige"] = {"wo", "punkt", "versatz", "aurenMasse",
-                "aurenBild", "aurenUnterZiel", "aurenUnterDazu",
+                "aurenBild", "aurenUnterZiel", "aurenUnterSuche",
+                "aurenUnterDazu",
                 "aurenBildHinweis"},
             ["filter"] = {"aurenFilterKopf", "aurenGrenzen"},
             ["zeit"] = {"aurenZeitKopf", "aurenZeit", "aurenWischer"},

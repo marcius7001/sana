@@ -207,3 +207,4 @@ Newest version at the bottom.
 | 0.114.1 | Designer: the docked preview no longer drifts away from the settings window when the zoom is changed |
 | 0.115.0 | Buffs indicator: new "Display" option (spell icon, color area, color gradient, or one of five shapes in a color of your choice) and an optional remaining-time bar; new catalog entry "Buff (Color Shape)" for tracking a single spell |
 | 0.116.0 | Buffs indicator: custom spells – pick learned buffs and give each its own shape and color; they line up first and close ranks when one is missing; optional "Show Other Buffs" |
+| 0.116.1 | Buffs indicator: the buff pick lists can be limited to your own class's spells (on by default) and filtered with a search box |

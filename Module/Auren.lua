@@ -1416,14 +1416,55 @@ end
 M.FremdKennungen = FremdKennungen
 
 -- Die gelernten Buffnamen, sortiert. nurDauer: nur die langen.
-function M.BuffNamen(nurDauer)
+-------------------------------------------------
+-- DIE NAMEN DER EIGENEN ZAUBER (0.116.1)
+--
+-- Gemeldet: "die Liste der filterbaren Buffs ist sehr lang, wir
+-- sollten noch die Möglichkeit schaffen, auf die eigene Klasse zu
+-- beschränken". Gelernt wird JEDER Buff, den Sana an irgendwem sieht --
+-- nach einem Schlachtzug sind das die Buffs aller Klassen.
+--
+-- "Eigene Klasse" heißt hier: der Name steht im ZAUBERBUCH dieses
+-- Charakters. Das Buch liest Klick/Klickzauber schon (dort belegt:
+-- GetNumSpellBookSkillLines, GetSpellBookSkillLineInfo,
+-- GetSpellBookItemInfo); von dort kommen die Kennungen, der blanke Name
+-- dazu aus C_Spell.GetSpellName -- die Liste dort hängt den Rang an.
+-- VERGLICHEN WERDEN NAMEN: ein Buff hat je Rang eine eigene Kennung,
+-- und nicht jede Aura trägt die Kennung ihres Zaubers.
+--
+-- nil heißt "nicht zu sagen" (kein Zauberbuch, noch nichts geladen) --
+-- dann wird NICHT gefiltert. Eine leere Liste, die niemand erklären
+-- kann, wäre schlimmer als eine lange.
+-------------------------------------------------
+function M.EigeneNamen()
+    local Z = S.klick
+    if type(Z) ~= "table" or type(Z.Zauberliste) ~= "function" then return nil end
+    -- "ziel" und nicht "gruppe": für die Gruppe gibt Klickzauber nur
+    -- Zauber heraus, die auf Verbündete wirken, und ein reiner
+    -- Selbstbuff fiele dabei durch. Für das Ziel gibt es alle.
+    local liste = W.Ruf(Z.Zauberliste, "ziel")
+    if type(liste) ~= "table" or #liste == 0 then return nil end
+    local menge, zahl = {}, 0
+    for _, z in ipairs(liste) do
+        local n = Buffname(z.kennung)
+        if n and not menge[n] then menge[n] = true zahl = zahl + 1 end
+    end
+    if zahl == 0 then return nil end
+    return menge
+end
+
+function M.BuffNamen(nurDauer, nurEigene)
+    local eigene = nurEigene and M.EigeneNamen() or nil
     local liste, drin = {}, {}
     local karten = {_G.SanaProfile and _G.SanaProfile["dauerbuffs"] or {}}
     if not nurDauer then karten[2] = BuffKarte() or {} end
     for _, karte in ipairs(karten) do
         for id in pairs(karte) do
             local n = Buffname(id)
-            if n and not drin[n] then drin[n] = true liste[#liste + 1] = n end
+            if n and not drin[n] and (not eigene or eigene[n]) then
+                drin[n] = true
+                liste[#liste + 1] = n
+            end
         end
     end
     table.sort(liste)

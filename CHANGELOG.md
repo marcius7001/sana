@@ -14783,3 +14783,24 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Umsortieren gibt es noch nicht: entfernen und in der gewünschten
   Reihenfolge neu anlegen.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit neun Gegenproben.
+
+## 0.116.1 -- Buff-Listen: nur die eigene Klasse, und ein Suchfeld
+
+- Gemeldet: „die Liste der filterbaren Buffs ist sehr lang“. Sana lernt
+  jeden Buff, den es an irgendwem sieht -- nach einem Schlachtzug sind
+  das die Buffs aller Klassen.
+- Neu am Indikator **Buffs**, auf den Laschen „Anzeige“ und „Filter“:
+  - **Nur Zauber meiner Klasse** (am Anfang gesetzt): die Listen zeigen
+    nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Ohne
+    Haken wie bisher alles Gelernte -- so holt man sich einen fremden
+    Buff.
+  - **Buff suchen**: Teilwort genügt, Groß und Klein egal. Eingabe mit
+    Enter bestätigen.
+- Beides gilt für alle drei Listen: „Eigenen Zauber hinzufügen“, „Buff
+  ausblenden“ und „Buff auch von anderen zeigen“. Es ist eine Ansicht
+  und wird nicht gespeichert; nach `/reload` steht wieder der Haken und
+  die Suche ist leer.
+- Was der Haken nicht kennt: Buffs aus passiven Talenten und solche,
+  die anders heißen als ihr Zauber. Dafür den Haken kurz lösen.
+- Ist das Zauberbuch nicht zu lesen, wird nicht gefiltert.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit sechs Gegenproben.
