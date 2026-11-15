@@ -15041,3 +15041,24 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
   -- bei der Blattkette wiederholt sich das Muster alle 14,7 Einheiten.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit vier Gegenproben.
   Neue Datei: das Spiel einmal neu starten.
+
+## 0.122.0 -- Drei Zierrahmen: Holzleisten, Messingprofil, Bronzefries
+
+- Verlangt: „hier noch ein paar Anregungen für Rahmen, hochauflösend“
+  (drei Fotos) -- und zu den drei Entwürfen: „alle drei“.
+- **Holzleisten:** dunkle Leisten mit Maserung, an den Ecken überkreuzt,
+  auf jeder Kreuzung ein Messingnagel. Die Enden stehen 3 Einheiten
+  über den Indikator hinaus (neu: `Kern/Aussehen.ZIER_UEBERSTAND`).
+- **Messingprofil:** schmal, gebürstet, mit Außenlippe und Kehle, an den
+  Ecken auf Gehrung.
+- **Bronzefries:** dunkles Band zwischen zwei blanken Stegen, darin ein
+  Zickzack mit Punkten; in jeder Ecke eine Platte mit Messingniete.
+  („Bronze“ gab es als Namen schon, darum „Bronzefries“.)
+- Alle drei vierfach fein gerendert (256 x 256) und den Fotos
+  nachempfunden (`Media/Zier/Rahmen_erzeugen.py`). Holz und Messing
+  werden gestreckt -- ihre Kante ist längs gleichförmig --, der
+  Bronzefries gekachelt (Zickzack alle 4 Einheiten).
+- Damit elf Zierrahmen. Die Indikatorfarbe tönt auch diese; für das
+  gerechnete Aussehen Weiß wählen.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit sechs Gegenproben.
+  Neue Dateien: das Spiel einmal neu starten.

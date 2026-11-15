@@ -150,7 +150,8 @@ V.FELDER = {
     -- die Dateinamen in Media/Zier (S.kern.aussehen.ZIERRAHMEN).
     {name = "zierrahmen",  art = "auswahl",
         werte = {"", "Stahl", "Gold", "Bronze", "Eisen", "Silber", "Stein",
-            "Goldkette", "Blattkette"}},
+            "Goldkette", "Blattkette", "Holzleisten", "Messingprofil",
+            "Bronzefries"}},
     -- Der Schatten liegt UNTER der Flaeche und folgt ihrem Radius --
     -- dieselbe Technik, die Module/Grund bis 0.62.0 fuer den ganzen
     -- Knopf benutzt hat (A.Schatten in Kern/Aussehen).

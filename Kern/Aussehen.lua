@@ -660,25 +660,32 @@ local ZIER_ORDNER = (type(S.ORDNER) == "string" and S.ORDNER ~= "")
     and ("Interface\\AddOns\\" .. S.ORDNER .. "\\Media\\Zier\\") or nil
 A.ZIER_RAND = 20
 A.ZIERRAHMEN = {"Stahl", "Gold", "Bronze", "Eisen", "Silber", "Stein",
-    "Goldkette", "Blattkette"}
+    "Goldkette", "Blattkette", "Holzleisten", "Messingprofil", "Bronzefries"}
 -- DIE GOLDKETTE (0.120.0) WIRD GEKACHELT, nicht gestreckt: ein
 -- gestrecktes Kettenglied wäre keines mehr. Die Datei ist darauf
 -- gerechnet -- zwei Windungen je Kantenstück, zwei um jede Ecke
 -- (Media/Zier/Kette_erzeugen.py). Der Client kann beides
 -- (Texture:SetTextureSliceMode, Enum.UITextureSliceMode.Tiled --
 -- SimpleTextureBaseAPIDocumentation.lua:636, forever).
-A.ZIER_GEKACHELT = {["Goldkette"] = true, ["Blattkette"] = true}
+A.ZIER_GEKACHELT = {["Goldkette"] = true, ["Blattkette"] = true,
+    ["Bronzefries"] = true}
 -- TEXEL JE EINHEIT (0.120.1): die Goldkette ist doppelt so fein
 -- gerendert (128 x 128). Der Client kann den Schnittrand nicht
 -- skalieren (kein SetTextureSliceScale, forever); Rahmen/Indikator
 -- zeichnet sie darum auf einem Unterrahmen mit Skala 1/2.
-A.ZIER_FEIN = {["Goldkette"] = 2, ["Blattkette"] = 4}
+A.ZIER_FEIN = {["Goldkette"] = 2, ["Blattkette"] = 4, ["Holzleisten"] = 4,
+    ["Messingprofil"] = 4, ["Bronzefries"] = 4}
 -- DIE BLATTKETTE (0.121.0) ist 128 Einheiten breit statt 64: ihr
 -- Kantenstück (88 Einheiten) fasst zwölf Glieder. Nur der Trockenlauf
 -- liest das -- gezeichnet wird über den Schnittrand, nicht die Breite.
 A.ZIER_EINHEITEN = {["Blattkette"] = 128}
 -- Einheiten je Windung -- nur für den Trockenlauf, der die Naht prüft.
-A.ZIER_WINDUNG = {["Goldkette"] = 6, ["Blattkette"] = 88}
+A.ZIER_WINDUNG = {["Goldkette"] = 6, ["Blattkette"] = 88, ["Bronzefries"] = 4}
+-- UEBERSTAND IN EINHEITEN (0.122.0): die Holzleisten überkreuzen sich
+-- an den Ecken und stehen über. Ihre Datei ist so gerechnet, dass die
+-- Leiste auf dem Rand des Indikators liegt, wenn der Rahmen ringsum 3
+-- Einheiten größer gezeichnet wird (Media/Zier/Rahmen_erzeugen.py).
+A.ZIER_UEBERSTAND = {["Holzleisten"] = 3}
 local zierMenge = {}
 for _, n in ipairs(A.ZIERRAHMEN) do zierMenge[n] = true end
 -- DIE FEINEN RAHMEN (0.110.0), fuer den Akzentrand um Leisten und

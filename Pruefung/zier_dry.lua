@@ -47,7 +47,7 @@ local A, V, K, I = S.kern.aussehen, S.kern.vorlage, S.rahmen.knopf, S.rahmen.ind
 -------------------------------------------------
 local ORDNER = WURZEL .. "/Media/Zier/"
 wahr("1 A.ZIERRAHMEN fehlt", type(A.ZIERRAHMEN) == "table")
-pruefe("1 Zahl der Zierrahmen", #(A.ZIERRAHMEN or {}), 8)  -- 8 seit 0.121.0: Blattkette
+pruefe("1 Zahl der Zierrahmen", #(A.ZIERRAHMEN or {}), 11)  -- 11 seit 0.122.0: Holz, Messing, Bronzefries
 local inListe = {}
 for _, n in ipairs(A.ZIERRAHMEN or {}) do inListe[n .. ".tga"] = true end
 do
@@ -61,7 +61,7 @@ do
         end
     end
     p:close()
-    pruefe("1 Zahl der TGA im Ordner", n, 8)
+    pruefe("1 Zahl der TGA im Ordner", n, 11)
 end
 local function Wort(d, i) return d:byte(i) + d:byte(i + 1) * 256 end
 for _, n in ipairs(A.ZIERRAHMEN or {}) do
@@ -80,6 +80,11 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
         pruefe("1 " .. n .. ": Bit je Texel", d:byte(17), 32)
         pruefe("1 " .. n .. ": Länge", #d, 18 + B * B * 4)
         local function Alpha(x, y) return d:byte(22 + (y * fein * B + x * fein) * 4) end
+        -- Derselbe Ort von rechts unten gezählt: bei fein gerenderten
+        -- Rahmen ist "Einheit 59" nicht das Spiegelbild von "Einheit 4".
+        local function Gegen(x, y)
+            return d:byte(22 + ((B - 1 - y * fein) * B + (B - 1 - x * fein)) * 4)
+        end
         pruefe("1 " .. n .. ": die Mitte ist nicht durchsichtig", Alpha(EIN / 2, EIN / 2), 0)
         -- Die Mitte bleibt offen bis an den Rand der Ecke heran: sonst
         -- deckte der Rahmen den Knopf zu.
@@ -106,7 +111,7 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
         else
         wahr("1 " .. n .. ": das Band ist nicht deckend (" .. Alpha(4, 32) .. ")",
             Alpha(4, 32) >= 250 and Alpha(32, 4) >= 250
-            and Alpha(59, 32) >= 250 and Alpha(32, 59) >= 250)
+            and Gegen(4, 32) >= 250 and Gegen(32, 4) >= 250)
         end
         -- Die Kante ist über ihre Länge gleichförmig, sonst sähe man
         -- das Strecken: zwei Spalten im Mittelstück vergleichen.
@@ -152,11 +157,28 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
             pruefe("1 " .. n .. ": das Kantenstück fasst keine ganze Zahl Windungen",
                 (B - 2 * r) % p, 0)
         else
-        for y = 0, 63 do
+        -- In Texeln; bei fein gerenderten Rahmen (0.122.0) über das
+        -- GANZE Mittelstück und auch an den senkrechten Kanten.
+        local r = 20 * fein
+        for y = 0, B - 1 do
             for k = 0, 3 do
-                local a = d:byte(19 + (y * 64 + 26) * 4 + k)
-                local b = d:byte(19 + (y * 64 + 38) * 4 + k)
-                if (y < 20 or y > 43) and math.abs(a - b) > 14 then gleich = false end
+                local a = d:byte(19 + (y * B + 26 * fein) * 4 + k)
+                local b = d:byte(19 + (y * B + 38 * fein) * 4 + k)
+                if (y < r or y >= B - r) and math.abs(a - b) > 14 then gleich = false end
+            end
+        end
+        if fein > 1 then
+            for q = 0, r - 1 do
+                for i = r, B - r - 1 do
+                    for k = 0, 3 do
+                        local function T(x, y) return d:byte(19 + (y * B + x) * 4 + k) end
+                        if math.abs(T(i, q) - T(r, q)) > 2 or math.abs(T(q, i) - T(q, r)) > 2
+                            or math.abs(T(i, B - 1 - q) - T(r, B - 1 - q)) > 2
+                            or math.abs(T(B - 1 - q, i) - T(B - 1 - q, r)) > 2 then
+                            gleich = false
+                        end
+                    end
+                end
             end
         end
         end
@@ -240,6 +262,33 @@ if t then
     pruefe("3 Skala für die Blattkette", t.zierHalter and t.zierHalter._skala, 0.25)
     pruefe("3 Schnittrand der Blattkette in Texeln", (t.zier._slice or {})[1], 4 * I.ZIER_RAND)
     pruefe("3 die Blattkette wird gestreckt", t.zier._sliceModus, 1)
+    -- Die drei von 0.122.0. Holzleisten: gestreckt und mit Überstand
+    -- -- 3 Einheiten, auf dem Unterrahmen also 12 Schritte.
+    for _, name in ipairs({"Holzleisten", "Messingprofil", "Bronzefries"}) do
+        pruefe("3 " .. name .. " lässt sich nicht setzen",
+            V.Setzen("gruppe", "zierprobe", "zierrahmen", name), true)
+        K.AlleAuffrischen("indikatoren")
+        t = TeilZu("zierprobe")
+        pruefe("3 " .. name .. ": Datei", t.zier and t.zier._textur, A.ZierPfad(name))
+        pruefe("3 " .. name .. ": Skala", t.zierHalter and t.zierHalter._skala, 0.25)
+        pruefe("3 " .. name .. ": Schnittrand", (t.zier._slice or {})[1], 4 * I.ZIER_RAND)
+        pruefe("3 " .. name .. ": gekachelt oder gestreckt", t.zier._sliceModus,
+            name == "Bronzefries" and 1 or 0)
+        local pt = t.zier._punkte or {}
+        if name == "Holzleisten" then
+            pruefe("3 Holzleisten: zwei Ankerpunkte", #pt, 2)
+            pruefe("3 Holzleisten: links oben am Unterrahmen", pt[1] and pt[1][2], t.zierHalter)
+            pruefe("3 Holzleisten: Überstand links", pt[1] and pt[1][4], -12)
+            pruefe("3 Holzleisten: Überstand oben", pt[1] and pt[1][5], 12)
+            pruefe("3 Holzleisten: Überstand rechts", pt[2] and pt[2][4], 12)
+            pruefe("3 Holzleisten: Überstand unten", pt[2] and pt[2][5], -12)
+        else
+            -- Nach den Holzleisten darf der Überstand nicht hängen bleiben.
+            for _, p in ipairs(pt) do
+                wahr("3 " .. name .. ": steht über", (p[4] or 0) == 0 and (p[5] or 0) == 0)
+            end
+        end
+    end
     V.Setzen("gruppe", "zierprobe", "zierrahmen", "Goldkette")
     K.AlleAuffrischen("indikatoren")
     t = TeilZu("zierprobe")

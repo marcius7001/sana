@@ -217,3 +217,4 @@ Newest version at the bottom.
 | 0.120.0 | Status text can show how long someone has been dead, offline or AFK ("Show duration"); new "Getting Started" page with 21 short how-tos; one chat line when a guild or group member runs a newer version (can be turned off under Settings, `/sana update`); new tiled ornamental border "Gold Chain"; five hint lines in the Designer moved behind their info icons |
 | 0.120.1 | "Gold Chain" border reworked: much finer, near-sharp corners, metallic shading, rendered at double resolution |
 | 0.121.0 | New ornamental border "Leaf Chain": overlapping almond-shaped gold links, each with a raised rim and a round stud, rendered at four times the resolution |
+| 0.122.0 | Three new high-resolution ornamental borders: "Wooden Bars" (crossed corners with brass studs, overhanging the frame), "Brass Profile" (slim brushed profile, mitred) and "Bronze Frieze" (carved zigzag with corner rivets) |

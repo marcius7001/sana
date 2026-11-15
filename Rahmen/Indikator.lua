@@ -1225,7 +1225,20 @@ local function ZierStellen(teil, eintrag)
     local an = pfad ~= nil and z ~= nil and not teil.zierFehlt
     if an then
         z:ClearAllPoints()
-        z:SetAllPoints(fein > 1 and teil.zierHalter or teil.region)
+        local basis = fein > 1 and teil.zierHalter or teil.region
+        -- Überstand (0.122.0, Holzleisten): ringsum größer als der
+        -- Indikator. Gezählt in Einheiten -- auf dem Unterrahmen also
+        -- mal fein, denn dort ist eine Einheit fein Schritte lang.
+        local ueber = 0
+        if type(A.ZIER_UEBERSTAND) == "table" then
+            ueber = (tonumber(A.ZIER_UEBERSTAND[eintrag.zierrahmen]) or 0) * fein
+        end
+        if ueber > 0 then
+            z:SetPoint("TOPLEFT", basis, "TOPLEFT", -ueber, ueber)
+            z:SetPoint("BOTTOMRIGHT", basis, "BOTTOMRIGHT", ueber, -ueber)
+        else
+            z:SetAllPoints(basis)
+        end
         z:SetTexture(pfad)
         local rand = ZIER_RAND * fein
         an = W.Gelingt(z.SetTextureSliceMargins, z,
