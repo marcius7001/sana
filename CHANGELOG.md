@@ -15021,3 +15021,23 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 - Im Spiel ungeprüft (vor allem: sitzt der Unterrahmen sauber?);
   geprüft per Trockenlauf mit sechs Gegenproben. Die Datei hat sich
   geändert: das Spiel einmal neu starten.
+
+## 0.121.0 -- Zierrahmen „Blattkette“
+
+- Verlangt: ein Zierrahmen nach dem Foto einer Goldkette aus
+  überlappenden, mandelförmigen Gliedern („und in dem Stil?“). Aus drei
+  Entwürfen gewählt: B, größere Glieder mit Knopf und Ösendraht.
+- Achter Zierrahmen: polierte Goldplättchen, die sich wie Schuppen
+  überlappen und abwechselnd leicht nach innen und außen verdreht sind;
+  jedes mit erhabenem Saum und rundem Knopf, an beiden Rändern ein
+  dünner Draht. Dem Foto nachempfunden und gerechnet
+  (`Media/Zier/Blattkette_erzeugen.py`), nicht das Foto selbst.
+- Die Kette läuft um die Ecken und steht nicht über das Unitframe
+  hinaus.
+- Vierfach fein gerendert (512 x 512), gekachelt, auf dem skalierten
+  Unterrahmen der Goldkette gezeichnet.
+- Zu erwarten bei gekachelten Rahmen (im Spiel nicht gemessen): geht
+  die Kantenlänge nicht auf, ist an einer Ecke ein Glied angeschnitten
+  -- bei der Blattkette wiederholt sich das Muster alle 14,7 Einheiten.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit vier Gegenproben.
+  Neue Datei: das Spiel einmal neu starten.

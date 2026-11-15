@@ -96,6 +96,7 @@ L.Lade("en", {
     ["Beruf"] = "Profession",
     ["Beschwörung"] = "Summon",
     ["Beschwörungs-Symbol"] = "Summon Icon",
+    ["Blattkette"] = "Leaf Chain",
     ["Bleibt die Leiste mit Verlauf grün: Bereich auf 0 bis 100. /sana leben misst es."] = "If the bar with a gradient stays green: set the range to 0 to 100. /sana leben measures it.",
     ["Blendet das Unitframe des Spiels für diese Einheit aus, damit es nicht doppelt dasteht."] = "Hides the game's own unit frame for this unit so it does not appear twice.",
     ["Blendet die kleinen i hinter den Beschriftungen ein oder aus. Gilt für alle Charaktere."] = "Shows or hides the small i behind the labels. Applies to all characters.",

@@ -47,7 +47,7 @@ local A, V, K, I = S.kern.aussehen, S.kern.vorlage, S.rahmen.knopf, S.rahmen.ind
 -------------------------------------------------
 local ORDNER = WURZEL .. "/Media/Zier/"
 wahr("1 A.ZIERRAHMEN fehlt", type(A.ZIERRAHMEN) == "table")
-pruefe("1 Zahl der Zierrahmen", #(A.ZIERRAHMEN or {}), 7)  -- 7 seit 0.120.0: Goldkette
+pruefe("1 Zahl der Zierrahmen", #(A.ZIERRAHMEN or {}), 8)  -- 8 seit 0.121.0: Blattkette
 local inListe = {}
 for _, n in ipairs(A.ZIERRAHMEN or {}) do inListe[n .. ".tga"] = true end
 do
@@ -61,7 +61,7 @@ do
         end
     end
     p:close()
-    pruefe("1 Zahl der TGA im Ordner", n, 7)
+    pruefe("1 Zahl der TGA im Ordner", n, 8)
 end
 local function Wort(d, i) return d:byte(i) + d:byte(i + 1) * 256 end
 for _, n in ipairs(A.ZIERRAHMEN or {}) do
@@ -72,14 +72,15 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
         -- Texel je Einheit: 1, bei fein gerenderten Rahmen mehr
         -- (A.ZIER_FEIN, 0.120.1). Alle Orte unten sind EINHEITEN.
         local fein = type(A.ZIER_FEIN) == "table" and A.ZIER_FEIN[n] or 1
-        local B = 64 * fein
+        local EIN = type(A.ZIER_EINHEITEN) == "table" and A.ZIER_EINHEITEN[n] or 64
+        local B = EIN * fein
         pruefe("1 " .. n .. ": Bildtyp", d:byte(3), 2)
         pruefe("1 " .. n .. ": Breite", Wort(d, 13), B)
         pruefe("1 " .. n .. ": Höhe", Wort(d, 15), B)
         pruefe("1 " .. n .. ": Bit je Texel", d:byte(17), 32)
         pruefe("1 " .. n .. ": Länge", #d, 18 + B * B * 4)
         local function Alpha(x, y) return d:byte(22 + (y * fein * B + x * fein) * 4) end
-        pruefe("1 " .. n .. ": die Mitte ist nicht durchsichtig", Alpha(32, 32), 0)
+        pruefe("1 " .. n .. ": die Mitte ist nicht durchsichtig", Alpha(EIN / 2, EIN / 2), 0)
         -- Die Mitte bleibt offen bis an den Rand der Ecke heran: sonst
         -- deckte der Rahmen den Knopf zu.
         pruefe("1 " .. n .. ": innen am Schnittrand nicht durchsichtig",
@@ -91,10 +92,10 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
             -- ein Strang liegt. Geprüft wird darum, dass es auf jeder
             -- Kante IRGENDWO im Band deckt.
             local function Deckt(waagerecht, fest)
-                for i = 20, 43 do
+                for i = 20, EIN - 21 do
                     for q = 0, 9 do
-                        local x, y = waagerecht and i or (fest == 0 and q or 63 - q),
-                            waagerecht and (fest == 0 and q or 63 - q) or i
+                        local x, y = waagerecht and i or (fest == 0 and q or EIN - 1 - q),
+                            waagerecht and (fest == 0 and q or EIN - 1 - q) or i
                         if Alpha(x, y) >= 250 then return true end
                     end
                 end
@@ -131,6 +132,23 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
                     end
                 end
             end
+            -- DIE NAHT SELBST: was am Anfang des Kantenstücks steht,
+            -- steht auch gleich hinter seinem Ende -- so passt Kachel
+            -- an Kachel und die letzte an die Ecke. Das gilt auch, wenn
+            -- das Muster erst nach dem ganzen Stück wiederkehrt.
+            local deckt = 0
+            for q = 0, r - 1 do
+                for k = 0, 3 do
+                    if math.abs(T(r, q, k) - T(B - r, q, k)) > 2
+                        or math.abs(T(q, r, k) - T(q, B - r, k)) > 2
+                        or math.abs(T(r, B - 1 - q, k) - T(B - r, B - 1 - q, k)) > 2
+                        or math.abs(T(B - 1 - q, r, k) - T(B - 1 - q, B - r, k)) > 2 then
+                        gleich = false
+                    end
+                end
+                if T(r, q, 3) >= 250 then deckt = deckt + 1 end
+            end
+            wahr("1 " .. n .. ": an der Naht liegt nichts", deckt > 0)
             pruefe("1 " .. n .. ": das Kantenstück fasst keine ganze Zahl Windungen",
                 (B - 2 * r) % p, 0)
         else
@@ -212,6 +230,21 @@ if t then
     wahr("3 GOLD STEHT NOCH UNTER DER KETTE", gold ~= nil and not gold:IsShown())
     local vk = kette._vertex or {}
     wahr("3 die Farbe tönt die Kette nicht", vk[1] ~= nil)
+    -- Die Blattkette (0.121.0): vier Texel je Einheit auf DEMSELBEN
+    -- Unterrahmen -- seine Skala muss mitgehen.
+    pruefe("3 Blattkette lässt sich nicht setzen",
+        V.Setzen("gruppe", "zierprobe", "zierrahmen", "Blattkette"), true)
+    K.AlleAuffrischen("indikatoren")
+    t = TeilZu("zierprobe")
+    pruefe("3 die Datei der Blattkette", t.zier and t.zier._textur, A.ZierPfad("Blattkette"))
+    pruefe("3 Skala für die Blattkette", t.zierHalter and t.zierHalter._skala, 0.25)
+    pruefe("3 Schnittrand der Blattkette in Texeln", (t.zier._slice or {})[1], 4 * I.ZIER_RAND)
+    pruefe("3 die Blattkette wird gestreckt", t.zier._sliceModus, 1)
+    V.Setzen("gruppe", "zierprobe", "zierrahmen", "Goldkette")
+    K.AlleAuffrischen("indikatoren")
+    t = TeilZu("zierprobe")
+    pruefe("3 zurück auf die Goldkette: Skala", t.zierHalter._skala, 0.5)
+    pruefe("3 zurück auf die Goldkette: Schnittrand", (t.zier._slice or {})[1], 2 * I.ZIER_RAND)
     V.Setzen("gruppe", "zierprobe", "zierrahmen", "Gold")
     K.AlleAuffrischen("indikatoren")
     t = TeilZu("zierprobe")
