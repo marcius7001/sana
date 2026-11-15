@@ -735,7 +735,15 @@ local function KnopfRoh(eltern, beschriftung, tun, breite, hoehe, farbe)
     -- Darueberfahren.
     local grund, hover = KnopfFarben(farbe)
     k.sanaGrund, k.sanaHover = grund, hover
+    k.sanaFarbe = farbe
     St.Grund(k, grund)
+    -- Themenwechsel: die Farben neu holen -- ein Akzentknopf hat sich
+    -- eine eigene Tabelle gemerkt, und die kennt das neue Thema nicht.
+    St.BeiWechsel(function()
+        local g, h = KnopfFarben(k.sanaFarbe)
+        k.sanaGrund, k.sanaHover = g, h
+        St.Grund(k, g)
+    end)
     k:SetScript("OnEnter", function(self) St.Grund(self, self.sanaHover) end)
     k:SetScript("OnLeave", function(self) St.Grund(self, self.sanaGrund) end)
     -- Der Text rueckt beim Drücken einen Punkt nach unten. Das ist
@@ -755,6 +763,7 @@ local function KnopfFaerben(k, farbe)
     if type(k) ~= "table" then return false end
     local grund, hover = KnopfFarben(farbe)
     k.sanaGrund, k.sanaHover = grund, hover
+    k.sanaFarbe = farbe
     St.Grund(k, grund)
     return true
 end
@@ -1893,8 +1902,9 @@ function F.Info(halter, schluessel, marke)
 
     local k = Ohne("Frame", halter)
     P.Groesse(k, INFO_KANTE, INFO_KANTE)
-    St.Flaeche(k, {radius = INFO_KANTE / 2})
-    St.RandFarbe(k, St.FARBE.kasten)
+    -- Der Rand als OPTION und nicht nachgesetzt: so kennt ihn der
+    -- Themenwechsel (St.Umfaerben faerbt mit den Optionen des Baus).
+    St.Flaeche(k, {radius = INFO_KANTE / 2, rand = St.FARBE.kasten})
     local i = k:CreateFontString(nil, "OVERLAY")
     if not W.Gelingt(i.SetFontObject, i, "GameFontDisableSmall") then
         W.Gelingt(i.SetFontObject, i, "GameFontHighlight")
@@ -2133,6 +2143,10 @@ function F.Regler(eltern, beschriftung, min, max, schritt, lesen, schreiben, bre
     local anteil = regler:CreateTexture(nil, "BORDER")
     anteil:SetTexture(A.WEISS)
     anteil:SetVertexColor(St.Akzent(1))
+    St.BeiWechsel(function()
+        spur:SetVertexColor(unpack(St.FARBE.spur))
+        anteil:SetVertexColor(St.Akzent(1))
+    end)
     anteil:SetHeight(SPUR)
     anteil:SetPoint("LEFT", regler, "LEFT", 0, 0)
 
@@ -2363,6 +2377,7 @@ function F.Haken(eltern, beschriftung, lesen, schreiben, breite)
 
     haken:SetChecked(Jetzt())
     Stellen()
+    St.BeiWechsel(Stellen)
     haken:SetScript("OnClick", function(self)
         Schreiben(self:GetChecked() and true or false)
         Stellen()
@@ -3213,6 +3228,9 @@ local function AuswahlBauen(halter, breite, Eintraege, Lesen, Schreiben)
     if pfeil then
         pfeil:SetPoint("RIGHT", k, "RIGHT", -AUSWAHL_LUFT, 0)
         W.Gelingt(pfeil.SetVertexColor, pfeil, unpack(St.FARBE.pfeil))
+        St.BeiWechsel(function()
+            W.Gelingt(pfeil.SetVertexColor, pfeil, unpack(St.FARBE.pfeil))
+        end)
     end
     k.sanaPfeil = pfeil
     -- DER ERZEUGER HAENGT AM KNOPF, wie sanaText und sanaPfeil. Bis
@@ -5223,7 +5241,13 @@ local function Grund(ziel, helligkeit)
             hintergrund = {gr, gg, gb, 0.55},
             rand = {0, 0, 0, 0.8},
         })
-        if form then return form end
+        if form then
+            St.BeiWechsel(function()
+                local r, g, b = St.GrundFarbe(helligkeit)
+                form:Hintergrund(r, g, b, 0.55)
+            end)
+            return form
+        end
     end
     local flaeche = ziel:CreateTexture(nil, "BACKGROUND")
     flaeche:SetAllPoints(ziel)
@@ -5237,6 +5261,11 @@ Bauen = function()
     -- DAS FARBTHEMA (0.117.1), bevor irgendetwas gebaut wird: jedes
     -- Bedienelement nimmt seine Farben beim Bau.
     St.ThemaAnwenden()
+    -- Und bei einem Wechsel die Leiste neu markieren (ohne Blizzards
+    -- Atlas ist die Marke eine Farbe der Palette).
+    St.BeiWechsel(function()
+        for _, knopf in pairs(knoepfe) do ZeileStellen(knopf) end
+    end)
 
     local name = S.PRAEFIX .. "Fenster"
     -- SettingsFrameTemplate: Blizzards eigener Rahmen für das
@@ -5593,6 +5622,7 @@ Bauen = function()
             end
         end
         Farbe(false)
+        St.BeiWechsel(function() Farbe(false) end)
         griff:SetScript("OnEnter", function() Farbe(true) end)
         griff:SetScript("OnLeave", function() Farbe(false) end)
         griff:RegisterForDrag("LeftButton")

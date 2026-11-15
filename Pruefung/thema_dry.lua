@@ -41,7 +41,8 @@ end
 local St, F = S.oberflaeche.stil, S.oberflaeche.fenster
 u.SanaProfile = u.SanaProfile or {}
 
-local TOENE = {"flaeche", "hover", "rand", "kasten", "spur", "pfeil", "textLeise", "marke"}
+local TOENE = {"flaeche", "hover", "rand", "kasten", "spur", "pfeil", "textLeise", "marke",
+    "tafel", "tafelLeise"}
 -------------------------------------------------
 -- 1.
 -------------------------------------------------
@@ -84,7 +85,8 @@ do
     local ALT = {flaeche = {0.133, 0.149, 0.180}, hover = {0.180, 0.200, 0.239},
         rand = {0.204, 0.224, 0.267}, kasten = {0.275, 0.298, 0.353},
         spur = {0.173, 0.192, 0.227}, pfeil = {0.627, 0.655, 0.706},
-        textLeise = {0.63, 0.65, 0.71}, marke = {0.20, 0.40, 0.65}}
+        textLeise = {0.63, 0.65, 0.71}, marke = {0.20, 0.40, 0.65},
+        tafel = {0.094, 0.114, 0.169}, tafelLeise = {0.07, 0.086, 0.13}}
     for ton, f in pairs(ALT) do
         for i = 1, 3 do pruefe("2 standard." .. ton .. "[" .. i .. "]", s[ton][i], f[i]) end
     end
@@ -155,6 +157,85 @@ do
     wahr("5 ThemaAnwenden steht nicht vor dem ersten CreateFrame", b and c and b < c)
     wahr("5 die Marke ist nicht die Tabelle der Palette",
         quelle:find("local MARKE = St.FARBE.marke", 1, true) ~= nil)
+end
+
+-------------------------------------------------
+-- 6. WECHSEL OHNE NEULADEN (0.117.2). Gefragt: "der Themewechsel geht
+--    nicht ohne Neuladen?" -- am gebauten Fenster, mit dem Designer.
+-------------------------------------------------
+do
+    local D = S.oberflaeche.designer
+    St.ThemaWechseln("standard")
+    pruefe("6 Designer öffnet", F.Oeffnen("designer"), true)
+    F.hilfeSeite = "designer"
+    local eltern = S.oberflaeche.fenster.rahmen
+    local an, aus = true, false
+    local hAn = F.Haken(eltern, "Indikator an", function() return an end, function() end, 200)
+    local hAus = F.Haken(eltern, "Indikator an", function() return aus end, function() end, 200)
+    local regler = F.Regler(eltern, "Zoom", 0, 30, 1, function() return 5 end, function() end, 200)
+    local akzentKnopf = F.roh and F.roh.KnopfRoh and F.roh.KnopfRoh(eltern, "x", nil, 80, 20, "akzent")
+    F.hilfeSeite = nil
+
+    local function Grund(ziel) local f = St.Form(ziel) return f and f.hintergrund end
+    local function Rand(ziel) local f = St.Form(ziel) return f and (f.randFarbe or f.rand) end
+    local function gleich(t, ist, soll)
+        for i = 1, 3 do
+            if not (type(ist) == "table" and math.abs((ist[i] or -9) - soll[i]) < 1e-6) then
+                melde(t .. " [" .. i .. "] -> " .. tostring(type(ist) == "table" and ist[i])
+                    .. ", erwartet " .. tostring(soll[i]))
+                return
+            end
+        end
+    end
+    local glut = St.ThemaFinden("glut")
+
+    gleich("6 vorher: leerer Haken", Grund(hAus.haken), {0.133, 0.149, 0.180})
+    local flaechen, rueckrufe
+    pruefe("6 Wechseln", St.ThemaWechseln("glut"), true)
+    flaechen, rueckrufe = St.Umfaerben()
+    wahr("6 verdächtig wenige Flächen: " .. tostring(flaechen), (flaechen or 0) > 100)
+    wahr("6 verdächtig wenige Rückrufe: " .. tostring(rueckrufe), (rueckrufe or 0) > 100)
+
+    gleich("6 leerer Haken: Grund", Grund(hAus.haken), glut.flaeche)
+    gleich("6 gesetzter Haken: Akzent", Grund(hAn.haken), glut.akzent)
+    gleich("6 Info-Symbol: Grund", Grund(hAus.info), glut.flaeche)
+    gleich("6 Regler: Spur", regler.spur._vertex, glut.spur)
+    gleich("6 Regler: Anteil im Akzent", regler.anteil._vertex, glut.akzent)
+    if akzentKnopf then
+        gleich("6 Akzentknopf", Grund(akzentKnopf), glut.akzent)
+    end
+    gleich("6 Tafel des Designers", Grund(D.tafel), glut.tafel)
+    local fach = eltern.sanaInhaltsFach
+    local ff = fach and fach._sanaRundrahmen
+    gleich("6 Inhaltsfläche", ff and ff.hintergrund, glut.grund)
+
+    -- Und wieder zurück: nichts bleibt in Glut stehen.
+    St.ThemaWechseln("standard")
+    gleich("6 zurück: leerer Haken", Grund(hAus.haken), {0.133, 0.149, 0.180})
+    gleich("6 zurück: Tafel", Grund(D.tafel), {0.094, 0.114, 0.169})
+    gleich("6 zurück: Inhaltsfläche", ff and ff.hintergrund, {0.04, 0.04, 0.04})
+    gleich("6 zurück: Regler", regler.spur._vertex, {0.173, 0.192, 0.227})
+
+    -- Ein Rückruf, der wirft, hält die anderen nicht auf.
+    St.BeiWechsel(function() error("mit Absicht") end)
+    local spaet = false
+    St.BeiWechsel(function() spaet = true end)
+    pruefe("6 Wechsel trotz eines werfenden Rückrufs", St.ThemaWechseln("wald"), true)
+    pruefe("6 der Rückruf dahinter lief", spaet, true)
+    St.ThemaWechseln("standard")
+
+    -- Keine Farbzahl der alten Tafel mehr im Designer.
+    local f = assert(io.open(WURZEL .. "/Oberflaeche/Designer.lua"))
+    local quelle = f:read("*a")
+    f:close()
+    pruefe("6 feste Tafelfarbe im Designer", quelle:find("0.094, 0.114, 0.169", 1, true), nil)
+    pruefe("6 feste Kastenfarbe im Designer", quelle:find("0.07, 0.086, 0.13", 1, true), nil)
+    -- Die Seite wechselt sofort und hat keinen Neulade-Knopf mehr.
+    f = assert(io.open(WURZEL .. "/Oberflaeche/Modulseiten.lua"))
+    quelle = f:read("*a")
+    f:close()
+    wahr("6 die Seite ruft ThemaWechseln nicht", quelle:find("St.ThemaWechseln(wert)", 1, true) ~= nil)
+    pruefe("6 ReloadUI auf der Seite", quelle:find("ReloadUI", 1, true), nil)
 end
 
 if fehler == 0 then print("alles gut") else print(fehler .. " Fehler") os.exit(1) end

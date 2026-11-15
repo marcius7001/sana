@@ -66,6 +66,11 @@ St.FARBE = {
 -- 0.117.0 als Lokale in Oberflaeche/Fenster.lua; seit es Farbthemen
 -- gibt, gehoert sie zur Palette.
 St.FARBE.marke = {0.20, 0.40, 0.65, 0.85}
+-- Die grosse Tafel des Designers und sein leiser Werkzeugkasten. Standen
+-- bis 0.117.1 als Zahlen im Designer -- blaeulich, und damit in jedem
+-- anderen Farbthema fremd.
+St.FARBE.tafel = {0.094, 0.114, 0.169, 0.85}
+St.FARBE.tafelLeise = {0.07, 0.086, 0.13, 0.55}
 
 -------------------------------------------------
 -- FARBTHEMEN (0.117.1)
@@ -93,40 +98,46 @@ St.THEMEN = {
      flaeche = {0.133, 0.149, 0.180}, hover = {0.180, 0.200, 0.239},
      rand = {0.204, 0.224, 0.267}, kasten = {0.275, 0.298, 0.353},
      spur = {0.173, 0.192, 0.227}, pfeil = {0.627, 0.655, 0.706},
-     textLeise = {0.63, 0.65, 0.71}, marke = {0.20, 0.40, 0.65, 0.85}},
+     textLeise = {0.63, 0.65, 0.71}, marke = {0.20, 0.40, 0.65, 0.85},
+     tafel = {0.094, 0.114, 0.169, 0.85}, tafelLeise = {0.07, 0.086, 0.13, 0.55}},
     {name = "nachtblau", titel = "Nachtblau",
      flaeche = {0.090, 0.125, 0.200}, hover = {0.130, 0.175, 0.270},
      rand = {0.170, 0.230, 0.340}, kasten = {0.240, 0.320, 0.450},
      spur = {0.120, 0.160, 0.250}, pfeil = {0.600, 0.690, 0.820},
      textLeise = {0.60, 0.68, 0.80}, marke = {0.16, 0.38, 0.72, 0.85},
+     tafel = {0.060, 0.085, 0.150, 0.85}, tafelLeise = {0.045, 0.065, 0.115, 0.55},
      grund = {0.030, 0.050, 0.100}, akzent = {0.30, 0.62, 1.00}},
     {name = "wald", titel = "Wald",
      flaeche = {0.105, 0.160, 0.125}, hover = {0.145, 0.215, 0.170},
      rand = {0.190, 0.270, 0.215}, kasten = {0.260, 0.360, 0.290},
      spur = {0.135, 0.200, 0.160}, pfeil = {0.620, 0.740, 0.650},
      textLeise = {0.62, 0.73, 0.65}, marke = {0.18, 0.48, 0.28, 0.85},
+     tafel = {0.070, 0.115, 0.085, 0.85}, tafelLeise = {0.055, 0.090, 0.065, 0.55},
      grund = {0.035, 0.070, 0.045}, akzent = {0.40, 0.80, 0.45}},
     {name = "glut", titel = "Glut",
      flaeche = {0.185, 0.125, 0.105}, hover = {0.245, 0.165, 0.135},
      rand = {0.300, 0.205, 0.170}, kasten = {0.400, 0.280, 0.230},
      spur = {0.225, 0.150, 0.125}, pfeil = {0.780, 0.660, 0.610},
      textLeise = {0.76, 0.66, 0.62}, marke = {0.62, 0.28, 0.12, 0.85},
+     tafel = {0.135, 0.085, 0.070, 0.85}, tafelLeise = {0.105, 0.065, 0.055, 0.55},
      grund = {0.090, 0.045, 0.030}, akzent = {1.00, 0.55, 0.20}},
     {name = "violett", titel = "Violett",
      flaeche = {0.150, 0.120, 0.200}, hover = {0.200, 0.160, 0.265},
      rand = {0.250, 0.205, 0.330}, kasten = {0.340, 0.280, 0.440},
      spur = {0.180, 0.145, 0.240}, pfeil = {0.700, 0.650, 0.800},
      textLeise = {0.70, 0.65, 0.80}, marke = {0.42, 0.26, 0.68, 0.85},
+     tafel = {0.105, 0.080, 0.150, 0.85}, tafelLeise = {0.080, 0.060, 0.115, 0.55},
      grund = {0.060, 0.040, 0.100}, akzent = {0.70, 0.50, 1.00}},
     {name = "graphit", titel = "Graphit",
      flaeche = {0.150, 0.150, 0.150}, hover = {0.200, 0.200, 0.200},
      rand = {0.240, 0.240, 0.240}, kasten = {0.320, 0.320, 0.320},
      spur = {0.185, 0.185, 0.185}, pfeil = {0.680, 0.680, 0.680},
-     textLeise = {0.68, 0.68, 0.68}, marke = {0.34, 0.34, 0.36, 0.85}},
+     textLeise = {0.68, 0.68, 0.68}, marke = {0.34, 0.34, 0.36, 0.85},
+     tafel = {0.105, 0.105, 0.105, 0.85}, tafelLeise = {0.080, 0.080, 0.080, 0.55}},
 }
 St.THEMA_VORGABE = "standard"
 local THEMA_FELDER = {"flaeche", "hover", "rand", "kasten", "spur", "pfeil",
-    "textLeise", "marke"}
+    "textLeise", "marke", "tafel", "tafelLeise"}
 local thema = St.THEMEN[1]
 
 function St.ThemaFinden(name)
@@ -266,6 +277,56 @@ end
 -- ziel._sanaRundrahmen trägt sie ohnehin, A.Rundrahmen legt sie nur
 -- einmal an.
 -------------------------------------------------
+-------------------------------------------------
+-- THEMENWECHSEL OHNE NEULADEN (0.117.2)
+--
+-- Gefragt: "der Themewechsel geht nicht ohne Neuladen?" Ein
+-- Bedienelement nimmt seine Farben beim Bau; damit ein Wechsel sofort
+-- gilt, muss jedes noch einmal gefaerbt werden. Zwei Wege, in dieser
+-- Reihenfolge:
+--
+--   1. JEDE FLAECHE aus St.Flaeche wird mit ihren eigenen Optionen neu
+--      gefaerbt. Weil ein Thema IN die Tabellen der Palette schreibt,
+--      ergibt dieselbe Option die neue Farbe.
+--   2. WER MEHR WEISS, MELDET SICH (St.BeiWechsel): ein Haken, der
+--      gesetzt ist, ein Knopf in Akzentfarbe, die Spur eines Reglers.
+--      Diese Rueckrufe laufen NACH Schritt 1 und stellen den Zustand
+--      wieder her, den der pauschale Anstrich ueberdeckt hat.
+--
+-- Jeder Rueckruf in pcall: einer, der wirft, soll die anderen nicht
+-- um ihre Farbe bringen.
+-------------------------------------------------
+local flaechen = setmetatable({}, {__mode = "k"})
+local wechsel = {}
+
+function St.BeiWechsel(fn)
+    if type(fn) ~= "function" then return false end
+    wechsel[#wechsel + 1] = fn
+    return true
+end
+
+function St.Umfaerben()
+    local zahl = 0
+    for ziel, optionen in pairs(flaechen) do
+        St.Grund(ziel, optionen.flaeche or St.FARBE.flaeche)
+        if optionen.rand ~= false then
+            St.RandFarbe(ziel, type(optionen.rand) == "table"
+                and optionen.rand or St.FARBE.rand)
+        end
+        zahl = zahl + 1
+    end
+    for _, fn in ipairs(wechsel) do pcall(fn) end
+    return zahl, #wechsel
+end
+
+-- Waehlen, anwenden, umfaerben -- der eine Ruf fuer die Oberflaeche.
+function St.ThemaWechseln(name)
+    if not St.ThemaSetzen(name) then return false end
+    St.ThemaAnwenden()
+    St.Umfaerben()
+    return true
+end
+
 function St.Flaeche(ziel, optionen)
     if type(ziel) ~= "table" then return nil end
     optionen = optionen or {}
@@ -279,6 +340,10 @@ function St.Flaeche(ziel, optionen)
     elseif type(optionen.rand) == "table" then
         rand = optionen.rand
     end
+    -- GEMERKT FUER DEN THEMENWECHSEL (0.117.2): womit diese Flaeche
+    -- gebaut wurde. Schwach gehalten -- ein Rahmen, den es nicht mehr
+    -- gibt, soll hier nicht weiterleben.
+    flaechen[ziel] = optionen
     return A.Rundrahmen(ziel, {
         radius = optionen.radius or St.RADIUS,
         randDicke = St.RAND,

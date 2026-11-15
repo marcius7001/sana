@@ -335,8 +335,10 @@ local AUGE_MASS = 12
 -- Gefuellt heisst sichtbar, fast leer heisst verborgen. Die zwei
 -- Farben kommen aus St.FARBE und nicht aus eigenen Zahlen: wer das
 -- Aussehen des Fensters aendert, aendert sie mit.
-local AUGE_VOLL = {0.627, 0.655, 0.706, 1}   -- St.FARBE.pfeil
-local AUGE_LEER = {0.173, 0.192, 0.227, 1}   -- St.FARBE.spur
+-- Seit 0.117.2 die Tabellen der Palette selbst und keine Abschrift:
+-- ein Farbthema schreibt in sie hinein.
+local AUGE_VOLL = St.FARBE.pfeil
+local AUGE_LEER = St.FARBE.spur
 
 local function ArtSymbolPfad(art)
     if type(art) ~= "string" or art == "" then return nil end
@@ -3929,7 +3931,7 @@ function D.Tafel.Bauen(inhalt, haupt, linksFach)
     W.Gelingt(tafel.SetFrameLevel, tafel,
         W.Zahl(W.Ruf(inhalt.GetFrameLevel, inhalt)) or 1)
     W.Gelingt(tafel.EnableMouse, tafel, false)
-    St.Flaeche(tafel, {radius = 6, flaeche = {0.094, 0.114, 0.169, 0.85},
+    St.Flaeche(tafel, {radius = 6, flaeche = St.FARBE.tafel,
         rand = St.AkzentFarbe(0.4)})
 
     local r, g, b = St.Akzent()
@@ -3958,6 +3960,17 @@ function D.Tafel.Bauen(inhalt, haupt, linksFach)
     naht:SetWidth(1)
     naht:SetColorTexture(rf[1], rf[2], rf[3], 1)
 
+    -- THEMENWECHSEL (0.117.2): Rand, Band und Strich tragen den Akzent
+    -- als Zahlen vom Bau, die Naht den Rand. Die Fläche selbst färbt
+    -- St.Umfaerben (sie liest St.FARBE.tafel).
+    St.BeiWechsel(function()
+        local ar, ag, ab = St.Akzent()
+        St.RandFarbe(tafel, St.AkzentFarbe(0.4))
+        band:SetColorTexture(ar, ag, ab, 0.14)
+        strich:SetColorTexture(ar, ag, ab, 0.4)
+        naht:SetColorTexture(rf[1], rf[2], rf[3], 1)
+    end)
+
     T.rahmen, T.name, T.band, T.naht = tafel, name, band, naht
     D.tafel = tafel
     return tafel
@@ -3983,6 +3996,11 @@ local function KopfBauen(inhalt)
         W.Gelingt(band.EnableMouse, band, false)
         St.Flaeche(band, {radius = 6, flaeche = {r, g, b, 0.14},
             rand = St.AkzentFarbe(0.4)})
+        St.BeiWechsel(function()
+            local ar, ag, ab = St.Akzent()
+            St.Grund(band, {ar, ag, ab, 0.14})
+            St.RandFarbe(band, St.AkzentFarbe(0.4))
+        end)
         D.Tafel.kopf, D.Tafel.kopfBand = h, band
     end
 
@@ -4176,7 +4194,7 @@ local function KopfBauen(inhalt)
         W.Gelingt(kasten.SetFrameLevel, kasten,
             W.Zahl(W.Ruf(reihe.GetFrameLevel, reihe)) or 1)
         W.Gelingt(kasten.EnableMouse, kasten, false)
-        St.Flaeche(kasten, {radius = 4, flaeche = {0.07, 0.086, 0.13, 0.55}})
+        St.Flaeche(kasten, {radius = 4, flaeche = St.FARBE.tafelLeise})
         local wort = F.roh.Text(kasten, "GameFontDisableSmall")
         wort:SetPoint("BOTTOMLEFT", werkzeug[3], "BOTTOMLEFT", 0, 4)
         wort:SetText("Werkzeuge zum Anordnen")
@@ -4352,6 +4370,9 @@ local function LinksBauen()
         linie:SetPoint("BOTTOMRIGHT", kopf, "BOTTOMRIGHT", 0, 0)
         linie:SetHeight(1)
         linie:SetColorTexture(rf[1], rf[2], rf[3], 1)
+        St.BeiWechsel(function()
+            linie:SetColorTexture(rf[1], rf[2], rf[3], 1)
+        end)
         D.Tafel.listenkopf, D.Tafel.listenkopfRechts = kopf, rechts
     end
 

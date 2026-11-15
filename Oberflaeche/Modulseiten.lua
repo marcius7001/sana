@@ -946,20 +946,10 @@ F.Seite("optionen", "Einstellungen",
         end,
         function() return St.ThemaName() end,
         function(wert)
-            St.ThemaSetzen(wert)
+            -- SOFORT (0.117.2): wählen, anwenden, alles umfärben.
+            St.ThemaWechseln(wert)
             F.Alles(inhalt)
         end)
-    -- ReloadUI aus einem Klick ist erlaubt; fehlt die Funktion (eine
-    -- Pruefwelt), tut der Knopf nichts.
-    F.Knopf(b[2], "Oberfläche neu laden", function()
-        if type(ReloadUI) == "function" then ReloadUI() end
-    end)
-    F.Hinweis(inhalt, function()
-        if St.ThemaName() ~= St.ThemaJetzt() then
-            return "|cffffd100Das neue Farbthema gilt nach dem Neuladen"
-                .. " der Oberfläche.|r"
-        end
-        return "Ein Farbthema ändert die Farben dieses Fensters,"
-            .. " nicht die der Unitframes."
-    end)
+    F.Hinweis(inhalt, "Ein Farbthema ändert die Farben dieses Fensters,"
+        .. " nicht die der Unitframes.")
 end)

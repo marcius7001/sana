@@ -260,5 +260,5 @@ H["optionen"] = {
     ["Info-Symbole zeigen"] =
         "Blendet die kleinen i hinter den Beschriftungen ein oder aus. Gilt für alle Charaktere.",
     ["Farbthema"] =
-        "Die Farben dieses Fensters. Im Standard ist der Akzent die Klassenfarbe; die anderen Themen bringen ihren eigenen mit. Gilt nach dem Neuladen der Oberfläche und für alle Charaktere.",
+        "Die Farben dieses Fensters. Im Standard ist der Akzent die Klassenfarbe; die anderen Themen bringen ihren eigenen mit. Gilt sofort und für alle Charaktere.",
 }

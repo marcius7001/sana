@@ -210,3 +210,4 @@ Newest version at the bottom.
 | 0.116.1 | Buffs indicator: the buff pick lists can be limited to your own class's spells (on by default) and filtered with a search box |
 | 0.117.0 | Designer: a small info icon behind every setting – hover it for a short explanation of what the setting does (105 texts, German and English) |
 | 0.117.1 | New "Settings" page (bottom of the sidebar): switch the info icons off, and choose one of six color themes for the window; info icons now reliably react to the mouse, eight help texts corrected, designer tools explained |
+| 0.117.2 | Color themes now switch instantly, without reloading the interface; the designer's panels follow the theme |

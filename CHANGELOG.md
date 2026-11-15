@@ -14857,3 +14857,22 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Die Themen ändern die Farben des Fensters, nicht die der Unitframes,
   und nicht den Rahmen, den Blizzards Vorlage um das Fenster zeichnet.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit acht Gegenproben.
+
+## 0.117.2 -- Farbthema wechselt sofort, ohne Neuladen
+
+- Gefragt: „der Themewechsel geht nicht ohne Neuladen?“ Jetzt schon:
+  ein Thema auf der Seite „Einstellungen“ wählen, und das Fenster
+  färbt sich um. Der Knopf „Oberfläche neu laden“ ist wieder weg.
+- Wie es gebaut ist: jede Fläche merkt sich, womit sie gefärbt wurde,
+  und wird beim Wechsel neu gestrichen; was einen Zustand hat (ein
+  gesetzter Haken, ein Knopf in Akzentfarbe, die Spur eines Reglers,
+  die Tafel des Designers), meldet sich mit einem eigenen Rückruf.
+- Die große Tafel des Designers und sein Werkzeugkasten gehören jetzt
+  zur Palette. Bisher waren sie fest bläulich und hätten in „Wald“
+  oder „Glut“ fremd gewirkt.
+- Was nicht mitwechselt: der äußere Fensterrahmen und die aufgeklappten
+  Auswahllisten -- beide zeichnet Blizzard.
+- Bleibt nach einem Wechsel irgendwo ein Stück in der alten Farbe
+  stehen, ist das ein übersehenes Element: bitte melden, wo. `/reload`
+  bringt es bis dahin in Ordnung.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit sieben Gegenproben.
