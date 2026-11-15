@@ -1,0 +1,246 @@
+--[[
+Hilfetexte: was ein Bedienelement tut, in ein bis drei Saetzen.
+
+Verlangt (0.117.0): "ich faende kleine Info-Symbole an Funktionen gut,
+dann waere das immer zur Hand" -- statt eines Handbuchs, das man erst
+suchen muss.
+
+WIE ES ZUSAMMENHAENGT. Jeder Baustein in Oberflaeche/Fenster.lua
+(F.Haken, F.Liste, F.Regler, F.Feld, F.Farbe, F.Textur) fragt F.Info
+nach einem Text zu seiner BESCHRIFTUNG. Steht hier einer, bekommt das
+Element ein kleines "i" hinter der Beschriftung und beim Ueberfahren
+ein Hinweisfenster. Eine Seite braucht dafuer nichts zu tun, ausser zu
+sagen, welche sie ist (F.hilfeSeite) -- neue Funktionen bekommen ihre
+Erklaerung, indem hier eine Zeile dazukommt.
+
+JE SEITE EINE TABELLE, Schluessel ist die deutsche Beschriftung, WIE SIE
+IM CODE STEHT. Je Seite und nicht eine fuer alle: "Abstand" heisst im
+Designer der Raum zwischen zwei Symbolen und auf der Seite "Gruppe" der
+zwischen zwei Unitframes.
+
+DIE TEXTE SIND DEUTSCH und laufen beim Zeigen durch Kern/Sprache wie
+jede Beschriftung; die englische Fassung steht in Werkzeug-sprache.py.
+Pruefung/hilfe_dry.lua haelt nach, dass jede Beschriftung des Designers
+einen Text hat, jeder Text eine Uebersetzung und kein Text verwaist.
+
+Kein Addonname in den Texten ausser dort, wo der Satz ihn braucht --
+und dann steht er als Wort, nicht als Kennung.
+]]
+local _, S = ...
+
+S.oberflaeche = S.oberflaeche or {}
+local H = {}
+S.oberflaeche.hilfe = H
+
+H["designer"] = {
+    ["Indikator an"] =
+        "Schaltet diesen Indikator ein oder aus. Ausgeschaltet bleibt er mit allen Einstellungen in der Vorlage, wird aber nicht gezeigt.",
+    ["Art"] =
+        "Die Bauart des Indikators: Text, Symbol, Fläche, Rahmen, eine Leiste oder Auren. Sie bestimmt, welche Einstellungen darunter erscheinen.",
+    ["Inhalt"] =
+        "Was der Indikator zeigt, zum Beispiel Name, Gesundheit, Bedrohung oder Buffs. Die Auswahl hängt von der Art ab.",
+    ["Text"] =
+        "Der feste Text, den der Indikator zeigt. Gilt nur beim Inhalt „Fester Text“.",
+    ["Ausrichtung"] =
+        "Ob der Text links, mittig oder rechts an seinem Punkt steht.",
+    ["Größe"] =
+        "Die Größe in Bildpunkten. Bei Schrift ist es die Schriftgröße, bei Symbolen die Kantenlänge.",
+    ["Texturpfad"] =
+        "Die Grafik der Leiste oder des Symbols: aus der Liste wählen oder einen eigenen Pfad eintragen. Bleibt die Vorschau daneben leer, stimmt der Pfad nicht.",
+    ["Punkt"] =
+        "Die Stelle des Unitframes, an der der Indikator hängt, zum Beispiel oben links oder Mitte. Versatz X und Y verschieben ihn von dort aus.",
+    ["Ebene"] =
+        "Was über was liegt. Ein Indikator auf einer höheren Ebene verdeckt die darunter.",
+    ["Versatz X"] =
+        "Verschiebt den Indikator waagerecht, in Bildpunkten: positiv nach rechts, negativ nach links.",
+    ["Versatz Y"] =
+        "Verschiebt den Indikator senkrecht, in Bildpunkten: positiv nach oben, negativ nach unten.",
+    ["Breite"] =
+        "Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze.",
+    ["Höhe"] =
+        "Die Höhe in Bildpunkten.",
+    ["Senkrecht stapeln"] =
+        "Mehrere Symbole stehen untereinander statt nebeneinander.",
+    ["Senkrecht füllen"] =
+        "Die Leiste füllt sich von unten nach oben statt von links nach rechts.",
+    ["Farbe"] =
+        "Die Farbe des Indikators. Ist Klassenfarbe oder Reaktionsfarbe angehakt, gehen die vor.",
+    ["Klassenfarbe"] =
+        "Färbt in der Klassenfarbe der Einheit statt in der eigenen Farbe.",
+    ["Reaktionsfarbe (NPC)"] =
+        "Für Einheiten ohne Klasse, etwa das Ziel eines Gruppenmitglieds: grün, gelb oder rot je nach Gesinnung.",
+    ["Zierrahmen"] =
+        "Ein gezeichneter Schmuckrahmen um das ganze Unitframe. „Keiner“ schaltet ihn ab.",
+    ["Eigene Balkenfarbe"] =
+        "Die Leiste bekommt die Farbe daneben. Ohne Haken färbt der Ressourcentyp: Mana blau, Wut rot, Energie gelb.",
+    ["Balkenfarbe"] =
+        "Die Farbe der Ressourcenleiste, wenn „Eigene Balkenfarbe“ angehakt ist.",
+    ["Akzentrand"] =
+        "Zieht eine feine Linie um diese Leiste oder Fläche und hebt sie so vom Rest des Unitframes ab.",
+    ["Akzentrahmen"] =
+        "Statt der einfachen Linie ein fein gezeichneter Rahmen. Braucht den Haken „Akzentrand“.",
+    ["Dicke des Akzentrands"] =
+        "Die Linienstärke in Bildpunkten.",
+    ["Farbe des Akzentrands"] =
+        "Die Farbe der Linie oder des Akzentrahmens.",
+    ["Einkürzen"] =
+        "Schneidet zu langen Text am Rand des Unitframes ab und setzt drei Punkte. Eine eingetragene Breite geht vor.",
+    ["Animation"] =
+        "Wie sich der Bedrohungsindikator bewegt: blinken, pulsieren oder als Lauflicht. „Aus“ lässt ihn stillstehen.",
+    ["Tempo (%)"] =
+        "Die Geschwindigkeit der Animation. 100 ist das normale Tempo.",
+    ["Im Gleichtakt"] =
+        "Alle Unitframes bewegen sich gemeinsam, das wirkt ruhiger. Ohne Haken beginnt jedes in dem Moment, in dem es Bedrohung bekommt.",
+    ["Färbt ab Stufe"] =
+        "Ab welcher Bedrohung der Indikator erscheint: 1 hohe Bedrohung, 2 tankend, 3 sicher tankend.",
+    ["Statusfarbe"] =
+        "Färbt nach Bedrohungsstufe gelb, orange oder rot statt in der eigenen Farbe.",
+    ["Zzz animiert"] =
+        "Das Erholt-Symbol bewegt sich. Ohne Haken steht es still.",
+    ["Form"] =
+        "Der Umriss des Portraits, zum Beispiel rund oder eckig.",
+    ["Rundung"] =
+        "Wie stark die Ecken des Portraits abgerundet sind.",
+    ["Zoom"] =
+        "Rückt den Bildausschnitt näher an das Gesicht heran.",
+    ["Grau wenn tot"] =
+        "Das Portrait verliert seine Farbe, solange die Einheit tot ist.",
+    ["Grau wenn offline"] =
+        "Das Portrait verliert seine Farbe, solange der Spieler nicht verbunden ist.",
+    ["Eckradius"] =
+        "Wie stark die Ecken der Fläche abgerundet sind. 0 ergibt scharfe Ecken.",
+    ["Rand"] =
+        "Zieht eine Linie um die Fläche. Dicke und Farbe stehen darunter.",
+    ["Randdicke"] =
+        "Die Stärke des Randes in Bildpunkten.",
+    ["Farbe des Randes"] =
+        "Die Farbe der Linie um die Fläche.",
+    ["Schatten"] =
+        "Legt einen weichen Schatten hinter die Fläche.",
+    ["Stärke des Schattens"] =
+        "Wie dunkel der Schatten ist.",
+    ["Eigene Farbe"] =
+        "Die Farbe der Gesundheitsleiste, wenn weder Klassenfarbe noch Reaktionsfarbe noch Farbverlauf gilt.",
+    ["Verlust"] =
+        "Die Farbe des fehlenden Teils der Gesundheit.",
+    ["Farbverlauf"] =
+        "Die Leiste wechselt mit sinkender Gesundheit von Grün über Gelb nach Rot.",
+    ["Bereich von UnitHealthPercent"] =
+        "Eine technische Einstellung für den Farbverlauf. Bleibt die Leiste trotz Verlauf immer grün, hier den anderen Wert wählen.",
+    ["Glanzkante"] =
+        "Eine helle Kante am Ende der Füllung; sie macht kleine Änderungen der Gesundheit besser sichtbar.",
+    ["Stärke der Glanzkante"] =
+        "Wie hell die Glanzkante leuchtet.",
+    ["Abstand der Punkte"] =
+        "Der Zwischenraum zwischen zwei Punkten, in Bildpunkten.",
+    ["Runde Punkte"] =
+        "Zeigt Kreise statt Rechtecke. Der Durchmesser ist die kleinere der beiden Kanten.",
+    ["Eigene Punktfarbe"] =
+        "Die Punkte bekommen die Farbe daneben. Ohne Haken färbt der Ressourcentyp.",
+    ["Punktfarbe"] =
+        "Die Farbe der Punkte, wenn „Eigene Punktfarbe“ angehakt ist.",
+    ["Breite eines Punktes"] =
+        "Die feste Breite eines Punktes. Bei 0 teilen sich die Punkte die Breite des Indikators.",
+    ["Höhe eines Punktes"] =
+        "Die feste Höhe eines Punktes. Bei 0 nehmen die Punkte die Höhe des Indikators.",
+    ["Auf welcher Leiste"] =
+        "An welcher Gesundheitsleiste die Vorschau hängt; Lage und Größe folgen ihr. Leer heißt: die erste, die es gibt.",
+    ["Eigene Heilung"] =
+        "Die Farbe für Heilung, die du selbst gerade wirkst.",
+    ["Fremde Heilung"] =
+        "Die Farbe für Heilung, die andere gerade wirken.",
+    ["Schild"] =
+        "Die Farbe für Schilde, die Schaden abfangen.",
+    ["Heilabsorption"] =
+        "Die Farbe für Effekte, die eintreffende Heilung schlucken.",
+    ["Eigene getrennt färben"] =
+        "Zeigt deine Heilung und die der anderen in zwei Farben. Ohne Haken haben beide die Farbe „Fremde Heilung“.",
+    ["Schild zeigen"] =
+        "Zeigt Schilde als eigenes Stück hinter der Gesundheit.",
+    ["Heilabsorption zeigen"] =
+        "Zeigt, wie viel der nächsten Heilung geschluckt wird.",
+    ["Klassenfarbe (nur Heilung)"] =
+        "Färbt die eintreffende Heilung in der Klassenfarbe der Einheit. Schild und Heilabsorption behalten ihre Farben.",
+    ["Deckkraft (alle vier)"] =
+        "Wie deckend Heilung, Schild und Heilabsorption gezeichnet werden.",
+    ["Wirken"] =
+        "Die Farbe der Leiste bei einem gewöhnlichen Zauber.",
+    ["Kanalisieren"] =
+        "Die Farbe der Leiste bei einem kanalisierten Zauber.",
+    ["Nicht unterbrechbar"] =
+        "Die Farbe der Leiste, wenn der Zauber nicht unterbrochen werden kann.",
+    ["Schriftfarbe"] =
+        "Die Farbe von Zaubername und Zeit auf der Leiste.",
+    ["Laufzeit zeigen"] =
+        "Zeigt die verbleibende Wirkzeit als Zahl.",
+    ["Unterbrechbarkeit zeigen"] =
+        "Wechselt auf die Farbe „Nicht unterbrechbar“, wenn der Zauber nicht unterbrochen werden kann.",
+    ["Symbolgröße"] =
+        "Die Kantenlänge eines Aurensymbols in Bildpunkten.",
+    ["Abstand"] =
+        "Der Zwischenraum zwischen zwei Symbolen, in Bildpunkten.",
+    ["Darstellung"] =
+        "Wie ein Buff erscheint: als Zaubersymbol, Farbfläche, Farbverlauf oder Form. Gilt für das, was unter „Einstellen für“ gewählt ist.",
+    ["Farbe der Darstellung"] =
+        "Die Farbe von Fläche, Verlauf, Form und Restzeit-Balken. Gilt für das, was unter „Einstellen für“ gewählt ist.",
+    ["Einstellen für"] =
+        "Wessen Darstellung und Farbe die zwei Felder darüber zeigen und ändern: die eines eigenen Zaubers oder die der übrigen Buffs.",
+    ["Übrige Buffs zeigen"] =
+        "Buffs ohne eigenen Eintrag erscheinen hinter den eigenen Zaubern. Ohne Haken zeigt der Indikator nur die eigenen Zauber.",
+    ["Buff suchen"] =
+        "Kürzt die Buff-Listen auf Namen, die dieses Wort enthalten. Mit Enter bestätigen; leeren zeigt wieder alle.",
+    ["Nur Zauber meiner Klasse"] =
+        "Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen.",
+    ["Eigenen Zauber hinzufügen"] =
+        "Gibt einem Buff eine eigene Form und Farbe. Er steht dann vorn in der Reihe; höchstens acht je Indikator. Die Liste zeigt Buffs, die Sana schon gesehen hat.",
+    ["Eigenen Zauber entfernen"] =
+        "Nimmt einen eigenen Zauber wieder heraus. Er erscheint dann wie die übrigen Buffs.",
+    ["Nur eigene"] =
+        "Zeigt nur Buffs, die du selbst gewirkt hast.",
+    ["Höchstzahl (0 = alle)"] =
+        "Wie viele Symbole der Indikator höchstens zeigt. 0 setzt keine Grenze.",
+    ["Nur Dauerbuffs (ab 5 Minuten)"] =
+        "Zeigt nur lang laufende Buffs wie Mal der Wildnis oder Seelenstärke. Sana lernt sie außerhalb des Kampfes von selbst.",
+    ["Nur diese Kennungen"] =
+        "Zauberkennungen, durch Komma getrennt. Ist das Feld gefüllt, zeigt der Indikator nur diese Zauber.",
+    ["Buff ausblenden"] =
+        "Dieser Buff erscheint in diesem Indikator nicht mehr. Die Liste zeigt Buffs, die Sana schon gesehen hat.",
+    ["Ausgeblendeten Buff wieder zeigen"] =
+        "Nimmt einen Buff aus der Ausblendliste heraus.",
+    ["Buff auch von anderen zeigen"] =
+        "Eine Ausnahme von „Nur eigene“: dieser Buff erscheint auch, wenn ihn jemand anderes gewirkt hat.",
+    ["Buff wieder nur von mir zeigen"] =
+        "Hebt die Ausnahme auf; der Buff erscheint wieder nur, wenn du ihn gewirkt hast.",
+    ["Diese Kennungen aus"] =
+        "Zauberkennungen, durch Komma getrennt, die dieser Indikator nie zeigt.",
+    ["Magie"] =
+        "Zeigt entfernbare Magie-Effekte.",
+    ["Fluch"] =
+        "Zeigt entfernbare Flüche.",
+    ["Krankheit"] =
+        "Zeigt entfernbare Krankheiten.",
+    ["Gift"] =
+        "Zeigt entfernbare Gifte.",
+    ["Blutung"] =
+        "Zeigt Blutungen.",
+    ["Raserei"] =
+        "Zeigt Raserei-Effekte.",
+    ["Unitframe einfärben"] =
+        "Färbt das ganze Unitframe in der Farbe der Art, solange ein entfernbarer Debuff anliegt.",
+    ["Stärke"] =
+        "Wie deckend die Einfärbung ist.",
+    ["Einfärbung"] =
+        "Ob die Farbe als gleichmäßige Fläche oder als auslaufender Verlauf über dem Unitframe liegt.",
+    ["Reichweite"] =
+        "Wie weit der Verlauf in das Unitframe hineinreicht.",
+    ["Randfarbe"] =
+        "Die Farbe des Rahmens um ein Debuff-Symbol. Hat die Art des Debuffs eine eigene Farbe, geht die vor.",
+    ["Laufzeit"] =
+        "Zeigt die verbleibende Zeit als Zahl auf dem Symbol.",
+    ["Stapelzahl"] =
+        "Zeigt die Zahl der Stapel auf dem Symbol.",
+    ["Cooldownwischer"] =
+        "Ein dunkler Zeiger, der im Uhrzeigersinn über das Symbol läuft und die verbleibende Zeit zeigt.",
+    ["Restzeit-Balken"] =
+        "Ein schmaler Balken am unteren Rand des Buffs, der mit der Restzeit schrumpft. Er trägt die Farbe der Darstellung.",
+}

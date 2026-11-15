@@ -1784,6 +1784,135 @@ end
 
 -- Trenner. Eine Farbfläche, keine Vorlage -- SetColorTexture braucht
 -- keine Datei und kann darum auf keinem Client fehlen.
+-------------------------------------------------
+-- DAS INFO-SYMBOL (0.117.0)
+--
+-- Verlangt: "kleine Info-Symbole an Funktionen ... dann waere das
+-- immer zur Hand". Die Texte stehen in Oberflaeche/Hilfetexte.lua, je
+-- Seite nach Beschriftung. Jeder Baustein unten ruft F.Info mit seiner
+-- Beschriftung; steht fuer die Seite, die gerade gebaut wird
+-- (F.hilfeSeite), ein Text da, haengt hinter der Beschriftung ein
+-- kleines "i", und beim Ueberfahren erscheint das Hinweisfenster.
+--
+-- OHNE TEXT KEIN SYMBOL -- ein "i", das nichts sagt, waere schlimmer
+-- als keines. Was auf einer Seite OHNE Text blieb, steht in
+-- F.infoOhne[seite]; der Trockenlauf liest es.
+--
+-- DAS SYMBOL STEHT HINTER DEM TEXT, nicht am Ende der Spalte: dort
+-- stuende es neben dem naechsten Bedienelement und saehe aus, als
+-- gehoere es zu dem. Die Textbreite kommt aus GetStringWidth; ist die
+-- Beschriftung laenger als ihre Spalte, rueckt das Symbol an deren
+-- Ende.
+--
+-- EIN ELEMENT OHNE BESCHRIFTUNG (eine Liste, deren Text in ihr selbst
+-- steht) bekommt kein Symbol; das Hinweisfenster haengt dann am
+-- Element selbst (HookScript -- das eigene OnEnter bleibt).
+--
+-- GameTooltip kann fehlen (Blizzard_GameTooltip ist ein eigenes
+-- Addon): dann gibt es das Symbol, aber kein Fenster. Das ist der Fall
+-- einer Pruefwelt, nicht der eines Spielers.
+-------------------------------------------------
+F.hilfeSeite = nil
+F.infoOhne = {}
+local INFO_KANTE = 11
+
+local function InfoZeigen(anker, titel, text)
+    local t = _G and _G["GameTooltip"]
+    if type(t) ~= "table" then return false end
+    if not W.Gelingt(t.SetOwner, t, anker, "ANCHOR_RIGHT") then return false end
+    W.Gelingt(t.ClearLines, t)
+    W.Gelingt(t.SetText, t, Lz(titel), 1, 1, 1)
+    -- true am Ende: umbrechen. Ohne das waere ein Satz eine Zeile ueber
+    -- den halben Bildschirm.
+    W.Gelingt(t.AddLine, t, Lz(text), 0.82, 0.82, 0.82, true)
+    W.Gelingt(t.Show, t)
+    return true
+end
+local function InfoWeg()
+    local t = _G and _G["GameTooltip"]
+    if type(t) == "table" then W.Gelingt(t.Hide, t) end
+end
+
+function F.InfoText(schluessel, seite)
+    local H = S.oberflaeche.hilfe
+    seite = seite or F.hilfeSeite
+    if type(H) ~= "table" or type(seite) ~= "string"
+        or type(H[seite]) ~= "table" or type(schluessel) ~= "string" then
+        return nil
+    end
+    local text = H[seite][schluessel]
+    return (type(text) == "string" and text ~= "") and text or nil
+end
+
+function F.Info(halter, schluessel, marke)
+    if type(halter) ~= "table" or type(schluessel) ~= "string"
+        or schluessel == "" then return nil end
+    local seite = F.hilfeSeite
+    if type(seite) ~= "string" then return nil end
+    local text = F.InfoText(schluessel, seite)
+    if not text then
+        F.infoOhne[seite] = F.infoOhne[seite] or {}
+        F.infoOhne[seite][schluessel] = true
+        return nil
+    end
+    halter.infoText, halter.infoTitel = text, schluessel
+
+    marke = marke or halter.marke or halter.text
+    if type(marke) ~= "table" then
+        local ziel = halter.liste or halter.knopf or halter.kasten
+        if type(ziel) == "table" and type(ziel.HookScript) == "function" then
+            W.Gelingt(ziel.HookScript, ziel, "OnEnter", function(selbst)
+                InfoZeigen(selbst, schluessel, text)
+            end)
+            W.Gelingt(ziel.HookScript, ziel, "OnLeave", InfoWeg)
+            halter.infoAn = ziel
+        end
+        return nil
+    end
+
+    local k = Ohne("Frame", halter)
+    P.Groesse(k, INFO_KANTE, INFO_KANTE)
+    St.Flaeche(k, {radius = INFO_KANTE / 2})
+    St.RandFarbe(k, St.FARBE.kasten)
+    local i = k:CreateFontString(nil, "OVERLAY")
+    if not W.Gelingt(i.SetFontObject, i, "GameFontDisableSmall") then
+        W.Gelingt(i.SetFontObject, i, "GameFontHighlight")
+    end
+    i:SetPoint("CENTER", k, "CENTER", 0, 0)
+    W.Gelingt(i.SetText, i, "i")
+    k.sanaZeichen = i
+
+    local function Legen()
+        local w = W.Zahl(W.Ruf(marke.GetStringWidth, marke))
+        if not w or w <= 0 then
+            -- Kein Mass zu haben: sechs Einheiten je Zeichen.
+            local roh = W.Ruf(marke.GetText, marke)
+            w = (type(roh) == "string" and #roh or #schluessel) * 6
+        end
+        local grenze = W.Zahl(W.Ruf(marke.GetWidth, marke)) or 0
+        if grenze > INFO_KANTE + 8 and w > grenze - INFO_KANTE - 4 then
+            w = grenze - INFO_KANTE - 4
+        end
+        k:ClearAllPoints()
+        P.Punkt(k, "LEFT", marke, "LEFT", w + 4, 0)
+    end
+    Legen()
+    k:SetScript("OnShow", Legen)
+    k.Legen = Legen
+
+    W.Gelingt(k.EnableMouse, k, true)
+    k:SetScript("OnEnter", function(selbst)
+        St.RandFarbe(selbst, St.AkzentFarbe(1))
+        InfoZeigen(selbst, schluessel, text)
+    end)
+    k:SetScript("OnLeave", function(selbst)
+        St.RandFarbe(selbst, St.FARBE.kasten)
+        InfoWeg()
+    end)
+    halter.info = k
+    return k
+end
+
 function F.Trenner(eltern)
     local halter = Ohne("Frame", eltern)
     Einhaengen(eltern, halter, 8)
@@ -2118,6 +2247,7 @@ function F.Regler(eltern, beschriftung, min, max, schritt, lesen, schreiben, bre
         -- stumm, und das ist das Kennzeichen.
         Zeigen()
     end)
+    F.Info(halter, beschriftung)
     return halter
 end
 
@@ -2221,6 +2351,7 @@ function F.Haken(eltern, beschriftung, lesen, schreiben, breite)
         haken:SetChecked(Jetzt())
         Stellen()
     end)
+    F.Info(halter, beschriftung)
     return halter
 end
 
@@ -2319,6 +2450,7 @@ function F.Farbe(eltern, beschriftung, lesen, schreiben, breite)
     -- und ein Feld, das immer nil ist, lädt nur zum Abfragen ein.
     halter.flaeche = eigen
     halter.Auffrischen = Auffrischer(halter, Zeigen)
+    F.Info(halter, beschriftung, marke)
     return halter
 end
 
@@ -3391,6 +3523,7 @@ function F.Liste(eltern, beschriftung, eintraegeFn, lesen, schreiben, breite)
 
     halter.liste = wahl
     halter.Auffrischen = Auffrischer(halter, Zeigen)
+    F.Info(halter, beschriftung)
     return halter
 end
 
@@ -3451,6 +3584,7 @@ function F.Feld(eltern, beschriftung, lesen, schreiben, vorschlaege, breite)
     halter.marke = marke
     halter.vorlage = echt
     halter.Auffrischen = Auffrischer(halter, Zeigen)
+    F.Info(halter, beschriftung)
     return halter
 end
 
@@ -3559,6 +3693,7 @@ function F.Textur(eltern, beschriftung, lesen, schreiben, liste, breite)
     halter.kasten = echt and kasten or nil
     halter.vorschau = vorschau
     halter.Auffrischen = Auffrischer(halter, Zeigen)
+    F.Info(halter, beschriftung, marke)
     return halter
 end
 

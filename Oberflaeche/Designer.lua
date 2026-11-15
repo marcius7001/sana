@@ -4728,12 +4728,17 @@ local function ZahlRegler(eltern, beschriftung, name, breite, ersatz, danach)
         return text
     end
 
-    return F.Regler(eltern, Marke, min, max, SCHRITT, Jetzt,
+    local halter = F.Regler(eltern, Marke, min, max, SCHRITT, Jetzt,
         function(wert)
             Schreiben(name, wert)
             if type(danach) == "function" then danach() end
         end,
         breite)
+    -- F.Regler bekommt hier eine FUNKTION als Beschriftung (sie hängt
+    -- "(Vorgabe)" an) und kann F.Info darum keinen Schlüssel reichen.
+    -- Der Schlüssel ist die blanke Beschriftung.
+    if type(beschriftung) == "string" then F.Info(halter, beschriftung) end
+    return halter
 end
 
 -- EIN REGLER FUER BEIDE ACHSEN (0.48.0). Ein Symbol ist quadratisch
@@ -5048,6 +5053,15 @@ function D.Unter.Belegt()
     end
     return liste
 end
+
+D.INFO_OHNE_MARKE = {
+    aurenUnterDazu = {links = "Eigenen Zauber hinzufügen",
+                      rechts = "Eigenen Zauber entfernen"},
+    aurenBlocken = {links = "Buff ausblenden"},
+    aurenFreigeben = {links = "Ausgeblendeten Buff wieder zeigen"},
+    aurenFremdDazu = {links = "Buff auch von anderen zeigen"},
+    aurenFremdWeg = {links = "Buff wieder nur von mir zeigen"},
+}
 
 local function RechtsBauen()
     local ENTFERN_ARTEN = Entfernliste()
@@ -6440,7 +6454,23 @@ local function Aufbauen(inhalt)
     D.Rand.offen = true
 
     LinksBauen()
+    -- DIE INFO-SYMBOLE (0.117.0): die Bausteine fragen F.Info nach
+    -- einem Text zu ihrer Beschriftung, und F.hilfeSeite sagt, in
+    -- welcher Tabelle von Oberflaeche/Hilfetexte.lua gesucht wird.
+    -- Danach wieder nil -- eine andere Seite, die später gebaut wird,
+    -- soll nicht die Texte des Designers bekommen.
+    F.hilfeSeite = "designer"
     RechtsBauen()
+    -- Sechs Listen tragen ihren Text IN sich und haben keine
+    -- Beschriftung; ihnen wird der Schlüssel hier gereicht.
+    for reihe, seiten in pairs(D.INFO_OHNE_MARKE) do
+        local r = reiheNachName[reihe]
+        if r then
+            if seiten.links then F.Info(r.links, seiten.links) end
+            if seiten.rechts then F.Info(r.rechts, seiten.rechts) end
+        end
+    end
+    F.hilfeSeite = nil
 
     -- NACH EINER BREITENAENDERUNG MUSS UMLEGEN NOCH EINMAL LAUFEN.
     -- F.BreitenNachziehen macht jeden Baustein neu breit, aber es

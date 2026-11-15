@@ -14804,3 +14804,26 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   die anders heißen als ihr Zauber. Dafür den Haken kurz lösen.
 - Ist das Zauberbuch nicht zu lesen, wird nicht gefiltert.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit sechs Gegenproben.
+
+## 0.117.0 -- Info-Symbole im Designer: jede Einstellung erklärt sich
+
+- Verlangt: statt eines Handbuchs „kleine Info-Symbole an Funktionen,
+  dann wäre das immer zur Hand“.
+- Im Designer steht hinter jeder Beschriftung der rechten Spalte ein
+  kleines **i**. Mit der Maus darauf erscheint ein Hinweisfenster: was
+  die Einstellung tut, wann man sie braucht, und die Falle, falls es
+  eine gibt. 105 Texte, deutsch und englisch.
+- Listen ohne Beschriftung („Buff ausblenden“, „Eigenen Zauber
+  hinzufügen“ ...) zeigen das Fenster, wenn die Maus auf der Liste
+  steht.
+- Noch ohne Symbol: die Schriftauswahl, die Knöpfe und die linke Spalte
+  des Designers; die übrigen Seiten folgen.
+- Die Hinweiszeilen im Designer bleiben vorerst stehen. Welche davon
+  jetzt entfallen können, entscheidet sich, wenn die Symbole im Spiel
+  gesehen sind.
+- Für später: ein neuer Text ist eine Zeile in
+  `Oberflaeche/Hilfetexte.lua`. Der Trockenlauf meldet jede Beschriftung
+  des Designers ohne Text, jeden Text ohne Bedienelement und jeden ohne
+  englische Fassung.
+- Neue Datei -- nach dem Update den Client einmal ganz neu starten.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit sieben Gegenproben.
