@@ -69,12 +69,16 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
     wahr("1 " .. n .. ".tga fehlt", f ~= nil)
     if f then
         local d = f:read("*a"); f:close()
+        -- Texel je Einheit: 1, bei fein gerenderten Rahmen mehr
+        -- (A.ZIER_FEIN, 0.120.1). Alle Orte unten sind EINHEITEN.
+        local fein = type(A.ZIER_FEIN) == "table" and A.ZIER_FEIN[n] or 1
+        local B = 64 * fein
         pruefe("1 " .. n .. ": Bildtyp", d:byte(3), 2)
-        pruefe("1 " .. n .. ": Breite", Wort(d, 13), 64)
-        pruefe("1 " .. n .. ": Höhe", Wort(d, 15), 64)
+        pruefe("1 " .. n .. ": Breite", Wort(d, 13), B)
+        pruefe("1 " .. n .. ": Höhe", Wort(d, 15), B)
         pruefe("1 " .. n .. ": Bit je Texel", d:byte(17), 32)
-        pruefe("1 " .. n .. ": Länge", #d, 18 + 64 * 64 * 4)
-        local function Alpha(x, y) return d:byte(22 + (y * 64 + x) * 4) end
+        pruefe("1 " .. n .. ": Länge", #d, 18 + B * B * 4)
+        local function Alpha(x, y) return d:byte(22 + (y * fein * B + x * fein) * 4) end
         pruefe("1 " .. n .. ": die Mitte ist nicht durchsichtig", Alpha(32, 32), 0)
         -- Die Mitte bleibt offen bis an den Rand der Ecke heran: sonst
         -- deckte der Rahmen den Knopf zu.
@@ -110,12 +114,33 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
         -- und 38 liegen genau eine Windung auseinander, derselbe
         -- Vergleich trifft also auch sie.
         local gleich = true
+        if gekachelt then
+            -- NAHTLOS heißt: nach einer Windung (WINDUNG Einheiten)
+            -- steht Texel für Texel dasselbe -- oben wie links, über
+            -- das ganze Kantenstück.
+            local p = (A.ZIER_WINDUNG and A.ZIER_WINDUNG[n] or 12) * fein
+            local r = 20 * fein
+            local function T(x, y, k) return d:byte(19 + (y * B + x) * 4 + k) end
+            for i = r, B - r - p - 1 do
+                for q = 0, r - 1 do
+                    for k = 0, 3 do
+                        if math.abs(T(i, q, k) - T(i + p, q, k)) > 2
+                            or math.abs(T(q, i, k) - T(q, i + p, k)) > 2 then
+                            gleich = false
+                        end
+                    end
+                end
+            end
+            pruefe("1 " .. n .. ": das Kantenstück fasst keine ganze Zahl Windungen",
+                (B - 2 * r) % p, 0)
+        else
         for y = 0, 63 do
             for k = 0, 3 do
                 local a = d:byte(19 + (y * 64 + 26) * 4 + k)
                 local b = d:byte(19 + (y * 64 + 38) * 4 + k)
                 if (y < 20 or y > 43) and math.abs(a - b) > 14 then gleich = false end
             end
+        end
         end
         wahr("1 " .. n .. ": die Kante ist nicht gleichförmig", gleich)
     end
@@ -171,10 +196,30 @@ if t then
     t = TeilZu("zierprobe")
     pruefe("3 die Datei der Kette", t.zier and t.zier._textur, A.ZierPfad("Goldkette"))
     pruefe("3 DIE KETTE WIRD GESTRECKT", t.zier and t.zier._sliceModus, 1)
+    -- Fein gerendert (0.120.1): eigene Textur auf einem Unterrahmen
+    -- mit halber Skala, Schnittrand in Texeln doppelt.
+    local kette, gold = t.zier, t.zierGrob
+    wahr("3 die Kette hat keine eigene Textur", kette ~= nil and kette == t.zierFein
+        and kette ~= gold)
+    wahr("3 kein Unterrahmen", t.zierHalter ~= nil)
+    pruefe("3 Skala des Unterrahmens", t.zierHalter and t.zierHalter._skala, 0.5)
+    pruefe("3 Schnittrand der Kette in Texeln", (kette._slice or {})[1], 2 * I.ZIER_RAND)
+    wahr("3 die Kette ist nicht zu sehen", kette:IsShown())
+    -- Verankert am UNTERRAHMEN: am Indikator selbst wäre sie mit
+    -- Schnittrand 40 doppelt so dick.
+    wahr("3 die Kette hängt nicht am Unterrahmen", kette._alle == t.zierHalter)
+    wahr("3 der Unterrahmen füllt den Indikator nicht", t.zierHalter._alle == t.region)
+    wahr("3 GOLD STEHT NOCH UNTER DER KETTE", gold ~= nil and not gold:IsShown())
+    local vk = kette._vertex or {}
+    wahr("3 die Farbe tönt die Kette nicht", vk[1] ~= nil)
     V.Setzen("gruppe", "zierprobe", "zierrahmen", "Gold")
     K.AlleAuffrischen("indikatoren")
     t = TeilZu("zierprobe")
     pruefe("3 nach der Kette bleibt Gold gekachelt", t.zier and t.zier._sliceModus, 0)
+    wahr("3 nach der Kette gilt nicht wieder die grobe Textur", t.zier == gold
+        and gold:IsShown())
+    wahr("3 DIE KETTE STEHT NOCH UEBER GOLD", not kette:IsShown())
+    pruefe("3 Schnittrand von Gold nach der Kette", (t.zier._slice or {})[1], I.ZIER_RAND)
     for i = 1, 4 do
         wahr("3 Linie " .. i .. " steht noch neben dem Zierrahmen",
             not t.kanten[i]:IsShown())

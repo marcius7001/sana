@@ -1179,24 +1179,57 @@ local function ZierStellen(teil, eintrag)
         and quellen[Quelle(eintrag.quelle)] == nil then
         pfad = A.ZierPfad(eintrag.zierrahmen)
     end
-    local z = teil.zier
-    if pfad and not z then
-        z = teil.region:CreateTexture(nil, "ARTWORK")
+    -- FEIN GERENDERTE RAHMEN (0.120.1) haben mehr als ein Texel je
+    -- Einheit. Der Schnittrand zählt in Texeln und lässt sich nicht
+    -- skalieren; also bekommt ein solcher Rahmen eine EIGENE Textur
+    -- auf einem Unterrahmen mit Skala 1/fein: dort sind 40 Texel
+    -- wieder 20 Einheiten. Zwei Texturen statt einer umgehängten --
+    -- teil.zier ist immer die, die gerade gilt.
+    local fein = 1
+    if pfad and type(A.ZIER_FEIN) == "table" then
+        fein = tonumber(A.ZIER_FEIN[eintrag.zierrahmen]) or 1
+    end
+    local alt = teil.zier
+    local z = nil
+    if pfad and fein > 1 then
+        if not teil.zierHalter then
+            local h = CreateFrame("Frame", nil, teil.region)
+            h:SetAllPoints(teil.region)
+            -- Dieselbe Ebene wie der Indikator: der Unterrahmen soll
+            -- nichts verdecken, was bisher darüber lag.
+            W.Gelingt(h.SetFrameLevel, h, W.Zahl(W.Ruf(teil.region.GetFrameLevel,
+                teil.region)) or 1)
+            teil.zierHalter = h
+        end
+        teil.zierHalter:SetScale(1 / fein)
+        z = teil.zierFein
+        if not z then
+            z = teil.zierHalter:CreateTexture(nil, "ARTWORK")
+            teil.zierFein = z
+        end
+    elseif pfad then
+        z = teil.zierGrob
+        if not z then
+            z = teil.region:CreateTexture(nil, "ARTWORK")
+            teil.zierGrob = z
+        end
+    end
+    if z and type(z.SetTextureSliceMargins) ~= "function" then
         -- Ein Client ohne die Neunteilung zeigt lieber die Linien als
         -- ein auf die Knopfgrösse gezerrtes Bild.
-        if type(z.SetTextureSliceMargins) ~= "function" then
-            z:Hide()
-            teil.zierFehlt = true
-        end
-        teil.zier = z
+        z:Hide()
+        teil.zierFehlt = true
     end
+    if alt and alt ~= z then alt:Hide() end
+    if z then teil.zier = z else z = alt end
     local an = pfad ~= nil and z ~= nil and not teil.zierFehlt
     if an then
         z:ClearAllPoints()
-        z:SetAllPoints(teil.region)
+        z:SetAllPoints(fein > 1 and teil.zierHalter or teil.region)
         z:SetTexture(pfad)
+        local rand = ZIER_RAND * fein
         an = W.Gelingt(z.SetTextureSliceMargins, z,
-            ZIER_RAND, ZIER_RAND, ZIER_RAND, ZIER_RAND) and true or false
+            rand, rand, rand, rand) and true or false
         -- Kacheln oder strecken (0.120.0). JEDES MAL gesetzt: dieselbe
         -- Textur trägt nach einem Wechsel des Rahmens sonst die
         -- Betriebsart des vorigen.

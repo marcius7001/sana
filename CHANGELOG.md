@@ -15002,3 +15002,22 @@ Im Spiel ungeprüft -- zu messen: ob Forever Addon-Nachrichten in Gilde
 und Gruppe zustellt und ob es Zierrahmen kachelt. Geprüft per
 Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 (die Goldkette ließ sich in der Vorlage nicht speichern).
+
+## 0.120.1 -- Goldkette, zweite Fassung
+
+- Gemeldet: „die Goldkette muss nochmal überarbeitet werden, die Ecken
+  dürfen ruhig spitzer sein und die Kette noch viel feiner ausarbeiten
+  ... es darf schon fast fotorealistisch sein“. Aus drei Entwürfen
+  gewählt: C, lang gezogene Windungen.
+- Neu gerechnet: ein gedrehter Strang mit schräg umlaufenden Rillen,
+  zwei Drähte je Strang, Metallglanz, Schatten in den Rillen und ein
+  weicher Schlagschatten. Rund 4 Einheiten stark, Eckradius 2,6 statt
+  14.
+- Doppelt so fein: die Datei ist 128 x 128. Der Client kann den
+  Schnittrand nicht skalieren; die Kette wird darum auf einem halb
+  skalierten Unterrahmen gezeichnet.
+- Die Farbe des Indikators tönt sie weiter -- für reines Gold Weiß
+  wählen.
+- Im Spiel ungeprüft (vor allem: sitzt der Unterrahmen sauber?);
+  geprüft per Trockenlauf mit sechs Gegenproben. Die Datei hat sich
+  geändert: das Spiel einmal neu starten.

@@ -668,6 +668,13 @@ A.ZIERRAHMEN = {"Stahl", "Gold", "Bronze", "Eisen", "Silber", "Stein",
 -- (Texture:SetTextureSliceMode, Enum.UITextureSliceMode.Tiled --
 -- SimpleTextureBaseAPIDocumentation.lua:636, forever).
 A.ZIER_GEKACHELT = {["Goldkette"] = true}
+-- TEXEL JE EINHEIT (0.120.1): die Goldkette ist doppelt so fein
+-- gerendert (128 x 128). Der Client kann den Schnittrand nicht
+-- skalieren (kein SetTextureSliceScale, forever); Rahmen/Indikator
+-- zeichnet sie darum auf einem Unterrahmen mit Skala 1/2.
+A.ZIER_FEIN = {["Goldkette"] = 2}
+-- Einheiten je Windung -- nur für den Trockenlauf, der die Naht prüft.
+A.ZIER_WINDUNG = {["Goldkette"] = 6}
 local zierMenge = {}
 for _, n in ipairs(A.ZIERRAHMEN) do zierMenge[n] = true end
 -- DIE FEINEN RAHMEN (0.110.0), fuer den Akzentrand um Leisten und
