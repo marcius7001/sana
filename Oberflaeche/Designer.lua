@@ -5360,10 +5360,14 @@ local function RechtsBauen()
     -- DER ZIERRAHMEN (0.109.0), nur an einem Rahmen ohne eigenes
     -- Modul -- Aggro und Hervorheben färben ihre Linien selbst, dort
     -- täte die Auswahl nichts (Rahmen/Indikator.ZierStellen).
-    Reihe("zier", {hoehe = 24,
+    -- DIE RAHMENDICKE (0.123.1) daneben, an JEDEM Rahmen -- auch an
+    -- Bedrohung, Mouseover, Mein Ziel und Gesundheitswarnung.
+    Reihe("zier", {hoehe = 46,
         links = Auswahl(rechtsFach, "Zierrahmen", "zierrahmen",
             {[""] = "Keiner"}, Halb),
-        linksGilt = Und(IstArt("rahmen"), NimmtEinheitenfarbe)})
+        linksGilt = Und(IstArt("rahmen"), NimmtEinheitenfarbe),
+        rechts = ZahlRegler(rechtsFach, "Rahmendicke", "randDicke", Halb, 1),
+        rechtsGilt = IstArt("rahmen")})
 
     Reihe("pFarbhinweis", {hoehe = 20,
         links = Hinweis(rechtsFach,

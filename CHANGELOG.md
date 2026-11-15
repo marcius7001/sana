@@ -15091,3 +15091,18 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
   UnitHealthPercent“ umstellen. Geprüft per Trockenlauf mit dreizehn
   Gegenproben; eine fand einen echten Fehler (die Skala wurde nie
   gelesen).
+
+## 0.123.1 -- Rahmendicke
+
+- Gemeldet: „es fehlt die Rahmendicke bei der Gesundheitswarnung“. Die
+  Linie eines Rahmens war bisher immer einen Bildpunkt stark, an jedem
+  Rahmen-Indikator.
+- Neuer Regler **„Rahmendicke“** (1 bis 8) im Designer, an jedem
+  Indikator der Art Rahmen: Gesundheitswarnung, Bedrohung, Mein Ziel,
+  Mouseover und der einfache Rahmen. Vorgabe 1 -- an bestehenden
+  Vorlagen ändert sich nichts.
+- Das Feld ist `randDicke`, dasselbe wie am Rand einer Fläche; sein
+  Bereich reicht darum jetzt auch dort bis 8 statt 4.
+- Ein Zierrahmen bringt seine eigene Stärke mit, der Regler wirkt dann
+  nicht.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit drei Gegenproben.

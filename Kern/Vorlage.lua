@@ -138,7 +138,9 @@ V.FELDER = {
     -- dort.
     {name = "kastenRadius", art = "zahl", min = 0, max = 16},
     {name = "randAn",      art = "auswahl", werte = {true, false}},
-    {name = "randDicke",   art = "zahl", min = 1, max = 4},
+    -- BIS 8 SEIT 0.123.1: auch die Linie eines Rahmens nimmt das Feld,
+    -- und eine Warnung darf kräftiger sein als ein Flächenrand.
+    {name = "randDicke",   art = "zahl", min = 1, max = 8},
     {name = "randFarbe",   art = "farbe"},
     -- DER FEINE RAHMEN DES AKZENTRANDS (0.110.0): ein gerendertes
     -- Metallband statt der einfarbigen Linie, an Leisten und Flächen.

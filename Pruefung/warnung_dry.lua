@@ -307,6 +307,55 @@ do
 end
 
 -------------------------------------------------
+-- 8b. Die Rahmendicke (0.123.1): "es fehlt die Rahmendicke"
+-------------------------------------------------
+do
+    local function Dicken(tt)
+        return tt.kanten[1]:GetHeight(), tt.kanten[2]:GetHeight(),
+            tt.kanten[3]:GetWidth(), tt.kanten[4]:GetWidth()
+    end
+    -- Die Maße sind auf Bildpunkte gerastet (Kern/Pixel): verglichen
+    -- wird darum mit der Dicke EINES Bildpunkts, nicht mit der Zahl.
+    local t1 = Neu()
+    local px = (Dicken(t1))
+    local function Punkte(tt)
+        local o, un, l, r = Dicken(tt)
+        local function n(v) return math.floor(v / px + 0.5) end
+        return n(o), n(un), n(l), n(r)
+    end
+    wahr("8b ohne Angabe keine Linie", px > 0 and px < 2)
+    local o, un, l, r = Punkte(t1)
+    wahr("8b ohne Angabe nicht ein Bildpunkt", o == 1 and un == 1 and l == 1 and r == 1)
+    o, un, l, r = Punkte(Neu({randDicke = 3}))
+    wahr("8b Dicke 3 kommt nicht an allen vier Kanten an: " .. o .. "/" .. un .. "/" .. l .. "/" .. r,
+        o == 3 and un == 3 and l == 3 and r == 3)
+    local acht = (Dicken(Neu({randDicke = 8})))
+    pruefe("8b begrenzt nach oben", (Dicken(Neu({randDicke = 99}))), acht)
+    wahr("8b Dicke 8 ist nicht stärker als Dicke 6", acht > (Dicken(Neu({randDicke = 6}))))
+    pruefe("8b begrenzt nach unten", (Punkte(Neu({randDicke = 0}))), 1)
+    -- Auch an den anderen Rahmen, nicht nur an der Warnung.
+    pruefe("8b die Bedrohung nimmt die Dicke", (Punkte(Neu({quelle = "aggro", randDicke = 4}))), 4)
+    -- Ein Teil aus dem Vorrat: nach dick wieder dünn.
+    local tw, ew = Neu({randDicke = 5})
+    ew.randDicke = 1
+    I.Stellen(tw, ew, eltern)
+    pruefe("8b nach 5 wieder 1", (Punkte(tw)), 1)
+    local neu = V.Hinzufuegen("gruppe", {kennung = "w_dick", art = "rahmen",
+        quelle = "warnung", anker = "TOPLEFT", x = 0, y = 0, breite = 0, hoehe = 0,
+        farbe = {1, 0, 0, 1}, an = true})
+    pruefe("8b Vorgabe der Dicke", neu and neu.randDicke, 1)
+    pruefe("8b Dicke 8 setzen", (V.Setzen("gruppe", "w_dick", "randDicke", 8)), true)
+    pruefe("8b Dicke 8 gelesen", (V.Finden("gruppe", "w_dick") or {}).randDicke, 8)
+    V.Entfernen("gruppe", "w_dick")
+    local f = assert(io.open(WURZEL .. "/Oberflaeche/Designer.lua", "rb"))
+    local d = f:read("*a"); f:close()
+    wahr("8b der Regler fehlt im Designer",
+        d:find('ZahlRegler(rechtsFach, "Rahmendicke", "randDicke"', 1, true) ~= nil)
+    wahr("8b kein Hilfetext",
+        type(S.oberflaeche.hilfe["designer"]["Rahmendicke"]) == "string")
+end
+
+-------------------------------------------------
 -- 9. Vorlage, Katalog, Designer, Befehl
 -------------------------------------------------
 do

@@ -1038,7 +1038,12 @@ end
 -- entscheidet. Module/Indikatoren.lua legt den ganzen Aufbau in
 -- S.kern.kampf.Aufschieben.
 -------------------------------------------------
-local function KantenStellen(teil, farbe)
+-- DIE DICKE (0.123.1): gemeldet "es fehlt die Rahmendicke". Bis dahin
+-- war jede Linie eines Rahmens einen Bildpunkt stark. Das Feld ist
+-- randDicke -- dasselbe wie am Rand einer Fläche, es bedeutet dasselbe.
+local function KantenStellen(teil, farbe, dicke)
+    local RAND_DICKE = W.Zahl(dicke) or RAND_DICKE
+    if RAND_DICKE < 1 then RAND_DICKE = 1 elseif RAND_DICKE > 8 then RAND_DICKE = 8 end
     local huelle = teil.region
     local k = teil.kanten
     if not k then return end
@@ -2185,7 +2190,7 @@ function I.Stellen(teil, eintrag, bezug)
             P.Groesse(region, breite > 0 and breite or MASS_RUECKFALL,
                 hoehe > 0 and hoehe or MASS_RUECKFALL)
         end
-        KantenStellen(teil, f)
+        KantenStellen(teil, f, eintrag.randDicke)
         -- Die "Farbe" TOENT den Zierrahmen: Weiss lässt das Material,
         -- wie es gerendert ist.
         if ZierStellen(teil, eintrag) then

@@ -1126,7 +1126,7 @@ local NAMEN = {
     -- Die eigene Farbe des Balkens (0.108.0).
     ["ressFarbe"] = {"Eigene Balkenfarbe", "Balkenfarbe"},
     -- Der Zierrahmen (0.109.0).
-    ["zier"] = {"Zierrahmen", nil},
+    ["zier"] = {"Zierrahmen", "Rahmendicke"},
     -- Der Akzentrand (0.110.0).
     ["akzent"] = {"Akzentrand", "Akzentrahmen"},
     ["akzentLinie"] = {"Dicke des Akzentrands", "Farbe des Akzentrands"},
