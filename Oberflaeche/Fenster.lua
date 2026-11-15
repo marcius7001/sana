@@ -4184,11 +4184,15 @@ end
 -------------------------------------------------
 function F.StreifenBericht()
     local z = {}
-    local seite = F.seiten and F.seiten["gruppe"]
-    if type(seite) ~= "table" then
-        z[#z + 1] = "Die Seite \"Gruppe\" gibt es nicht."
+    -- Seit 0.119.0 ist "Gruppe" eine Lasche der Seite "Allgemein";
+    -- gemessen wird ihr Fach.
+    local ganze = F.seiten and F.seiten["allgemein"]
+    if type(ganze) ~= "table" then
+        z[#z + 1] = "Die Seite \"Allgemein\" gibt es nicht."
         return z
     end
+    local seite = {gebaut = ganze.gebaut,
+        inhalt = F.LascheInhalt("allgemein", "gruppe")}
     if not seite.gebaut or type(seite.inhalt) ~= "table" then
         z[#z + 1] = "Die Seite \"Gruppe\" ist noch nicht gebaut --"
             .. " einmal öffnen, dann noch einmal fragen."
@@ -4659,6 +4663,7 @@ local laschenInhalt = {}    -- seitenschluessel -> Inhaltsrahmen
 -- D.ArtStellen (0.29.0); zweimal gereicht.
 local Zeigen
 
+local lascheVon = {}
 function F.Lasche(seite, schluessel, text, aufbauen)
     if type(seite) ~= "string" or type(schluessel) ~= "string" then
         return nil
@@ -4675,7 +4680,37 @@ function F.Lasche(seite, schluessel, text, aufbauen)
     local e = {schluessel = schluessel, text = text or schluessel,
         aufbauen = aufbauen}
     liste[#liste + 1] = e
+    -- Zu welcher Seite die Lasche gehört -- für F.Oeffnen. Die ERSTE
+    -- Anmeldung gilt, falls zwei Seiten denselben Laschennamen führen.
+    if lascheVon[schluessel] == nil then lascheVon[schluessel] = seite end
     return e
+end
+
+function F.LascheVon(schluessel) return lascheVon[schluessel] end
+
+-- Eine Seite ODER eine Lasche als {gebaut, inhalt} -- für alle, die
+-- "den Teil mit diesem Namen" brauchen und nicht wissen müssen, ob er
+-- gerade eine Seite oder eine Lasche ist (Trockenläufe, Berichte).
+-- Seit 0.119.0 ist "gruppe" eine Lasche; wer F.seiten["gruppe"] las,
+-- liest jetzt F.Teil("gruppe").
+function F.Teil(schluessel)
+    local s = F.seiten and F.seiten[schluessel]
+    if s then return s end
+    local seite = lascheVon[schluessel]
+    local ganze = seite and F.seiten and F.seiten[seite]
+    if not ganze then return nil end
+    return {schluessel = schluessel, lasche = seite,
+        gebaut = ganze.gebaut and F.LascheInhalt(seite, schluessel) ~= nil,
+        inhalt = F.LascheInhalt(seite, schluessel)}
+end
+
+-- Ist dieser Teil gerade zu sehen -- als Seite, oder als gewählte
+-- Lasche der offenen Seite?
+function F.IstOffen(schluessel)
+    if F.seiten and F.seiten[schluessel] then return F.Jetzt() == schluessel end
+    local seite = lascheVon[schluessel]
+    return seite ~= nil and F.Jetzt() == seite
+        and F.LascheJetzt(seite) == schluessel
 end
 
 -- Eine Lasche von außen wählen -- für /sana und für die Prüfung.
@@ -4743,6 +4778,20 @@ function F.Laschenseite(inhalt, seite)
     local liste = laschen[seite] or {}
     if #liste == 0 then return nil end
 
+    -- In die gewünschte Folge bringen (0.119.0). Was die Folge nicht
+    -- nennt, bleibt dahinter in der Reihenfolge seiner Anmeldung.
+    local folge = F.LASCHENFOLGE and F.LASCHENFOLGE[seite]
+    if type(folge) == "table" then
+        local platz = {}
+        for i, name in ipairs(folge) do platz[name] = i end
+        local mit = {}
+        for i, l in ipairs(liste) do
+            mit[i] = {l = l, rang = platz[l.schluessel] or (1000 + i)}
+        end
+        table.sort(mit, function(a, b) return a.rang < b.rang end)
+        for i, m in ipairs(mit) do liste[i] = m.l end
+    end
+
     F.Laschen(inhalt, function()
             local e = {}
             for i, l in ipairs(liste) do
@@ -4793,7 +4842,20 @@ function F.Laschenseite(inhalt, seite)
         -- ein Trockenlauf, der sie auf der ganzen SEITE sucht, zählt
         -- die der anderen Laschen mit.
         faecher[l.schluessel] = {halter = halter, inhalt = fach}
-        if fach then l.aufbauen(fach) end
+        if fach then
+            -- Die Info-Symbole einer Lasche fragen nach IHREN Texten:
+            -- "seite.lasche" in Oberflaeche/Hilfetexte.lua.
+            local vorher = F.hilfeSeite
+            F.hilfeSeite = seite .. "." .. l.schluessel
+            local ok, fehler = pcall(l.aufbauen, fach)
+            F.hilfeSeite = vorher
+            if not ok then
+                F.laschenFehler = F.laschenFehler or {}
+                F.laschenFehler[seite .. "." .. l.schluessel] = tostring(fehler)
+                F.Hinweis(fach, "|cffff4040Diese Lasche ließ sich nicht"
+                    .. " aufbauen.|r")
+            end
+        end
     end
     -- Die Y-Marke steht jetzt hinter EINEM Fach, nicht hinter dreien --
     -- die Seite ist also so hoch, wie eine Lasche hoch ist.
@@ -5710,7 +5772,15 @@ end
 -- Fenster zeigen UND auf eine bestimmte Seite gehen. Der Weg von
 -- außen, etwa für /sana designer.
 function F.Oeffnen(schluessel)
-    if not seiten[schluessel] then return false end
+    if not seiten[schluessel] then
+        -- Keine Seite dieses Namens: vielleicht eine Lasche (0.119.0,
+        -- "schlachtzug" ist jetzt eine Lasche von "allgemein").
+        local seite = lascheVon[schluessel]
+        if not (seite and seiten[seite]) then return false end
+        F.Zeigen()
+        if not Waehlen(seite) then return false end
+        return F.LascheWaehlen(seite, schluessel)
+    end
     F.Zeigen()
     return Waehlen(schluessel)
 end
@@ -5720,9 +5790,30 @@ end
 -------------------------------------------------
 -- Die Beschreibung steht in der KOPFZEILE der Seite und nicht im
 -- Stapel -- sie kostet keine Höhe.
-F.Seite("gruppe", "Gruppe", "Wie viele Unitframes nebeneinander stehen,"
-    .. " wie weit sie auseinander liegen, und ob das Ziel jedes"
-    .. " Mitglieds dazukommt.", function(inhalt)
+--
+-- EINE SEITE "ALLGEMEIN" MIT SECHS LASCHEN (0.119.0). Verlangt:
+-- "eigentlich könnten die Navigationsbereiche Tanks, Gruppe,
+-- Schlachtzug zusammengefasst werden", dann "Bufftracker und Reichweite
+-- auch noch mit rein", Name "Allgemein (engl. General)". Aus sechs
+-- Zeilen der Leiste wird eine; was vorher eine Seite war, ist eine
+-- Lasche mit DEMSELBEN Schlüssel -- F.Oeffnen("schlachtzug") und
+-- "/sana seite schlachtzug" finden sie weiter (F.Oeffnen sieht nach,
+-- zu welcher Seite eine Lasche gehört).
+--
+-- Die Reihenfolge der Laschen steht in F.LASCHENFOLGE und nicht in der
+-- Reihenfolge der Anmeldung: fünf der sechs meldet
+-- Oberflaeche/Modulseiten.lua an, in der Folge, in der sie entstanden
+-- sind.
+F.LASCHENFOLGE = {
+    allgemein = {"gruppe", "schlachtzug", "gruppentanks", "gruppenbegleiter",
+                 "bufftracker", "reichweite"},
+}
+F.Seite("allgemein", "Allgemein", "Gruppe und Schlachtzug, die Fenster für"
+    .. " Tanks und Begleiter, Bufftracker und Reichweite.", function(inhalt)
+    F.Laschenseite(inhalt, "allgemein")
+end)
+
+F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
     local G = S.rahmen.gruppe
     if not (G and type(G.Einstellung) == "function") then
         F.Hinweis(inhalt, "|cffff4040Die Gruppe ist nicht geladen.|r")

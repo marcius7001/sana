@@ -263,7 +263,7 @@ H["optionen"] = {
         "Die Farben dieses Fensters. Im Standard ist der Akzent die Klassenfarbe; die anderen Themen bringen ihren eigenen mit. Gilt sofort und für alle Charaktere.",
 }
 
-H["gruppentanks"] = {
+H["allgemein.gruppentanks"] = {
     ["Tanks in eigenem Fenster zeigen"] =
         "Führt alle Tanks der Gruppe zusätzlich in einem eigenen, verschiebbaren Fenster. In der Gruppe selbst bleiben sie stehen.",
     ["Tanks untereinander"] =

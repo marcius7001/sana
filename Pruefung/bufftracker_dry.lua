@@ -93,7 +93,7 @@ end
 pruefe("1 die Vorgabe ist nicht an", B.An(), true)
 pruefe("1 ohne Auswahl ist schon etwas überwacht", #B.Gewaehlt(), 0)
 wahr("1 keine Seite bufftracker", S.oberflaeche.fenster.seiten
-    and S.oberflaeche.fenster.seiten["bufftracker"] ~= nil)
+    and S.oberflaeche.fenster.Teil("bufftracker") ~= nil)
 for _, befehl in ipairs({"bufftracker", "buffs", "bufftracker seite", "buffs page"}) do
     local ok, err = pcall(u.SlashCmdList["SANA"], befehl)
     wahr("1 /sana " .. befehl .. " wirft: " .. tostring(err), ok)

@@ -77,8 +77,11 @@ local LASCHE = {}
 for _, l in ipairs((MS and MS.LASCHEN) or {}) do
     LASCHE[l.schluessel] = l.seite
 end
-pruefe("Modulseiten meldet wieder eine Lasche an",
-    #((MS and MS.LASCHEN) or {}), 0)
+-- ZWEI SEIT 0.119.0: "reichweite" und "bufftracker" sind Laschen der
+-- Seite "Allgemein".
+pruefe("Zahl der Modullaschen", #((MS and MS.LASCHEN) or {}), 2)
+pruefe("reichweite gehört zu allgemein", LASCHE["reichweite"], "allgemein")
+pruefe("bufftracker gehört zu allgemein", LASCHE["bufftracker"], "allgemein")
 
 -------------------------------------------------
 -- DIE PROBELASCHE: "Fläche und Rand" (Seite "Aussehen")
@@ -142,9 +145,9 @@ end
 -- ist die Modulseite, die bleibt. Die Fragen dieses Laufs -- traege
 -- gebaut, oeffnet, frischt auf, traegt einen Berichtsblock -- sind an
 -- jeder Modulseite dieselben.
-wahr("1 Seite reichweite fehlt", F.seiten["reichweite"] ~= nil)
-if F.seiten["reichweite"] then
-    pruefe("1 Seite reichweite schon gebaut", F.seiten["reichweite"].gebaut, false)
+wahr("1 Seite reichweite fehlt", F.Teil("reichweite") ~= nil)
+if F.Teil("reichweite") then
+    pruefe("1 Seite reichweite schon gebaut", F.Teil("reichweite").gebaut, false)
 end
 -- Die Probelasche ist angemeldet und ihr Fach steht noch nicht:
 -- gebaut wird es erst, wenn "Aussehen" einmal offen war.
@@ -311,7 +314,8 @@ pruefe("4 die Seite aurenarten ist wieder da", F.seiten["aurenarten"], nil)
 -- elf Zeilen.
 -- EINE SEIT 0.80.0: "aggro" ist in den Designer gezogen.
 -- ZWEI SEIT 0.96.0: der Bufftracker, global wie die Reichweite.
-pruefe("4 Zahl der Modulseiten", #MS.SCHLUESSEL, 2)
+-- NULL SEIT 0.119.0: beide sind Laschen von "Allgemein".
+pruefe("4 Zahl der Modulseiten", #MS.SCHLUESSEL, 0)
 -- Die Zahl der Modullaschen (0) steht im Kopfblock dieser Datei, wo
 -- bis 0.52.1 die Behauptung "ressourcen ist eine Lasche" stand.
 -- Zweimal dieselbe Zahl wären zwei Stellen, die auseinanderlaufen
@@ -331,7 +335,7 @@ wahr("4 die Lasche ressourcen ist wieder angemeldet",
 wahr("4 die Lasche " .. PROBE_LASCHE .. " fehlt",
     LascheAngemeldet(PROBE_SEITE, PROBE_LASCHE)
     and Inhalt(PROBE_LASCHE) ~= nil)
-wahr("4 die Seite reichweite fehlt", F.seiten["reichweite"] ~= nil)
+wahr("4 die Seite reichweite fehlt", F.Teil("reichweite") ~= nil)
 -- UND "aggro" IST WEG (0.80.0) -- nicht leer, WEG.
 pruefe("4 die Seite aggro ist wieder da", F.seiten["aggro"], nil)
 

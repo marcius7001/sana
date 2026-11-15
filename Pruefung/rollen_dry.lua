@@ -640,7 +640,7 @@ else
     G.FolgeStellen({"TANK", "HEALER", "DAMAGER"})
 
     pruefe("13 die Seite gruppe öffnet nicht", F.Oeffnen("gruppe"), true)
-    local seite = F.seiten["gruppe"]
+    local seite = F.Teil("gruppe")
     wahr("13 die Seite gruppe ist nicht gebaut", seite and seite.gebaut)
     local halter = seite and seite.inhalt and Streifen(seite.inhalt)
     wahr("13 kein Rollenstreifen auf der Seite", halter ~= nil)
@@ -1072,7 +1072,7 @@ for _, fall in ipairs({{"keinAtlas"}, {"ohneMikroRolle"}}) do
         G3.FolgeStellen({"HEALER", "TANK", "DAMAGER"})
         pruefe("14 " .. name .. ": die Seite öffnet nicht",
             F3.Oeffnen("gruppe"), true)
-        local s3 = F3.seiten["gruppe"]
+        local s3 = F3.Teil("gruppe")
         local h3 = s3 and s3.inhalt and Streifen(s3.inhalt)
         wahr("14 " .. name .. ": kein Rollenstreifen", h3 ~= nil)
         if h3 then

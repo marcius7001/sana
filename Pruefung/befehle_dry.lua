@@ -181,7 +181,9 @@ do
         F.Oeffnen("gruppe")
         if de == "gruppe" then F.Oeffnen("profile") end
         Sagt(u, "page " .. en)
-        pruefe("4 /sana page " .. en, F.Jetzt(), de)
+        -- Seit 0.119.0 sind "gruppe" und "reichweite" Laschen der Seite
+        -- "Allgemein"; offen heißt dann: Seite offen UND Lasche gewählt.
+        pruefe("4 /sana page " .. en, F.IstOffen(de), true)
     end
     -- preset write / discard
     Sagt(u, "preset write")

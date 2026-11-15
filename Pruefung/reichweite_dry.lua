@@ -1025,17 +1025,18 @@ do
     wahr("13 Oberfläche nicht geladen", F ~= nil and MS ~= nil)
     if F and MS then
         local drin = false
-        for _, k in ipairs(MS.SCHLUESSEL or {}) do
-            if k == "reichweite" then drin = true end
+        -- Seit 0.119.0 eine Lasche der Seite "Allgemein".
+        for _, l in ipairs(MS.LASCHEN or {}) do
+            if l.schluessel == "reichweite" and l.seite == "allgemein" then drin = true end
         end
-        wahr("13 die Seite steht nicht in MS.SCHLUESSEL", drin)
+        wahr("13 die Lasche steht nicht in MS.LASCHEN", drin)
         wahr("13 die Seite ist nicht angemeldet",
-            F.seiten and F.seiten["reichweite"] ~= nil)
+            F.seiten and F.Teil("reichweite") ~= nil)
         laeuft("13 die Seite öffnen", F.Oeffnen, "reichweite")
-        pruefe("13 die Seite ist nicht offen", F.Jetzt(), "reichweite")
+        pruefe("13 die Seite ist nicht offen", F.IstOffen("reichweite"), true)
         laeuft("13 die Seite neu stellen", MS.Auffrischen, "reichweite")
 
-        local inhalt = F.seiten["reichweite"].inhalt
+        local inhalt = F.Teil("reichweite").inhalt
 
         local function Sammeln(fach, treffer)
             for _, b in ipairs(fach._sanaBausteine or {}) do

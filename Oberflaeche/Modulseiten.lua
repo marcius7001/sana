@@ -112,7 +112,9 @@ local L = S.kern.sprache
 -- "ressourcen" stand hier bis 0.33.0, war dann bis 0.52.1 eine Lasche
 -- von "Aussehen" und ist seit 0.53.0 ganz weg: Balken und
 -- Punkteleiste sind Indikatoren, und die stellt man im Designer.
-local SCHLUESSEL = {"reichweite", "bufftracker"}
+-- SEIT 0.119.0 LEER: "reichweite" und "bufftracker" sind Laschen der
+-- Seite "Allgemein" und stehen darum unten in LASCHEN.
+local SCHLUESSEL = {}
 M.SCHLUESSEL = SCHLUESSEL
 
 -- UND DIE LASCHEN, die diese Datei anmeldet.
@@ -122,7 +124,10 @@ M.SCHLUESSEL = SCHLUESSEL
 -- eine Lasche, die in keiner steht, frischt nie auf -- und zwar
 -- stumm. Wer hier je wieder eine anmeldet, soll sie eintragen und
 -- nicht erst die Mechanik zurückbauen müssen.
-local LASCHEN = {}
+local LASCHEN = {
+    {seite = "allgemein", schluessel = "reichweite"},
+    {seite = "allgemein", schluessel = "bufftracker"},
+}
 M.LASCHEN = LASCHEN
 
 -------------------------------------------------
@@ -331,8 +336,8 @@ end
 -- die Wuensche in Kern/Deckkraft zuruecknehmen muss. Eine Seite, die
 -- t["an"] selbst setzte, liesse sechs Rahmen gedaempft stehen.
 -------------------------------------------------
-F.Seite("reichweite", "Reichweite",
-    "Abblenden, was außerhalb der eigenen Reichweite ist.",
+-- Seit 0.119.0 eine Lasche der Seite "Allgemein" (Oberflaeche/Fenster).
+F.Lasche("allgemein", "reichweite", "Reichweite",
     function(inhalt)
     local R = S.module.reichweite
     if type(R) ~= "table" then
@@ -634,8 +639,8 @@ end
 -- DIE SEITE SCHREIBT NICHTS SELBST: sie ruft B.Umschalten und
 -- B.Waehlen, und das Modul frischt sein Fenster auf.
 -------------------------------------------------
-F.Seite("bufftracker", "Bufftracker",
-    "Zeigt außerhalb des Kampfes, wem in der Gruppe ein Dauerbuff fehlt.",
+-- Seit 0.119.0 eine Lasche der Seite "Allgemein" (Oberflaeche/Fenster).
+F.Lasche("allgemein", "bufftracker", "Bufftracker",
     function(inhalt)
     local B = S.module.bufftracker
     if type(B) ~= "table" then
@@ -818,8 +823,8 @@ end)
 -- DIE SEITE SCHREIBT NICHTS SELBST: sie ruft Bg.Stellen, und
 -- Rahmen/Gruppenbegleiter baut sein Fenster neu.
 -------------------------------------------------
-F.Seite("gruppenbegleiter", "Gruppenbegleiter",
-    "Die Begleiter der Gruppenmitglieder in einem eigenen Fenster.",
+-- Seit 0.119.0 eine Lasche der Seite "Allgemein" (Oberflaeche/Fenster).
+F.Lasche("allgemein", "gruppenbegleiter", "Begleiter",
     function(inhalt)
     local Bg = S.rahmen and S.rahmen.gruppenbegleiter
     if not (type(Bg) == "table" and type(Bg.Stellen) == "function") then
@@ -869,8 +874,8 @@ end)
 -- aktivierbar)". Aufbau wie die Seite der Gruppenbegleiter; die Seite
 -- schreibt nichts selbst, sie ruft Tk.Stellen.
 -------------------------------------------------
-F.Seite("gruppentanks", "Tanks",
-    "Alle Tanks der Gruppe noch einmal in einem eigenen Fenster.",
+-- Seit 0.119.0 eine Lasche der Seite "Allgemein" (Oberflaeche/Fenster).
+F.Lasche("allgemein", "gruppentanks", "Tanks",
     function(inhalt)
     local Tk = S.rahmen and S.rahmen.gruppentanks
     if not (type(Tk) == "table" and type(Tk.Stellen) == "function") then
@@ -919,8 +924,8 @@ end)
 -- SEITE: "Gruppe" ist voll (voll_dry misst es), und hierher gehört
 -- alles, was nur den Schlachtzug angeht.
 -------------------------------------------------
-F.Seite("schlachtzug", "Schlachtzug",
-    "Titelleisten der Schlachtzugsgruppen und eigene Unitframes je Gruppengröße.",
+-- Seit 0.119.0 eine Lasche der Seite "Allgemein" (Oberflaeche/Fenster).
+F.Lasche("allgemein", "schlachtzug", "Schlachtzug",
     function(inhalt)
     local G = S.rahmen and S.rahmen.gruppe
     if not (type(G) == "table" and type(G.TitelStellen) == "function") then
@@ -937,7 +942,7 @@ F.Seite("schlachtzug", "Schlachtzug",
     F.Hinweis(inhalt, "Mit Titelleisten stehen die Mitglieder nach ihrer"
         .. " Schlachtzugsgruppe: jede Gruppe ist ein Block mit ihrem Titel"
         .. " darüber, leere Gruppen fallen weg. \"Unitframes je Block\""
-        .. " gilt dann nicht. \"Senkrecht anordnen\" auf der Seite Gruppe"
+        .. " gilt dann nicht. \"Senkrecht anordnen\" auf der Lasche Gruppe"
         .. " stellt die Gruppen als Spalten nebeneinander, sonst als Zeilen"
         .. " untereinander. Umgeordnet wird nur außerhalb des Kampfes."
         .. " Die Gruppenvorschau zeigt die Titel ab sechs Plätzen.")
@@ -957,7 +962,7 @@ F.Seite("schlachtzug", "Schlachtzug",
         .. " Abstände). Es beginnt als Kopie dessen, was für diese Größe"
         .. " bisher galt. Zum Bearbeiten im Designer in der Liste"
         .. " \"Template\" den Eintrag \"Gruppe (bis 25)\" wählen; die"
-        .. " Seite Gruppe stellt dann das Raster dieses Profils."
+        .. " Lasche Gruppe stellt dann das Raster dieses Profils."
         .. " Ohne eigenes Profil gilt das der nächstkleineren"
         .. " Größe. Ein abgewählter Haken schaltet das Profil ab, löscht"
         .. " es aber nicht. Gewechselt wird nur außerhalb des Kampfes.")

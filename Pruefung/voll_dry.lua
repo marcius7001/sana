@@ -3463,7 +3463,7 @@ local seiten = F.Seiten()
 -- NEUN SEIT 0.78.0: die Seite "Aussehen" ist weg. Sie trug zuletzt
 -- einen Regler (den Eckradius), und der steht im Designer.
 -- ACHT SEIT 0.80.0: auch "aggro" ist in den Designer gezogen.
-pruefe("7 Zahl der Seiten", #seiten, 13)  -- 9 seit 0.96.0: bufftracker
+pruefe("7 Zahl der Seiten", #seiten, 8)  -- 8 seit 0.119.0: sechs Seiten sind Laschen von "Allgemein"  -- 9 seit 0.96.0: bufftracker
 do
     local da = {}
     for _, k in ipairs(seiten) do da[k] = true end
@@ -5320,7 +5320,7 @@ do
         -- EIN BAUSTEIN ZUM NACHMESSEN, und zwar einer aus dem
         -- Stapel einer gewoehnlichen Seite -- nicht aus dem
         -- Designer, der seine eigene Spaltenrechnung hat.
-        local seite = F.seiten["gruppe"]
+        local seite = F.Teil("gruppe")
         local baustein = nil
         for _, k in ipairs((seite and seite.inhalt
             and seite.inhalt._kinder) or {}) do
@@ -5861,11 +5861,11 @@ pruefe("7c Markierung nicht in Atlasbreite", mA and mA._breite,
 pruefe("7c gewählte Zeile nicht hervorgehoben",
     zeilen["vererbung"].sanaText._schrift, "GameFontHighlight")
 pruefe("7c ungewaehlte Zeile hervorgehoben",
-    zeilen["gruppe"].sanaText._schrift, "GameFontNormal")
+    zeilen["allgemein"].sanaText._schrift, "GameFontNormal")
 
 -- Maus: Hover auf einer ungewaehlten Zeile, und die GEWAEHLTE darf
 -- ihre stärkere Markierung darunter nicht verlieren.
-local zg, za = zeilen["gruppe"], zeilen["vererbung"]
+local zg, za = zeilen["allgemein"], zeilen["vererbung"]
 -- Erst nachsehen, OB die Zeile die drei Rückrufe hat. Ein roher
 -- Aufruf auf nil bricht den ganzen Lauf ab, und dann sagt die Meldung
 -- "attempt to call nil" statt "die Leiste reagiert nicht".
@@ -5903,9 +5903,9 @@ pruefe("7c Kopfzeile zeigt nicht den Titel der offenen Seite",
 if zgKlick then
     zgKlick(zg)
     pruefe("7c Klick auf die Leistenzeile wechselt die Seite nicht",
-        F.Jetzt(), "gruppe")
+        F.Jetzt(), "allgemein")
     pruefe("7c Kopfzeile folgt dem Wechsel nicht",
-        kopfS and kopfS.sanaTitel._text, F.seiten["gruppe"].titel)
+        kopfS and kopfS.sanaTitel._text, F.seiten["allgemein"].titel)
 end
 
 -- Bedienelemente: SEIT 0.35.0 DIE EIGENEN, in jeder Welt dieselben.
@@ -5913,7 +5913,7 @@ end
 -- Skalierungsrechnung (die Vorlage war 30 x 29 und trug useAtlasSize,
 -- musste also als Ganzes kleingezogen werden). Beides ist weg: das
 -- Kästchen ist so groß, wie es sein soll.
-local hakenB = Sammeln(F.seiten["gruppe"].inhalt, "haken", {})
+local hakenB = Sammeln(F.Teil("gruppe").inhalt, "haken", {})
 wahr("7c kein Haken auf gruppe", #hakenB >= 1)
 if hakenB[1] then
     pruefe("7c DER HAKEN NIMMT WIEDER EINE BLIZZARD-VORLAGE",
@@ -6044,7 +6044,7 @@ pruefe("7 gleicher Schlüssel gibt dieselbe Seite",
 -- Jeder Baustein muss sich auffrischen lassen -- das war die Lücke,
 -- wegen der der Designer in 0.5.0 über GetChildren() in die Struktur
 -- von Fenster.lua greifen musste.
-local gruppe = F.seiten["gruppe"]
+local gruppe = F.Teil("gruppe")
 if gruppe and gruppe.inhalt then
     local n = F.Alles(gruppe.inhalt)
     wahr("7 F.Alles frischt nichts auf", type(n) == "number" and n > 0)
@@ -6111,8 +6111,9 @@ do
     laeuft("8 eine andere Seite öffnen", F.Oeffnen, "designer")
     pruefe("8 die andere Seite ist nicht offen", F.Jetzt(), "designer")
     laeuft("8 /sana rollen", u.SlashCmdList["SANA"], "rollen")
-    pruefe("8 /sana rollen öffnet nicht die Seite gruppe",
-        F.Jetzt(), "gruppe")
+    -- Seit 0.119.0 die Lasche "gruppe" der Seite "Allgemein".
+    pruefe("8 /sana rollen öffnet nicht die Lasche gruppe",
+        F.IstOffen("gruppe"), true)
 end
 
 -- UND SEIT 0.80.0 AUCH "/sana aggro seite".
@@ -6121,7 +6122,7 @@ for _, fall in ipairs({{"auren"}, {"ressourcen"}, {"aggro"}}) do
     -- Erst woanders hin: stuende der Designer schon offen, wäre die
     -- Zeile darunter auch grün, wenn der Befehl nichts täte.
     laeuft("8 eine andere Seite öffnen", F.Oeffnen, "gruppe")
-    pruefe("8 die andere Seite ist nicht offen", F.Jetzt(), "gruppe")
+    pruefe("8 die andere Seite ist nicht offen", F.IstOffen("gruppe"), true)
     laeuft("8 /sana " .. befehl .. " seite", u.SlashCmdList["SANA"],
         befehl .. " seite")
     pruefe("8 /sana " .. befehl .. " seite öffnet nicht den Designer",
@@ -6391,7 +6392,7 @@ else
     wahr("9c kein Schliessknopf ohne Vorlage", F5.rahmen.sanaZu ~= nil)
     pruefe("9c vererbung öffnet nicht", F5.Oeffnen("vererbung"), true)
     pruefe("9c gruppe öffnet nicht", F5.Oeffnen("gruppe"), true)
-    local h5 = Sammeln(F5.seiten["gruppe"].inhalt, "haken", {})
+    local h5 = Sammeln(F5.Teil("gruppe").inhalt, "haken", {})
     wahr("9c kein Haken auf gruppe", #h5 >= 1)
     if h5[1] then
         -- SEIT 0.35.0 GIBT ES HIER NICHTS MEHR ZU FALLEN: der Haken
@@ -6418,7 +6419,7 @@ else
     -- Die Atlanten gibt es in dieser Welt, die Markierung also auch.
     local z5 = F5.rahmen.sanaLeiste.sanaZeilen
     pruefe("9c Markierung ohne Atlas trotz vorhandener Atlanten",
-        z5["gruppe"] and z5["gruppe"].sanaMarke._atlas, "Options_List_Active")
+        z5["allgemein"] and z5["allgemein"].sanaMarke._atlas, "Options_List_Active")
 end
 
 -------------------------------------------------

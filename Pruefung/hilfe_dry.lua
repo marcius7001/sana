@@ -286,10 +286,22 @@ do
     -- 0.118.0: die Seite "Tanks" kommt gleich mit ihren Texten.
     pruefe("10 Tanks öffnet", F.Oeffnen("gruppentanks"), true)
     local ohneT = {}
-    for k2 in pairs(F.infoOhne["gruppentanks"] or {}) do ohneT[#ohneT + 1] = k2 end
+    for k2 in pairs(F.infoOhne["allgemein.gruppentanks"] or {}) do ohneT[#ohneT + 1] = k2 end
+    wahr("10 Tanks: die Lasche hat keine Symbole bekommen",
+        (function()
+            local fach = F.LascheInhalt("allgemein", "gruppentanks")
+            for _, b in ipairs(fach and fach._sanaBausteine or {}) do
+                for _, f2 in ipairs(b._sanaFaecher or {}) do
+                    for _, h in ipairs(f2._sanaBausteine or {}) do
+                        if type(h.info) == "table" then return true end
+                    end
+                end
+            end
+            return false
+        end)())
     pruefe("10 Tanks: Beschriftungen ohne Hilfetext: " .. table.concat(ohneT, " | "), #ohneT, 0)
     local zahlT = 0
-    for _ in pairs(H.gruppentanks or {}) do zahlT = zahlT + 1 end
+    for _ in pairs(H["allgemein.gruppentanks"] or {}) do zahlT = zahlT + 1 end
     pruefe("10 Tanks: Zahl der Texte", zahlT, 6)
 end
 

@@ -968,7 +968,7 @@ end
 local NUTZBAR = 440
 do
     pruefe("12 die Seite gruppe öffnet nicht", F.Oeffnen("gruppe"), true)
-    local seite = F.seiten["gruppe"]
+    local seite = F.Teil("gruppe")
     wahr("12 die Seite gruppe ist nicht gebaut", seite and seite.gebaut)
     if seite and seite.inhalt then
         local hoch = -(seite.inhalt._sanaY or 0)

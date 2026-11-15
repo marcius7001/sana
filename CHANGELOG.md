@@ -14904,3 +14904,21 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   Rollen-Ereignisse feuert. Der Befehl oben zeigt es.
 - Neue Datei -- nach dem Update den Client einmal ganz neu starten.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit acht Gegenproben.
+
+## 0.119.0 -- Sechs Seiten werden eine: „Allgemein“ mit Laschen
+
+- Verlangt: „eigentlich könnten die Navigationsbereiche Tanks, Gruppe,
+  Schlachtzug zusammengefasst werden“, dann „Bufftracker und Reichweite
+  auch noch mit rein“, Name „Allgemein (engl. General)“.
+- Die Leiste links hat statt sechs Einträgen einen: **Allgemein**, mit
+  sechs Laschen oben -- **Gruppe · Schlachtzug · Tanks · Begleiter ·
+  Bufftracker · Reichweite**. Die Seite öffnet auf „Gruppe“.
+- Am Inhalt der sechs ändert sich nichts, an den gespeicherten
+  Einstellungen auch nicht.
+- Eine Lasche darf höher sein als das Fenster: sie rollt. Die alte
+  Grenze „die Seite Gruppe ist voll“ gibt es damit nicht mehr.
+- Die Befehle finden die Laschen weiter: `/sana seite schlachtzug`,
+  `/sana bufftracker seite` usw. Englisch neu: `page general`,
+  `page tanks`, `page pets`.
+- Zwei Hinweistexte sagen jetzt „Lasche Gruppe“ statt „Seite Gruppe“.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit fünf Gegenproben.
