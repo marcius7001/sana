@@ -15106,3 +15106,25 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 - Ein Zierrahmen bringt seine eigene Stärke mit, der Regler wirkt dann
   nicht.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit drei Gegenproben.
+
+## 0.123.2 -- Gesundheitswarnung: dauerhaftes Blinken
+
+- Gemeldet: „die Gesundheitswarnung blinkt dauerhaft, unabhängig vom
+  eingestellten Wert“. `/sana warnung` zeigte: der Kurvenweg trägt, aber
+  `UnitHealthPercent` ist auf Forever auch außerhalb des Kampfes
+  GEHEIM. Die Ursache ist damit nicht bewiesen; geändert sind die zwei
+  Stellen, an denen die Fassung von 0.123.0 auf Unbelegtes baute.
+- **Die Kurve deckt beide Wertebereiche.** Ob der Client 0 bis 1 oder 0
+  bis 100 liefert, lässt sich nicht messen -- die Einstellung am
+  Gesundheitsbalken, auf die sich die Warnung verließ, kann also
+  niemand prüfen. Eine Kurve mit acht Punkten warnt jetzt in beiden
+  Bereichen richtig; die Warnung fragt die Einstellung nicht mehr.
+- **Die Stufe geht in die Scheitelfarbe** (`SetVertexColor(1, 1, 1,
+  wert)`) statt in `SetAlpha` -- der Kanal, über den auch die
+  Bedrohungsanzeige im Kampf ein- und ausblendet.
+- `/sana warnung` zählt jetzt jeden Weg einzeln (tot, abwesend, Abfrage
+  warf, unlesbar), ob der Setter den Wert annahm, und nennt den letzten
+  Fehler.
+- Offen: an einem Kasten mit Eckradius oder Rand trägt die Stufe
+  vermutlich nicht (die Fläche zeichnet dann eine eigene Form).
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit acht Gegenproben.

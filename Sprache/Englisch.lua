@@ -142,7 +142,7 @@ L.Lade("en", {
     ["Den Schlachtzug nach Gruppen ordnen"] = "Arranging the Raid by Groups",
     ["Der Eckradius bei der Form „Abgerundet“."] = "The corner radius for the \"Rounded\" shape.",
     ["Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um."] = "The settings profile this character uses. Switching changes all unit frames.",
-    ["Der Indikator erscheint, solange die Gesundheit unter diesem Anteil liegt. Tote und Abwesende warnen nicht. Bleibt er immer sichtbar oder erscheint nie, steht am Gesundheitsbalken der Bereich von UnitHealthPercent falsch."] = "The indicator appears while health is below this percentage. Dead and offline players do not warn. If it is always visible or never appears, the range of UnitHealthPercent on the health bar is set wrong.",
+    ["Der Indikator erscheint, solange die Gesundheit unter diesem Anteil liegt. Tote und Abwesende warnen nicht."] = "The indicator appears while health is below this percentage. Dead and offline players do not warn.",
     ["Der Indikator „Bannbare Debuffs“ zeigt, was du entfernen kannst. Mit „Unitframe einfärben“ färbt sich zusätzlich das ganze Unitframe in der Farbe der Art."] = "The \"Dispellable Debuffs\" indicator shows what you can remove. With \"Tint Unit Frame\" the whole unit frame is also tinted in the type's color.",
     ["Der Kampfzustand ist nicht zu erfragen."] = "The combat state cannot be queried.",
     ["Der Umriss des Portraits: eckig, abgerundet oder rund."] = "The outline of the portrait: square, rounded or round.",

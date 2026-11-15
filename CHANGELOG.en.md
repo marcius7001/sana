@@ -220,3 +220,4 @@ Newest version at the bottom.
 | 0.122.0 | Three new high-resolution ornamental borders: "Wooden Bars" (crossed corners with brass studs, overhanging the frame), "Brass Profile" (slim brushed profile, mitred) and "Bronze Frieze" (carved zigzag with corner rivets) |
 | 0.123.0 | New indicator "Low Health Warning (Border)": appears while health is below a threshold (default 35 %), pulsing red; works in combat through a health curve; `/sana warnung` shows diagnostics |
 | 0.123.1 | New slider "Border Thickness" (1 to 8) for every border-type indicator, including the low health warning |
+| 0.123.2 | Low health warning no longer relies on the health range setting (its curve covers both ranges) and fades through vertex alpha, aimed at the warning blinking permanently; `/sana warnung` reports more detail |

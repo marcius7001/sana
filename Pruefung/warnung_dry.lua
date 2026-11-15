@@ -68,7 +68,11 @@ local function Neu(zusatz)
 end
 local function Alphas(t)
     local a = {}
-    for i = 1, 4 do a[i] = t.kanten and t.kanten[i] and t.kanten[i]._alpha end
+    -- Die Stufe steht im ALPHA DER SCHEITELFARBE (0.123.2), nicht in SetAlpha.
+    for i = 1, 4 do
+        local v = t.kanten and t.kanten[i] and t.kanten[i]._vertex
+        a[i] = v and v[4]
+    end
     return a
 end
 local function Alle(t, soll)
@@ -134,60 +138,73 @@ do
 end
 
 -------------------------------------------------
--- 4. Die Kurve
+-- 4. Die Kurve: beide Bereiche in einer (0.123.2)
 -------------------------------------------------
 do
     local k = welt.prozentKurven[#welt.prozentKurven]
     wahr("4 keine Kurve gereicht", type(k) == "table")
     pruefe("4 Kurvenart linear", k._typ, u.Enum.LuaCurveType.Linear)
-    pruefe("4 vier Punkte", #k._punkte, 4)
+    pruefe("4 acht Punkte", #k._punkte, 8)
     local p = k._punkte
-    wahr("4 beginnt nicht bei 0 mit 1", p[1][1] == 0 and p[1][2] == 1)
-    wahr("4 kurz vor der Schwelle nicht 1", math.abs(p[2][1] - 0.35 * 0.999) < 1e-9 and p[2][2] == 1)
-    wahr("4 an der Schwelle nicht 0", math.abs(p[3][1] - 0.35) < 1e-9 and p[3][2] == 0)
-    wahr("4 endet nicht bei voll mit 0", p[4][1] == 1 and p[4][2] == 0)
-    wahr("4 Punkte nicht aufsteigend", p[1][1] < p[2][1] and p[2][1] < p[3][1] and p[3][1] < p[4][1])
+    for i = 2, #p do
+        wahr("4 Punkt " .. i .. " liegt nicht rechts vom vorigen", p[i][1] > p[i - 1][1])
+    end
+    -- Was die Kurve an einer Stelle sagt -- linear zwischen den Punkten.
+    local function Wert(pk, x)
+        if x <= pk[1][1] then return pk[1][2] end
+        for i = 2, #pk do
+            if x <= pk[i][1] then
+                local t = (x - pk[i - 1][1]) / (pk[i][1] - pk[i - 1][1])
+                return pk[i - 1][2] + (pk[i][2] - pk[i - 1][2]) * t
+            end
+        end
+        return pk[#pk][2]
+    end
+    -- Schwelle 35. Bereich 0..1:
+    pruefe("4 [0..1] 10 % warnt nicht", Wert(p, 0.10), 1)
+    pruefe("4 [0..1] 34 % warnt nicht", Wert(p, 0.34), 1)
+    pruefe("4 [0..1] 35 % warnt", Wert(p, 0.35), 0)
+    pruefe("4 [0..1] 80 % warnt", Wert(p, 0.80), 0)
+    pruefe("4 [0..1] voll warnt", Wert(p, 1.0), 0)
+    -- Bereich 0..100:
+    pruefe("4 [0..100] 10 % warnt nicht", Wert(p, 10), 1)
+    pruefe("4 [0..100] 34 % warnt nicht", Wert(p, 34), 1)
+    pruefe("4 [0..100] 35 % warnt", Wert(p, 35), 0)
+    pruefe("4 [0..100] 80 % warnt", Wert(p, 80), 0)
+    pruefe("4 [0..100] voll warnt", Wert(p, 100), 0)
+    -- Dieselbe Regel für den lesbaren Wert.
+    for _, f in ipairs({{0.1, true}, {0.34, true}, {0.35, false}, {1, false},
+        {10, true}, {34.9, true}, {35, false}, {100, false}}) do
+        pruefe("4 Warnt(" .. f[1] .. ")", Wa.Warnt(f[1], 35), f[2])
+        pruefe("4 Kurve und Vergleich sind sich bei " .. f[1] .. " nicht einig",
+            Wert(p, f[1]) == 1, f[2])
+    end
+    -- Auch an den Rändern des erlaubten Bereichs bleibt sie geordnet.
+    for _, sw in ipairs({5, 50, 95}) do
+        local q = Wa.Punkte(sw)
+        for i = 2, #q do
+            wahr("4 Schwelle " .. sw .. ": Punkt " .. i .. " nicht aufsteigend", q[i][1] > q[i - 1][1])
+        end
+        pruefe("4 Schwelle " .. sw .. ": voll [0..1]", Wert(q, 1), 0)
+        pruefe("4 Schwelle " .. sw .. ": voll [0..100]", Wert(q, 100), 0)
+        pruefe("4 Schwelle " .. sw .. ": knapp darunter [0..100]", Wert(q, sw - 1), 1)
+        pruefe("4 Schwelle " .. sw .. ": knapp darunter [0..1]", Wert(q, (sw - 1) / 100), 1)
+    end
 
     -- Dieselbe Schwelle: dieselbe Kurve, keine neue.
     I.Fuellen(t, e, "player", "gruppe")
     wahr("4 je Füllen eine neue Kurve", welt.prozentKurven[#welt.prozentKurven] == k)
-
-    -- Andere Schwelle: andere Kurve.
     e.warnSchwelle = 50
     I.Fuellen(t, e, "player", "gruppe")
     local k2 = welt.prozentKurven[#welt.prozentKurven]
     wahr("4 andere Schwelle, dieselbe Kurve", k2 ~= k)
-    wahr("4 Schwelle 50 liegt nicht bei 0,5", math.abs(k2._punkte[3][1] - 0.5) < 1e-9)
+    pruefe("4 Schwelle 50: 40 % warnt nicht", Wert(k2._punkte, 0.4), 1)
+    e.warnSchwelle = 35
     pruefe("4 Schwelle begrenzt unten", Wa.Schwelle({warnSchwelle = 1}), 5)
     pruefe("4 Schwelle begrenzt oben", Wa.Schwelle({warnSchwelle = 400}), 95)
     pruefe("4 Schwelle ohne Angabe", Wa.Schwelle({}), 35)
-
-    -- Die Skala kommt vom Lebensbalken DESSELBEN Rahmens.
-    local leben
-    for _, x in ipairs(V.Indikatoren("gruppe")) do
-        if x.art == "lebensbalken" then leben = x end
-    end
-    -- Ohne Lebensbalken in der Vorlage gilt 1; dann einen anlegen.
-    if not leben then
-        pruefe("4 Skala ohne Lebensbalken", Wa.Skala("gruppe"), 1)
-        leben = V.Hinzufuegen("gruppe", {kennung = "lebensbalken",
-            art = "lebensbalken", quelle = "lebensbalken", anker = "TOPLEFT",
-            x = 0, y = 0, breite = 0, hoehe = 0, ebene = "flaeche"})
-    end
-    wahr("4 kein Lebensbalken in der Gruppenvorlage", leben ~= nil)
-    if leben then
-        pruefe("4 Skala in der Vorgabe", Wa.Skala("gruppe"), 1)
-        V.Setzen("gruppe", leben.kennung, "prozentSkala", 100)
-        pruefe("4 Skala 100 gelesen", Wa.Skala("gruppe"), 100)
-        e.warnSchwelle = 35
-        I.Fuellen(t, e, "player", "gruppe")
-        local k3 = welt.prozentKurven[#welt.prozentKurven]
-        wahr("4 Skala 100: Schwelle nicht bei 35", math.abs(k3._punkte[3][1] - 35) < 1e-9)
-        wahr("4 Skala 100: Ende nicht bei 100", k3._punkte[4][1] == 100)
-        wahr("4 Skala 100 nimmt die Kurve von Skala 1", k3 ~= k)
-        pruefe("4 ein anderer Rahmen bleibt bei 1", Wa.Skala("spieler"), 1)
-        V.Setzen("gruppe", leben.kennung, "prozentSkala", 1)
-    end
+    -- Die Einstellung am Lebensbalken wird nicht mehr gefragt.
+    pruefe("4 es gibt noch eine Skala", Wa.Skala, nil)
 end
 
 -------------------------------------------------
@@ -243,7 +260,13 @@ do
     welt.prozent = 0.4
     I.Fuellen(t, e2, "player", "gruppe")
     wahr("6 ohne Kurve: genau an der Schwelle warnt", Alle(t, 0))
-    pruefe("6 über den Vergleich gezählt", Wa.perVergleich, vergleiche + 3)
+    welt.prozent = 20
+    I.Fuellen(t, e2, "player", "gruppe")
+    wahr("6 ohne Kurve: 20 von 100 warnt nicht", Alle(t, 1))
+    welt.prozent = 80
+    I.Fuellen(t, e2, "player", "gruppe")
+    wahr("6 ohne Kurve: 80 von 100 warnt", Alle(t, 0))
+    pruefe("6 über den Vergleich gezählt", Wa.perVergleich, vergleiche + 5)
     -- Ein gescheiterter Bau wird gemerkt, nicht bei jedem Füllen
     -- wiederholt -- auch wenn der Erzeuger wieder da ist.
     u.C_CurveUtil.CreateCurve = erzeuger
@@ -261,7 +284,19 @@ do
     S.kern.werte.Lesbar = alt
     wahr("6 ein unlesbarer Wert wurde verglichen", Alle(t, 1))
     local z = Wa.Bericht()
-    wahr("6 Bericht zu kurz", type(z) == "table" and #z >= 4)
+    wahr("6 Bericht zu kurz", type(z) == "table" and #z >= 7)
+    wahr("6 der unlesbare Wert ist nicht gezählt", Wa.unlesbar >= 1)
+    wahr("6 der Wurf ist nicht gezählt", Wa.geworfen >= 1 and Wa.letzterFehler ~= nil)
+    wahr("6 kein Setter gezählt", Wa.setzerGut > 0)
+    pruefe("6 abgelehnte Setter", Wa.setzerSchlecht, 0)
+    -- Lehnt der Setter ab, wird das gezählt und nicht verschluckt.
+    local kante = t.kanten[1]
+    local echt = kante.SetVertexColor
+    kante.SetVertexColor = function() error("kein Geheimwert erlaubt") end
+    wahr("6 Deckkraft meldet die Ablehnung nicht", Wa.Deckkraft(t, 0) == false)
+    kante.SetVertexColor = echt
+    pruefe("6 die Ablehnung ist gezählt", Wa.setzerSchlecht, 1)
+    wahr("6 der Grund fehlt", tostring(Wa.letzterFehler):find("kein Geheimwert", 1, true) ~= nil)
 end
 
 -------------------------------------------------
@@ -277,6 +312,8 @@ do
     wahr("7 die Stufe steht nicht auf den Kanten", Alle(tp, 0.5))
     -- Die Animation spielt den RAHMEN, die Stufe die Texturen.
     wahr("7 die Stufe steht auf dem Rahmen statt auf den Kanten", tp.region._alpha ~= 0.5)
+    -- SetAlpha der Linien bleibt unangetastet: nur die Scheitelfarbe.
+    wahr("7 die Stufe steht in SetAlpha der Kante", tp.kanten[1]._alpha ~= 0.5)
     I.Loesen(tp)
     wahr("7 nach dem Lösen läuft die Animation weiter", not (g and g:IsPlaying()))
     wahr("7 nach dem Lösen sind die Kanten nicht wieder voll", Alle(tp, 1))
@@ -295,7 +332,7 @@ do
     welt.prozent = 0.25
     I.Fuellen(tk, ek, "player", "gruppe")
     wahr("8 kein Kasten", tk.flaeche ~= nil)
-    pruefe("8 die Fläche des Kastens", tk.flaeche and tk.flaeche._alpha, 0.25)
+    pruefe("8 die Fläche des Kastens", tk.flaeche and (tk.flaeche._vertex or {})[4], 0.25)
 
     -- Ein Zierrahmen wird nur an der festen Quelle gezeichnet; an der
     -- Warnung gibt es keinen, der neben der Stufe stehenbliebe.

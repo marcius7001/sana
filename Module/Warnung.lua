@@ -42,10 +42,30 @@ TOTE UND ABWESENDE WARNEN NICHT. Ein Toter hat 0 % und warnte sonst
 dauernd. UnitIsDeadOrGhost und UnitIsConnected werden gefragt und nur
 benutzt, wenn sie lesbar sind.
 
-DIE SKALA (liefert UnitHealthPercent 0 bis 1 oder 0 bis 100?) ist nicht
-belegt. Sie steht am Lebensbalken desselben Rahmens (prozentSkala) und
-wird von dort genommen: wer den Farbverlauf richtig gestellt hat, hat
-sie auch hier richtig.
+DIE SKALA IST NICHT LESBAR, ALSO TRAEGT DIE KURVE BEIDE (0.123.2).
+Gemeldet: "die Gesundheitswarnung blinkt dauerhaft, unabhängig vom
+eingestellten Wert" -- und /sana warnung zeigte: der Kurvenweg trägt,
+aber UnitHealthPercent ist auch außerhalb des Kampfes GEHEIM. Ob der
+Client 0 bis 1 oder 0 bis 100 liefert, lässt sich hier also gar nicht
+messen, und die Einstellung am Lebensbalken war eine, die niemand
+prüfen kann. Die Kurve deckt darum beide Bereiche in einem:
+
+    0 .. s        -> 1      (Bereich 0..1, unter der Schwelle)
+    s .. 1        -> 0      (Bereich 0..1, darüber)
+    1 .. 100 s    -> 1      (Bereich 0..100, unter der Schwelle)
+    100 s .. 100  -> 0      (Bereich 0..100, darüber)
+
+Der einzige Preis: liefert der Client 0 bis 100, warnt sie zwischen s
+und 1 PROZENT Gesundheit nicht (das läse sich wie "s bis 100 %" im
+anderen Bereich). Bei einem Prozent ist die Warnung nicht mehr die
+Frage.
+
+DIE STUFE GEHT IN DIE SCHEITELFARBE, NICHT IN SetAlpha (0.123.2).
+SetVertexColor(1, 1, 1, wert) multipliziert die Farbe der Linie -- das
+ist der Kanal, über den Module/Aggro im Kampf ein- und ausblendet
+(SetVertexColorFromBoolean) und Module/Lebensbalken den Verlauf färbt.
+Ob SetAlpha mit einem Geheimwert auf diesem Client wirkt, ist nicht
+belegt; /sana warnung zählt jetzt, ob der Setter annimmt.
 
 WAS NICHT GEHT: ein Ton, eine Meldung, Zählen. Dafür müsste das Addon
 das Ergebnis lesen.
@@ -65,6 +85,9 @@ local FARBE_VORGABE = {1, 0.1, 0.1, 1}
 local EREIGNISSE = {"UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_CONNECTION", "UNIT_FLAGS"}
 
 M.gefuellt, M.perKurve, M.perVergleich = 0, 0, 0
+M.tot, M.abwesend, M.geworfen, M.unlesbar = 0, 0, 0, 0
+M.setzerGut, M.setzerSchlecht = 0, 0
+M.letzterFehler = nil
 local grund = "noch nicht versucht"
 
 local function Schwelle(eintrag)
@@ -76,33 +99,21 @@ local function Schwelle(eintrag)
 end
 M.Schwelle = Schwelle
 
--- Die Skala steht am Lebensbalken desselben Rahmens.
-local function Skala(rahmen)
-    local V, L = S.kern.vorlage, S.module.leben
-    if type(V) ~= "table" or type(V.Indikatoren) ~= "function"
-        or type(L) ~= "table" or type(L.Skala) ~= "function" then
-        return 1
-    end
-    local liste = W.Ruf(V.Indikatoren, rahmen)
-    if type(liste) ~= "table" then return 1 end
-    for i = 1, #liste do
-        local e = liste[i]
-        if type(e) == "table" and e.art == "lebensbalken" then
-            return L.Skala(e)
-        end
-    end
-    return 1
-end
-M.Skala = Skala
-
--- Eine Kurve je (Skala, Schwelle). false: schon gescheitert.
+-- Eine Kurve je Schwelle, für BEIDE Bereiche (siehe oben). false:
+-- schon gescheitert.
 local kurven = {}
-local function Kurve(skala, schwelle)
-    local k = skala * 1000 + schwelle
-    local kurve = kurven[k]
+local function Punkte(schwelle)
+    local s = schwelle / 100
+    return {{0, 1}, {s * 0.999, 1}, {s, 0}, {1, 0},
+            {1.001, 1}, {100 * s * 0.999, 1}, {100 * s, 0}, {100, 0}}
+end
+M.Punkte = Punkte
+
+local function Kurve(schwelle)
+    local kurve = kurven[schwelle]
     if kurve == false then return nil end
     if kurve ~= nil then return kurve end
-    kurven[k] = false
+    kurven[schwelle] = false
     local erzeuger = C_CurveUtil and C_CurveUtil.CreateCurve
     if type(erzeuger) ~= "function" then
         grund = "C_CurveUtil.CreateCurve fehlt"
@@ -122,8 +133,7 @@ local function Kurve(skala, schwelle)
         grund = "SetType wirft"
         return nil
     end
-    local x = schwelle / 100 * skala
-    local PUNKTE = {{0, 1}, {x * 0.999, 1}, {x, 0}, {skala, 0}}
+    local PUNKTE = Punkte(schwelle)
     for i = 1, #PUNKTE do
         if not W.Gelingt(kurve.AddPoint, kurve, PUNKTE[i][1], PUNKTE[i][2]) then
             grund = "AddPoint wirft"
@@ -135,21 +145,40 @@ local function Kurve(skala, schwelle)
         return nil
     end
     grund = "traegt"
-    kurven[k] = kurve
+    kurven[schwelle] = kurve
     return kurve
 end
 M.Kurve = Kurve
 
--- Die Deckkraft auf alles, was Farbe trägt: Kanten, Fläche, die zwei
--- Hälften eines Lauflichts (Module/Aggro kennt sie) und ein
--- Zierrahmen. wert darf geheim sein und wird nur durchgereicht.
+-- Warnt dieser LESBARE Wert? Dieselbe Regel wie die Kurve.
+local function Warnt(p, schwelle)
+    local s = schwelle / 100
+    if p <= 1 then return p < s end
+    return p < 100 * s
+end
+M.Warnt = Warnt
+
+-- Die Stufe auf alles, was Farbe trägt: Kanten, Fläche und die zwei
+-- Hälften eines Lauflichts (Module/Aggro kennt sie). wert darf geheim
+-- sein und wird nur durchgereicht -- als Alpha der Scheitelfarbe.
 local function Deckkraft(teil, wert)
     local Ag = S.module.aggro
-    if type(Ag) == "table" and type(Ag.JedeRegion) == "function" then
-        Ag.JedeRegion(teil, "SetAlpha", wert)
+    if type(Ag) ~= "table" or type(Ag.Region) ~= "function" then return false end
+    local gut = true
+    for i = 1, 6 do
+        local region = Ag.Region(teil, i)
+        if region then
+            local ok, err = pcall(region.SetVertexColor, region, 1, 1, 1, wert)
+            if ok then
+                M.setzerGut = M.setzerGut + 1
+            else
+                gut = false
+                M.setzerSchlecht = M.setzerSchlecht + 1
+                M.letzterFehler = tostring(err)
+            end
+        end
     end
-    local z = teil.zier
-    if z then W.Gelingt(z.SetAlpha, z, wert) end
+    return gut
 end
 M.Deckkraft = Deckkraft
 
@@ -199,13 +228,20 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
 
     -- Tote und Abwesende warnen nicht -- wenn es lesbar ist.
     local tot = W.Ruf(UnitIsDeadOrGhost, charakter)
-    if W.Lesbar(tot) and tot then Deckkraft(teil, 0) return end
+    if W.Lesbar(tot) and tot then
+        M.tot = M.tot + 1
+        Deckkraft(teil, 0)
+        return
+    end
     local da = W.Ruf(UnitIsConnected, charakter)
-    if W.Lesbar(da) and da == false then Deckkraft(teil, 0) return end
+    if W.Lesbar(da) and da == false then
+        M.abwesend = M.abwesend + 1
+        Deckkraft(teil, 0)
+        return
+    end
 
     local schwelle = Schwelle(eintrag)
-    local skala = Skala(rahmen)
-    local kurve = Kurve(skala, schwelle)
+    local kurve = Kurve(schwelle)
     if kurve then
         -- Eine geheime Zahl, direkt in den Setter. Kein Lesen.
         local gut, wert = pcall(UnitHealthPercent, charakter, false, kurve)
@@ -214,6 +250,8 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
             M.perKurve = M.perKurve + 1
             return
         end
+        M.geworfen = M.geworfen + 1
+        M.letzterFehler = tostring(wert)
     end
 
     -- OHNE KURVE: nur, solange der Wert lesbar ist (außerhalb des
@@ -221,10 +259,10 @@ local function Fuellen(teil, eintrag, charakter, rahmen)
     -- aus Kern/Werte.
     if type(UnitHealthPercent) ~= "function" then return end
     local p = W.Ruf(UnitHealthPercent, charakter, false)
-    if not W.Lesbar(p) then return end
+    if not W.Lesbar(p) then M.unlesbar = M.unlesbar + 1 return end
     p = W.Zahl(p)
-    if not p then return end
-    Deckkraft(teil, (p < schwelle / 100 * skala) and 1 or 0)
+    if not p then M.unlesbar = M.unlesbar + 1 return end
+    Deckkraft(teil, Warnt(p, schwelle) and 1 or 0)
     M.perVergleich = M.perVergleich + 1
 end
 M.Fuellen = Fuellen
@@ -270,6 +308,10 @@ function M.Bericht()
     z[#z + 1] = "Kurvenweg: " .. grund
     z[#z + 1] = "gefüllt: " .. M.gefuellt .. "   über die Kurve: " .. M.perKurve
         .. "   über den Vergleich: " .. M.perVergleich
+    z[#z + 1] = "tot: " .. M.tot .. "   abwesend: " .. M.abwesend
+        .. "   Abfrage warf: " .. M.geworfen .. "   unlesbar: " .. M.unlesbar
+    z[#z + 1] = "Setter nahm an: " .. M.setzerGut .. "   lehnte ab: " .. M.setzerSchlecht
+    z[#z + 1] = "letzter Fehler: " .. tostring(M.letzterFehler or "keiner")
     local p = (type(UnitHealthPercent) == "function")
         and W.Ruf(UnitHealthPercent, "player", false) or nil
     z[#z + 1] = "eigene Gesundheit (UnitHealthPercent): "
