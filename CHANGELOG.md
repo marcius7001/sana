@@ -15146,3 +15146,20 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 - Gelesen in Blizzards Quelltext: `CurveConstants.ScaleTo100` trägt den
   Kommentar „re-scales any percentage value from [0, 1] to [0, 100]“ --
   das spricht dafür, dass `UnitHealthPercent` 0 bis 1 liefert.
+
+## 0.123.4 -- Gesundheitswarnung: zweite Sichtprobe
+
+- Ergebnis der ersten Probe: „bei allen 6 Schritten hat der Rahmen
+  pulsiert“ -- auch bei einem FESTEN Alpha 0 in der Scheitelfarbe. Die
+  Kurve ist damit entlastet. Offen sind zwei Fragen: blendet die
+  Scheitelfarbe eine Farbfläche auf Forever überhaupt aus, und ist der
+  Rand, den man sieht, überhaupt dieser Indikator?
+- `/sana warnung probe` prüft jetzt genau das, wieder sechs Schritte zu
+  je drei Sekunden: den ganzen Indikator verstecken (`Hide`),
+  `SetAlpha(0)` auf den Linien, Farbe mit Alpha 0, Scheitelfarbe mit
+  Alpha 0, Animation angehalten, und eine Kurve aus Nullen in
+  `SetAlpha`. Vor jedem Schritt wird der Grundzustand wiederhergestellt.
+- `/sana warnung` nennt je Indikator den Knopf, an dem er hängt, ob er
+  zu sehen ist, seine Größe, die Liniendicke und ob die Animation läuft.
+- An der Anzeige selbst ist wieder nichts geändert -- gemessen wird,
+  bevor zum dritten Mal umgebaut wird.

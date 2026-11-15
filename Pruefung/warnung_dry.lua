@@ -465,33 +465,45 @@ do
     wahr("10 die Schritte liegen keine drei Sekunden auseinander",
         warten[2][1] - warten[1][1] == 3 and warten[7][1] - warten[6][1] == 3)
 
-    -- Während der Probe fasst ein Ereignis die Anzeige nicht an.
+    -- Schritt 1: der ganze Indikator ist versteckt.
     warten[1][2]()
-    wahr("10 Schritt 1 setzt nicht 0", Alle(tp, 0))
+    wahr("10 Schritt 1 versteckt den Indikator nicht", not tp.region:IsShown())
+    -- Während der Probe fasst ein Ereignis die Anzeige nicht an.
     welt.prozent = 0.9
     I.Fuellen(tp, ep, "player", "gruppe")
-    wahr("10 ein Ereignis hat die Probe überschrieben", Alle(tp, 0))
+    wahr("10 ein Ereignis hat die Probe überschrieben", not tp.region:IsShown())
+    -- Schritt 2: wieder da, SetAlpha 0 auf den Linien.
     warten[2][2]()
-    wahr("10 Schritt 2 setzt nicht 1", Alle(tp, 1))
-
-    local SOLL = {[3] = {{0, 0}, {1, 0}, {100, 0}}, [4] = {{0, 1}, {1, 1}, {100, 1}},
-        [5] = {{0, 1}, {0.499, 1}, {0.5, 0}, {1, 0}}, [6] = {{0, 1}, {49.9, 1}, {50, 0}, {100, 0}}}
-    for i = 3, 6 do
-        welt.prozent = i / 10
-        warten[i][2]()
-        local k = welt.prozentKurven[#welt.prozentKurven]
-        pruefe("10 Schritt " .. i .. ": Punktzahl", #k._punkte, #SOLL[i])
-        for j, p in ipairs(SOLL[i]) do
-            wahr("10 Schritt " .. i .. ", Punkt " .. j,
-                k._punkte[j] and k._punkte[j][1] == p[1] and k._punkte[j][2] == p[2])
-        end
-        wahr("10 Schritt " .. i .. ": der Kurvenwert kommt nicht an", Alle(tp, i / 10))
-    end
+    wahr("10 Schritt 2 zeigt den Indikator nicht wieder", tp.region:IsShown())
+    pruefe("10 Schritt 2: SetAlpha der Linie", tp.kanten[1]._alpha, 0)
+    wahr("10 Schritt 2 fasst die Scheitelfarbe an", Alle(tp, 1))
+    -- Schritt 3: Farbe mit Alpha 0, SetAlpha zurück.
+    warten[3][2]()
+    pruefe("10 Schritt 3: SetAlpha ist nicht zurück", tp.kanten[1]._alpha, 1)
+    pruefe("10 Schritt 3: Alpha der Farbe", (tp.kanten[4]._farbe or {})[4], 0)
+    -- Schritt 4: Scheitelfarbe 0, Farbe zurück.
+    warten[4][2]()
+    pruefe("10 Schritt 4: die Farbe ist nicht zurück", (tp.kanten[1]._farbe or {})[4], 1)
+    wahr("10 Schritt 4 setzt die Scheitelfarbe nicht", Alle(tp, 0))
+    -- Schritt 5: alles sichtbar, keine Animation.
+    warten[5][2]()
+    wahr("10 Schritt 5: Scheitelfarbe nicht zurück", Alle(tp, 1))
+    wahr("10 Schritt 5: die Animation läuft",
+        not (tp.sanaAggroAnim and tp.sanaAggroAnim:IsPlaying()))
+    -- Schritt 6: eine Kurve, die immer 0 liefert, in SetAlpha.
+    welt.prozent = 0.6
+    warten[6][2]()
+    local k = welt.prozentKurven[#welt.prozentKurven]
+    wahr("10 Schritt 6: keine Kurve aus lauter Nullen",
+        #k._punkte == 3 and k._punkte[1][2] == 0 and k._punkte[2][2] == 0 and k._punkte[3][2] == 0)
+    pruefe("10 Schritt 6: der Kurvenwert in SetAlpha", tp.kanten[2]._alpha, 0.6)
     wahr("10 die Probe läuft nicht mehr", Wa.probeLaeuft == true)
     welt.prozent = 0.25
     warten[7][2]()
     pruefe("10 nach dem Ende läuft sie noch", Wa.probeLaeuft, false)
     wahr("10 nach dem Ende wird nicht neu gefüllt", Alle(tp, 0.25))
+    pruefe("10 nach dem Ende steht SetAlpha nicht auf 1", tp.kanten[2]._alpha, 1)
+    wahr("10 nach dem Ende ist der Indikator versteckt", tp.region:IsShown())
     wahr("10 zu wenig angesagt: " .. #gedruckt, #gedruckt >= 8)
     for i = 1, 6 do
         local da = false
@@ -507,6 +519,11 @@ do
     local hat = false
     for _, zeile in ipairs(z) do if zeile:find("player: Kurve", 1, true) then hat = true end end
     wahr("10 der Bericht nennt den Weg je Charakter nicht", hat)
+    local lage = false
+    for _, zeile in ipairs(z) do
+        if zeile:find("player an ", 1, true) and zeile:find("sichtbar", 1, true) then lage = true end
+    end
+    wahr("10 der Bericht nennt die Lage je Indikator nicht", lage)
 end
 
 print("---- warnung_dry" .. (KARG and " (karg)" or "") .. ": "

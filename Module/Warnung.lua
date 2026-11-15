@@ -356,52 +356,93 @@ Anmelden()
 -- Sekunden, und sagt im Chat, was zu sehen sein müsste. Was davon
 -- abweicht, ist die Antwort.
 -------------------------------------------------
-local SCHRITTE = {
-    {"1/6  fester Wert 0 -- der Rand muss WEG sein", function(teil) Deckkraft(teil, 0) end},
-    {"2/6  fester Wert 1 -- der Rand muss DA sein", function(teil) Deckkraft(teil, 1) end},
-    {"3/6  Kurve, die immer 0 liefert -- WEG", {{0, 0}, {1, 0}, {100, 0}}},
-    {"4/6  Kurve, die immer 1 liefert -- DA", {{0, 1}, {1, 1}, {100, 1}}},
-    {"5/6  Kurve \"unter 50 %\" im Bereich 0 bis 1 -- bei voller Gesundheit WEG",
-        {{0, 1}, {0.499, 1}, {0.5, 0}, {1, 0}}},
-    {"6/6  Kurve \"unter 50\" im Bereich 0 bis 100 -- bei voller Gesundheit WEG,"
-        .. " wenn der Client 0 bis 100 liefert; DA, wenn 0 bis 1",
-        {{0, 1}, {49.9, 1}, {50, 0}, {100, 0}}},
-}
-M.SCHRITTE = SCHRITTE
-
 local function Sagen(text)
     print("|cff66ccff" .. tostring(S.NAME) .. "|r " .. text)
 end
+
+-- ZWEITE FASSUNG (0.123.4). Die erste ergab: "bei allen 6 Schritten hat
+-- der Rahmen pulsiert" -- auch bei Schritt 1, einem FESTEN Alpha 0 in
+-- der Scheitelfarbe. Damit ist die Kurve entlastet, und es bleiben zwei
+-- Fragen: blendet die Scheitelfarbe eine Farbfläche auf diesem Client
+-- überhaupt aus -- und ist der Rand, den man sieht, überhaupt dieser
+-- Indikator? Schritt 1 versteckt darum den ganzen Rahmen des
+-- Indikators; pulsiert danach noch etwas, ist es ein anderes Ding.
+local function Kanten(teil, fn)
+    local Ag = S.module.aggro
+    if type(Ag) ~= "table" or type(Ag.Region) ~= "function" then return end
+    for i = 1, 6 do
+        local region = Ag.Region(teil, i)
+        if region then
+            local ok, err = pcall(fn, region)
+            if not ok then M.letzterFehler = tostring(err) end
+        end
+    end
+end
+
+-- Alles zurück auf den Grundzustand: sichtbar, gefärbt, animiert.
+local function Zurueck(teil, satz)
+    local region = teil.region
+    if region then
+        W.Gelingt(region.Show, region)
+        W.Gelingt(region.SetAlpha, region, 1)
+    end
+    Kanten(teil, function(k) k:SetAlpha(1) end)
+    Faerben(teil, satz[1])
+    Deckkraft(teil, 1)
+    local Ag = S.module.aggro
+    if type(Ag) == "table" and type(Ag.AnimationStellen) == "function" then
+        teil.sanaAggroStand = nil
+        Ag.AnimationStellen(teil, satz[1])
+    end
+end
+M.Zurueck = Zurueck
+
+local SCHRITTE = {
+    {"1/6  der ganze Indikator versteckt (Hide) -- der Rand muss WEG sein."
+        .. " Pulsiert trotzdem etwas, ist es NICHT dieser Indikator.",
+        function(teil) W.Gelingt(teil.region.Hide, teil.region) end},
+    {"2/6  SetAlpha(0) auf den vier Linien -- WEG",
+        function(teil) Kanten(teil, function(k) k:SetAlpha(0) end) end},
+    {"3/6  Farbe mit Alpha 0 (SetColorTexture) -- WEG",
+        function(teil) Kanten(teil, function(k) k:SetColorTexture(1, 0, 0, 0) end) end},
+    {"4/6  Scheitelfarbe mit Alpha 0 (SetVertexColor) -- WEG",
+        function(teil) Deckkraft(teil, 0) end},
+    {"5/6  Animation angehalten, Rand voll sichtbar -- DA, ohne zu pulsieren",
+        function(teil)
+            local Ag = S.module.aggro
+            if type(Ag) == "table" and type(Ag.AnimationLoesen) == "function" then
+                Ag.AnimationLoesen(teil)
+            end
+        end},
+    {"6/6  Kurve, die immer 0 liefert, in SetAlpha -- WEG",
+        function(teil, satz)
+            local kurve, warum = Bauen({{0, 0}, {1, 0}, {100, 0}})
+            if not kurve then Sagen("   Kurve nicht zu bauen: " .. tostring(warum)) return end
+            local gut, wert = pcall(UnitHealthPercent, satz[2], false, kurve)
+            if not gut then Sagen("   die Abfrage warf: " .. tostring(wert)) return end
+            Kanten(teil, function(k) k:SetAlpha(wert) end)
+        end},
+}
+M.SCHRITTE = SCHRITTE
 
 function M.Schritt(i)
     local s = SCHRITTE[i]
     if not s then return false end
     Sagen(s[1])
-    local kurve, warum
-    if type(s[2]) == "table" then
-        kurve, warum = Bauen(s[2])
-        if not kurve then Sagen("   Kurve nicht zu bauen: " .. tostring(warum)) return false end
-    end
+    M.letzterFehler = nil
     for teil, satz in pairs(M.teile) do
-        if type(s[2]) == "function" then
-            s[2](teil)
-        else
-            local gut, wert = pcall(UnitHealthPercent, satz[2], false, kurve)
-            if gut then
-                if not Deckkraft(teil, wert) then
-                    Sagen("   der Setter lehnte ab: " .. tostring(M.letzterFehler))
-                end
-            else
-                Sagen("   die Abfrage warf: " .. tostring(wert))
-            end
-        end
+        Zurueck(teil, satz)
+        local ok, err = pcall(s[2], teil, satz)
+        if not ok then M.letzterFehler = tostring(err) end
     end
+    if M.letzterFehler then Sagen("   Fehler: " .. M.letzterFehler) end
     return true
 end
 
 function M.ProbeEnde()
     M.probeLaeuft = false
     for teil, satz in pairs(M.teile) do
+        Zurueck(teil, satz)
         Fuellen(teil, satz[1], satz[2], satz[3])
     end
     Sagen("Probe zu Ende. Welche Schritte sahen anders aus als angesagt?")
@@ -450,6 +491,22 @@ function M.Bericht()
     local n = 0
     for _ in pairs(M.teile) do n = n + 1 end
     z[#z + 1] = "Indikatoren an Charakteren: " .. n
+    -- Je Indikator, was am Rahmen wirklich steht (0.123.4): ist er zu
+    -- sehen, wie groß ist er, an welchem Knopf hängt er.
+    for teil, satz in pairs(M.teile) do
+        local r = teil.region
+        local knopf = teil.knopf
+        local name = (type(knopf) == "table" and type(knopf.GetName) == "function")
+            and W.Ruf(knopf.GetName, knopf) or nil
+        local k1 = type(teil.kanten) == "table" and teil.kanten[1] or nil
+        z[#z + 1] = "  " .. tostring(satz[2]) .. " an " .. tostring(name or "?")
+            .. ": sichtbar " .. tostring(r and W.Ruf(r.IsVisible, r))
+            .. ", " .. tostring(r and math.floor((W.Zahl(W.Ruf(r.GetWidth, r)) or 0) + 0.5))
+            .. " x " .. tostring(r and math.floor((W.Zahl(W.Ruf(r.GetHeight, r)) or 0) + 0.5))
+            .. ", Linie " .. tostring(k1 and W.Zahl(W.Ruf(k1.GetHeight, k1)))
+            .. ", Animation " .. tostring(teil.sanaAggroAnim
+                and W.Ruf(teil.sanaAggroAnim.IsPlaying, teil.sanaAggroAnim) or false)
+    end
     local p = (type(UnitHealthPercent) == "function")
         and W.Ruf(UnitHealthPercent, "player", false) or nil
     z[#z + 1] = "eigene Gesundheit (UnitHealthPercent): "
