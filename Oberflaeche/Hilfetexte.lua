@@ -99,7 +99,9 @@ H["designer"] = {
     ["Einkürzen"] =
         "Schneidet zu langen Text am Rand des Unitframes ab und setzt drei Punkte. Eine eingetragene Breite geht vor.",
     ["Animation"] =
-        "Wie sich der Bedrohungsindikator bewegt: blinken, pulsieren oder als Lauflicht. „Aus“ lässt ihn stillstehen.",
+        "Wie sich der Indikator bewegt (Bedrohung, Gesundheitswarnung): blinken, pulsieren oder als Lauflicht. „Aus“ lässt ihn stillstehen.",
+    ["Warnt unter (%)"] =
+        "Der Indikator erscheint, solange die Gesundheit unter diesem Anteil liegt. Tote und Abwesende warnen nicht. Bleibt er immer sichtbar oder erscheint nie, steht am Gesundheitsbalken der Bereich von UnitHealthPercent falsch.",
     ["Tempo (%)"] =
         "Die Geschwindigkeit der Animation. 100 ist das normale Tempo.",
     ["Im Gleichtakt"] =

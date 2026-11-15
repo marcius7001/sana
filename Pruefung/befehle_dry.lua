@@ -73,7 +73,7 @@ f:close()
 -- 1. Vollständig
 -------------------------------------------------
 -- Was in beiden Sprachen gleich heißt.
-local GLEICH = {update = true, blizz = true, designer = true, aggro = true, minimap = true,
+local GLEICH = {update = true, warnung = true, blizz = true, designer = true, aggro = true, minimap = true,
     portrait = true, preset = true, dispel = true, profile = true,
     -- deutsche Nebenformen desselben Befehls
     profil = true, klickprofile = true, dispels = true}

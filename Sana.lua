@@ -694,6 +694,14 @@ SlashCmdList["SANA"] = function(eingabe)
             Zeilen("Gruppenbegleiter", Bg.Bericht)
         end
 
+    elseif befehl == "warnung" then
+        local Wa = S.module.warnung
+        if not Wa then
+            print("|cff66ccff" .. S.NAME .. "|r Gesundheitswarnung nicht geladen")
+        else
+            Zeilen("Gesundheitswarnung", Wa.Bericht)
+        end
+
     elseif befehl == "update" then
         local Up = S.module.update
         if not Up then

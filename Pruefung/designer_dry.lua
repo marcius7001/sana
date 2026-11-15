@@ -1069,6 +1069,7 @@ local NAMEN = {
     -- 0.66.0: die Aggroanimation am Eintrag -- Art, Tempo, Gleichtakt.
     ["aggroEffekt"] = {"Animation", "Tempo (%)"},
     ["aggroGleichtakt"] = {"Im Gleichtakt"},
+    ["warnSchwelle"] = {"Warnt unter (%)"},
     -- 0.75.1: das Zzz der Quelle "erholt", bewegt oder stehend.
     ["erholtBewegt"] = {"Zzz animiert"},
     -- 0.67.0: die Bedrohungsstufe je Eintrag statt je Rahmen.
@@ -1160,7 +1161,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 86)  -- 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 87)  -- 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -2994,7 +2995,7 @@ pruefe("12 der Katalog ist leer", #D.KATALOG > 0, true)
 -- 33 seit 0.75.0: das Erholt-Symbol. 34 seit 0.87.0 (Porträt 3D),
 -- 43 seit 0.88.0 (sechs Zustandsquellen in sieben Einträgen, zwei
 -- defensive Aurengruppen).
-pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 45)
+pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 46)  -- 46 seit 0.123.0: Gesundheitswarnung
 
 -- UND DER EINE EINTRAG, AUF DEN ES ANKOMMT (0.51.0): „Auren:
 -- Dauerbuffs“ ist nur dann einer, wenn er nurEigene = false

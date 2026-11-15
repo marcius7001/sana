@@ -15062,3 +15062,32 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
   gerechnete Aussehen Weiß wählen.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit sechs Gegenproben.
   Neue Dateien: das Spiel einmal neu starten.
+
+## 0.123.0 -- Gesundheitswarnung
+
+- Verlangt: „Warnung bei niedriger Gesundheit bitte prüfen“ -- und nach
+  der Prüfung: „Bauen kann man ihn ja erstmal, mal schauen ob es
+  funktioniert“.
+- Neuer Indikator **Gesundheitswarnung (Rand)** im Katalog des
+  Designers: erscheint, solange die Gesundheit unter einer Schwelle
+  liegt („Warnt unter (%)“, 5 bis 95, Vorgabe 35), rot und pulsierend.
+  Als Rand oder als Kasten; Farbe, Animation, Tempo und Gleichtakt wie
+  bei der Bedrohung. Keine Werksvorgabe -- wer ihn will, fügt ihn hinzu.
+- **Wie es im Kampf geht:** die Gesundheit ist dann geheim, und das
+  Addon darf nicht vergleichen. `UnitHealthPercent(einheit, false,
+  kurve)` wertet eine Stufenkurve aus (unter der Schwelle 1, darüber
+  0), und das Ergebnis geht ungelesen in `SetAlpha` -- derselbe Weg wie
+  beim Farbverlauf des Gesundheitsbalkens. Die Skala (0 bis 1 oder 0
+  bis 100) kommt vom Gesundheitsbalken desselben Rahmens.
+- Tote und Abwesende warnen nicht.
+- **Was nicht geht:** ein Ton, eine Meldung oder Zählen -- dafür müsste
+  das Addon das Ergebnis lesen.
+- `/sana warnung` sagt, ob der Kurvenweg trägt und wie oft gefüllt
+  wurde.
+- Neue Datei `Module/Warnung.lua`: das Spiel einmal neu starten.
+- **Im Spiel ungeprüft, und das ist hier die eigentliche Frage:** ob
+  die Warnung im Kampf erscheint und wieder verschwindet. Bleibt sie
+  immer sichtbar oder kommt nie, am Gesundheitsbalken den „Bereich von
+  UnitHealthPercent“ umstellen. Geprüft per Trockenlauf mit dreizehn
+  Gegenproben; eine fand einen echten Fehler (die Skala wurde nie
+  gelesen).

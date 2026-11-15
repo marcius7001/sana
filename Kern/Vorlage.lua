@@ -376,6 +376,9 @@ V.FELDER = {
     --
     -- DIE VORGABEN SIND DIE ALTEN (2 und aus), damit sich an einer
     -- bestehenden Vorlage nichts aendert (Regel 9).
+    -- Quelle "warnung" (0.123.0): unter wie viel Prozent Gesundheit der
+    -- Indikator erscheint. Animation: die drei aggro-Felder, mitbenutzt.
+    {name = "warnSchwelle", art = "zahl", min = 5, max = 95},
     {name = "aggroAbStufe", art = "zahl", min = 1, max = 3},
     {name = "aggroStatusFarbe", art = "auswahl", werte = {true, false}},
 
@@ -710,6 +713,7 @@ local function NeuerEintrag(kennung)
         erholtBewegt = true,
         zustandDauer = false,
         aggroAbStufe = 2, aggroStatusFarbe = false,
+        warnSchwelle = 35,
         -- Die Felder der sechsten Art, seit 0.43.0. "laufzeit" steht
         -- schon oben und wird mitbenutzt: bei den Auren heißt es
         -- "Laufzeit anzeigen" und hier genauso. Zwei Felder mit

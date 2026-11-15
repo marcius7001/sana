@@ -1,0 +1,356 @@
+--[==[
+Trockenlauf Gesundheitswarnung (0.123.0, Module/Warnung).
+
+  1. Die Quelle ist angemeldet, für Rand und Kasten, und steht in
+     beiden Ladedateien.
+  2. Vorschau: voll sichtbar, in der Farbe des Indikators.
+  3. Am Charakter: das Ergebnis der Kurve geht UNGELESEN in SetAlpha
+     aller vier Kanten -- geprüft mit einem Wert, der jeden Vergleich
+     wirft.
+  4. Die Kurve: linear, vier Punkte, Kante an der Schwelle, gestreckt
+     mit der Skala des Lebensbalkens desselben Rahmens. Je (Skala,
+     Schwelle) eine, nicht bei jedem Füllen eine neue.
+  5. Tote und Abwesende: Deckkraft 0, die Kurve wird nicht gefragt.
+  6. Ohne Kurven: Vergleich, solange lesbar; sonst bleibt alles stehen.
+  7. Animation über die Felder der Bedrohung; Lösen räumt beides.
+  8. Kasten und Zierrahmen bekommen die Deckkraft auch.
+  9. Vorlage, Katalog, Designerreihen, Befehl.
+
+Umgebungsvariablen: SANA, TOC, KARG.
+]==]
+local WURZEL = os.getenv("SANA") or ".."
+local Stube = dofile(WURZEL .. "/Pruefung/stube.lua")
+local TOC = os.getenv("TOC") or "Sana.toc"
+local KARG = os.getenv("KARG") == "1"
+
+local fehler = 0
+local function melde(t) print("FEHLER: " .. t) fehler = fehler + 1 end
+local function pruefe(t, ist, soll)
+    if ist ~= soll then
+        melde(t .. " -> " .. tostring(ist) .. ", erwartet " .. tostring(soll))
+    end
+end
+local function wahr(t, ist) if not ist then melde(t) end end
+
+local gedruckt = {}
+local welt = {print = function(...) gedruckt[#gedruckt + 1] = table.concat({...}, " ") end,
+    gruppe = 5, leben = 70, lebenMax = 100,
+    name = "Nolaf", reich = "Thrall", klasse = "PRIEST", kraftTyp = 0,
+    kraftToken = "MANA", zeiger = {0, 0}, keineVorlagen = KARG,
+    verbunden = true, tot = false, geist = false, rolle = "HEALER"}
+local S, u = Stube.Laden(WURZEL, Stube.AusToc(WURZEL, TOC), welt)
+for _, f in ipairs(welt.rahmen or {}) do
+    if f._ereignisse and f._ereignisse["PLAYER_LOGIN"] and f._skripte and f._skripte.OnEvent then
+        pcall(f._skripte.OnEvent, f, "PLAYER_LOGIN")
+    end
+end
+
+local Wa, I, V, A = S.module.warnung, S.rahmen.indikator, S.kern.vorlage, S.kern.aussehen
+wahr("0 kein Modul", type(Wa) == "table")
+
+-- Ein Wert, den man nicht ansehen darf: jeder Vergleich und jede
+-- Rechnung wirft. Nur weiterreichen geht.
+local function Wirft() error("GEHEIMWERT GELESEN", 2) end
+local GEHEIM = setmetatable({}, {__lt = Wirft, __le = Wirft, __add = Wirft,
+    __sub = Wirft, __mul = Wirft, __div = Wirft, __unm = Wirft,
+    __concat = Wirft, __tostring = Wirft, __call = Wirft})
+
+local eltern = u.CreateFrame("Frame")
+local function Neu(zusatz)
+    local e = {kennung = "w" .. tostring(math.random(1e9)), art = "rahmen",
+        quelle = "warnung", anker = "TOPLEFT", x = 0, y = 0, breite = 0, hoehe = 0,
+        farbe = {0.2, 0.4, 0.6, 1}, an = true, warnSchwelle = 35, aggroEffekt = "aus",
+        aggroTempo = 100, aggroGleichtakt = true}
+    for k, v in pairs(zusatz or {}) do e[k] = v end
+    local t = I.Anlegen(eltern, e)
+    I.Stellen(t, e, eltern)
+    return t, e
+end
+local function Alphas(t)
+    local a = {}
+    for i = 1, 4 do a[i] = t.kanten and t.kanten[i] and t.kanten[i]._alpha end
+    return a
+end
+local function Alle(t, soll)
+    local a = Alphas(t)
+    return a[1] == soll and a[2] == soll and a[3] == soll and a[4] == soll
+end
+local function Kurvenzahl() return #(welt.prozentKurven or {}) end
+
+-------------------------------------------------
+-- 1. Anmeldung
+-------------------------------------------------
+do
+    local da = false
+    for _, q in ipairs(I.QUELLEN or {}) do if q == "warnung" then da = true end end
+    wahr("1 die Quelle ist nicht angemeldet", da)
+    local arten = I.QuellenArten("warnung") or {}
+    wahr("1 Arten", arten.rahmen == true and arten.kasten == true and arten.text == nil)
+    local ev = I.QuellenEreignisse("warnung") or {}
+    local hat = {}
+    for _, e in ipairs(ev) do hat[e] = true end
+    wahr("1 UNIT_HEALTH fehlt", hat["UNIT_HEALTH"])
+    wahr("1 UNIT_CONNECTION fehlt", hat["UNIT_CONNECTION"])
+    for _, toc in ipairs({"Sana.toc", "Sana_Camelot.toc"}) do
+        local f = assert(io.open(WURZEL .. "/" .. toc, "rb"))
+        local s = f:read("*a"); f:close()
+        local a = s:find("Module\\Aggro.lua", 1, true)
+        local w = s:find("Module\\Warnung.lua", 1, true)
+        wahr("1 " .. toc .. ": Warnung fehlt oder steht vor Aggro", a and w and w > a)
+    end
+end
+
+-------------------------------------------------
+-- 2. Vorschau
+-------------------------------------------------
+local t, e = Neu()
+do
+    wahr("2 kein Rahmen mit vier Kanten", type(t.kanten) == "table" and #t.kanten == 4)
+    local vorher = Kurvenzahl()
+    -- Ein Teil aus dem Vorrat kann unsichtbar ankommen.
+    Wa.Deckkraft(t, 0)
+    wahr("2 Deckkraft greift nicht", Alle(t, 0))
+    I.Fuellen(t, e, nil, "gruppe")
+    wahr("2 Vorschau nicht voll sichtbar", Alle(t, 1))
+    pruefe("2 die Vorschau fragt keine Kurve", Kurvenzahl(), vorher)
+    local f = t.kanten[1]._farbe or {}
+    wahr("2 Vorschau nicht in der Farbe des Indikators: " .. tostring(f[1]) .. "/" .. tostring(f[2]),
+        f[1] == 0.2 and f[2] == 0.4 and f[3] == 0.6)
+end
+
+-------------------------------------------------
+-- 3. Ungelesen in die Deckkraft
+-------------------------------------------------
+do
+    welt.prozent = GEHEIM
+    local ok, err = pcall(I.Fuellen, t, e, "player", "gruppe")
+    wahr("3 das Füllen hat den Geheimwert angefasst: " .. tostring(err), ok)
+    wahr("3 der Kurvenwert steht nicht auf allen vier Kanten", Alle(t, GEHEIM))
+    pruefe("3 über die Kurve gezählt", Wa.perKurve, 1)
+    pruefe("3 nicht über den Vergleich", Wa.perVergleich, 0)
+    welt.prozent = 0
+    I.Fuellen(t, e, "player", "gruppe")
+    wahr("3 ein neuer Wert kommt nicht an", Alle(t, 0))
+end
+
+-------------------------------------------------
+-- 4. Die Kurve
+-------------------------------------------------
+do
+    local k = welt.prozentKurven[#welt.prozentKurven]
+    wahr("4 keine Kurve gereicht", type(k) == "table")
+    pruefe("4 Kurvenart linear", k._typ, u.Enum.LuaCurveType.Linear)
+    pruefe("4 vier Punkte", #k._punkte, 4)
+    local p = k._punkte
+    wahr("4 beginnt nicht bei 0 mit 1", p[1][1] == 0 and p[1][2] == 1)
+    wahr("4 kurz vor der Schwelle nicht 1", math.abs(p[2][1] - 0.35 * 0.999) < 1e-9 and p[2][2] == 1)
+    wahr("4 an der Schwelle nicht 0", math.abs(p[3][1] - 0.35) < 1e-9 and p[3][2] == 0)
+    wahr("4 endet nicht bei voll mit 0", p[4][1] == 1 and p[4][2] == 0)
+    wahr("4 Punkte nicht aufsteigend", p[1][1] < p[2][1] and p[2][1] < p[3][1] and p[3][1] < p[4][1])
+
+    -- Dieselbe Schwelle: dieselbe Kurve, keine neue.
+    I.Fuellen(t, e, "player", "gruppe")
+    wahr("4 je Füllen eine neue Kurve", welt.prozentKurven[#welt.prozentKurven] == k)
+
+    -- Andere Schwelle: andere Kurve.
+    e.warnSchwelle = 50
+    I.Fuellen(t, e, "player", "gruppe")
+    local k2 = welt.prozentKurven[#welt.prozentKurven]
+    wahr("4 andere Schwelle, dieselbe Kurve", k2 ~= k)
+    wahr("4 Schwelle 50 liegt nicht bei 0,5", math.abs(k2._punkte[3][1] - 0.5) < 1e-9)
+    pruefe("4 Schwelle begrenzt unten", Wa.Schwelle({warnSchwelle = 1}), 5)
+    pruefe("4 Schwelle begrenzt oben", Wa.Schwelle({warnSchwelle = 400}), 95)
+    pruefe("4 Schwelle ohne Angabe", Wa.Schwelle({}), 35)
+
+    -- Die Skala kommt vom Lebensbalken DESSELBEN Rahmens.
+    local leben
+    for _, x in ipairs(V.Indikatoren("gruppe")) do
+        if x.art == "lebensbalken" then leben = x end
+    end
+    -- Ohne Lebensbalken in der Vorlage gilt 1; dann einen anlegen.
+    if not leben then
+        pruefe("4 Skala ohne Lebensbalken", Wa.Skala("gruppe"), 1)
+        leben = V.Hinzufuegen("gruppe", {kennung = "lebensbalken",
+            art = "lebensbalken", quelle = "lebensbalken", anker = "TOPLEFT",
+            x = 0, y = 0, breite = 0, hoehe = 0, ebene = "flaeche"})
+    end
+    wahr("4 kein Lebensbalken in der Gruppenvorlage", leben ~= nil)
+    if leben then
+        pruefe("4 Skala in der Vorgabe", Wa.Skala("gruppe"), 1)
+        V.Setzen("gruppe", leben.kennung, "prozentSkala", 100)
+        pruefe("4 Skala 100 gelesen", Wa.Skala("gruppe"), 100)
+        e.warnSchwelle = 35
+        I.Fuellen(t, e, "player", "gruppe")
+        local k3 = welt.prozentKurven[#welt.prozentKurven]
+        wahr("4 Skala 100: Schwelle nicht bei 35", math.abs(k3._punkte[3][1] - 35) < 1e-9)
+        wahr("4 Skala 100: Ende nicht bei 100", k3._punkte[4][1] == 100)
+        wahr("4 Skala 100 nimmt die Kurve von Skala 1", k3 ~= k)
+        pruefe("4 ein anderer Rahmen bleibt bei 1", Wa.Skala("spieler"), 1)
+        V.Setzen("gruppe", leben.kennung, "prozentSkala", 1)
+    end
+end
+
+-------------------------------------------------
+-- 5. Tote und Abwesende
+-------------------------------------------------
+do
+    welt.prozent = 1
+    I.Fuellen(t, e, "player", "gruppe")
+    wahr("5 Ausgangslage", Alle(t, 1))
+    local vorher = Kurvenzahl()
+    welt.tot = true
+    I.Fuellen(t, e, "player", "gruppe")
+    wahr("5 ein Toter warnt", Alle(t, 0))
+    pruefe("5 für einen Toten wird die Kurve gefragt", Kurvenzahl(), vorher)
+    welt.tot = false
+    I.Fuellen(t, e, "player", "gruppe")
+    wahr("5 wieder lebendig warnt er nicht wieder", Alle(t, 1))
+    vorher = Kurvenzahl()
+    welt.verbunden = false
+    I.Fuellen(t, e, "player", "gruppe")
+    wahr("5 ein Abwesender warnt", Alle(t, 0))
+    pruefe("5 für einen Abwesenden wird die Kurve gefragt", Kurvenzahl(), vorher)
+    welt.verbunden = true
+end
+
+-------------------------------------------------
+-- 6. Ohne Kurven, und wenn alles wirft
+-------------------------------------------------
+do
+    -- Wirft die Abfrage, bleibt stehen, was galt.
+    welt.prozent = 1
+    I.Fuellen(t, e, "player", "gruppe")
+    welt.prozentWirft = true
+    welt.prozent = 0
+    local ok = pcall(I.Fuellen, t, e, "player", "gruppe")
+    wahr("6 das Füllen wirft mit", ok)
+    wahr("6 nach einem Wurf steht nicht mehr der letzte Wert", Alle(t, 1))
+    welt.prozentWirft = false
+
+    -- Ein Client ohne Zahlkurven: Vergleich, solange lesbar.
+    local erzeuger = u.C_CurveUtil.CreateCurve
+    u.C_CurveUtil.CreateCurve = nil
+    local e2 = {}
+    for k, v in pairs(e) do e2[k] = v end
+    e2.warnSchwelle = 40                       -- eine Kurve, die es noch nicht gibt
+    local vergleiche = Wa.perVergleich
+    welt.prozent = 0.2
+    I.Fuellen(t, e2, "player", "gruppe")
+    wahr("6 ohne Kurve: 20 % warnt nicht", Alle(t, 1))
+    welt.prozent = 0.8
+    I.Fuellen(t, e2, "player", "gruppe")
+    wahr("6 ohne Kurve: 80 % warnt", Alle(t, 0))
+    welt.prozent = 0.4
+    I.Fuellen(t, e2, "player", "gruppe")
+    wahr("6 ohne Kurve: genau an der Schwelle warnt", Alle(t, 0))
+    pruefe("6 über den Vergleich gezählt", Wa.perVergleich, vergleiche + 3)
+    -- Ein gescheiterter Bau wird gemerkt, nicht bei jedem Füllen
+    -- wiederholt -- auch wenn der Erzeuger wieder da ist.
+    u.C_CurveUtil.CreateCurve = erzeuger
+    local vorher = Kurvenzahl()
+    I.Fuellen(t, e2, "player", "gruppe")
+    pruefe("6 ein gescheiterter Bau wird wiederholt", Kurvenzahl(), vorher)
+    -- Geheim und keine Kurve: nichts anfassen.
+    welt.prozent = 0.1
+    I.Fuellen(t, e2, "player", "gruppe")
+    wahr("6 Ausgangslage geheim", Alle(t, 1))
+    local alt = S.kern.werte.Lesbar
+    S.kern.werte.Lesbar = function(w) if w == 0.9 then return false end return alt(w) end
+    welt.prozent = 0.9
+    I.Fuellen(t, e2, "player", "gruppe")
+    S.kern.werte.Lesbar = alt
+    wahr("6 ein unlesbarer Wert wurde verglichen", Alle(t, 1))
+    local z = Wa.Bericht()
+    wahr("6 Bericht zu kurz", type(z) == "table" and #z >= 4)
+end
+
+-------------------------------------------------
+-- 7. Animation und Lösen
+-------------------------------------------------
+do
+    local tp, ep = Neu({aggroEffekt = "pulsieren"})
+    welt.prozent = 0.5
+    I.Fuellen(tp, ep, "player", "gruppe")
+    local g = tp.sanaAggroAnim
+    wahr("7 keine Animation angelegt", g ~= nil)
+    wahr("7 die Animation läuft nicht", g and g:IsPlaying())
+    wahr("7 die Stufe steht nicht auf den Kanten", Alle(tp, 0.5))
+    -- Die Animation spielt den RAHMEN, die Stufe die Texturen.
+    wahr("7 die Stufe steht auf dem Rahmen statt auf den Kanten", tp.region._alpha ~= 0.5)
+    I.Loesen(tp)
+    wahr("7 nach dem Lösen läuft die Animation weiter", not (g and g:IsPlaying()))
+    wahr("7 nach dem Lösen sind die Kanten nicht wieder voll", Alle(tp, 1))
+    pruefe("7 nach dem Lösen ist der Rahmen nicht voll", tp.region._alpha, 1)
+
+    local ta, ea = Neu({aggroEffekt = "aus"})
+    I.Fuellen(ta, ea, "player", "gruppe")
+    wahr("7 \"aus\" spielt trotzdem", not (ta.sanaAggroAnim and ta.sanaAggroAnim:IsPlaying()))
+end
+
+-------------------------------------------------
+-- 8. Kasten und Zierrahmen
+-------------------------------------------------
+do
+    local tk, ek = Neu({art = "kasten", breite = 0, hoehe = 3, anker = "TOP"})
+    welt.prozent = 0.25
+    I.Fuellen(tk, ek, "player", "gruppe")
+    wahr("8 kein Kasten", tk.flaeche ~= nil)
+    pruefe("8 die Fläche des Kastens", tk.flaeche and tk.flaeche._alpha, 0.25)
+
+    -- Ein Zierrahmen wird nur an der festen Quelle gezeichnet; an der
+    -- Warnung gibt es keinen, der neben der Stufe stehenbliebe.
+    local tz, ez = Neu({zierrahmen = "Gold"})
+    I.Fuellen(tz, ez, "player", "gruppe")
+    wahr("8 an der Warnung steht ein sichtbarer Zierrahmen",
+        tz.zier == nil or not tz.zier:IsShown())
+    wahr("8 die Kanten tragen die Stufe nicht", Alle(tz, 0.25))
+end
+
+-------------------------------------------------
+-- 9. Vorlage, Katalog, Designer, Befehl
+-------------------------------------------------
+do
+    local D = S.oberflaeche.designer
+    local kat
+    for _, k in ipairs(D.KATALOG) do
+        if k.name == "Gesundheitswarnung (Rand)" then kat = k end
+    end
+    wahr("9 nicht im Katalog", kat ~= nil)
+    if kat then
+        pruefe("9 Katalog: Quelle", kat.vorgabe.quelle, "warnung")
+        pruefe("9 Katalog: Art", kat.vorgabe.art, "rahmen")
+        pruefe("9 Katalog: Schwelle", kat.vorgabe.warnSchwelle, 35)
+        pruefe("9 Katalog: pulsiert", kat.vorgabe.aggroEffekt, "pulsieren")
+        local neu = V.Hinzufuegen("gruppe", kat.vorgabe)
+        wahr("9 lässt sich nicht hinzufügen", type(neu) == "table")
+        local k = neu and neu.kennung
+        pruefe("9 Schwelle setzen", (V.Setzen("gruppe", k, "warnSchwelle", 50)), true)
+        pruefe("9 Schwelle gelesen", (V.Finden("gruppe", k) or {}).warnSchwelle, 50)
+        pruefe("9 Unsinn als Schwelle", (V.Setzen("gruppe", k, "warnSchwelle", "viel")), false)
+        V.Entfernen("gruppe", k)
+    end
+    local neuOhne = V.Hinzufuegen("gruppe", {kennung = "w_ohne", art = "rahmen",
+        quelle = "warnung", anker = "TOPLEFT", x = 0, y = 0, breite = 0, hoehe = 0,
+        farbe = {1, 0, 0, 1}, an = true})
+    pruefe("9 Vorgabe der Schwelle", neuOhne and neuOhne.warnSchwelle, 35)
+    pruefe("9 Vorgabe der Animation bleibt aus", neuOhne and neuOhne.aggroEffekt, "aus")
+    V.Entfernen("gruppe", "w_ohne")
+
+    local f = assert(io.open(WURZEL .. "/Oberflaeche/Designer.lua", "rb"))
+    local d = f:read("*a"); f:close()
+    wahr("9 Reihe warnSchwelle fehlt", d:find('Reihe("warnSchwelle"', 1, true) ~= nil)
+    wahr("9 die Animation gilt nicht für die Warnung",
+        d:find("linksGilt = D.IstBlinkbar", 1, true) ~= nil
+        and d:find("rechtsGilt = D.IstBlinkbar", 1, true) ~= nil)
+    local H = S.oberflaeche.hilfe
+    wahr("9 kein Hilfetext zur Schwelle", type(H["designer"]["Warnt unter (%)"]) == "string")
+
+    gedruckt = {}
+    local ok, err = pcall(u.SlashCmdList["SANA"], "warnung")
+    wahr("9 /sana warnung wirft: " .. tostring(err), ok)
+    wahr("9 /sana warnung druckt nichts", #gedruckt >= 4)
+end
+
+print("---- warnung_dry" .. (KARG and " (karg)" or "") .. ": "
+    .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
+os.exit(fehler == 0 and 0 or 1)

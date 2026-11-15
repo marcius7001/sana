@@ -688,6 +688,13 @@ local KATALOG = {
     -- Vermutung über die Knopfbreite: wer seine Knöpfe breiter oder
     -- schmaler stellt, bekam eine Leiste, die nicht passt. 0 heißt
     -- seit 0.28.0 "das Maß des Knopfes", und die Leiste FOLGT ihm.
+    -- DIE GESUNDHEITSWARNUNG (0.123.0, Module/Warnung): erscheint unter
+    -- der Schwelle. Pulsierend in der Vorgabe -- eine Warnung, die
+    -- stillsteht, übersieht man. Nur im Katalog, keine Werksvorgabe.
+    {name = "Gesundheitswarnung (Rand)", vorgabe = {kennung = "warnung",
+        art = "rahmen", quelle = "warnung", anker = "TOPLEFT",
+        x = 0, y = 0, breite = 0, hoehe = 0, farbe = {1, 0.1, 0.1, 1},
+        warnSchwelle = 35, aggroEffekt = "pulsieren"}},
     {name = "Bedrohung (Leiste)", vorgabe = {kennung = "aggroleiste",
         art = "kasten", quelle = "aggro", anker = "TOP",
         x = 0, y = 0, breite = 0, hoehe = 3, farbe = {1, 0.1, 0.1, 1}}},
@@ -5522,24 +5529,29 @@ local function RechtsBauen()
     -- die QUELLE und nicht die Art -- Module/Aggro meldet sich fuer
     -- Rahmen und Kasten an, und wenn eine dritte Art dazukommt, gilt
     -- diese Reihe ohne Zutun auch dort.
-    local IstAggro = function()
+    local IstAggro = function(auchWarnung)
         local e = Eintrag()
-        return e ~= nil and e.quelle == "aggro"
+        if e == nil then return false end
+        -- Die Animation gilt auch für die Gesundheitswarnung
+        -- (0.123.0); Stufe und Statusfarbe nicht.
+        if auchWarnung == true and e.quelle == "warnung" then return true end
+        return e.quelle == "aggro"
     end
+    D.IstBlinkbar = function() return IstAggro(true) end
 
     Reihe("aggroEffekt", {hoehe = 46,
         links = Auswahl(rechtsFach, "Animation", "aggroEffekt",
             {aus = "Aus", blinken = "Blinken", pulsieren = "Pulsieren",
              lauflicht = "Lauflicht", lauflichtSenkrecht = "Lauflicht ⇅"},
             Halb),
-        linksGilt = IstAggro,
+        linksGilt = D.IstBlinkbar,
         -- TEMPO IN PROZENT, wie im Vorgänger: 100 ist die Grunddauer der
         -- jeweiligen Art. Nicht in Sekunden -- jede Art hat ihre
         -- eigene, und eine Sekundenzahl hiesse dann je Art etwas
         -- anderes.
         rechts = ZahlRegler(rechtsFach, "Tempo (%)", "aggroTempo", Halb,
             100),
-        rechtsGilt = IstAggro})
+        rechtsGilt = D.IstBlinkbar})
 
     -- DER GLEICHTAKT (0.66.0): laufen alle Rahmen phasengleich?
     --
@@ -5552,7 +5564,16 @@ local function RechtsBauen()
     Reihe("aggroGleichtakt", {hoehe = 24,
         links = HakenFeld(rechtsFach, "Im Gleichtakt",
             "aggroGleichtakt", Halb),
-        linksGilt = IstAggro})
+        linksGilt = D.IstBlinkbar})
+
+    -- DIE SCHWELLE DER GESUNDHEITSWARNUNG (0.123.0).
+    Reihe("warnSchwelle", {hoehe = 46,
+        links = ZahlRegler(rechtsFach, "Warnt unter (%)", "warnSchwelle",
+            Halb, 35),
+        linksGilt = function()
+            local e = Eintrag()
+            return e ~= nil and e.quelle == "warnung"
+        end})
 
     -- DIE BEDROHUNGSSTUFE (0.67.0)
     --

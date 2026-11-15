@@ -755,6 +755,8 @@ local function AnimationStellen(teil, eintrag)
     W.Gelingt(g.Play, g)
 end
 M.AnimationStellen = AnimationStellen
+-- Für Module/Warnung (0.123.0): dieselbe Färbung samt Lauflicht.
+M.Faerben = Faerben
 
 local function Fuellen(teil, eintrag, charakter, rahmen)
     if type(teil) ~= "table" then return end
