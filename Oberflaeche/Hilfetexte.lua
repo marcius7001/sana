@@ -33,6 +33,17 @@ local H = {}
 S.oberflaeche.hilfe = H
 
 H["designer"] = {
+    -- Die linke Spalte: Werkzeuge der Vorschau.
+    ["Template"] =
+        "Welche Vorlage der Designer gerade zeigt und ändert: die eines Unitframes oder, bei der Gruppe, die eines Größenprofils.",
+    ["Lupe"] =
+        "Vergrößert die Vorschau. Ändert nur die Ansicht, nicht das Unitframe.",
+    ["Raster (0 = aus)"] =
+        "Legt ein Hilfsraster über die Vorschau; die Zahl ist die Maschenweite in Bildpunkten. 0 blendet es aus.",
+    ["Einrasten"] =
+        "Beim Ziehen in der Vorschau springt die obere linke Ecke des Indikators auf den nächsten Rasterpunkt. Ohne Raster rastet nichts ein.",
+    ["Fangweite"] =
+        "Gilt für den Knopf „Bündig ausrichten“: Kanten von Leisten und Flächen, die höchstens so viele Bildpunkte auseinander liegen, zieht er auf eine Linie.",
     ["Indikator an"] =
         "Schaltet diesen Indikator ein oder aus. Ausgeschaltet bleibt er mit allen Einstellungen in der Vorlage, wird aber nicht gezeigt.",
     ["Art"] =
@@ -80,9 +91,9 @@ H["designer"] = {
     ["Akzentrahmen"] =
         "Statt der einfachen Linie ein fein gezeichneter Rahmen. Braucht den Haken „Akzentrand“.",
     ["Dicke des Akzentrands"] =
-        "Die Linienstärke in Bildpunkten.",
+        "Die Stärke der einfachen Linie in Bildpunkten. Ein Akzentrahmen bringt seine eigene mit.",
     ["Farbe des Akzentrands"] =
-        "Die Farbe der Linie oder des Akzentrahmens.",
+        "Die Farbe der einfachen Linie. Ein Akzentrahmen bringt seine eigene mit.",
     ["Einkürzen"] =
         "Schneidet zu langen Text am Rand des Unitframes ab und setzt drei Punkte. Eine eingetragene Breite geht vor.",
     ["Animation"] =
@@ -98,11 +109,11 @@ H["designer"] = {
     ["Zzz animiert"] =
         "Das Erholt-Symbol bewegt sich. Ohne Haken steht es still.",
     ["Form"] =
-        "Der Umriss des Portraits, zum Beispiel rund oder eckig.",
+        "Der Umriss des Portraits: eckig, abgerundet oder rund.",
     ["Rundung"] =
-        "Wie stark die Ecken des Portraits abgerundet sind.",
+        "Der Eckradius bei der Form „Abgerundet“.",
     ["Zoom"] =
-        "Rückt den Bildausschnitt näher an das Gesicht heran.",
+        "Schneidet das Bild rundum an und holt es so näher heran, in Prozent je Seite. Gilt für das Bild der Einheit, nicht für das Klassensymbol.",
     ["Grau wenn tot"] =
         "Das Portrait verliert seine Farbe, solange die Einheit tot ist.",
     ["Grau wenn offline"] =
@@ -232,7 +243,7 @@ H["designer"] = {
     ["Einfärbung"] =
         "Ob die Farbe als gleichmäßige Fläche oder als auslaufender Verlauf über dem Unitframe liegt.",
     ["Reichweite"] =
-        "Wie weit der Verlauf in das Unitframe hineinreicht.",
+        "Wie weit der Verlauf von unten nach oben reicht. Gilt nur bei der Einfärbung „Verlauf“.",
     ["Randfarbe"] =
         "Die Farbe des Rahmens um ein Debuff-Symbol. Hat die Art des Debuffs eine eigene Farbe, geht die vor.",
     ["Laufzeit"] =
@@ -243,4 +254,11 @@ H["designer"] = {
         "Ein dunkler Zeiger, der im Uhrzeigersinn über das Symbol läuft und die verbleibende Zeit zeigt.",
     ["Restzeit-Balken"] =
         "Ein schmaler Balken am unteren Rand des Buffs, der mit der Restzeit schrumpft. Er trägt die Farbe der Darstellung.",
+}
+
+H["optionen"] = {
+    ["Info-Symbole zeigen"] =
+        "Blendet die kleinen i hinter den Beschriftungen ein oder aus. Gilt für alle Charaktere.",
+    ["Farbthema"] =
+        "Die Farben dieses Fensters. Im Standard ist der Akzent die Klassenfarbe; die anderen Themen bringen ihren eigenen mit. Gilt nach dem Neuladen der Oberfläche und für alle Charaktere.",
 }

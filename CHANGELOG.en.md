@@ -209,3 +209,4 @@ Newest version at the bottom.
 | 0.116.0 | Buffs indicator: custom spells – pick learned buffs and give each its own shape and color; they line up first and close ranks when one is missing; optional "Show Other Buffs" |
 | 0.116.1 | Buffs indicator: the buff pick lists can be limited to your own class's spells (on by default) and filtered with a search box |
 | 0.117.0 | Designer: a small info icon behind every setting – hover it for a short explanation of what the setting does (105 texts, German and English) |
+| 0.117.1 | New "Settings" page (bottom of the sidebar): switch the info icons off, and choose one of six color themes for the window; info icons now reliably react to the mouse, eight help texts corrected, designer tools explained |

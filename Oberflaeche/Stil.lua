@@ -62,6 +62,98 @@ St.FARBE = {
 }
 
 -- Maße. Alles Vielfache von 2, die Radien aus Media/Rund.
+-- Die Marke der gewaehlten Seite in der Leiste links. Stand bis
+-- 0.117.0 als Lokale in Oberflaeche/Fenster.lua; seit es Farbthemen
+-- gibt, gehoert sie zur Palette.
+St.FARBE.marke = {0.20, 0.40, 0.65, 0.85}
+
+-------------------------------------------------
+-- FARBTHEMEN (0.117.1)
+--
+-- Verlangt: "evtl. noch ein paar Themes entwerfen, die das Hauptfenster
+-- aendern in den Farben". Ein Thema ist eine PALETTE: dieselben Namen
+-- wie St.FARBE, dazu der Grund der grossen Flaechen und der Akzent.
+--
+-- "standard" ist der Stand bis 0.117.0, Wert fuer Wert -- wer nichts
+-- waehlt, sieht keinen Unterschied. Dort ist der Akzent die
+-- Klassenfarbe (akzent = nil), und der Grund ein Grauwert, den die
+-- Baustelle selbst nennt (grund = nil).
+--
+-- ALLE THEMEN SIND DUNKEL: die Schrift des Fensters ist weiss, und ein
+-- helles Thema braeuchte eine zweite Schriftfarbe an jeder Stelle.
+--
+-- ANGEWENDET WIRD IN DIE BESTEHENDEN TABELLEN HINEIN (Wert fuer Wert),
+-- nicht durch Austausch: wer sich St.FARBE.rand gemerkt hat, haelt
+-- sonst die alte Tabelle. Und EINMAL, bevor das Fenster gebaut wird --
+-- ein gebautes Bedienelement hat seine Farben schon bekommen. Ein
+-- Themenwechsel gilt darum nach dem Neuladen der Oberflaeche.
+-------------------------------------------------
+St.THEMEN = {
+    {name = "standard", titel = "Standard",
+     flaeche = {0.133, 0.149, 0.180}, hover = {0.180, 0.200, 0.239},
+     rand = {0.204, 0.224, 0.267}, kasten = {0.275, 0.298, 0.353},
+     spur = {0.173, 0.192, 0.227}, pfeil = {0.627, 0.655, 0.706},
+     textLeise = {0.63, 0.65, 0.71}, marke = {0.20, 0.40, 0.65, 0.85}},
+    {name = "nachtblau", titel = "Nachtblau",
+     flaeche = {0.090, 0.125, 0.200}, hover = {0.130, 0.175, 0.270},
+     rand = {0.170, 0.230, 0.340}, kasten = {0.240, 0.320, 0.450},
+     spur = {0.120, 0.160, 0.250}, pfeil = {0.600, 0.690, 0.820},
+     textLeise = {0.60, 0.68, 0.80}, marke = {0.16, 0.38, 0.72, 0.85},
+     grund = {0.030, 0.050, 0.100}, akzent = {0.30, 0.62, 1.00}},
+    {name = "wald", titel = "Wald",
+     flaeche = {0.105, 0.160, 0.125}, hover = {0.145, 0.215, 0.170},
+     rand = {0.190, 0.270, 0.215}, kasten = {0.260, 0.360, 0.290},
+     spur = {0.135, 0.200, 0.160}, pfeil = {0.620, 0.740, 0.650},
+     textLeise = {0.62, 0.73, 0.65}, marke = {0.18, 0.48, 0.28, 0.85},
+     grund = {0.035, 0.070, 0.045}, akzent = {0.40, 0.80, 0.45}},
+    {name = "glut", titel = "Glut",
+     flaeche = {0.185, 0.125, 0.105}, hover = {0.245, 0.165, 0.135},
+     rand = {0.300, 0.205, 0.170}, kasten = {0.400, 0.280, 0.230},
+     spur = {0.225, 0.150, 0.125}, pfeil = {0.780, 0.660, 0.610},
+     textLeise = {0.76, 0.66, 0.62}, marke = {0.62, 0.28, 0.12, 0.85},
+     grund = {0.090, 0.045, 0.030}, akzent = {1.00, 0.55, 0.20}},
+    {name = "violett", titel = "Violett",
+     flaeche = {0.150, 0.120, 0.200}, hover = {0.200, 0.160, 0.265},
+     rand = {0.250, 0.205, 0.330}, kasten = {0.340, 0.280, 0.440},
+     spur = {0.180, 0.145, 0.240}, pfeil = {0.700, 0.650, 0.800},
+     textLeise = {0.70, 0.65, 0.80}, marke = {0.42, 0.26, 0.68, 0.85},
+     grund = {0.060, 0.040, 0.100}, akzent = {0.70, 0.50, 1.00}},
+    {name = "graphit", titel = "Graphit",
+     flaeche = {0.150, 0.150, 0.150}, hover = {0.200, 0.200, 0.200},
+     rand = {0.240, 0.240, 0.240}, kasten = {0.320, 0.320, 0.320},
+     spur = {0.185, 0.185, 0.185}, pfeil = {0.680, 0.680, 0.680},
+     textLeise = {0.68, 0.68, 0.68}, marke = {0.34, 0.34, 0.36, 0.85}},
+}
+St.THEMA_VORGABE = "standard"
+local THEMA_FELDER = {"flaeche", "hover", "rand", "kasten", "spur", "pfeil",
+    "textLeise", "marke"}
+local thema = St.THEMEN[1]
+
+function St.ThemaFinden(name)
+    for _, t in ipairs(St.THEMEN) do
+        if t.name == name then return t end
+    end
+    return nil
+end
+
+-- Das GEWAEHLTE Thema (gespeichert, kontoweit wie die Sprache) -- nicht
+-- unbedingt das, in dem das Fenster gerade steht: das ist St.ThemaJetzt.
+function St.ThemaName()
+    local p = _G.SanaProfile
+    local name = type(p) == "table" and p["thema"] or nil
+    if St.ThemaFinden(name) then return name end
+    return St.THEMA_VORGABE
+end
+
+function St.ThemaSetzen(name)
+    if not St.ThemaFinden(name) then return false end
+    if type(_G.SanaProfile) ~= "table" then return false end
+    _G.SanaProfile["thema"] = (name ~= St.THEMA_VORGABE) and name or nil
+    return true
+end
+
+function St.ThemaJetzt() return thema.name end
+
 St.RADIUS = 4           -- Knöpfe, Felder, Listen
 St.RADIUS_KLEIN = 3     -- Kästchen und Listenzeilen
 St.RAND = 1             -- Dicke des Rings, in UI-Einheiten
@@ -103,6 +195,14 @@ St.PFEIL = ORDNER .. "Pfeil.tga"
 -- gemerkt; St.AkzentNeu() wirft das Gemerkte weg (Sana.lua ruft es
 -- bei PLAYER_LOGIN).
 -------------------------------------------------
+-- Der Grund einer grossen Flaeche. Im Standard der Grauwert, den die
+-- Baustelle nennt; ein Thema setzt seinen eigenen Ton.
+function St.GrundFarbe(helligkeit)
+    local g = thema.grund
+    if type(g) == "table" then return g[1], g[2], g[3] end
+    return helligkeit, helligkeit, helligkeit
+end
+
 local VORGABE = {0.7, 0.7, 0.7}
 local HELL = 0.72           -- ab dieser mittleren Helligkeit gedaempft
 local akzent = nil
@@ -132,7 +232,11 @@ end
 -- St.AkzentRand, und die nächste Stelle braeuchte eine vierte.
 function St.Akzent(deckkraft)
     if not akzent then
-        akzent = Lesen() or {VORGABE[1], VORGABE[2], VORGABE[3]}
+        -- Ein Thema bringt seinen Akzent mit; der Standard nimmt die
+        -- Klassenfarbe.
+        local eigen = thema.akzent
+        akzent = (type(eigen) == "table" and {eigen[1], eigen[2], eigen[3]})
+            or Lesen() or {VORGABE[1], VORGABE[2], VORGABE[3]}
         -- Rec. 601: Grün wiegt am schwersten, Blau am wenigsten --
         -- so sieht das Auge.
         local hell = 0.299 * akzent[1] + 0.587 * akzent[2] + 0.114 * akzent[3]
@@ -232,6 +336,20 @@ function St.Zeichen(ziel, art, groesse, lage)
 end
 
 -- Was dieser Client vom Stil trägt -- für /sana und die Prüfung.
+-- Das gewaehlte Thema in die Palette schreiben. Gibt den Namen zurueck.
+function St.ThemaAnwenden()
+    thema = St.ThemaFinden(St.ThemaName()) or St.THEMEN[1]
+    for _, feld in ipairs(THEMA_FELDER) do
+        local von, nach = thema[feld], St.FARBE[feld]
+        if type(von) == "table" and type(nach) == "table" then
+            nach[1], nach[2], nach[3] = von[1], von[2], von[3]
+            nach[4] = von[4] or 1
+        end
+    end
+    akzent = nil
+    return thema.name
+end
+
 function St.Bericht()
     local r, g, b, a = St.Akzent(1)
     return {

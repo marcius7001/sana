@@ -338,7 +338,9 @@ local ATLAS_STRICH = "Options_HorizontalDivider"
 -- Rückfallfarben, wenn es die Atlanten auf diesem Client nicht gibt.
 -- KEIN SetEnabled als Hervorhebung: ein abgeblendeter Knopf sieht aus
 -- wie ein kaputter.
-local MARKE = {0.20, 0.40, 0.65, 0.85}
+-- Seit 0.117.1 die Tabelle der Palette selbst (St.FARBE.marke): ein
+-- Farbthema schreibt in sie hinein, und diese Stelle liest mit.
+local MARKE = St.FARBE.marke
 local MARKE_MAUS = {0.30, 0.30, 0.34, 0.70}
 
 -- Die Vorgabe steht in Kern/Aussehen.lua -- EINE Stelle besitzt sie,
@@ -1814,9 +1816,28 @@ end
 -------------------------------------------------
 F.hilfeSeite = nil
 F.infoOhne = {}
+F.infoKnoepfe = {}
 local INFO_KANTE = 11
+local INFO_UEBER = 6
+
+-- ABSCHALTBAR (0.117.1), kontoweit wie die Sprache: wer das Addon
+-- kennt, braucht die Symbole nicht mehr. Gespeichert wird nur das
+-- "aus" -- ein fehlender Wert heisst an.
+function F.HilfeAn()
+    local p = _G.SanaProfile
+    return not (type(p) == "table" and p["hilfeAus"] == true)
+end
+function F.HilfeSetzen(an)
+    if type(_G.SanaProfile) ~= "table" then return false end
+    _G.SanaProfile["hilfeAus"] = (not an) and true or nil
+    for _, k in ipairs(F.infoKnoepfe) do
+        if an then W.Gelingt(k.Show, k) else W.Gelingt(k.Hide, k) end
+    end
+    return true
+end
 
 local function InfoZeigen(anker, titel, text)
+    if not F.HilfeAn() then return false end
     local t = _G and _G["GameTooltip"]
     if type(t) ~= "table" then return false end
     if not W.Gelingt(t.SetOwner, t, anker, "ANCHOR_RIGHT") then return false end
@@ -1899,6 +1920,21 @@ function F.Info(halter, schluessel, marke)
     Legen()
     k:SetScript("OnShow", Legen)
     k.Legen = Legen
+
+    -- UEBER DEN GESCHWISTERN (0.117.1). Gemeldet: "einige Info-Knoepfe
+    -- sind ohne Text". Der Haken dehnt seine Trefferflaeche ueber die
+    -- ganze Zeile (SetHitRectInsets in F.Haken), und er ist ein
+    -- Geschwister dieses Symbols auf DERSELBEN Ebene -- wer von zwei
+    -- gleich hohen Rahmen die Maus bekommt, ist nicht zugesagt. Bekam
+    -- sie der Haken, blieb das Symbol stumm. Eine eigene, hoehere Ebene
+    -- entscheidet es.
+    local unten = W.Zahl(W.Ruf(halter.GetFrameLevel, halter)) or 1
+    W.Gelingt(k.SetFrameLevel, k, unten + INFO_UEBER)
+    -- Und ein paar Bildpunkte Rand: elf sind zum Zeigen wenig.
+    W.Gelingt(k.SetHitRectInsets, k, -3, -3, -4, -4)
+
+    F.infoKnoepfe[#F.infoKnoepfe + 1] = k
+    if not F.HilfeAn() then W.Gelingt(k.Hide, k) end
 
     W.Gelingt(k.EnableMouse, k, true)
     k:SetScript("OnEnter", function(selbst)
@@ -4772,7 +4808,7 @@ end
 -- Eine lückenlose Liste; ipairs bricht am ersten nil ab, eine Karte
 -- wäre hier also wertlos.
 -- Welche Seiten ihre Zeile UNTEN in der Leiste haben (0.81.0).
-F.UNTEN = {profile = true}
+F.UNTEN = {profile = true, optionen = true}
 
 function F.Seiten()
     local liste = {}
@@ -5116,7 +5152,11 @@ Waehlen = function(schluessel)
                         -- Ein Aufbau, der wirft, darf das Fenster nicht
                         -- mitnehmen -- sonst bleibt auch die
                         -- Seitenleiste unbedienbar.
+                        -- Die Info-Symbole fragen nach Texten DIESER
+                        -- Seite (Oberflaeche/Hilfetexte.lua).
+                        F.hilfeSeite = anderer
                         local ok, fehler = pcall(s.aufbauen, s.inhalt)
+                        F.hilfeSeite = nil
                         if not ok then
                             print("|cff66ccff" .. S.NAME .. "|r Seite \""
                                 .. tostring(anderer) .. "\": " .. tostring(fehler))
@@ -5173,23 +5213,30 @@ end
 -- sonst eckig -- daran scheitert nichts.
 local function Grund(ziel, helligkeit)
     local A = S.kern.aussehen
+    -- Der Ton kommt vom Farbthema (0.117.1); im Standard ist es der
+    -- Grauwert von der Aufrufstelle.
+    local gr, gg, gb = St.GrundFarbe(helligkeit)
     if A and type(A.Rundrahmen) == "function" then
         local form = A.Rundrahmen(ziel, {
             radius = 5,
             randDicke = 1,
-            hintergrund = {helligkeit, helligkeit, helligkeit, 0.55},
+            hintergrund = {gr, gg, gb, 0.55},
             rand = {0, 0, 0, 0.8},
         })
         if form then return form end
     end
     local flaeche = ziel:CreateTexture(nil, "BACKGROUND")
     flaeche:SetAllPoints(ziel)
-    flaeche:SetColorTexture(helligkeit, helligkeit, helligkeit, 0.55)
+    flaeche:SetColorTexture(gr, gg, gb, 0.55)
     return nil
 end
 
 Bauen = function()
     if fenster then return fenster end
+
+    -- DAS FARBTHEMA (0.117.1), bevor irgendetwas gebaut wird: jedes
+    -- Bedienelement nimmt seine Farben beim Bau.
+    St.ThemaAnwenden()
 
     local name = S.PRAEFIX .. "Fenster"
     -- SettingsFrameTemplate: Blizzards eigener Rahmen für das

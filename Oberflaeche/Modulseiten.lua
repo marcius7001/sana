@@ -911,3 +911,55 @@ F.Seite("schlachtzug", "Schlachtzug",
         .. " Größe. Ein abgewählter Haken schaltet das Profil ab, löscht"
         .. " es aber nicht. Gewechselt wird nur außerhalb des Kampfes.")
 end)
+
+-------------------------------------------------
+-- EINSTELLUNGEN (0.117.1)
+--
+-- Verlangt: "einen Navigationspunkt Einstellungen unten bei Profile
+-- zusaetzlich anlegen und die Hilfefunktion abschaltbar machen und
+-- evtl. noch ein paar Themes". Hier steht, was dem FENSTER gilt und
+-- nicht einem Unitframe -- kontoweit, wie die Sprache.
+--
+-- Der Schluessel ist "optionen": "einstellungen" heisst schon eine
+-- Lasche der Seite "Profile". Die Zeile steht unten in der Leiste
+-- (F.UNTEN), ueber "Profile".
+-------------------------------------------------
+F.Seite("optionen", "Einstellungen",
+    "Was dem Fenster selbst gilt: Hilfe und Farben.",
+    function(inhalt)
+    local St = S.oberflaeche.stil
+
+    F.Ueberschrift(inhalt, "Hilfe")
+    F.Haken(inhalt, "Info-Symbole zeigen",
+        function() return F.HilfeAn() end,
+        function(wert) F.HilfeSetzen(wert and true or false) end)
+
+    F.Ueberschrift(inhalt, "Aussehen")
+    local b = F.Spalten(inhalt, 2)
+    F.Liste(b[1], "Farbthema",
+        function()
+            local liste = {}
+            for i, t in ipairs(St.THEMEN) do
+                liste[i] = {wert = t.name, text = t.titel}
+            end
+            return liste
+        end,
+        function() return St.ThemaName() end,
+        function(wert)
+            St.ThemaSetzen(wert)
+            F.Alles(inhalt)
+        end)
+    -- ReloadUI aus einem Klick ist erlaubt; fehlt die Funktion (eine
+    -- Pruefwelt), tut der Knopf nichts.
+    F.Knopf(b[2], "Oberfläche neu laden", function()
+        if type(ReloadUI) == "function" then ReloadUI() end
+    end)
+    F.Hinweis(inhalt, function()
+        if St.ThemaName() ~= St.ThemaJetzt() then
+            return "|cffffd100Das neue Farbthema gilt nach dem Neuladen"
+                .. " der Oberfläche.|r"
+        end
+        return "Ein Farbthema ändert die Farben dieses Fensters,"
+            .. " nicht die der Unitframes."
+    end)
+end)

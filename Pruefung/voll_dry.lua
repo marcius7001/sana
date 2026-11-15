@@ -3458,7 +3458,7 @@ local seiten = F.Seiten()
 -- NEUN SEIT 0.78.0: die Seite "Aussehen" ist weg. Sie trug zuletzt
 -- einen Regler (den Eckradius), und der steht im Designer.
 -- ACHT SEIT 0.80.0: auch "aggro" ist in den Designer gezogen.
-pruefe("7 Zahl der Seiten", #seiten, 11)  -- 9 seit 0.96.0: bufftracker
+pruefe("7 Zahl der Seiten", #seiten, 12)  -- 9 seit 0.96.0: bufftracker
 do
     local da = {}
     for _, k in ipairs(seiten) do da[k] = true end
@@ -5794,7 +5794,9 @@ pruefe("7c F.UNTEN nennt nicht genau profile",
 do
     local n = 0
     for _ in pairs(F.UNTEN or {}) do n = n + 1 end
-    pruefe("7c mehr als eine Zeile unten", n, 1)
+    -- Zwei seit 0.117.1: "optionen" (Einstellungen) über "profile".
+    pruefe("7c nicht genau zwei Zeilen unten", n, 2)
+    pruefe("7c F.UNTEN nennt optionen nicht", F.UNTEN and F.UNTEN["optionen"], true)
 end
 local obenNr = 0
 for _, schluessel in ipairs(seiten) do
@@ -5812,13 +5814,19 @@ for _, schluessel in ipairs(seiten) do
                 p and p[3], "BOTTOMLEFT")
             nahe("7c profile sitzt nicht ganz unten", p and p[5], 0)
             nahe("7c profile sitzt nicht ganz links", p and p[4], 0)
+        elseif schluessel == "optionen" then
+            pruefe("7c optionen hängt nicht am unteren Rand der Leiste",
+                p and p[1], "BOTTOMLEFT")
+            pruefe("7c optionen hängt nicht an der Leiste", p and p[2], leisteR)
+            -- Eine Zeile (20) und ihre Luft (2) über "profile".
+            nahe("7c optionen sitzt nicht eine Zeile über profile", p and p[5], 22)
         else
             obenNr = obenNr + 1
             pruefe("7c Zeile " .. schluessel .. " hängt nicht oben",
                 p and p[1], "TOPLEFT")
         end
         local nr = obenNr
-        if schluessel ~= "profile" then
+        if schluessel ~= "profile" and schluessel ~= "optionen" then
         nahe("7c Zeile " .. schluessel .. " sitzt nicht im Raster 20+2",
             p and p[5], -(nr - 1) * 22)
         end

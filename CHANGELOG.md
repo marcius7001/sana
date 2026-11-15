@@ -14827,3 +14827,33 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   englische Fassung.
 - Neue Datei -- nach dem Update den Client einmal ganz neu starten.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit sieben Gegenproben.
+
+## 0.117.1 -- Seite „Einstellungen“, Hilfe abschaltbar, Farbthemen; Info-Symbole berichtigt
+
+- Gemeldet: „einige Info-Knöpfe sind ohne Text, bitte prüfe alle“.
+  - Wahrscheinliche Ursache: der Haken dehnt seine Trefferfläche über
+    die ganze Zeile und lag auf derselben Ebene wie das Symbol -- wer
+    von beiden die Maus bekam, war nicht festgelegt. Das Symbol liegt
+    jetzt auf einer eigenen, höheren Ebene und hat etwas mehr
+    Trefferfläche. Im Spiel ist das noch zu bestätigen.
+  - Alle Symbole des Designers sind jetzt einzeln geprüft: jedes hat
+    einen Text, zeigt ihn beim Überfahren und liegt über seinen
+    Nachbarn (110 Stück).
+  - Acht Texte berichtigt, nachdem ich sie am Code nachgelesen habe:
+    Einrasten, Fangweite, Form, Rundung, Zoom, Reichweite sowie Dicke
+    und Farbe des Akzentrands.
+  - Neu erklärt ist die linke Spalte des Designers: Template, Lupe,
+    Raster, Einrasten, Fangweite.
+- Neue Seite **Einstellungen**, unten in der Leiste über „Profile“
+  (`/sana seite optionen`, englisch `/sana page settings`):
+  - **Info-Symbole zeigen** -- schaltet die Hilfe ab und wieder an,
+    sofort und für alle Charaktere.
+  - **Farbthema** -- sechs Themen für das Fenster: Standard (wie
+    bisher, Akzent in Klassenfarbe), Nachtblau, Wald, Glut, Violett und
+    Graphit (neutral grau, Akzent in Klassenfarbe). Die übrigen bringen
+    ihren eigenen Akzent mit.
+  - Ein neues Thema gilt nach dem Neuladen; der Knopf **Oberfläche neu
+    laden** steht daneben.
+- Die Themen ändern die Farben des Fensters, nicht die der Unitframes,
+  und nicht den Rahmen, den Blizzards Vorlage um das Fenster zeichnet.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit acht Gegenproben.

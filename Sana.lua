@@ -256,6 +256,7 @@ local WORT_EN = {
     unitframes = "rahmen", clickcasting = "klick", inheritance = "vererbung",
     editmode = "anordnen", range = "reichweite", profiles = "profile",
     bufftracker = "bufftracker", raid = "schlachtzug",
+    settings = "optionen",
 }
 S.BEFEHL_EN, S.WORT_EN = BEFEHL_EN, WORT_EN
 

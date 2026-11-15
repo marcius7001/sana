@@ -74,7 +74,7 @@ end
 -- Rand ist einfach nicht da.
 -------------------------------------------------
 local TOENE = {"flaeche", "hover", "rand", "kasten", "spur", "pfeil",
-               "text", "textAus", "textLeise"}
+               "text", "textAus", "textLeise", "marke"}
 wahr("1 St.FARBE fehlt", type(St.FARBE) == "table")
 for _, name in ipairs(TOENE) do
     local f = St.FARBE[name]

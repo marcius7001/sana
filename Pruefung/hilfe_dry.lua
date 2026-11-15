@@ -193,4 +193,96 @@ do
     end
 end
 
+-------------------------------------------------
+-- 8. ALLE Symbole des Designers (0.117.1). Gemeldet: "einige
+--    Info-Knöpfe sind ohne Text, bitte prüfe alle".
+-------------------------------------------------
+do
+    wahr("8 verdächtig wenige Symbole: " .. #F.infoKnoepfe, #F.infoKnoepfe >= 90)
+    local ohneText, zuTief, stumm = 0, {}, 0
+    local function Durch(eltern)
+        for _, kind in ipairs(eltern._kinder or {}) do
+            if type(kind) == "table" then
+                if type(kind.info) == "table" then
+                    local k, h = kind.info, kind
+                    if type(h.infoText) ~= "string" or h.infoText == "" then
+                        ohneText = ohneText + 1
+                    end
+                    -- Über JEDEM Geschwister: sonst kann der Haken
+                    -- (Trefferfläche über die ganze Zeile) die Maus
+                    -- bekommen, und das Symbol bleibt stumm.
+                    for _, g in ipairs(h._kinder or {}) do
+                        if g ~= k and type(g) == "table" and g.GetFrameLevel
+                            and (g:GetFrameLevel() or 0) >= (k:GetFrameLevel() or 0) then
+                            zuTief[#zuTief + 1] = tostring(h.infoTitel)
+                        end
+                    end
+                    if tipp then
+                        tipp._zeilen = {}
+                        k._skripte.OnEnter(k)
+                        if not (type(tipp._zeilen[2]) == "string" and #tipp._zeilen[2] > 10) then
+                            stumm = stumm + 1
+                        end
+                        k._skripte.OnLeave(k)
+                    end
+                end
+                Durch(kind)
+            end
+        end
+    end
+    Durch(F.rahmen)
+    pruefe("8 Symbole ohne Text", ohneText, 0)
+    pruefe("8 Symbole, die beim Überfahren nichts zeigen", stumm, 0)
+    pruefe("8 Symbole nicht über ihren Geschwistern: "
+        .. table.concat(zuTief, " | "), #zuTief, 0)
+end
+
+-------------------------------------------------
+-- 9. Abschaltbar
+-------------------------------------------------
+do
+    pruefe("9 am Anfang an", F.HilfeAn(), true)
+    local k = F.infoKnoepfe[1]
+    wahr("9 Abschalten", F.HilfeSetzen(false))
+    pruefe("9 gespeichert", u.SanaProfile["hilfeAus"], true)
+    pruefe("9 aus", F.HilfeAn(), false)
+    local sichtbar = 0
+    for _, x in ipairs(F.infoKnoepfe) do if x:IsShown() then sichtbar = sichtbar + 1 end end
+    pruefe("9 Symbole noch sichtbar", sichtbar, 0)
+    -- Auch das Fenster an einer Liste ohne Beschriftung schweigt.
+    local r = D.ReiheMit("aurenBlocken")
+    local ziel = r and r.links and r.links.infoAn
+    local fn = ziel and ziel._skripte and ziel._skripte["OnEnter_haken"]
+    if tipp and type(fn) == "function" then
+        tipp._gezeigt = false
+        fn(ziel)
+        pruefe("9 Liste zeigt das Fenster trotzdem", tipp._gezeigt, false)
+    end
+    -- Ein NEU gebautes Element bleibt aus.
+    F.hilfeSeite = "designer"
+    local h = F.Haken(Stube.Attrappe("Frame"), "Indikator an",
+        function() return true end, function() end, 200)
+    F.hilfeSeite = nil
+    wahr("9 neues Symbol ist sichtbar", h.info and not h.info:IsShown())
+
+    wahr("9 Einschalten", F.HilfeSetzen(true))
+    pruefe("9 nichts gespeichert", u.SanaProfile["hilfeAus"], nil)
+    wahr("9 Symbol wieder da", k and k:IsShown())
+end
+
+-------------------------------------------------
+-- 10. Die Seite "Einstellungen"
+-------------------------------------------------
+do
+    pruefe("10 unten in der Leiste", F.UNTEN["optionen"], true)
+    pruefe("10 öffnet", F.Oeffnen("optionen"), true)
+    local ohne = {}
+    for k2 in pairs(F.infoOhne["optionen"] or {}) do ohne[#ohne + 1] = k2 end
+    pruefe("10 Beschriftungen ohne Hilfetext: " .. table.concat(ohne, " | "), #ohne, 0)
+    for k2, text in pairs(H.optionen) do
+        wahr("10 kein Punkt am Ende: " .. k2, text:sub(-1) == ".")
+    end
+    pruefe("10 englisches Befehlswort", S.WORT_EN and S.WORT_EN["settings"], "optionen")
+end
+
 if fehler == 0 then print("alles gut") else print(fehler .. " Fehler") os.exit(1) end
