@@ -1024,7 +1024,6 @@ local NAMEN = {
     -- hat keine Klasse) und WAS man dann sieht. Er gilt für genau
     -- dieselben Arten wie die zwei Haken darüber -- ein Satz, der
     -- ohne sein Bedienelement stehenbleibt, erklärt nichts.
-    ["reaktionHinweis"] = {"Hinweis Reaktionsfarbe", nil},
     -- Der Satz, der beim Portrait sagt, wofuer Farbe und
     -- Texturpfad dort gelten (0.49.1): für das Rueckfallbild.
     ["pFarbhinweis"] = {"Hinweis Rückfallbild", nil},
@@ -1040,10 +1039,13 @@ local NAMEN = {
     ["aurenMasse"] = {"Symbolgröße", "Abstand"},
     -- 0.115.0: Fläche, Verlauf oder Form statt des Zaubersymbols.
     ["aurenBild"] = {"Darstellung", "Farbe der Darstellung"},
-    ["aurenBildHinweis"] = {"Hinweis Darstellung", nil},
     -- 0.116.0: je Zauber eine eigene Darstellung.
     ["aurenUnterZiel"] = {"Einstellen für", "Übrige Buffs zeigen"},
     ["aurenUnterDazu"] = {"Eigenen Zauber hinzufügen", "Eigenen Zauber entfernen"},
+    -- 0.120.0: die Dauer am Statustext. Fünf Hinweiszeilen sind dafür
+    -- weg (reaktion, leben, heil, aurenBild, aurenKennungen): was sie
+    -- sagten, steht im Info-Symbol des Feldes daneben.
+    ["zustandDauer"] = {"Dauer zeigen", nil},
     -- 0.116.1: Suche und Klassenfilter, je Lasche einmal.
     ["aurenUnterSuche"] = {"Buff suchen", "Nur Zauber meiner Klasse"},
     ["aurenNamenSuche"] = {"Buff suchen (Filter)", "Nur Zauber meiner Klasse (Filter)"},
@@ -1053,7 +1055,6 @@ local NAMEN = {
     ["aurenKennungen"] = {"Kennungen", nil},
     -- Der Satz, der sagt, wofuer das Kennungsfeld gut ist (0.51.0):
     -- Dauerbuffs sortieren hinten, dafür ein eigener Indikator.
-    ["aurenKennungenHinweis"] = {"Hinweis Dauerbuffs", nil},
     -- Die Blockliste (0.102.0): ausblenden und wieder zeigen.
     ["aurenBlocken"] = {"Buff ausblenden", nil},
     ["aurenFreigeben"] = {"Buff wieder zeigen", nil},
@@ -1110,7 +1111,6 @@ local NAMEN = {
     -- das Feld "farbe" -- derselbe Wähler wie oben in "farbe", nur
     -- anders beschriftet.
     ["heilKopf"] = {"Überschrift Heilvorschau", nil},
-    ["heilHinweis"] = {"Hinweis Heilvorschau", nil},
     ["heilFarben1"] = {"Eigene Heilung", "Fremde Heilung"},
     ["heilFarben2"] = {"Schild", "Heilabsorption"},
     ["heilHaken1"] = {"Eigene getrennt färben", "Schild zeigen"},
@@ -1155,13 +1155,12 @@ local NAMEN = {
     ["lebenHaken"] = {nil, "Farbverlauf"},
     ["lebenSkala"] = {"Bereich von UnitHealthPercent", nil},
     ["lebenGlanz"] = {"Glanzkante", "Stärke der Glanzkante"},
-    ["lebenHinweis"] = {"Hinweis Lebensbalken", nil},
     -- Und die eine neue Reihe der siebten Art (0.54.0): auf WELCHEM
     -- Lebensbalken die Heilvorschau sitzt. Sie ist erst nötig,
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 90)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 86)  -- 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -1633,7 +1632,6 @@ Pruefe("faehigkeiten", {
     ["Farbe"] = false, ["Klassenfarbe"] = true,
     ["Reaktionsfarbe (NPC)"] = true,
     -- Und der Satz unter den Haken gilt ihm mit: er erklärt sie.
-    ["Hinweis Reaktionsfarbe"] = true,
     -- Seit 0.77.0 MIT Überschrift: Haken und Textur hingen ohne da.
     ["Überschrift Aussehen"] = true,
     ["Überschrift Balken"] = true,
@@ -1673,9 +1671,8 @@ Pruefe("heilvorschau", {
     -- nicht in I.NimmtBalkenfarbe -- und ohne diese zwei Zeilen wäre
     -- "die Haken gelten allen Arten aus NUR_VORSCHAU" genauso grün.
     ["Reaktionsfarbe (NPC)"] = false,
-    ["Hinweis Reaktionsfarbe"] = false,
     ["Überschrift Aussehen"] = true,
-    ["Überschrift Heilvorschau"] = true, ["Hinweis Heilvorschau"] = true,
+    ["Überschrift Heilvorschau"] = true,
     -- SEIT 0.54.0 WAEHLT SIE IHREN BALKEN (0.54.0). Solange der
     -- Lebensbalken fester Teil des Knopfes war, gab es nichts zu
     -- wählen; jetzt ist er ein Indikator, und es kann mehrere geben.
@@ -1738,7 +1735,6 @@ local RESS_SOLL = {
     ["Überschrift Aussehen"] = true,
     ["Farbe"] = false, ["Klassenfarbe"] = true,
     ["Reaktionsfarbe (NPC)"] = true,
-    ["Hinweis Reaktionsfarbe"] = true,
     -- Ein Balken ist kein Portrait.
     ["Hinweis Rückfallbild"] = false,
     ["Überschrift Portrait"] = false, ["Form"] = false,
@@ -1749,7 +1745,7 @@ local RESS_SOLL = {
     ["Symbolgröße"] = false, ["Abstand"] = false,
     ["Überschrift Filter"] = false,
     ["Nur eigene"] = false, ["Höchstzahl"] = false,
-    ["Kennungen"] = false, ["Hinweis Dauerbuffs"] = false,
+    ["Kennungen"] = false,
     ["Kennungen aus"] = false,
     ["Magie"] = false, ["Fluch"] = false,
     ["Krankheit"] = false, ["Gift"] = false,
@@ -1768,7 +1764,6 @@ local RESS_SOLL = {
     ["Unterbrechbarkeit zeigen"] = false,
     -- Nichts von der siebten Art.
     ["Überschrift Heilvorschau"] = false,
-    ["Hinweis Heilvorschau"] = false,
     ["Eigene Heilung"] = false, ["Fremde Heilung"] = false,
     ["Schild"] = false, ["Heilabsorption"] = false,
     ["Eigene getrennt färben"] = false, ["Schild zeigen"] = false,
@@ -1797,7 +1792,6 @@ local RESS_SOLL = {
     ["Farbverlauf"] = false,
     ["Bereich von UnitHealthPercent"] = false,
     ["Glanzkante"] = false, ["Stärke der Glanzkante"] = false,
-    ["Hinweis Lebensbalken"] = false,
     -- Und das Eigene: Überschrift und Hinweis gelten beiden Arten.
     ["Überschrift Ressourcen"] = true,
     ["Hinweis Ressourcen"] = true,
@@ -1857,8 +1851,7 @@ Pruefe("punkte", Abgewandelt(RESS_SOLL,
 local LEBEN_REIHEN = {"Überschrift Lebensbalken",
     "Eigene Farbe", "Verlust", "Farbverlauf",
     "Bereich von UnitHealthPercent",
-    "Glanzkante", "Stärke der Glanzkante",
-    "Hinweis Lebensbalken"}
+    "Glanzkante", "Stärke der Glanzkante"}
 
 local function LebenSoll(wert)
     local t = {}
@@ -1927,7 +1920,6 @@ Pruefe("ressourcen", {["Abstand der Punkte"] = false,
 -- wahr, wenn die Reihen IMMER staenden.
 for _, art in ipairs({"text", "kasten", "faehigkeiten"}) do
     Pruefe(art, {["Überschrift Heilvorschau"] = false,
-        ["Hinweis Heilvorschau"] = false,
         ["Eigene Heilung"] = false, ["Fremde Heilung"] = false,
         ["Schild"] = false, ["Heilabsorption"] = false,
         ["Eigene getrennt färben"] = false, ["Schild zeigen"] = false,
@@ -3611,8 +3603,7 @@ do
         local JE_LASCHE = {
             ["anzeige"] = {"wo", "punkt", "versatz", "aurenMasse",
                 "aurenBild", "aurenUnterZiel", "aurenUnterSuche",
-                "aurenUnterDazu",
-                "aurenBildHinweis"},
+                "aurenUnterDazu"},
             ["filter"] = {"aurenFilterKopf", "aurenGrenzen"},
             ["zeit"] = {"aurenZeitKopf", "aurenZeit", "aurenWischer"},
         }
@@ -3722,10 +3713,10 @@ do
             -- sind zwei Fragen, und eine vergessene liesse den Satz
             -- unter den Schwaechungen stehen, wo es gar kein
             -- Kennungsfeld gibt.
-            local kh = D.ReiheMit("aurenKennungenHinweis")
-            pruefe("14 " .. q .. ": der Dauerbuff-Satz falsch sichtbar",
-                (kh and kh.links and kh.links:IsShown()) and true or false,
-                q == "aurenBuffs")
+            -- Die Hinweiszeile dazu ist seit 0.120.0 weg; der Satz
+            -- steht im Info-Symbol von "Nur Dauerbuffs".
+            pruefe("14 die Hinweiszeile der Dauerbuffs steht wieder da",
+                D.ReiheMit("aurenKennungenHinweis"), nil)
             local e1 = D.ReiheMit("aurenEntfern1")
             pruefe("14 " .. q .. ": die Entfernarten falsch sichtbar",
                 (e1 and e1.links and e1.links:IsShown()) and true or false,

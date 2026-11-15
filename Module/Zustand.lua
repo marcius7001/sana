@@ -494,12 +494,140 @@ local function StatusWort(charakter)
 end
 M.StatusWort = StatusWort
 
+-------------------------------------------------
+-- DIE DAUER EINES ZUSTANDS (0.120.0): "Tot 1:23", "Offline 12:40",
+-- "AFK 0:45" -- am Statustext, einschaltbar mit dem Feld
+-- "zustandDauer".
+--
+-- GEZÄHLT WIRD AB DEM MOMENT, IN DEM SANA DEN ZUSTAND ZUERST SIEHT. Der
+-- Client sagt, DASS jemand tot oder offline ist, nicht seit wann. Wer
+-- sich einloggt oder /reload macht, während jemand schon tot ist,
+-- sieht die Uhr bei null beginnen -- das steht im Hilfetext.
+--
+-- GEMERKT JE EINHEIT, über die GUID, solange sie lesbar ist: der
+-- Token ("raid7") wandert, wenn sich die Gruppe ändert, und die Uhr
+-- eines Toten säße dann auf einem Lebenden. Ist die GUID geheim
+-- (UnitGUID trägt SecretWhenUnitIdentityRestricted), bleibt der Token.
+--
+-- "Wird belebt" ist KEIN neuer Zustand: die Uhr des Todes läuft
+-- darunter weiter, und wer die Belebung ablehnt, ist nicht erst seit
+-- eben tot.
+--
+-- EIN TAKT VON EINER SEKUNDE, und nur solange ein Text eine Dauer
+-- zeigt. Ein Text ist kein geschütztes Bedienelement: SetFormattedText
+-- geht auch im Kampf.
+-------------------------------------------------
+local ZEITWORT = {[AUS] = true, [TOT] = true, [GEIST] = true, [AFK] = true}
+local seit = {}
+local zeitTeile = setmetatable({}, {__mode = "k"})
+local takt = nil
+M.seit = seit
+
+local function Jetzt()
+    return (type(GetTime) == "function") and (W.Zahl(W.Ruf(GetTime)) or 0) or 0
+end
+
+local function Wer(charakter)
+    if type(UnitGUID) == "function" then
+        local g = W.Ruf(UnitGUID, charakter)
+        if W.Lesbar(g) and type(g) == "string" and g ~= "" then return g end
+    end
+    return charakter
+end
+
+-- Sekunden als Uhr: 0:07, 12:40, ab einer Stunde 1:02:03.
+local function Dauertext(sekunden)
+    local s = math.floor(math.max(0, tonumber(sekunden) or 0))
+    if s < 3600 then
+        return string.format("%d:%02d", math.floor(s / 60), s % 60)
+    end
+    return string.format("%d:%02d:%02d", math.floor(s / 3600),
+        math.floor(s % 3600 / 60), s % 60)
+end
+M.Dauertext = Dauertext
+
+-- Wie lange dieser Zustand für diese Einheit schon gilt, in Sekunden --
+-- oder nil, wenn er keine Uhr hat. Führt die Merkliste dabei nach.
+local function Dauer(wort, charakter)
+    local k = Wer(charakter)
+    if wort == BELEBUNG then
+        local s = seit[k]
+        return s and (Jetzt() - s.ab) or nil
+    end
+    if not ZEITWORT[wort] then
+        seit[k] = nil
+        return nil
+    end
+    local s = seit[k]
+    if not s or s.wort ~= wort then
+        s = {wort = wort, ab = Jetzt()}
+        seit[k] = s
+    end
+    return Jetzt() - s.ab
+end
+M.Dauer = Dauer
+
+local function MitDauer(teil, wort, sekunden)
+    local L = S.kern.sprache
+    local sicht = (L and L.T) and L.T(wort) or wort
+    return W.Gelingt(teil.region.SetFormattedText, teil.region, "%s %s",
+        sicht, Dauertext(sekunden))
+end
+
+local Ticken
+local function TaktStellen()
+    local braucht = next(zeitTeile) ~= nil
+    if braucht and not takt then
+        if type(C_Timer) == "table" and type(C_Timer.NewTicker) == "function" then
+            takt = W.Ruf(C_Timer.NewTicker, 1, function() Ticken() end)
+        end
+    elseif not braucht and takt then
+        if type(takt) == "table" and type(takt.Cancel) == "function" then
+            W.Gelingt(takt.Cancel, takt)
+        end
+        takt = nil
+    end
+end
+
+Ticken = function()
+    for teil, d in pairs(zeitTeile) do
+        local wort = StatusWort(d.charakter)
+        local sekunden = (wort ~= BELEBUNG) and Dauer(wort, d.charakter) or nil
+        if sekunden then
+            MitDauer(teil, wort, sekunden)
+        else
+            -- Der Zustand ist vorbei oder hat keine Uhr: das blanke Wort,
+            -- und dieser Text braucht den Takt nicht mehr.
+            Dauer(wort, d.charakter)
+            Setzen(teil, wort)
+            if not ZEITWORT[wort] and wort ~= BELEBUNG then zeitTeile[teil] = nil end
+        end
+    end
+    TaktStellen()
+end
+M.Ticken = Ticken
+function M.ZeitTeile()
+    local n = 0
+    for _ in pairs(zeitTeile) do n = n + 1 end
+    return n, takt ~= nil
+end
+
 local function StatusFuellen(teil, eintrag, charakter)
     if charakter == nil then
         Loesen(teil)
         local r, g, b, a = Farbe(eintrag)
         Faerben(teil, r, g, b, a)
-        if teil.art == "text" then Setzen(teil, BEISPIEL.status) end
+        if teil.art == "text" then
+            zeitTeile[teil] = nil
+            TaktStellen()
+            -- Im Abbild des Designers: mit Uhr, wenn sie eingeschaltet
+            -- ist -- sonst sähe man dort nicht, was der Haken tut.
+            if eintrag.zustandDauer == true then
+                MitDauer(teil, BEISPIEL.status, 83)
+            else
+                Setzen(teil, BEISPIEL.status)
+            end
+        end
         return
     end
 
@@ -507,7 +635,21 @@ local function StatusFuellen(teil, eintrag, charakter)
 
     if teil.art == "text" then
         Loesen(teil)
-        Setzen(teil, wort)
+        local sekunden = Dauer(wort, charakter)
+        if eintrag.zustandDauer == true and sekunden and wort ~= BELEBUNG then
+            zeitTeile[teil] = {charakter = charakter}
+            MitDauer(teil, wort, sekunden)
+        else
+            -- Auch "Wird belebt" bleibt im Takt: danach ist er wieder
+            -- tot, und die Uhr soll dann sofort weiterlaufen.
+            if eintrag.zustandDauer == true and wort == BELEBUNG then
+                zeitTeile[teil] = {charakter = charakter}
+            else
+                zeitTeile[teil] = nil
+            end
+            Setzen(teil, wort)
+        end
+        TaktStellen()
         return
     end
 

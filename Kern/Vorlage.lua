@@ -149,7 +149,8 @@ V.FELDER = {
     -- Linien, nur an der Art "rahmen". "" heisst keiner. Die Namen sind
     -- die Dateinamen in Media/Zier (S.kern.aussehen.ZIERRAHMEN).
     {name = "zierrahmen",  art = "auswahl",
-        werte = {"", "Stahl", "Gold", "Bronze", "Eisen", "Silber", "Stein"}},
+        werte = {"", "Stahl", "Gold", "Bronze", "Eisen", "Silber", "Stein",
+            "Goldkette"}},
     -- Der Schatten liegt UNTER der Flaeche und folgt ihrem Radius --
     -- dieselbe Technik, die Module/Grund bis 0.62.0 fuer den ganzen
     -- Knopf benutzt hat (A.Schatten in Kern/Aussehen).
@@ -358,6 +359,9 @@ V.FELDER = {
     -- BEWEGT IST DIE VORGABE -- so kam es in 0.75.0, und ein Eintrag,
     -- der schon liegt, soll nach dem Laden nicht stehenbleiben.
     {name = "erholtBewegt", art = "auswahl", werte = {true, false}},
+    -- Der Statustext zeigt, wie lange ein Zustand schon gilt (0.120.0):
+    -- "Tot 1:23". Nur für die Quelle "status" als Text.
+    {name = "zustandDauer", art = "auswahl", werte = {true, false}},
 
     -- DIE BEDROHUNGSSTUFE AM EINTRAG (0.67.0)
     --
@@ -703,6 +707,7 @@ local function NeuerEintrag(kennung)
         -- 0.66.0: die Aggroanimation. "aus" ist die Vorgabe (Regel 9).
         aggroEffekt = "aus", aggroTempo = 100, aggroGleichtakt = true,
         erholtBewegt = true,
+        zustandDauer = false,
         aggroAbStufe = 2, aggroStatusFarbe = false,
         -- Die Felder der sechsten Art, seit 0.43.0. "laufzeit" steht
         -- schon oben und wird mitbenutzt: bei den Auren heißt es

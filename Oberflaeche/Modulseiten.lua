@@ -990,6 +990,26 @@ F.Seite("optionen", "Einstellungen",
         function() return F.HilfeAn() end,
         function(wert) F.HilfeSetzen(wert and true or false) end)
 
+    -- Der Hinweis auf eine neuere Version (0.120.0, Module/Update).
+    local Up = S.module and S.module.update
+    if type(Up) == "table" and type(Up.Setzen) == "function" then
+        F.Ueberschrift(inhalt, "Neue Version")
+        F.Haken(inhalt, "Auf neuere Version hinweisen",
+            function() return Up.An() end,
+            function(wert) Up.Setzen(wert and true or false) end)
+        F.Hinweis(inhalt, function()
+            local v = Up.Bekannt()
+            -- Deutsch zusammengesetzt; übersetzt wird beim Zeigen, als
+            -- Muster (Werkzeug-sprache.py).
+            if v then
+                return "|cffffd100Version " .. v .. " ist verfügbar"
+                    .. " (installiert: " .. Up.Eigene() .. ").|r"
+            end
+            return "Installiert: " .. Up.Eigene() .. ". Von einer neueren"
+                .. " Version ist bisher nichts bekannt."
+        end)
+    end
+
     F.Ueberschrift(inhalt, "Aussehen")
     local b = F.Spalten(inhalt, 2)
     F.Liste(b[1], "Farbthema",
@@ -1008,4 +1028,107 @@ F.Seite("optionen", "Einstellungen",
         end)
     F.Hinweis(inhalt, "Ein Farbthema ändert die Farben dieses Fensters,"
         .. " nicht die der Unitframes.")
+end)
+
+-------------------------------------------------
+-- ERSTE SCHRITTE (0.120.0)
+--
+-- Die Info-Symbole sagen, was EIN Bedienelement tut. Was sie nicht
+-- leisten: Abläufe -- "wie bekomme ich farbige HoT-Marken" geht über
+-- drei Laschen. Dafür diese Seite: 21 typische Aufgaben in sechs
+-- Laschen, jede als Überschrift und ein Absatz.
+--
+-- NUR TEXT, keine Bedienelemente: nichts hier schreibt etwas. Die
+-- Namen in Anführungszeichen sind die Beschriftungen, wie sie im
+-- Fenster stehen -- Pruefung/start_dry.lua hält nach, dass es jede
+-- davon noch gibt.
+--
+-- Unten in der Leiste (F.UNTEN), über "Einstellungen".
+-------------------------------------------------
+F.UNTEN["start"] = true
+F.Seite("start", "Erste Schritte",
+    "Typische Aufgaben, Schritt für Schritt.",
+    function(inhalt)
+    F.Laschenseite(inhalt, "start")
+end)
+
+F.Lasche("start", "einstieg", "Einstieg", function(inhalt)
+    F.Ueberschrift(inhalt, "Unitframes an ihren Platz ziehen")
+    F.Hinweis(inhalt,
+        "Seite „Bearbeitungsmodus“ öffnen und „Verschieben an“ drücken. Die blauen Flächen mit der Maus ziehen, danach „Verschieben aus“. Schneller: Rechtsklick auf den Knopf an der Minimap. Das geht nur außerhalb des Kampfes.")
+    F.Ueberschrift(inhalt, "Ohne Gruppe einrichten")
+    F.Hinweis(inhalt,
+        "Auf der Seite „Bearbeitungsmodus“ bei „Gruppe zur Probe“ eine Größe wählen: es erscheinen so viele Platzhalter. „Probegruppe beleben“ lässt Gesundheit, Buffs und Debuffs laufen, damit die Indikatoren etwas zeigen.")
+    F.Ueberschrift(inhalt, "Größe ändern")
+    F.Hinweis(inhalt,
+        "„Skala“ auf der Seite „Bearbeitungsmodus“ vergrößert alle Unitframes gemeinsam. Breite und Höhe eines einzelnen Unitframes stehen im Designer in der linken Spalte.")
+    F.Ueberschrift(inhalt, "Blizzards Unitframes ausblenden")
+    F.Hinweis(inhalt,
+        "Auf der Seite „Unitframes“ steht neben jedem Unitframe von Sana der Haken „Blizzards Unitframe aus“.")
+    F.Ueberschrift(inhalt, "Was tut diese Einstellung?")
+    F.Hinweis(inhalt,
+        "Hinter fast jeder Beschriftung steht ein kleines i. Mit der Maus darauf erscheint eine kurze Erklärung. Abschalten lassen sich die Symbole auf der Seite „Einstellungen“.")
+end)
+
+F.Lasche("start", "designer", "Designer", function(inhalt)
+    F.Ueberschrift(inhalt, "Einen Indikator hinzufügen")
+    F.Hinweis(inhalt,
+        "Im Designer oben das Template wählen, etwa „Gruppe“. Dann links „Anlegen: aus Katalog“ öffnen und einen Eintrag wählen. Er erscheint in der Vorschau und lässt sich dort mit der Maus an seinen Platz ziehen; rechts stehen seine Einstellungen.")
+    F.Ueberschrift(inhalt, "Einen Indikator ausblenden oder entfernen")
+    F.Hinweis(inhalt,
+        "„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template.")
+    F.Ueberschrift(inhalt, "Ein Unitframe sieht aus wie ein anderes")
+    F.Hinweis(inhalt,
+        "Auf der Seite „Vererbung“ das Unitframe wählen und bei „Template“ das Vorbild einstellen. Es übernimmt dann Maße und Indikatoren und folgt jeder Änderung. „eigen“ löst die Verbindung wieder.")
+end)
+
+F.Lasche("start", "buffs", "Buffs und Debuffs", function(inhalt)
+    F.Ueberschrift(inhalt, "Eigene HoTs als farbige Formen")
+    F.Hinweis(inhalt,
+        "Im Designer den Indikator „Buffs“ wählen, Lasche „Anzeige“. Unter „Eigenen Zauber hinzufügen“ den Zauber wählen, dann Darstellung und Farbe einstellen. Für jeden weiteren Zauber wiederholen. Ohne den Haken „Übrige Buffs zeigen“ erscheinen nur diese.")
+    F.Ueberschrift(inhalt, "Einen störenden Buff ausblenden")
+    F.Hinweis(inhalt,
+        "Am Indikator „Buffs“ auf der Lasche „Filter“ unter „Buff ausblenden“ den Buff wählen. Die Liste zeigt, was Sana schon gesehen hat; „Buff suchen“ kürzt sie.")
+    F.Ueberschrift(inhalt, "Sehen, wem ein Dauerbuff fehlt")
+    F.Hinweis(inhalt,
+        "Seite „Allgemein“, Lasche „Bufftracker“: unter „Buff überwachen“ die Buffs wählen. Außerhalb des Kampfes zeigt ein kleines Fenster, wem einer fehlt.")
+    F.Ueberschrift(inhalt, "Bannbares deutlich zeigen")
+    F.Hinweis(inhalt,
+        "Der Indikator „Bannbare Debuffs“ zeigt, was du entfernen kannst. Mit „Unitframe einfärben“ färbt sich zusätzlich das ganze Unitframe in der Farbe der Art.")
+    F.Ueberschrift(inhalt, "Sehen, wie lange jemand tot oder offline ist")
+    F.Hinweis(inhalt,
+        "Im Designer den Indikator „Statustext“ wählen und „Dauer zeigen“ anhaken. Gezählt wird ab dem Moment, in dem Sana den Zustand zuerst sieht.")
+end)
+
+F.Lasche("start", "klick", "Klickzauber", function(inhalt)
+    F.Ueberschrift(inhalt, "Einen Zauber auf einen Klick legen")
+    F.Hinweis(inhalt,
+        "Auf der Seite „Klickzauber“ das Unitframe wählen und „Zeile hinzufügen“ drücken. In der Zeile die Taste, die Art und den Zauber wählen. Mit „Max. Rang“ wirkt immer der höchste Rang.")
+    F.Ueberschrift(inhalt, "Dieselbe Belegung auf mehreren Unitframes")
+    F.Hinweis(inhalt,
+        "Auf der Seite „Vererbung“ das Unitframe wählen und bei „Klickzauber“ einstellen, von welchem es die Belegung übernimmt. Tanks und Begleiter tun das von Anfang an mit der Gruppe.")
+    F.Ueberschrift(inhalt, "Wiederbeleben per Klick")
+    F.Hinweis(inhalt,
+        "Eine eigene Zeile mit dem Wiederbelebungszauber anlegen und „Tote“ anhaken: sie wirkt dann auf tote Einheiten, und dieselbe Taste kann für Lebende einen Heilzauber tragen.")
+end)
+
+F.Lasche("start", "raid", "Schlachtzug", function(inhalt)
+    F.Ueberschrift(inhalt, "Den Schlachtzug nach Gruppen ordnen")
+    F.Hinweis(inhalt,
+        "Seite „Allgemein“, Lasche „Schlachtzug“: der Haken „Titelleisten“ setzt über jede Gruppe ihren Titel und ordnet die Mitglieder nach ihrer echten Gruppe.")
+    F.Ueberschrift(inhalt, "Kleinere Unitframes im großen Schlachtzug")
+    F.Hinweis(inhalt,
+        "Auf derselben Lasche „Eigenes Profil bis 25“ oder „bis 40“ anhaken. Danach im Designer bei „Template“ den Eintrag „Gruppe (bis 25)“ wählen und Maße und Indikatoren für diese Größe einrichten.")
+    F.Ueberschrift(inhalt, "Tanks und Begleiter in eigenen Fenstern")
+    F.Hinweis(inhalt,
+        "Seite „Allgemein“, Laschen „Tanks“ und „Begleiter“: jeweils der erste Haken schaltet das Fenster ein. Verschoben werden sie wie die Gruppe.")
+end)
+
+F.Lasche("start", "profile", "Profile", function(inhalt)
+    F.Ueberschrift(inhalt, "Einstellungen sichern oder weitergeben")
+    F.Hinweis(inhalt,
+        "Seite „Profile“: „Exportieren“ erzeugt einen Text, den du sichern oder jemandem schicken kannst; „Importieren“ liest ihn wieder ein.")
+    F.Ueberschrift(inhalt, "Ein zweiter Charakter, andere Einstellungen")
+    F.Hinweis(inhalt,
+        "Auf der Seite „Profile“ mit „Neu“ oder „Kopie des aktiven“ ein Profil anlegen und unter „Aktiv“ wählen. Die Klickbelegung hat ihre eigene Lasche und ihr eigenes Profil je Charakter.")
 end)

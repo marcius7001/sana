@@ -14941,3 +14941,64 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Drei Texte nach dem Code berichtigt (Sprache, Unitframe der
   Klickzauber, Unitframes je Block).
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit vier Gegenproben.
+
+## 0.120.0 -- Dauer am Statustext, „Erste Schritte“, Versionshinweis, Goldkette
+
+Verlangt: „dann bitte 4-7 umsetzen“ und „aus diesem Muster bitte einen
+feinen Goldzierrahmen basteln“.
+
+### Dauer am Statustext
+
+- Neuer Haken „Dauer zeigen“ am Statustext (Designer, nur Quelle
+  „Status“ als Text): „Tot 1:23“, „Offline 12:40“, „AFK 0:45“, auch für
+  „Geist“. Vorgabe aus.
+- Gezählt wird ab dem Moment, in dem Sana den Zustand zuerst sieht --
+  der Client sagt nicht, seit wann jemand tot ist. Nach dem Anmelden
+  oder `/reload` beginnt die Uhr bei null.
+- Die Uhr hängt an der Einheit (GUID), nicht am Platz in der Gruppe.
+  „Wird belebt“ setzt sie nicht zurück.
+- Ein Takt von einer Sekunde, nur solange ein Text eine Uhr zeigt.
+
+### Seite „Erste Schritte“
+
+- Unten in der Leiste, über „Einstellungen“: 21 typische Aufgaben in
+  sechs Laschen (Einstieg, Designer, Buffs und Debuffs, Klickzauber,
+  Schlachtzug, Profile), jede in zwei, drei Sätzen. Deutsch und
+  englisch.
+- Der Trockenlauf prüft, dass jede dort genannte Beschriftung im Addon
+  wirklich so heißt.
+
+### Hinweis auf eine neuere Version
+
+- Ein Addon kann nicht ins Netz. Sana sagt Gilde und Gruppe seine
+  Versionsnummer (`C_ChatInfo.SendAddonMessage`) und hört die der
+  anderen; wer eine höhere hört, bekommt EINE Zeile im Chat -- sofort
+  und beim nächsten Anmelden wieder, bis das Update da ist.
+- Gesendet wird nur die Versionsnummer, je Kanal höchstens einmal in
+  der Minute, nie im Kampf. Geglaubt werden nur drei Zahlen.
+- Abschaltbar auf der Seite „Einstellungen“ („Auf neuere Version
+  hinweisen“). `/sana update` zeigt, was gesendet und gehört wurde.
+- Wer allein spielt und in keiner Gilde ist, erfährt so nichts.
+
+### Zierrahmen „Goldkette“
+
+- Ein siebter Zierrahmen: eine fein gedrehte, dünne Goldkette, dem
+  Foto nachempfunden und gerechnet (`Media/Zier/Kette_erzeugen.py`),
+  nicht das Foto selbst.
+- Anders als die übrigen wird ihre Kante GEKACHELT statt gestreckt
+  (`Texture:SetTextureSliceMode`), damit die Windungen ihre Form
+  behalten. Die Farbe des Indikators tönt sie wie die anderen.
+
+### Aufgeräumt
+
+- Fünf Hinweiszeilen im Designer sind weg (Reaktion, Gesundheit,
+  Heilvorschau, Buff-Darstellung, Buff-Liste); was sie sagten, steht
+  hinter dem Info-Symbol der Einstellung.
+
+Neue Dateien (`Module/Update.lua`, `Media/Zier/Goldkette.tga`): das
+Spiel einmal ganz neu starten, `/reload` genügt nicht.
+
+Im Spiel ungeprüft -- zu messen: ob Forever Addon-Nachrichten in Gilde
+und Gruppe zustellt und ob es Zierrahmen kachelt. Geprüft per
+Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
+(die Goldkette ließ sich in der Vorlage nicht speichern).

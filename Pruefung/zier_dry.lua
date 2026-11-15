@@ -47,7 +47,7 @@ local A, V, K, I = S.kern.aussehen, S.kern.vorlage, S.rahmen.knopf, S.rahmen.ind
 -------------------------------------------------
 local ORDNER = WURZEL .. "/Media/Zier/"
 wahr("1 A.ZIERRAHMEN fehlt", type(A.ZIERRAHMEN) == "table")
-pruefe("1 Zahl der Zierrahmen", #(A.ZIERRAHMEN or {}), 6)
+pruefe("1 Zahl der Zierrahmen", #(A.ZIERRAHMEN or {}), 7)  -- 7 seit 0.120.0: Goldkette
 local inListe = {}
 for _, n in ipairs(A.ZIERRAHMEN or {}) do inListe[n .. ".tga"] = true end
 do
@@ -61,7 +61,7 @@ do
         end
     end
     p:close()
-    pruefe("1 Zahl der TGA im Ordner", n, 6)
+    pruefe("1 Zahl der TGA im Ordner", n, 7)
 end
 local function Wort(d, i) return d:byte(i) + d:byte(i + 1) * 256 end
 for _, n in ipairs(A.ZIERRAHMEN or {}) do
@@ -80,11 +80,35 @@ for _, n in ipairs(A.ZIERRAHMEN or {}) do
         -- deckte der Rahmen den Knopf zu.
         pruefe("1 " .. n .. ": innen am Schnittrand nicht durchsichtig",
             Alpha(I.ZIER_RAND, I.ZIER_RAND), 0)
+        local gekachelt = type(A.ZIER_GEKACHELT) == "table"
+            and A.ZIER_GEKACHELT[n] == true
+        if gekachelt then
+            -- EINE KETTE (0.120.0) hat Lücken: deckend ist sie dort, wo
+            -- ein Strang liegt. Geprüft wird darum, dass es auf jeder
+            -- Kante IRGENDWO im Band deckt.
+            local function Deckt(waagerecht, fest)
+                for i = 20, 43 do
+                    for q = 0, 9 do
+                        local x, y = waagerecht and i or (fest == 0 and q or 63 - q),
+                            waagerecht and (fest == 0 and q or 63 - q) or i
+                        if Alpha(x, y) >= 250 then return true end
+                    end
+                end
+                return false
+            end
+            wahr("1 " .. n .. ": die Kette deckt nirgends",
+                Deckt(true, 0) and Deckt(true, 1) and Deckt(false, 0) and Deckt(false, 1))
+        else
         wahr("1 " .. n .. ": das Band ist nicht deckend (" .. Alpha(4, 32) .. ")",
             Alpha(4, 32) >= 250 and Alpha(32, 4) >= 250
             and Alpha(59, 32) >= 250 and Alpha(32, 59) >= 250)
+        end
         -- Die Kante ist über ihre Länge gleichförmig, sonst sähe man
         -- das Strecken: zwei Spalten im Mittelstück vergleichen.
+        -- EINE GEKACHELTE KANTE muss stattdessen NAHTLOS sein: das
+        -- Kantenstück (Texel 20 bis 43) wiederholt sich nach 12 -- 26
+        -- und 38 liegen genau eine Windung auseinander, derselbe
+        -- Vergleich trifft also auch sie.
         local gleich = true
         for y = 0, 63 do
             for k = 0, 3 do
@@ -137,7 +161,20 @@ if t then
         local sl = t.zier._slice or {}
         pruefe("3 der Schnittrand links", sl[1], I.ZIER_RAND)
         pruefe("3 der Schnittrand unten", sl[4], I.ZIER_RAND)
+        pruefe("3 Gold wird gekachelt statt gestreckt", t.zier._sliceModus, 0)
     end
+    -- Die Kette wird gekachelt -- und zurück auf Gold wieder gestreckt:
+    -- dieselbe Textur trüge sonst die Betriebsart des vorigen Rahmens.
+    pruefe("3 Goldkette lässt sich nicht setzen",
+        V.Setzen("gruppe", "zierprobe", "zierrahmen", "Goldkette"), true)
+    K.AlleAuffrischen("indikatoren")
+    t = TeilZu("zierprobe")
+    pruefe("3 die Datei der Kette", t.zier and t.zier._textur, A.ZierPfad("Goldkette"))
+    pruefe("3 DIE KETTE WIRD GESTRECKT", t.zier and t.zier._sliceModus, 1)
+    V.Setzen("gruppe", "zierprobe", "zierrahmen", "Gold")
+    K.AlleAuffrischen("indikatoren")
+    t = TeilZu("zierprobe")
+    pruefe("3 nach der Kette bleibt Gold gekachelt", t.zier and t.zier._sliceModus, 0)
     for i = 1, 4 do
         wahr("3 Linie " .. i .. " steht noch neben dem Zierrahmen",
             not t.kanten[i]:IsShown())

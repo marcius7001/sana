@@ -49,7 +49,7 @@ local NAMEN = {"Gruppe", "Schlachtzug", "Tanks", "Begleiter", "Bufftracker", "Re
 -------------------------------------------------
 do
     local seiten = F.Seiten()
-    pruefe("1 Zahl der Seiten", #seiten, 8)
+    pruefe("1 Zahl der Seiten", #seiten, 9)  -- 9 seit 0.120.0: "start"
     local erste = seiten[1]
     pruefe("1 Allgemein steht nicht vorn",
         type(erste) == "table" and erste.schluessel or erste, "allgemein")

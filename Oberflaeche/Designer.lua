@@ -5383,12 +5383,8 @@ local function RechtsBauen()
     -- Gesinnungsfarben). Er gilt für dieselben Arten wie die zwei
     -- Haken darüber; ein Satz, der ohne sein Bedienelement
     -- stehenbleibt, erklärt nichts.
-    Reihe("reaktionHinweis", {hoehe = 32,
-        links = Hinweis(rechtsFach,
-            "Für NPC-Ziele -- ein Gruppenziel hat keine Klasse."
-            .. " Grün, gelb oder rot nach Gesinnung.",
-            RechtsInhalt),
-        linksGilt = KlassenhakenGilt})
+    -- Die Hinweiszeile "reaktionHinweis" ist seit 0.120.0 weg: was sie sagte,
+    -- steht im Info-Symbol des Feldes daneben (Oberflaeche/Hilfetexte).
 
     -- F.Textur bringt die Vorschau der Textur mit. Ein falscher Pfad
     -- ist aus Lua nicht zu erkennen -- wer hier eine leere Fläche
@@ -5603,6 +5599,15 @@ local function RechtsBauen()
             "erholtBewegt", Halb),
         linksGilt = IstErholtSymbol})
 
+    -- Die Dauer am Statustext (0.120.0): "Tot 1:23". Nur als Text --
+    -- ein Symbol hat keinen Platz für eine Uhr.
+    Reihe("zustandDauer", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Dauer zeigen", "zustandDauer", Halb),
+        linksGilt = function()
+            local e = Eintrag()
+            return e ~= nil and e.quelle == "status" and e.art == "text"
+        end})
+
     -------------------------------------------------
     -- DIE REIHEN DES PORTRAITS (0.47.0)
     --
@@ -5792,11 +5797,8 @@ local function RechtsBauen()
             "glanzStaerke", Halb),
         rechtsGilt = IstLebensbalken})
 
-    Reihe("lebenHinweis", {hoehe = 32,
-        links = Hinweis(rechtsFach,
-            "Bleibt die Leiste mit Verlauf grün:"
-            .. " Bereich auf 0 bis 100. /sana leben misst es."),
-        linksGilt = IstLebensbalken})
+    -- Die Hinweiszeile "lebenHinweis" ist seit 0.120.0 weg: was sie sagte,
+    -- steht im Info-Symbol des Feldes daneben (Oberflaeche/Hilfetexte).
 
     Reihe("ressKopf", {hoehe = 20,
         links = F.Ueberschrift(rechtsFach, "Ressourcen"),
@@ -5869,11 +5871,8 @@ local function RechtsBauen()
             RechtsInhalt, BalkenListe),
         linksGilt = IstHeilvorschau})
 
-    Reihe("heilHinweis", {hoehe = 32,
-        links = Hinweis(rechtsFach,
-            "Hängt an der Gesundheitsleiste -- Lage und Größe"
-            .. " folgen ihm."),
-        linksGilt = IstHeilvorschau})
+    -- Die Hinweiszeile "heilHinweis" ist seit 0.120.0 weg: was sie sagte,
+    -- steht im Info-Symbol des Feldes daneben (Oberflaeche/Hilfetexte).
 
     -- "Eigene Heilung" IST das Feld "farbe" -- derselbe Grund wie
     -- beim Faehigkeitenbalken.
@@ -6037,11 +6036,8 @@ local function RechtsBauen()
             D.Unter.Weg, Halb),
         rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
 
-    Reihe("aurenBildHinweis", {hoehe = 20,
-        links = Hinweis(rechtsFach,
-            "Eigene Zauber stehen vorn, jeder in seiner Form und Farbe.",
-            RechtsInhalt),
-        linksGilt = AurenReihe("anzeige", "aurenBuffs")})
+    -- Die Hinweiszeile "aurenBildHinweis" ist seit 0.120.0 weg: was sie sagte,
+    -- steht im Info-Symbol des Feldes daneben (Oberflaeche/Hilfetexte).
 
     -- Lasche "Filter". Die Überschrift ist für alle drei Quellen
     -- dieselbe; WAS darunter steht, hängt an der Quelle.
@@ -6085,11 +6081,8 @@ local function RechtsBauen()
     -- im Changelog, weil hier die Hand liegt, die ihn braucht.
     --
     -- Einzeilig: ein Hinweis bricht jenseits von sechzig Zeichen um.
-    Reihe("aurenKennungenHinweis", {hoehe = 20,
-        links = Hinweis(rechtsFach,
-            "Dauerbuffs werden außerhalb des Kampfes von selbst gelernt.",
-            RechtsInhalt),
-        linksGilt = AurenReihe("filter", "aurenBuffs")})
+    -- Die Hinweiszeile "aurenKennungenHinweis" ist seit 0.120.0 weg: was sie sagte,
+    -- steht im Info-Symbol des Feldes daneben (Oberflaeche/Hilfetexte).
 
     -------------------------------------------------
     -- DIE BLOCKLISTE (0.102.0), für Buff- und Dauerbuff-Indikator.

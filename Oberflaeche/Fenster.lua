@@ -4899,7 +4899,7 @@ end
 -- Eine lückenlose Liste; ipairs bricht am ersten nil ab, eine Karte
 -- wäre hier also wertlos.
 -- Welche Seiten ihre Zeile UNTEN in der Leiste haben (0.81.0).
-F.UNTEN = {profile = true, optionen = true}
+F.UNTEN = {profile = true, optionen = true, start = true}
 
 function F.Seiten()
     local liste = {}

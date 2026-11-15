@@ -1197,6 +1197,17 @@ local function ZierStellen(teil, eintrag)
         z:SetTexture(pfad)
         an = W.Gelingt(z.SetTextureSliceMargins, z,
             ZIER_RAND, ZIER_RAND, ZIER_RAND, ZIER_RAND) and true or false
+        -- Kacheln oder strecken (0.120.0). JEDES MAL gesetzt: dieselbe
+        -- Textur trägt nach einem Wechsel des Rahmens sonst die
+        -- Betriebsart des vorigen.
+        local Modus = type(Enum) == "table" and Enum.UITextureSliceMode or nil
+        if an and type(Modus) == "table"
+            and type(z.SetTextureSliceMode) == "function" then
+            local kacheln = type(A.ZIER_GEKACHELT) == "table"
+                and A.ZIER_GEKACHELT[eintrag.zierrahmen] == true
+            W.Gelingt(z.SetTextureSliceMode, z,
+                kacheln and Modus.Tiled or Modus.Stretched)
+        end
     end
     if z then if an then z:Show() else z:Hide() end end
     for i = 1, 4 do

@@ -82,7 +82,7 @@ end
 -- 42 seit 0.81.0: Kern/Preset.lua, das mitgelieferte Anfangsprofil.
 -- 44 seit 0.83.0: Kern/Sprache.lua und Sprache/Englisch.lua.
 -- 45 seit 0.87.0: Module/Portrait3D.lua.
-pruefe("0 Dateizahl aus der TOC", #DATEIEN, 50)  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
+pruefe("0 Dateizahl aus der TOC", #DATEIEN, 51)  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
 wahr("0 S.kern.aussehen fehlt", S.kern.aussehen ~= nil)
 wahr("0 S.oberflaeche.stil fehlt", S.oberflaeche.stil ~= nil)
 wahr("0 S.module.leben fehlt", S.module.leben ~= nil)
@@ -3463,7 +3463,7 @@ local seiten = F.Seiten()
 -- NEUN SEIT 0.78.0: die Seite "Aussehen" ist weg. Sie trug zuletzt
 -- einen Regler (den Eckradius), und der steht im Designer.
 -- ACHT SEIT 0.80.0: auch "aggro" ist in den Designer gezogen.
-pruefe("7 Zahl der Seiten", #seiten, 8)  -- 8 seit 0.119.0: sechs Seiten sind Laschen von "Allgemein"  -- 9 seit 0.96.0: bufftracker
+pruefe("7 Zahl der Seiten", #seiten, 9)  -- 8 seit 0.119.0: sechs Seiten sind Laschen von "Allgemein"  -- 9 seit 0.96.0: bufftracker
 do
     local da = {}
     for _, k in ipairs(seiten) do da[k] = true end
@@ -5800,7 +5800,7 @@ do
     local n = 0
     for _ in pairs(F.UNTEN or {}) do n = n + 1 end
     -- Zwei seit 0.117.1: "optionen" (Einstellungen) über "profile".
-    pruefe("7c nicht genau zwei Zeilen unten", n, 2)
+    pruefe("7c nicht genau drei Zeilen unten", n, 3)  -- 3 seit 0.120.0: "start"
     pruefe("7c F.UNTEN nennt optionen nicht", F.UNTEN and F.UNTEN["optionen"], true)
 end
 local obenNr = 0
@@ -5819,6 +5819,11 @@ for _, schluessel in ipairs(seiten) do
                 p and p[3], "BOTTOMLEFT")
             nahe("7c profile sitzt nicht ganz unten", p and p[5], 0)
             nahe("7c profile sitzt nicht ganz links", p and p[4], 0)
+        elseif schluessel == "start" then
+            pruefe("7c start hängt nicht am unteren Rand der Leiste",
+                p and p[1], "BOTTOMLEFT")
+            -- Zwei Zeilen über "profile".
+            nahe("7c start sitzt nicht zwei Zeilen über profile", p and p[5], 44)
         elseif schluessel == "optionen" then
             pruefe("7c optionen hängt nicht am unteren Rand der Leiste",
                 p and p[1], "BOTTOMLEFT")
@@ -5831,7 +5836,8 @@ for _, schluessel in ipairs(seiten) do
                 p and p[1], "TOPLEFT")
         end
         local nr = obenNr
-        if schluessel ~= "profile" and schluessel ~= "optionen" then
+        if schluessel ~= "profile" and schluessel ~= "optionen"
+            and schluessel ~= "start" then
         nahe("7c Zeile " .. schluessel .. " sitzt nicht im Raster 20+2",
             p and p[5], -(nr - 1) * 22)
         end

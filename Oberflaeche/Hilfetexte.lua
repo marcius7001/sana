@@ -108,6 +108,8 @@ H["designer"] = {
         "Ab welcher Bedrohung der Indikator erscheint: 1 hohe Bedrohung, 2 tankend, 3 sicher tankend.",
     ["Statusfarbe"] =
         "Färbt nach Bedrohungsstufe gelb, orange oder rot statt in der eigenen Farbe.",
+    ["Dauer zeigen"] =
+        "Hängt an „Tot“, „Geist“, „Offline“ und „AFK“ die Zeit an, die der Zustand schon gilt. Gezählt wird ab dem Moment, in dem Sana ihn zuerst sieht -- nach einem /reload also von vorn.",
     ["Zzz animiert"] =
         "Das Erholt-Symbol bewegt sich. Ohne Haken steht es still.",
     ["Form"] =
@@ -139,7 +141,7 @@ H["designer"] = {
     ["Farbverlauf"] =
         "Die Leiste wechselt mit sinkender Gesundheit von Grün über Gelb nach Rot.",
     ["Bereich von UnitHealthPercent"] =
-        "Eine technische Einstellung für den Farbverlauf. Bleibt die Leiste trotz Verlauf immer grün, hier den anderen Wert wählen.",
+        "Eine technische Einstellung für den Farbverlauf. Bleibt die Leiste trotz Verlauf immer grün, hier auf 0 bis 100 stellen. /sana leben misst, was der Client liefert.",
     ["Glanzkante"] =
         "Eine helle Kante am Ende der Füllung; sie macht kleine Änderungen der Gesundheit besser sichtbar.",
     ["Stärke der Glanzkante"] =
@@ -259,6 +261,8 @@ H["designer"] = {
 }
 
 H["optionen"] = {
+    ["Auf neuere Version hinweisen"] =
+        "Meldet beim Anmelden im Chat, wenn ein anderer Spieler in Gilde oder Gruppe eine neuere Version hat. Wer allein spielt, erfährt auf diesem Weg nichts.",
     ["Info-Symbole zeigen"] =
         "Blendet die kleinen i hinter den Beschriftungen ein oder aus. Gilt für alle Charaktere.",
     ["Farbthema"] =

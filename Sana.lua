@@ -122,6 +122,7 @@ local function HilfeEnglisch()
     print("    characters (also: page, new, reset), grouptarget (also: new)")
     print("    grouppets (also: on, off, new)")
     print("    grouptanks (also: on, off, new)")
+    print("    update (also: on, off)")
     print("  After threat, health, resources, auras, click, round: \"page\" or a")
     print("    unit frame -- player, target, targettarget, focus, pet, group,")
     print("    grouptarget.")
@@ -212,6 +213,8 @@ local function Hilfe(sprache)
         .. " im eigenen Fenster; dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " gruppentanks  -- Tanks der Gruppe"
         .. " im eigenen Fenster; dazu: an, aus, neu")
+    print("  /" .. S.BEFEHL .. " update  -- Hinweis auf eine neuere"
+        .. " Version; dazu: an, aus")
     print("  English: /" .. S.BEFEHL .. " help")
 end
 
@@ -261,6 +264,7 @@ local WORT_EN = {
     editmode = "anordnen", range = "reichweite", profiles = "profile",
     bufftracker = "bufftracker", raid = "schlachtzug",
     settings = "optionen", general = "allgemein", tanks = "gruppentanks",
+    firststeps = "start",
     pets = "gruppenbegleiter",
 }
 S.BEFEHL_EN, S.WORT_EN = BEFEHL_EN, WORT_EN
@@ -688,6 +692,18 @@ SlashCmdList["SANA"] = function(eingabe)
             print("|cff66ccff" .. S.NAME .. "|r Gruppenbegleiter neu aufgebaut")
         else
             Zeilen("Gruppenbegleiter", Bg.Bericht)
+        end
+
+    elseif befehl == "update" then
+        local Up = S.module.update
+        if not Up then
+            print("|cff66ccff" .. S.NAME .. "|r Update-Hinweis nicht geladen")
+        elseif rest == "an" or rest == "aus" then
+            Up.Setzen(rest == "an")
+            print("|cff66ccff" .. S.NAME .. "|r Update-Hinweis "
+                .. (rest == "an" and "an" or "aus"))
+        else
+            Zeilen("Update-Hinweis", Up.Bericht)
         end
 
     elseif befehl == "gruppentanks" then
