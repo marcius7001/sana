@@ -283,6 +283,14 @@ do
         wahr("10 kein Punkt am Ende: " .. k2, text:sub(-1) == ".")
     end
     pruefe("10 englisches Befehlswort", S.WORT_EN and S.WORT_EN["settings"], "optionen")
+    -- 0.118.0: die Seite "Tanks" kommt gleich mit ihren Texten.
+    pruefe("10 Tanks öffnet", F.Oeffnen("gruppentanks"), true)
+    local ohneT = {}
+    for k2 in pairs(F.infoOhne["gruppentanks"] or {}) do ohneT[#ohneT + 1] = k2 end
+    pruefe("10 Tanks: Beschriftungen ohne Hilfetext: " .. table.concat(ohneT, " | "), #ohneT, 0)
+    local zahlT = 0
+    for _ in pairs(H.gruppentanks or {}) do zahlT = zahlT + 1 end
+    pruefe("10 Tanks: Zahl der Texte", zahlT, 6)
 end
 
 if fehler == 0 then print("alles gut") else print(fehler .. " Fehler") os.exit(1) end

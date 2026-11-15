@@ -302,6 +302,9 @@ do
             ziel = G.Halter()
         elseif schluessel == "gruppenziel" then
             ziel = knopf and Zg and Zg.knoepfe and Zg.knoepfe[knopf]
+        elseif schluessel == "gruppentanks" then
+            ziel = S.rahmen.gruppentanks
+                and S.rahmen.gruppentanks.Halter()
         elseif schluessel == "gruppenbegleiter" then
             -- Der Halter des Begleiterfensters (0.111.0): er meldet
             -- sich über V.Griff an wie der der Gruppe.
@@ -433,7 +436,7 @@ do
     end
     -- JE RAHMEN EIN EIGENER SCHLUESSEL: mit einem gemeinsamen bliebe
     -- genau EIN Rahmen übrig, und fünf behielten ihre alte Skala.
-    pruefe("4 nicht sieben eigene Rahmenschluessel vorgemerkt", n, 7)  -- 7 seit 0.111.0: der Halter der Gruppenbegleiter
+    pruefe("4 nicht sieben eigene Rahmenschluessel vorgemerkt", n, 8)  -- 8 seit 0.118.0: der Halter des Tankfensters
     -- DAZU GENAU EINER für das Auffrischen der Teile am Knopf, und
     -- EINER und nicht sechs: es geht an ALLE Knöpfe, nicht an einen
     -- Halter. Die Folge selbst misst Pruefung/naht_dry.lua.

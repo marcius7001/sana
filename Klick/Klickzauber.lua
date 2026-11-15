@@ -448,6 +448,7 @@ local ZAUBERLISTE = {
     ["gruppenziel"] = "alle",
     -- Begleiter der Gruppe (0.111.0): Verbündete wie die Gruppe.
     ["gruppenbegleiter"] = "freundlich",
+    ["gruppentanks"] = "freundlich",
 }
 Z.ZAUBERLISTE = ZAUBERLISTE
 

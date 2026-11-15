@@ -862,6 +862,57 @@ F.Seite("gruppenbegleiter", "Gruppenbegleiter",
 end)
 
 -------------------------------------------------
+-- Die Seite "Tanks" (0.118.0)
+--
+-- Verlangt: "für Tanks wäre ein eigenes Fenster gut, in dem alle
+-- Spieler mit der Tankrolle nochmal extra geführt werden (optional
+-- aktivierbar)". Aufbau wie die Seite der Gruppenbegleiter; die Seite
+-- schreibt nichts selbst, sie ruft Tk.Stellen.
+-------------------------------------------------
+F.Seite("gruppentanks", "Tanks",
+    "Alle Tanks der Gruppe noch einmal in einem eigenen Fenster.",
+    function(inhalt)
+    local Tk = S.rahmen and S.rahmen.gruppentanks
+    if not (type(Tk) == "table" and type(Tk.Stellen) == "function") then
+        Fehlt(inhalt, "Rahmen/Gruppentanks.lua")
+        return
+    end
+
+    F.Ueberschrift(inhalt, "Tanks der Gruppe")
+
+    local b1 = F.Spalten(inhalt, 2)
+    F.Haken(b1[1], "Tanks in eigenem Fenster zeigen",
+        function() return Tk.An() end,
+        function(wert) Tk.Stellen("an", wert and true or false) end)
+    F.Haken(b1[2], "Tanks untereinander",
+        function() return Tk.Einstellung()["senkrecht"] ~= false end,
+        function(wert) Tk.Stellen("senkrecht", wert and true or false) end)
+
+    local b2 = F.Spalten(inhalt, 2)
+    F.Haken(b2[1], "Tanks im Schlachtzug",
+        function() return Tk.Einstellung()["imRaid"] ~= false end,
+        function(wert) Tk.Stellen("imRaid", wert and true or false) end)
+    F.Haken(b2[2], "Tank in der 5er-Gruppe",
+        function() return Tk.Einstellung()["inGruppe"] == true end,
+        function(wert) Tk.Stellen("inGruppe", wert and true or false) end)
+
+    local b3 = F.Spalten(inhalt, 2)
+    F.Regler(b3[1], "Tanks je Reihe", 1, 10, 1,
+        function() return Tk.Einstellung()["jeBlock"] or 5 end,
+        function(w) Tk.Stellen("jeBlock", w) end)
+    F.Regler(b3[2], "Abstand der Tanks", 0, 20, 1,
+        function() return Tk.Einstellung()["abstandX"] or 3 end,
+        function(w) Tk.Stellen("abstandX", w) Tk.Stellen("abstandY", w) end)
+
+    F.Hinweis(inhalt, "Als Tank gilt, wer die Rolle Tank hat oder im"
+        .. " Schlachtzug als Haupttank eingeteilt ist. Das Fenster lässt"
+        .. " sich wie die Gruppe verschieben. Aussehen, Indikatoren und"
+        .. " Klickbelegung erbt es zunächst von der Gruppe; lösen lässt"
+        .. " sich das auf der Seite \"Vererbung\". Ein Rollenwechsel im"
+        .. " Kampf gilt nach dem Kampf.")
+end)
+
+-------------------------------------------------
 -- Die Seite "Schlachtzug" (0.112.0)
 --
 -- Verlangt: "Titelleisten für die Gruppen in einem Raid". EINE EIGENE

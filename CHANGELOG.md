@@ -14876,3 +14876,31 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
   stehen, ist das ein übersehenes Element: bitte melden, wo. `/reload`
   bringt es bis dahin in Ordnung.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit sieben Gegenproben.
+
+## 0.118.0 -- Eigenes Fenster für Tanks
+
+- Verlangt: „für Tanks wäre ein eigenes Fenster gut, in dem alle
+  Spieler mit der Tankrolle nochmal extra geführt werden (optional
+  aktivierbar)“.
+- Neue Seite **Tanks** mit dem Haken **Tanks in eigenem Fenster
+  zeigen**. Das Fenster ist verschiebbar wie die Gruppe; die Tanks
+  bleiben zusätzlich in der Gruppe stehen.
+- Als Tank gilt, wer die Rolle Tank hat oder im Schlachtzug als
+  Haupttank eingeteilt ist.
+- Einstellbar: im Schlachtzug (Vorgabe an), in der 5er-Gruppe (Vorgabe
+  aus), untereinander oder nebeneinander, Tanks je Reihe, Abstand.
+- Aussehen, Indikatoren und Klickbelegung erbt das Fenster beim ersten
+  Einschalten von der Gruppe -- ein Tank sieht dort aus und lässt sich
+  heilen wie in der Gruppe. Wer die Tanks größer oder anders will, löst
+  das Erbe auf der Seite „Vererbung“ und gestaltet das neunte Unitframe
+  „Tanks“ im Designer.
+- Die Gruppenvorschau zeigt das Fenster mit: ein Tank je zehn
+  Mitglieder.
+- Ein Rollenwechsel im Kampf gilt nach dem Kampf.
+- Befehl: `/sana gruppentanks` (dazu `an`, `aus`, `neu`; englisch
+  `grouptanks`) druckt, wen das Fenster als Tank sieht.
+- Die Seite hat von Anfang an Info-Symbole.
+- Im Spiel zu bestätigen: ob Forever Rollen liefert und die
+  Rollen-Ereignisse feuert. Der Befehl oben zeigt es.
+- Neue Datei -- nach dem Update den Client einmal ganz neu starten.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit acht Gegenproben.

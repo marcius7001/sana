@@ -262,3 +262,18 @@ H["optionen"] = {
     ["Farbthema"] =
         "Die Farben dieses Fensters. Im Standard ist der Akzent die Klassenfarbe; die anderen Themen bringen ihren eigenen mit. Gilt sofort und für alle Charaktere.",
 }
+
+H["gruppentanks"] = {
+    ["Tanks in eigenem Fenster zeigen"] =
+        "Führt alle Tanks der Gruppe zusätzlich in einem eigenen, verschiebbaren Fenster. In der Gruppe selbst bleiben sie stehen.",
+    ["Tanks untereinander"] =
+        "Stapelt die Tanks senkrecht. Ohne Haken stehen sie nebeneinander.",
+    ["Tanks im Schlachtzug"] =
+        "Zeigt das Fenster im Schlachtzug.",
+    ["Tank in der 5er-Gruppe"] =
+        "Zeigt das Fenster auch in der 5er-Gruppe, in der es meist nur einen Tank gibt.",
+    ["Tanks je Reihe"] =
+        "Nach so vielen Tanks beginnt eine neue Reihe oder Spalte.",
+    ["Abstand der Tanks"] =
+        "Der Zwischenraum zwischen zwei Tanks, in Bildpunkten.",
+}

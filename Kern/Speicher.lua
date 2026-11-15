@@ -90,7 +90,7 @@ local W = S.kern.werte
 -- Lückenlose Liste: ipairs bricht am ersten nil ab.
 -------------------------------------------------
 local RAHMEN = {"spieler", "ziel", "zielziel", "fokus", "begleiter",
-                "gruppe", "gruppenziel", "gruppenbegleiter"}
+                "gruppe", "gruppenziel", "gruppenbegleiter", "gruppentanks"}
 Sp.RAHMEN = RAHMEN
 
 -- Welcher Rahmen gemeint ist, wenn keiner genannt wurde. Der
@@ -142,7 +142,7 @@ end
 -- Vergleichen: ein achter Rahmen trägt sich hier mit einer Zeile
 -- ein, und die Frage bleibt eine.
 local MEHRFACH = {["gruppe"] = true, ["gruppenziel"] = true,
-    ["gruppenbegleiter"] = true}
+    ["gruppenbegleiter"] = true, ["gruppentanks"] = true}
 Sp.MEHRFACH = MEHRFACH
 
 function Sp.IstEinzel(rahmen)
@@ -331,7 +331,7 @@ end
 -- eine ECHTE Kette kann also nicht länger als fünf Schritte sein --
 -- die 8 ist Luft für einen siebten Rahmen und zugleich die Bremse
 -- für eine Datenbank, in der nach einem Absturz etwas anderes steht.
-local KETTE_MAX = 8
+local KETTE_MAX = 9
 Sp.KETTE_MAX = KETTE_MAX
 
 -- Die Erbtabelle EINES Rahmens. anlegen = false für jedes Lesen:
@@ -734,6 +734,19 @@ local VORGABEN = {
         ["abstandX"] = 3,
         ["abstandY"] = 3,
         ["senkrecht"] = false,
+    },
+    -- Die Tanks der Gruppe im eigenen Fenster (0.118.0,
+    -- Rahmen/Gruppentanks.lua). Aus, bis es jemand einschaltet; dann
+    -- im Schlachtzug an und in der 5er-Gruppe (ein Tank) aus.
+    -- Untereinander: so stehen Tanks ueblicherweise neben dem Raid.
+    ["gruppentanks"] = {
+        ["an"] = false,
+        ["inGruppe"] = false,
+        ["imRaid"] = true,
+        ["jeBlock"] = 5,
+        ["abstandX"] = 3,
+        ["abstandY"] = 3,
+        ["senkrecht"] = true,
     },
     ["gruppenziel"] = {
         ["an"] = false,

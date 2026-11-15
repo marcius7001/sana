@@ -548,7 +548,7 @@ end
 -- (siehe dort). Die Liste steht hier ein zweites Mal, weil das Werkzeug
 -- ausserhalb des Spiels laeuft; profil_dry haelt beide gleich.
 P.PRESET_TEILE = {"vorlagen", "rahmen", "gruppe", "gruppenziel",
-                  "gruppenbegleiter", "charaktere",
+                  "gruppenbegleiter", "gruppentanks", "charaktere",
                   "deckkraft", "reichweite"}
 
 local function Tief(t)

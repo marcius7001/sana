@@ -82,7 +82,7 @@ end
 -- 42 seit 0.81.0: Kern/Preset.lua, das mitgelieferte Anfangsprofil.
 -- 44 seit 0.83.0: Kern/Sprache.lua und Sprache/Englisch.lua.
 -- 45 seit 0.87.0: Module/Portrait3D.lua.
-pruefe("0 Dateizahl aus der TOC", #DATEIEN, 49)  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
+pruefe("0 Dateizahl aus der TOC", #DATEIEN, 50)  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
 wahr("0 S.kern.aussehen fehlt", S.kern.aussehen ~= nil)
 wahr("0 S.oberflaeche.stil fehlt", S.oberflaeche.stil ~= nil)
 wahr("0 S.module.leben fehlt", S.module.leben ~= nil)
@@ -3093,6 +3093,11 @@ do
     inSp["gruppenbegleiter"] = nil
     wahr("5 kein Rahmenmodul für gruppenbegleiter",
         type(S.rahmen.gruppenbegleiter) == "table")
+    wahr("5 \"gruppentanks\" fehlt in Sp.RAHMEN",
+        inSp["gruppentanks"] == true)
+    inSp["gruppentanks"] = nil
+    wahr("5 kein Rahmenmodul für gruppentanks",
+        type(S.rahmen.gruppentanks) == "table")
     for r in pairs(inSp) do
         melde("5 Sp.RAHMEN kennt \"" .. r .. "\", aber kein Rahmenmodul")
     end
@@ -3458,7 +3463,7 @@ local seiten = F.Seiten()
 -- NEUN SEIT 0.78.0: die Seite "Aussehen" ist weg. Sie trug zuletzt
 -- einen Regler (den Eckradius), und der steht im Designer.
 -- ACHT SEIT 0.80.0: auch "aggro" ist in den Designer gezogen.
-pruefe("7 Zahl der Seiten", #seiten, 12)  -- 9 seit 0.96.0: bufftracker
+pruefe("7 Zahl der Seiten", #seiten, 13)  -- 9 seit 0.96.0: bufftracker
 do
     local da = {}
     for _, k in ipairs(seiten) do da[k] = true end
@@ -3912,7 +3917,7 @@ if Zk then
     pruefe("7b3a die Aufteilung kennt nicht genau sieben Rahmen",
         (function() local n = 0
             for _ in pairs(Zk.ZAUBERLISTE) do n = n + 1 end
-            return n end)(), 8)  -- 8 seit 0.111.0: gruppenbegleiter
+            return n end)(), 9)  -- 9 seit 0.118.0: gruppentanks
     for _, r in ipairs(S.kern.speicher.RAHMEN) do
         wahr("7b3a die Aufteilung kennt den Rahmen " .. r .. " nicht",
             Zk.ZAUBERLISTE[r] ~= nil)

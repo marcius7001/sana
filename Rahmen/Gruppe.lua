@@ -388,6 +388,11 @@ function G.VorschauStellen(n)
     if type(Bg) == "table" and type(Bg.Aufbauen) == "function" then
         Bg.Aufbauen()
     end
+    -- Und das Tankfenster (0.118.0).
+    local Tk = S.rahmen.gruppentanks
+    if type(Tk) == "table" and type(Tk.Aufbauen) == "function" then
+        Tk.Aufbauen()
+    end
     return vorschau
 end
 

@@ -1293,7 +1293,7 @@ do
     local V10 = S.kern.vorlage
     local Sp10 = S.kern.speicher
 
-    pruefe("10 nicht sieben Vorlagenarten", #V10.ARTEN, 8)
+    pruefe("10 nicht sieben Vorlagenarten", #V10.ARTEN, 9)
     pruefe("10 nicht so viele Arten wie Rahmen", #V10.ARTEN, #Sp10.RAHMEN)
     for i, rahmen in ipairs(Sp10.RAHMEN) do
         pruefe("10 Art " .. i .. " heißt nicht wie der Rahmen",

@@ -58,7 +58,7 @@ local W = S.kern.werte
 -- still Sp.RAHMEN verändert.
 local ARTEN_RUECKFALL =
     {"spieler", "ziel", "zielziel", "fokus", "begleiter", "gruppe",
-     "gruppenziel", "gruppenbegleiter"}
+     "gruppenziel", "gruppenbegleiter", "gruppentanks"}
 
 V.ARTEN = {}
 for i, rahmen in ipairs((Sp and Sp.RAHMEN) or ARTEN_RUECKFALL) do
@@ -546,6 +546,10 @@ local MASSE = {
     -- Der Begleiter eines Mitglieds im eigenen Fenster (0.111.0):
     -- flacher als ein Gruppenknopf, breit genug für einen Namen.
     ["gruppenbegleiter"] = {["breite"] = 80, ["hoehe"] = 24},
+    -- Ein Tank im eigenen Fenster (0.118.0): so gross wie ein
+    -- Gruppenknopf. Solange der Rahmen die Vorlage der Gruppe erbt
+    -- (das tut er beim ersten Einschalten), gilt ohnehin deren Mass.
+    ["gruppentanks"] = {["breite"] = 100, ["hoehe"] = 40},
 }
 
 -------------------------------------------------

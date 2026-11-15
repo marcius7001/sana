@@ -4275,6 +4275,7 @@ F.RAHMEN_NAME = {
     -- Gruppenmitglieds" wäre richtig und zu lang.
     gruppenziel = "Ziel des Mitglieds",
     gruppenbegleiter = "Gruppenbegleiter",
+    gruppentanks = "Tanks",
 }
 
 -- Deutsche Beschriftung je Seite, an der das Ziel eines Mitglieds

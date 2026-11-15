@@ -63,7 +63,7 @@ local function Arten()
     local V = Vorlage()
     if V and type(V.ARTEN) == "table" and #V.ARTEN > 0 then return V.ARTEN end
     return {"spieler", "ziel", "zielziel", "fokus", "begleiter", "gruppe",
-            "gruppenziel", "gruppenbegleiter"}
+            "gruppenziel", "gruppenbegleiter", "gruppentanks"}
 end
 
 -- Liefert die Liste der Einträge einer Vorlage, oder nil. Die Vorlage

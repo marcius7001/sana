@@ -211,3 +211,4 @@ Newest version at the bottom.
 | 0.117.0 | Designer: a small info icon behind every setting – hover it for a short explanation of what the setting does (105 texts, German and English) |
 | 0.117.1 | New "Settings" page (bottom of the sidebar): switch the info icons off, and choose one of six color themes for the window; info icons now reliably react to the mouse, eight help texts corrected, designer tools explained |
 | 0.117.2 | Color themes now switch instantly, without reloading the interface; the designer's panels follow the theme |
+| 0.118.0 | New optional "Tanks" window: everyone with the tank role (or assigned as main tank in a raid) is listed once more in a movable window of their own; it inherits look and click bindings from the group |

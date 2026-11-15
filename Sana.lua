@@ -121,6 +121,7 @@ local function HilfeEnglisch()
     print("    health, resources, auras, healprediction, abilities,")
     print("    characters (also: page, new, reset), grouptarget (also: new)")
     print("    grouppets (also: on, off, new)")
+    print("    grouptanks (also: on, off, new)")
     print("  After threat, health, resources, auras, click, round: \"page\" or a")
     print("    unit frame -- player, target, targettarget, focus, pet, group,")
     print("    grouptarget.")
@@ -209,6 +210,8 @@ local function Hilfe(sprache)
         .. " Gruppenknopf; dazu: neu")
     print("  /" .. S.BEFEHL .. " gruppenbegleiter  -- Begleiter der Gruppe"
         .. " im eigenen Fenster; dazu: an, aus, neu")
+    print("  /" .. S.BEFEHL .. " gruppentanks  -- Tanks der Gruppe"
+        .. " im eigenen Fenster; dazu: an, aus, neu")
     print("  English: /" .. S.BEFEHL .. " help")
 end
 
@@ -238,7 +241,7 @@ local BEFEHL_EN = {
     round = "rund", health = "leben", resources = "ressourcen",
     auras = "auren", abilities = "faehigkeiten",
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
-    grouppets = "gruppenbegleiter",
+    grouppets = "gruppenbegleiter", grouptanks = "gruppentanks",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
     buffs = "bufftracker", simulate = "gruppenprobe",
@@ -252,6 +255,7 @@ local WORT_EN = {
     player = "spieler", target = "ziel", targettarget = "zielziel",
     focus = "fokus", pet = "begleiter", group = "gruppe",
     grouptarget = "gruppenziel", grouppets = "gruppenbegleiter",
+    grouptanks = "gruppentanks",
     -- die Seiten (für "/sana page <name>")
     unitframes = "rahmen", clickcasting = "klick", inheritance = "vererbung",
     editmode = "anordnen", range = "reichweite", profiles = "profile",
@@ -683,6 +687,23 @@ SlashCmdList["SANA"] = function(eingabe)
             print("|cff66ccff" .. S.NAME .. "|r Gruppenbegleiter neu aufgebaut")
         else
             Zeilen("Gruppenbegleiter", Bg.Bericht)
+        end
+
+    elseif befehl == "gruppentanks" then
+        -- Der Bericht nennt je Knopf Token, Sichtbarkeit und Rolle: ob
+        -- der Client Rollen liefert, ist nur im Spiel zu sehen.
+        local Tk = S.rahmen.gruppentanks
+        if not Tk then
+            print("|cff66ccff" .. S.NAME .. "|r Tankfenster nicht geladen")
+        elseif rest == "an" or rest == "aus" then
+            Tk.Stellen("an", rest == "an")
+            print("|cff66ccff" .. S.NAME .. "|r Tankfenster "
+                .. (rest == "an" and "an" or "aus"))
+        elseif rest == "neu" then
+            Tk.Aufbauen()
+            print("|cff66ccff" .. S.NAME .. "|r Tankfenster neu aufgebaut")
+        else
+            Zeilen("Tankfenster", Tk.Bericht)
         end
 
     elseif befehl == "preset" then
