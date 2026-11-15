@@ -1038,6 +1038,9 @@ local NAMEN = {
     ["einkuerzen"] = {"Einkürzen"},
     -- Die zwoelf Reihen der fuenften Art.
     ["aurenMasse"] = {"Symbolgröße", "Abstand"},
+    -- 0.115.0: Fläche, Verlauf oder Form statt des Zaubersymbols.
+    ["aurenBild"] = {"Darstellung", "Farbe der Darstellung"},
+    ["aurenBildHinweis"] = {"Hinweis Darstellung", nil},
     ["aurenFilterKopf"] = {"Überschrift Filter", nil},
     ["aurenGrenzen"] = {"Nur eigene", "Höchstzahl"},
     ["aurenDauer"] = {"Nur Dauerbuffs", nil},
@@ -1081,7 +1084,7 @@ local NAMEN = {
     ["aurenDispelFarbhinweis"] = {"Hinweis Artfarbe", nil},
     ["aurenZeitKopf"] = {"Überschrift Zeit", nil},
     ["aurenZeit"] = {"Laufzeit", "Stapelzahl"},
-    ["aurenWischer"] = {"Cooldownwischer", nil},
+    ["aurenWischer"] = {"Cooldownwischer", "Restzeit-Balken"},
     -- Die vier Reihen der sechsten Art (0.43.0). "Wirken" ist das
     -- Feld "farbe" -- derselbe Wähler wie oben in "farbe", nur
     -- anders beschriftet, weil er beim Balken etwas anderes bedeutet.
@@ -1152,7 +1155,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 84)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 86)  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -2993,7 +2996,7 @@ pruefe("12 der Katalog ist leer", #D.KATALOG > 0, true)
 -- 33 seit 0.75.0: das Erholt-Symbol. 34 seit 0.87.0 (Porträt 3D),
 -- 43 seit 0.88.0 (sechs Zustandsquellen in sieben Einträgen, zwei
 -- defensive Aurengruppen).
-pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 44)
+pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 45)
 
 -- UND DER EINE EINTRAG, AUF DEN ES ANKOMMT (0.51.0): „Auren:
 -- Dauerbuffs“ ist nur dann einer, wenn er nurEigene = false
@@ -3600,7 +3603,8 @@ do
         -- auf ZWEI Laschen sichtbar wäre, hätte die Umschaltung
         -- nicht verstanden.
         local JE_LASCHE = {
-            ["anzeige"] = {"wo", "punkt", "versatz", "aurenMasse"},
+            ["anzeige"] = {"wo", "punkt", "versatz", "aurenMasse",
+                "aurenBild", "aurenBildHinweis"},
             ["filter"] = {"aurenFilterKopf", "aurenGrenzen"},
             ["zeit"] = {"aurenZeitKopf", "aurenZeit", "aurenWischer"},
         }

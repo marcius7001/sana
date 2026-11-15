@@ -237,6 +237,20 @@ V.FELDER = {
     {name = "laufzeit",    art = "auswahl", werte = {true, false}},
     {name = "stapel",      art = "auswahl", werte = {true, false}},
     {name = "wischer",     art = "auswahl", werte = {true, false}},
+    -- WIE EIN BUFF AUSSIEHT (0.115.0), nur fuer die Quelle "aurenBuffs":
+    -- das Zaubersymbol (wie bisher), eine Farbflaeche, ein Farbverlauf
+    -- oder eine von fuenf Formen. EIN Feld und nicht zwei ("Art" und
+    -- "Form"): eine zweite Liste, die nur bei einem Wert der ersten
+    -- etwas bedeutet, waere ein Regler ohne Wirkung. Die Farbe steht im
+    -- Feld "farbe" wie bei jeder Art (Regel 11). Die fuenf Formnamen
+    -- stehen auch in Kern/Aussehen.AURENFORMEN -- ein Trockenlauf
+    -- haelt beide gleich.
+    {name = "darstellung", art = "auswahl",
+     werte = {"symbol", "flaeche", "verlauf",
+              "quadrat", "kreis", "raute", "dreieck", "stern"}},
+    -- Ein schmaler Balken am unteren Rand des Buffs, der mit der
+    -- Restzeit schrumpft (SetDurationBar, Blizzard fuellt ihn).
+    {name = "restBalken",  art = "auswahl", werte = {true, false}},
     -- ZAUBERKENNUNGEN ALS TEXT, nicht als Karte. Zwei Gründe: V.Pruefen
     -- kennt vier Feldarten und eine fuenfte nur für diese beiden
     -- Felder wäre Aufwand ohne Gewinn, und der Nutzer tippt sie
@@ -662,6 +676,7 @@ local function NeuerEintrag(kennung)
         symbolGroesse = 18, abstand = 2, maxZahl = 0,
         nurEigene = true,
         laufzeit = true, stapel = true, wischer = true,
+        darstellung = "symbol", restBalken = false,
         kennungen = "", ausKennungen = "", ausNamen = "", auchFremde = "",
         entfernMagic = true, entfernCurse = true, entfernDisease = true,
         entfernPoison = true, entfernBleed = true, entfernEnrage = false,

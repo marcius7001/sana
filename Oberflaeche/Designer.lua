@@ -906,6 +906,17 @@ local KATALOG = {
         art = "auren", quelle = "aurenBuffs", anker = "BOTTOMLEFT",
         x = 2, y = 2, symbolGroesse = 14, abstand = 2,
         nurEigene = false, laufzeit = false, dauerbuffs = true}},
+    -- DER BUFF ALS FARBFORM (0.115.0): ein kleines farbiges Quadrat statt
+    -- des Zaubersymbols, gedacht für EINEN Zauber -- die Kennung trägt
+    -- man unter "Filter" ein, die Farbe unter "Anzeige". Ohne Kennung
+    -- zeigt er den ersten eigenen Buff. Mehrere davon in mehreren
+    -- Ecken: mehrmals anlegen. ("Marker" heisst er nicht: das Wort
+    -- gehoert den Zielmarkierungen.)
+    {name = "Buff (Farbform)", vorgabe = {kennung = "aurenform",
+        art = "auren", quelle = "aurenBuffs", anker = "TOPRIGHT",
+        x = -2, y = -2, symbolGroesse = 10, abstand = 1, maxZahl = 1,
+        laufzeit = false, stapel = false, wischer = false,
+        darstellung = "quadrat", farbe = {0.3, 0.9, 0.4, 1}}},
     -- DER FAEHIGKEITENBALKEN, seit 0.43.0. Uebernommen aus dem
     -- eigenen Vorgänger, wo er über ein Jahr gewachsen ist.
     --
@@ -5792,6 +5803,27 @@ local function RechtsBauen()
         rechtsGilt = AurenReihe("anzeige", "aurenBuffs", "aurenDebuffs",
             "aurenDefensiv", "aurenExtern")})
 
+    -- WIE EIN BUFF AUSSIEHT (0.115.0), nur am Buff-Indikator: das
+    -- Zaubersymbol, eine Farbfläche, ein Farbverlauf oder eine Form.
+    -- Die Farbe daneben ist das Feld "farbe" (Regel 11) und gilt auch
+    -- für den Restzeit-Balken auf der Lasche "Zeit".
+    Reihe("aurenBild", {hoehe = 24,
+        links = Auswahl(rechtsFach, "Darstellung", "darstellung",
+            {symbol = "Zaubersymbol", flaeche = "Farbfläche",
+             verlauf = "Farbverlauf", quadrat = "Quadrat",
+             kreis = "Kreis", raute = "Raute", dreieck = "Dreieck",
+             stern = "Stern"}, Halb),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
+        rechts = FarbFeld(rechtsFach, "Farbe der Darstellung", "farbe",
+            Halb),
+        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
+
+    Reihe("aurenBildHinweis", {hoehe = 20,
+        links = Hinweis(rechtsFach,
+            "Die Farbe färbt Fläche, Verlauf, Formen und Restzeit-Balken.",
+            RechtsInhalt),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs")})
+
     -- Lasche "Filter". Die Überschrift ist für alle drei Quellen
     -- dieselbe; WAS darunter steht, hängt an der Quelle.
     Reihe("aurenFilterKopf", {hoehe = 20,
@@ -6096,7 +6128,12 @@ local function RechtsBauen()
 
     Reihe("aurenWischer", {hoehe = 24,
         links = HakenFeld(rechtsFach, "Cooldownwischer", "wischer", Halb),
-        linksGilt = AurenReihe("zeit")})
+        linksGilt = AurenReihe("zeit"),
+        -- Der schrumpfende Balken am unteren Rand (0.115.0); Farbe
+        -- von der Lasche "Anzeige".
+        rechts = HakenFeld(rechtsFach, "Restzeit-Balken", "restBalken",
+            Halb),
+        rechtsGilt = AurenReihe("zeit", "aurenBuffs")})
 end
 
 -------------------------------------------------

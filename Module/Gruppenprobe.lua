@@ -354,6 +354,10 @@ local function AurenZeichnen(s)
                         if type(A) == "table" and type(A.DispelbildLegen) == "function" then
                             A.DispelbildLegen(teil, e, s.art)
                         end
+                    elseif I.AurenBild(k, e) then
+                        -- Fläche, Verlauf oder Form (0.115.0): gemalt
+                        -- von derselben Stelle wie im Spiel, hier
+                        -- bleibt nichts zu tun.
                     else
                         local bild = bilder and #bilder > 0
                             and Bild(bilder[(i - 1) % #bilder + 1]) or nil
@@ -366,6 +370,17 @@ local function AurenZeichnen(s)
                     W.Gelingt(k.Show, k)
                 else
                     W.Gelingt(k.Hide, k)
+                end
+                -- Der Strich des Restzeit-Balkens geht mit seinem
+                -- Kästchen: ohne Buff auch keine Restzeit.
+                local strich = type(teil.reststriche) == "table"
+                    and teil.reststriche[i] or nil
+                if strich then
+                    if i <= n and e.restBalken == true then
+                        W.Gelingt(strich.Show, strich)
+                    else
+                        W.Gelingt(strich.Hide, strich)
+                    end
                 end
             end
         end

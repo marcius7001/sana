@@ -1298,6 +1298,88 @@ local function KastenMaske(teil, breite, hoehe)
     maske:Radius(KASTEN_RADIUS)
 end
 
+-------------------------------------------------
+-- DIE DARSTELLUNG EINES BUFFS (0.115.0)
+--
+-- Verlangt: "eine optionale Einstellung unter Buffs ... dass anstelle
+-- von Icons selbst gewählte Symbole oder auch Fläche bzw. Verläufe
+-- kommen". EINE Stelle malt, drei rufen sie: der echte Aurenknopf
+-- (Module/Auren), das Abbild im Designer (hier) und die Probegruppe.
+-- Malte jeder selbst, zeigte der Designer bald etwas anderes als das
+-- Spiel.
+--
+-- Liefert true, wenn gemalt wurde -- false heißt "Zaubersymbol", und
+-- der Rufer tut, was er bisher tat. NUR FÜR DIE QUELLE "aurenBuffs":
+-- ein Debuff, der sein Symbol verliert, sagt nicht mehr, welcher er
+-- ist.
+--
+-- DER VERLAUF läuft von voller Farbe (oben) zu fast durchsichtig
+-- (unten), über SetGradient -- derselbe Weg wie der Schimmer in
+-- Module/Lebensbalken (dort belegt). SetGradient und SetVertexColor
+-- schreiben denselben Kanal; darum steht die Scheitelfarbe am Anfang
+-- auf Weiß, sonst erbte eine wiederverwendete Textur den alten Verlauf.
+-------------------------------------------------
+local VERLAUF_FUSS = 0.15
+function I.AurenDarstellung(eintrag)
+    if type(eintrag) ~= "table" or eintrag.quelle ~= "aurenBuffs" then
+        return "symbol"
+    end
+    local d = eintrag.darstellung
+    if d == "flaeche" or d == "verlauf" then return d end
+    local A = S.kern.aussehen
+    if type(d) == "string" and type(A) == "table"
+        and type(A.FormPfad) == "function" and A.FormPfad(d) then
+        return d
+    end
+    return "symbol"
+end
+
+function I.AurenFarbe(eintrag)
+    local f = type(eintrag) == "table" and eintrag.farbe or nil
+    if type(f) ~= "table" then return 1, 1, 1, 1 end
+    local function z(v)
+        if type(v) ~= "number" then return 1 end
+        if v < 0 then return 0 elseif v > 1 then return 1 end
+        return v
+    end
+    return z(f[1]), z(f[2]), z(f[3]), z(f[4])
+end
+
+function I.AurenBild(tex, eintrag)
+    local d = I.AurenDarstellung(eintrag)
+    if d == "symbol" or type(tex) ~= "table" then return false end
+    local r, g, b, a = I.AurenFarbe(eintrag)
+    W.Gelingt(tex.SetTexCoord, tex, 0, 1, 0, 1)
+    W.Gelingt(tex.SetVertexColor, tex, 1, 1, 1, 1)
+    if d == "flaeche" then
+        return W.Gelingt(tex.SetColorTexture, tex, r, g, b, a) and true or false
+    elseif d == "verlauf" then
+        if not W.Gelingt(tex.SetColorTexture, tex, 1, 1, 1, 1) then return false end
+        local unten = type(CreateColor) == "function"
+            and W.Ruf(CreateColor, r, g, b, a * VERLAUF_FUSS) or nil
+        local oben = unten and W.Ruf(CreateColor, r, g, b, a) or nil
+        if not (oben and type(tex.SetGradient) == "function"
+            and W.Gelingt(tex.SetGradient, tex, "VERTICAL", unten, oben)) then
+            -- Kein Verlauf zu haben: die Fläche ist der ehrliche Rest.
+            W.Gelingt(tex.SetColorTexture, tex, r, g, b, a)
+        end
+        return true
+    end
+    local pfad = S.kern.aussehen.FormPfad(d)
+    if not W.Gelingt(tex.SetTexture, tex, pfad) then return false end
+    W.Gelingt(tex.SetVertexColor, tex, r, g, b, a)
+    return true
+end
+
+-- Die Höhe des Restzeit-Balkens zu einer Symbolgröße: ein Sechstel,
+-- mindestens zwei Bildpunkte. Öffentlich, weil der echte Knopf und das
+-- Abbild dieselbe Zahl brauchen.
+function I.RestBalkenHoehe(groesse)
+    local h = math.floor((tonumber(groesse) or 18) / 6 + 0.5)
+    if h < 2 then h = 2 end
+    return h
+end
+
 -- Das Abbild eines Aurenindikators stellen.
 --
 -- Breite und Höhe werden GERECHNET und nicht gelesen: am echten Knopf
@@ -1333,8 +1415,12 @@ local function AurenStellen(teil, eintrag)
             k = region:CreateTexture(nil, "ARTWORK")
             vorrat[i] = k
         end
+        -- Erst das Grau, dann die Darstellung: SetColorTexture räumt
+        -- eine Formdatei weg, die Scheitelfarbe einen alten Verlauf.
+        W.Gelingt(k.SetVertexColor, k, 1, 1, 1, 1)
         k:SetColorTexture(AUREN_GRAU[1], AUREN_GRAU[2], AUREN_GRAU[3],
             AUREN_GRAU[4])
+        I.AurenBild(k, eintrag)
         k:ClearAllPoints()
         if hoch then
             P.Punkt(k, "TOPLEFT", region, "TOPLEFT", 0, -(i - 1) * (g + abstand))
@@ -1348,6 +1434,36 @@ local function AurenStellen(teil, eintrag)
     -- wegwerfen: eine Textur lässt sich in WoW nicht löschen, und
     -- der Vorrat hängt am Teil, das selbst wiederverwendet wird.
     for i = zahl + 1, #vorrat do vorrat[i]:Hide() end
+
+    -- DER RESTZEIT-BALKEN IM ABBILD (0.115.0): je Kästchen ein Strich
+    -- am unteren Rand, jeder etwas kürzer als der vorige -- so sieht
+    -- man, dass er schrumpft, ohne dass im Designer etwas läuft.
+    local striche = teil.reststriche
+    local mitBalken = eintrag.quelle == "aurenBuffs" and eintrag.restBalken == true
+    if mitBalken and type(striche) ~= "table" then
+        striche = {}
+        teil.reststriche = striche
+    end
+    if type(striche) == "table" then
+        local r, gr, b, a = I.AurenFarbe(eintrag)
+        local h = I.RestBalkenHoehe(g)
+        for i = 1, math.max(zahl, #striche) do
+            local s = striche[i]
+            if mitBalken and i <= zahl then
+                if not s then
+                    s = region:CreateTexture(nil, "OVERLAY")
+                    striche[i] = s
+                end
+                s:SetColorTexture(r, gr, b, a)
+                s:ClearAllPoints()
+                P.Punkt(s, "BOTTOMLEFT", vorrat[i], "BOTTOMLEFT", 0, 0)
+                P.Groesse(s, math.max(2, g * (1 - (i - 1) * 0.25)), h)
+                s:Show()
+            elseif s then
+                s:Hide()
+            end
+        end
+    end
 end
 
 -- DIE RUECKFALLHOEHE EINES BALKENS.

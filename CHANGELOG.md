@@ -14724,3 +14724,30 @@ Profil. Entschieden: „Bufftracker an den Charakter binden".
 - Jetzt wird sie bei jedem Lupenschritt neu am Fenster ausgerichtet.
   Der Trockenlauf misst es am Ankerpunkt des Rahmens selbst; die
   gemerkte Zahl allein hatte den Fehler nicht gezeigt.
+
+## 0.115.0 -- Buffs als Fläche, Verlauf oder Form; Restzeit-Balken
+
+- Neu am Indikator **Buffs** (auch Dauerbuffs), Lasche „Anzeige“:
+  **Darstellung**. Zur Wahl stehen Zaubersymbol (wie bisher),
+  Farbfläche, Farbverlauf und fünf Formen -- Quadrat, Kreis, Raute,
+  Dreieck, Stern. Daneben die **Farbe der Darstellung**.
+- Neu auf der Lasche „Zeit“: **Restzeit-Balken**. Ein schmaler Balken
+  am unteren Rand des Buffs, der mit der Restzeit schrumpft; er trägt
+  dieselbe Farbe. Er geht mit jeder Darstellung zusammen, auch mit dem
+  Zaubersymbol.
+- Neuer Katalogeintrag **Buff (Farbform)**: ein kleines farbiges
+  Quadrat oben rechts, gedacht für *einen* Zauber. Die Kennung trägt man
+  unter „Filter“ bei „Nur diese Kennungen“ ein, die Farbe unter
+  „Anzeige“. Für mehrere Zauber legt man ihn mehrmals an -- jeder mit
+  eigener Kennung, Ecke, Form und Farbe.
+- Die Vorschau im Designer und die Probegruppe zeigen dasselbe Bild;
+  gemalt wird an einer Stelle für alle drei.
+- Nur für Buffs: ein Debuff ohne Symbol sagt nicht mehr, welcher er ist.
+- Nachgelesen: Symbol und Restzeit füllt weiter Blizzard. Das
+  Zaubersymbol wird nur ausgeblendet (derselbe Weg wie am Platz
+  „Bannbare Debuffs“), der Balken hängt über `SetDurationBar` am
+  Aurenknopf (`Blizzard_CustomAuraButton.lua:224`), Richtung
+  `RemainingTime`. Beides funktioniert damit auch im Kampf.
+- Fünf neue Grafiken unter `Media/Formen` -- nach dem Update den Client
+  einmal ganz neu starten, `/reload` lädt neue Dateien nicht.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit fünf Gegenproben.

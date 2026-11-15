@@ -679,6 +679,26 @@ function A.FeinPfad(name)
     return FEIN_ORDNER .. name .. ".tga"
 end
 
+-------------------------------------------------
+-- DIE FORMEN DES BUFF-INDIKATORS (0.115.0)
+--
+-- Fuenf Dateien aus Media/Formen (dort steht der Erzeuger): heller
+-- Kern, dunkle Kante, graustufig -- SetVertexColor gibt dem Kern die
+-- gewaehlte Farbe. Gespeichert wird der Wert des Feldes "darstellung"
+-- (klein geschrieben), die Datei traegt den grossen Anfangsbuchstaben.
+-------------------------------------------------
+local FORM_ORDNER = (type(S.ORDNER) == "string" and S.ORDNER ~= "")
+    and ("Interface\\AddOns\\" .. S.ORDNER .. "\\Media\\Formen\\") or nil
+A.AURENFORMEN = {"quadrat", "kreis", "raute", "dreieck", "stern"}
+local FORM_DATEI = {quadrat = "Quadrat", kreis = "Kreis", raute = "Raute",
+    dreieck = "Dreieck", stern = "Stern"}
+function A.FormPfad(name)
+    if not FORM_ORDNER or type(name) ~= "string" or not FORM_DATEI[name] then
+        return nil
+    end
+    return FORM_ORDNER .. FORM_DATEI[name] .. ".tga"
+end
+
 function A.ZierPfad(name)
     if not ZIER_ORDNER or type(name) ~= "string" or not zierMenge[name] then
         return nil

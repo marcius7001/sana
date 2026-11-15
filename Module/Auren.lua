@@ -522,6 +522,26 @@ local function AusstattenJe(rahmen, kennung, ak, knopf)
     symbol:SetAllPoints(ak)
     ak:SetIcon(symbol)
 
+    -- FLAECHE, VERLAUF ODER FORM STATT DES ZAUBERSYMBOLS (0.115.0),
+    -- nur am Buff-Indikator. Eine ZWEITE Textur, die Sana gehoert:
+    -- Blizzard fuellt "symbol" weiter (ApplyIcon setzt nur das Bild,
+    -- Blizzard_CustomAuraButton.lua:634-640), wir blenden es aus und
+    -- malen daneben. Sichtbar wird die eigene Textur mit dem Knopf --
+    -- den zeigt und versteckt Blizzard, mehr braucht es nicht.
+    --
+    -- UEBER ALPHA 0 UND NICHT OHNE SetIcon: derselbe Weg wie am Platz
+    -- "Entfernbar" weiter unten, und dort ist er im Spiel gemessen.
+    if I.AurenDarstellung(eintrag) ~= "symbol" then
+        local bild = ak:CreateTexture(nil, "ARTWORK")
+        bild:SetAllPoints(ak)
+        if I.AurenBild(bild, eintrag) then
+            W.Gelingt(symbol.SetAlpha, symbol, 0)
+            M.eigenesBild = (M.eigenesBild or 0) + 1
+        else
+            W.Gelingt(bild.Hide, bild)
+        end
+    end
+
     -- Der Wischer ist der EINZIGE Weg zur Restdauer:
     -- SetCooldownFromDurationObject kann nur Blizzards Code aufrufen,
     -- und SetDurationCooldown tut genau das für uns.
@@ -549,6 +569,53 @@ local function AusstattenJe(rahmen, kennung, ak, knopf)
         end
     end
 
+    -- DER RESTZEIT-BALKEN (0.115.0), nur am Buff-Indikator: ein
+    -- schmaler Balken am unteren Rand, der mit der Restzeit schrumpft.
+    -- Wie beim Wischer fuellt ihn BLIZZARD: SetDurationBar haengt den
+    -- Geheimaspekt BarValue an und ruft SetTimerDuration
+    -- (Blizzard_CustomAuraButton.lua:224-233 und :614-622). Die
+    -- Richtung "RemainingTime" laesst ihn leerlaufen statt volllaufen
+    -- (SimpleStatusBarConstantsDocumentation.lua:44-52).
+    --
+    -- KIND DES AURENKNOPFES: ValidateInboundScriptObject verlangt einen
+    -- Nachkommen. Und ueber pcall -- wirft hier etwas, bricht Blizzard
+    -- die Ausstattung still ab (siehe den Wischer darueber).
+    local rest = nil
+    if eintrag.quelle == "aurenBuffs"
+        and Wahr(eintrag.restBalken, Vorgabe("restBalken", false))
+        and type(ak.SetDurationBar) == "function" then
+        local ok, leiste = pcall(CreateFrame, "StatusBar", nil, ak)
+        if ok and type(leiste) == "table" then
+            local r, g, b, a = I.AurenFarbe(eintrag)
+            leiste:SetPoint("BOTTOMLEFT", ak, "BOTTOMLEFT", 0, 0)
+            leiste:SetPoint("BOTTOMRIGHT", ak, "BOTTOMRIGHT", 0, 0)
+            leiste:SetHeight(I.RestBalkenHoehe(groesse))
+            W.Gelingt(leiste.SetStatusBarTexture, leiste,
+                S.kern.aussehen.BALKEN_VORGABE)
+            W.Gelingt(leiste.SetStatusBarColor, leiste, r, g, b, a)
+            local grund = leiste:CreateTexture(nil, "BACKGROUND")
+            grund:SetAllPoints(leiste)
+            grund:SetColorTexture(0, 0, 0, 0.55)
+            if wischer then
+                W.Gelingt(leiste.SetFrameLevel, leiste,
+                    wischer:GetFrameLevel() + 1)
+            end
+            local wahl = {}
+            local R = Enum and Enum.StatusBarTimerDirection
+            if type(R) == "table" and R.RemainingTime ~= nil then
+                wahl.direction = R.RemainingTime
+            end
+            if W.Gelingt(ak.SetDurationBar, ak, leiste, wahl) then
+                rest = leiste
+                M.restGebunden = (M.restGebunden or 0) + 1
+            else
+                -- Nicht angenommen: lieber kein Balken als ein voller,
+                -- der nie schrumpft.
+                W.Gelingt(leiste.Hide, leiste)
+            end
+        end
+    end
+
     -- Eigene Ebene über dem Wischer: ein Cooldown ist ein Rahmen und
     -- deckt sonst die Texte zu -- derselbe Grund, aus dem der Name in
     -- Rahmen/Knopf.lua nicht auf der Balkenfläche liegt.
@@ -556,6 +623,7 @@ local function AusstattenJe(rahmen, kennung, ak, knopf)
     ueber:SetAllPoints(ak)
     local unten = ak
     if wischer then unten = wischer end
+    if rest then unten = rest end
     ueber:SetFrameLevel(unten:GetFrameLevel() + 1)
 
     if Wahr(eintrag.laufzeit, Vorgabe("laufzeit", true)) then
@@ -959,7 +1027,7 @@ M.Ausstatter = Ausstatter
 -- Darum wie bei den anderen Feldern aus AusstattenJe: neu bauen.
 local BAUFELDER = {"quelle", "laufzeit", "stapel", "wischer",
                    "flut", "flutStaerke", "flutArt", "flutHoehe",
-                   "symbolGroesse"}
+                   "symbolGroesse", "darstellung", "restBalken"}
 
 -- TRÄGT DER BEHÄLTER BLIZZARDS VERARBEITUNGSRICHTLINIE? (0.95.2)
 --
@@ -1021,6 +1089,16 @@ local function Abdruck(eintrag)
     -- Ob der Behälter die Verarbeitungsrichtlinie trägt, steht beim
     -- Bau fest -- wechselt es, muss er neu entstehen.
     teile[#teile + 1] = tostring(BrauchtRichtlinie(eintrag))
+    -- DIE FARBE IST NUR DANN EIN BAUFELD, WENN SIE GEMALT WIRD
+    -- (0.115.0): bei eigener Darstellung oder Restzeit-Balken. Sonst
+    -- baute jeder Griff an den Farbwaehler die Behaelter neu, ohne dass
+    -- sich am Bild etwas aendert. ALS ZAHLEN und nicht als tostring
+    -- der Tabelle -- das waere ihre Adresse.
+    if I.AurenDarstellung(eintrag) ~= "symbol"
+        or (eintrag.quelle == "aurenBuffs" and eintrag.restBalken == true) then
+        local r, g, b, a = I.AurenFarbe(eintrag)
+        teile[#teile + 1] = string.format("%.3f/%.3f/%.3f/%.3f", r, g, b, a)
+    end
     return table.concat(teile, "\30")
 end
 M.Abdruck = Abdruck
