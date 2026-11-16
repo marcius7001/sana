@@ -6074,7 +6074,7 @@ end
 -- sind.
 F.LASCHENFOLGE = {
     allgemein = {"gruppe", "schlachtzug", "gruppentanks", "gruppenbegleiter",
-                 "bufftracker", "reichweite"},
+                 "eigen", "bufftracker", "reichweite"},
 }
 F.Seite("allgemein", "Allgemein", "Gruppe und Schlachtzug, die Fenster für"
     .. " Tanks und Begleiter, Bufftracker und Reichweite.", function(inhalt)

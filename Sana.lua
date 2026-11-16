@@ -122,6 +122,7 @@ local function HilfeEnglisch()
     print("    characters (also: page, new, reset), grouptarget (also: new)")
     print("    grouppets (also: on, off, new)")
     print("    grouptanks (also: on, off, new)")
+    print("    windows (also: page, new)")
     print("    update (also: on, off)")
     print("  After threat, health, resources, auras, click, round: \"page\" or a")
     print("    unit frame -- player, target, targettarget, focus, pet, group,")
@@ -213,6 +214,8 @@ local function Hilfe(sprache)
         .. " im eigenen Fenster; dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " gruppentanks  -- Tanks der Gruppe"
         .. " im eigenen Fenster; dazu: an, aus, neu")
+    print("  /" .. S.BEFEHL .. " eigen  -- eigene Fenster;"
+        .. " dazu: seite, neu")
     print("  /" .. S.BEFEHL .. " update  -- Hinweis auf eine neuere"
         .. " Version; dazu: an, aus")
     print("  English: /" .. S.BEFEHL .. " help")
@@ -245,6 +248,7 @@ local BEFEHL_EN = {
     auras = "auren", abilities = "faehigkeiten",
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     grouppets = "gruppenbegleiter", grouptanks = "gruppentanks",
+    windows = "eigen",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
     buffs = "bufftracker", simulate = "gruppenprobe",
@@ -731,6 +735,22 @@ SlashCmdList["SANA"] = function(eingabe)
             print("|cff66ccff" .. S.NAME .. "|r Tankfenster neu aufgebaut")
         else
             Zeilen("Tankfenster", Tk.Bericht)
+        end
+
+    elseif befehl == "eigen" then
+        -- Die eigenen Fenster (0.130.0): Bericht, oder die Lasche.
+        local Eg = S.rahmen.eigen
+        if not Eg then
+            print("|cff66ccff" .. S.NAME .. "|r Eigene Fenster nicht geladen")
+        elseif rest == "seite" then
+            if S.oberflaeche and S.oberflaeche.fenster then
+                S.oberflaeche.fenster.Oeffnen("eigen")
+            end
+        elseif rest == "neu" then
+            Eg.Aufbauen()
+            print("|cff66ccff" .. S.NAME .. "|r Eigene Fenster neu aufgebaut")
+        else
+            Zeilen("Eigene Fenster", Eg.Bericht)
         end
 
     elseif befehl == "preset" then

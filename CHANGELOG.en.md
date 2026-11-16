@@ -236,3 +236,4 @@ Newest version at the bottom.
 | 0.129.0 | Designer polish: slider labels sit on the same line as list and checkbox labels; spacing above section headings; "Appearance" heading for auras; the "Content" list no longer shows internal source names, and reads "Always Visible" instead of "Fixed Text" for non-text indicators |
 | 0.129.1 | Designer: the Unit Frame area is now a closed panel built like the Indicator panel (same fill, border, corner radius and title bar) |
 | 0.129.2 | Designer: both panels have the same width and equal margins left and right (the page now uses the full content width) |
+| 0.130.0 | Custom windows: create any number of extra windows showing group/raid members (all, tanks, healers or damage dealers), each with its own template in the Designer, same click bindings as the group; new tab General › Custom Windows, `/sana windows` (new file, needs a full client restart) |

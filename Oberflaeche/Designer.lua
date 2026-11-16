@@ -6842,6 +6842,22 @@ function D.Gewaehlt()
     return gewaehlt
 end
 
+-- EIN TEMPLATE GIBT ES NICHT MEHR (0.130.0): ein eigenes Fenster wurde
+-- geloescht. Steht der Designer gerade darauf, wechselt er auf das
+-- erste Template -- sonst zeigte er eine Vorlage, die V.Holen nicht
+-- mehr herausgibt.
+function D.Vergessen(art)
+    if vorlagenart ~= art then return false end
+    vorlagenart = (V and type(V.ARTEN) == "table" and V.ARTEN[1]) or "spieler"
+    D.Stufe.jetzt = nil
+    gewaehlt = nil
+    if rechtsFach then
+        ErstenWaehlen()
+        Auffrischen()
+    end
+    return true
+end
+
 function D.Vorlagenart()
     return vorlagenart
 end

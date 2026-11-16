@@ -277,6 +277,31 @@ H["optionen"] = {
         "Färbt die Debuff-Arten in sechs Farben, die auch bei Farbfehlsichtigkeit auseinanderzuhalten sind. Gilt für Symbolränder, Dispelbilder und Legende, für alle Charaktere.",
 }
 
+H["allgemein.eigen"] = {
+    ["Name für ein neues Fenster"] =
+        "So heißt das Fenster in den Listen und an seinem Griff im Bearbeitungsmodus. Höchstens 24 Zeichen.",
+    ["Anfangen mit"] =
+        "Kopie der Gruppe: das Fenster sieht zunächst aus wie die Gruppe. Nur der Name: ein leeres Template, in das du im Designer legst, was du brauchst.",
+    ["Fenster"] =
+        "Welches Fenster die Einstellungen darunter stellen.",
+    ["Name des Fensters"] =
+        "Benennt das gewählte Fenster um. Seine Einstellungen und sein Template bleiben.",
+    ["Fenster zeigen"] =
+        "Schaltet das Fenster ein oder aus, ohne es zu löschen.",
+    ["Wer darin steht"] =
+        "Alle Mitglieder oder nur eine Rolle. Heiler und Schadensklassen brauchen eine gewählte Rolle; Tanks gilt auch für Haupttanks im Schlachtzug.",
+    ["Fenster im Schlachtzug"] =
+        "Zeigt das Fenster im Schlachtzug.",
+    ["Fenster in der 5er-Gruppe"] =
+        "Zeigt das Fenster in der 5er-Gruppe.",
+    ["Mitglieder senkrecht anordnen"] =
+        "Stapelt die Mitglieder senkrecht. Ohne Haken stehen sie nebeneinander.",
+    ["Mitglieder je Reihe"] =
+        "Nach so vielen Mitgliedern beginnt eine neue Reihe oder Spalte.",
+    ["Abstand der Mitglieder"] =
+        "Der Zwischenraum zwischen zwei Mitgliedern, in Bildpunkten.",
+}
+
 H["allgemein.gruppentanks"] = {
     ["Eigene Skalierung"] =
         "Die Größe nur dieses Unitframes. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",

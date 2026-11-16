@@ -920,6 +920,157 @@ F.Lasche("allgemein", "gruppentanks", "Tanks",
 end)
 
 -------------------------------------------------
+-- EIGENE FENSTER (0.130.0), Lasche der Seite "Allgemein"
+--
+-- Verlangt: "ich moechte gern selber Fenster erzeugen koennen". Die
+-- Lasche schreibt nichts selbst, sie ruft Rahmen/Eigen.lua.
+--
+-- EINE LASCHE FUER ALLE FENSTER, mit einer Auswahl oben: beliebig viele
+-- Fenster lassen sich nicht als beliebig viele Laschen fuehren.
+--
+-- WAS HIER NICHT STEHT: Groesse, Indikatoren und Aussehen. Die gehoeren
+-- dem Template des Fensters, und das steht im Designer unter seinem
+-- Namen -- wie bei jedem anderen Unitframe.
+-------------------------------------------------
+M.EIGEN_WER = {alle = "Alle Mitglieder", tanks = "Nur Tanks",
+    heiler = "Nur Heiler", schaden = "Nur Schadensklassen"}
+M.EIGEN_WIE = {gruppe = "Kopie der Gruppe", leer = "Nur der Name"}
+
+F.Lasche("allgemein", "eigen", "Eigene Fenster",
+    function(inhalt)
+    local Eg = S.rahmen and S.rahmen.eigen
+    if not (type(Eg) == "table" and type(Eg.Neu) == "function") then
+        Fehlt(inhalt, "Rahmen/Eigen.lua")
+        return
+    end
+    local kopf = "|cff66ccff" .. S.NAME .. "|r "
+    -- Welches Fenster die Lasche gerade stellt, und was im Feld fuer
+    -- ein neues steht. Beides gehoert der Lasche, nicht der Datenbank.
+    local wahl, neuName, neuWie = nil, "", "gruppe"
+    M.eigen = {
+        Wahl = function() return wahl end,
+        Waehlen = function(k) wahl = k F.Alles(inhalt) end,
+    }
+    local function Jetzt()
+        local e = wahl and Eg.Finden(wahl) or nil
+        if not e then
+            e = Eg.Liste()[1]
+            wahl = e and e["kennung"] or nil
+        end
+        return e
+    end
+    local function Keines() return Jetzt() == nil end
+    local function Lesen(schluessel, ersatz)
+        local e = Jetzt()
+        local w = e and e[schluessel]
+        if w == nil then return ersatz end
+        return w
+    end
+    local function Stellen(schluessel, wert)
+        if not wahl then return end
+        local ok, grund = Eg.Stellen(wahl, schluessel, wert)
+        if not ok and type(grund) == "string" then print(kopf .. grund) end
+        F.Alles(inhalt)
+    end
+
+    F.Ueberschrift(inhalt, "Neues Fenster")
+    local n = F.Spalten(inhalt, 3)
+    F.Feld(n[1], "Name für ein neues Fenster",
+        function() return neuName end,
+        function(wert) neuName = type(wert) == "string" and wert or "" end)
+    F.Liste(n[2], "Anfangen mit",
+        function()
+            return {{wert = "gruppe", text = M.EIGEN_WIE.gruppe},
+                    {wert = "leer", text = M.EIGEN_WIE.leer}}
+        end,
+        function() return neuWie end,
+        function(wert) if M.EIGEN_WIE[wert] then neuWie = wert end end)
+    F.Knopf(n[3], "Fenster anlegen", function()
+        local k, grund = Eg.Neu(neuName, neuWie)
+        if not k then
+            print(kopf .. tostring(grund))
+            return
+        end
+        wahl, neuName = k, ""
+        F.Alles(inhalt)
+    end)
+
+    F.Ueberschrift(inhalt, "Vorhandene Fenster")
+    local a = F.Spalten(inhalt, 3)
+    F.Liste(a[1], "Fenster",
+        function()
+            local liste = {}
+            for _, e in ipairs(Eg.Liste()) do
+                liste[#liste + 1] = {wert = e["kennung"],
+                    text = tostring(e["name"])}
+            end
+            return liste
+        end,
+        function() local e = Jetzt() return e and e["kennung"] or nil end,
+        function(wert) wahl = wert F.Alles(inhalt) end)
+    local nameFeld = F.Feld(a[2], "Name des Fensters",
+        function() return Lesen("name", "") end,
+        function(wert) Stellen("name", wert) end)
+    local weg = F.Knopf(a[3], "Fenster löschen", function()
+        if not wahl then return end
+        local ok, grund = Eg.Loeschen(wahl)
+        if not ok then print(kopf .. tostring(grund)) end
+        wahl = nil
+        F.Alles(inhalt)
+    end)
+
+    local b = F.Spalten(inhalt, 2)
+    local an = F.Haken(b[1], "Fenster zeigen",
+        function() return Lesen("an", false) == true end,
+        function(wert) Stellen("an", wert and true or false) end)
+    local wer = F.Liste(b[2], "Wer darin steht",
+        function()
+            local liste = {}
+            for _, w in ipairs(Eg.WER) do
+                liste[#liste + 1] = {wert = w, text = M.EIGEN_WER[w]}
+            end
+            return liste
+        end,
+        function() return Lesen("wer", "alle") end,
+        function(wert) Stellen("wer", wert) end)
+
+    local c = F.Spalten(inhalt, 3)
+    local raid = F.Haken(c[1], "Fenster im Schlachtzug",
+        function() return Lesen("imRaid", true) ~= false end,
+        function(wert) Stellen("imRaid", wert and true or false) end)
+    local gruppe = F.Haken(c[2], "Fenster in der 5er-Gruppe",
+        function() return Lesen("inGruppe", true) ~= false end,
+        function(wert) Stellen("inGruppe", wert and true or false) end)
+    local senk = F.Haken(c[3], "Mitglieder senkrecht anordnen",
+        function() return Lesen("senkrecht", true) ~= false end,
+        function(wert) Stellen("senkrecht", wert and true or false) end)
+
+    local d = F.Spalten(inhalt, 2)
+    local je = F.Regler(d[1], "Mitglieder je Reihe", 1, 40, 1,
+        function() return Lesen("jeBlock", 5) end,
+        function(w) Stellen("jeBlock", w) end)
+    local ab = F.Regler(d[2], "Abstand der Mitglieder", 0, 20, 1,
+        function() return Lesen("abstandX", 3) end,
+        function(w)
+            if not wahl then return end
+            Eg.Stellen(wahl, "abstandX", w)
+            Eg.Stellen(wahl, "abstandY", w)
+        end)
+    -- OHNE FENSTER NICHTS ZU STELLEN: sichtbar, aber gesperrt.
+    for _, halter in ipairs({nameFeld, weg, an, wer, raid, gruppe, senk,
+        je, ab}) do
+        F.Sperren(halter, Keines)
+    end
+
+    F.Hinweis(inhalt, "Größe, Indikatoren und Aussehen eines Fensters"
+        .. " stehen im Designer: dort erscheint es unter seinem Namen in"
+        .. " der Liste \"Template\". Verschieben lässt es sich im"
+        .. " Bearbeitungsmodus. Die Klickbelegung ist die der Gruppe."
+        .. " Ohne Gruppe ist ein Fenster leer -- die Vorschau der Gruppe"
+        .. " füllt es zum Einrichten.")
+end)
+
+-------------------------------------------------
 -- Die Seite "Schlachtzug" (0.112.0)
 --
 -- Verlangt: "Titelleisten für die Gruppen in einem Raid". EINE EIGENE

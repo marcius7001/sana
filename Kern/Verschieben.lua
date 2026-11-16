@@ -67,6 +67,9 @@ function V.Griff(ziel, beschriftung, gespeichert)
     text:SetFontObject("GameFontHighlight")
     text:SetPoint("CENTER", griff, "CENTER", 0, 0)
     text:SetText(beschriftung or "")
+    -- Rueckverweis (0.130.0): ein eigenes Fenster laesst sich
+    -- umbenennen, und dann muss sein Griff den neuen Namen zeigen.
+    griff.sanaText = text
 
     ziel:SetMovable(true)
     ziel:SetClampedToScreen(true)

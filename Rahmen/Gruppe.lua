@@ -393,6 +393,11 @@ function G.VorschauStellen(n)
     if type(Tk) == "table" and type(Tk.Aufbauen) == "function" then
         Tk.Aufbauen()
     end
+    -- Und die eigenen Fenster (0.130.0).
+    local Eg = S.rahmen.eigen
+    if type(Eg) == "table" and type(Eg.Aufbauen) == "function" then
+        Eg.Aufbauen()
+    end
     return vorschau
 end
 

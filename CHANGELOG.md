@@ -15407,3 +15407,45 @@ einheitlicher und übersichtlicher wirkt“.
   zum Rand; die rechte Spalte gewinnt dabei zwölf Einheiten.
 - Andere Seiten bleiben, wie sie sind.
 - Im Spiel ungeprüft; `tafel_dry.lua` erweitert, drei Gegenproben.
+
+## 0.130.0 -- Eigene Fenster
+
+Verlangt: „ich möchte gern selber Fenster erzeugen können und festlegen,
+welche Frames darin enthalten sind -- wenn ich zum Beispiel mir ein
+zweites Fenster mit rudimentären Gruppenframes aufbauen möchte, um
+einfaches Decurse zu betreiben“. Auf Nachfrage: Mitglieder von Gruppe
+und Schlachtzug, eigenes Template je Fenster, dieselbe Klickbelegung
+wie überall, beliebig viele.
+
+- **Anlegen:** Seite „Allgemein“, neue Lasche „Eigene Fenster“. Name
+  eintippen, wählen, womit es anfängt -- „Kopie der Gruppe“ (sieht
+  zunächst aus wie die Gruppe) oder „Nur der Name“ (leeres Template) --
+  und „Fenster anlegen“.
+- **Wer darin steht:** alle Mitglieder, nur Tanks, nur Heiler oder nur
+  Schadensklassen. Dazu Haken für Schlachtzug und 5er-Gruppe,
+  senkrecht oder waagerecht, Mitglieder je Reihe und Abstand.
+- **Eigenes Template:** Jedes Fenster steht im Designer unter seinem
+  Namen in der Liste „Template“ -- mit eigener Größe und eigenen
+  Indikatoren. Für ein Decurse-Fenster also: „Nur der Name“ anlegen und
+  im Designer „Bannbare Debuffs“ aus dem Katalog dazulegen.
+- **Verschieben:** im Bearbeitungsmodus, am Griff mit dem Namen des
+  Fensters.
+- **Klickzauber:** die der Gruppe (als Erbe auf der Seite „Vererbung“
+  zu sehen). Wer das Erbe löst, bekommt eine eigene Belegung -- die
+  hängt dann nicht an den Klickprofilen.
+- **Umbenennen und Löschen** auf derselben Lasche. Löschen entfernt das
+  Fenster samt Template und lässt sich nicht zurücknehmen.
+- Ein Fenster zeigt dieselben Mitglieder ein weiteres Mal; in der
+  Gruppe bleiben sie stehen. Ohne Gruppe ist es leer -- die Vorschau
+  der Gruppe füllt es zum Einrichten.
+- Anlegen, Löschen und Umordnen geschehen außerhalb des Kampfes; ein
+  Rollenwechsel im Kampf gilt danach.
+- `/sana eigen` (englisch `/sana windows`) nennt, was es gibt; mit
+  `seite` öffnet es die Lasche.
+- Die Fenster gehören zum Profil und wandern in ein Preset mit.
+- **Im Spiel ungeprüft.** Ob Forever Rollen liefert, entscheidet, ob
+  die Filter Heiler und Schadensklassen dort etwas zeigen. Noch ohne
+  eigene Skalierung je Fenster. Neue Datei `Rahmen/Eigen.lua` -- das
+  Spiel muss einmal ganz neu gestartet werden.
+- Neuer Trockenlauf `eigen_dry.lua` mit dreizehn Abschnitten und zwölf
+  Gegenproben.

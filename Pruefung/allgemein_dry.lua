@@ -41,8 +41,8 @@ for _, e in ipairs({"PLAYER_LOGIN", "PLAYER_ENTERING_WORLD"}) do
 end
 local F, MS = S.oberflaeche.fenster, S.oberflaeche.modulseiten
 local SECHS = {"gruppe", "schlachtzug", "gruppentanks", "gruppenbegleiter",
-    "bufftracker", "reichweite"}
-local NAMEN = {"Gruppe", "Schlachtzug", "Tanks", "Begleiter", "Bufftracker", "Reichweite"}
+    "eigen", "bufftracker", "reichweite"}  -- sieben seit 0.130.0
+local NAMEN = {"Gruppe", "Schlachtzug", "Tanks", "Begleiter", "Eigene Fenster", "Bufftracker", "Reichweite"}
 
 -------------------------------------------------
 -- 1.
@@ -66,7 +66,7 @@ end
 pruefe("2 Allgemein öffnet", F.Oeffnen("allgemein"), true)
 do
     local liste = F.Laschenliste("allgemein")
-    pruefe("2 Zahl der Laschen", #liste, 6)
+    pruefe("2 Zahl der Laschen", #liste, 7)
     for i, k in ipairs(SECHS) do
         pruefe("2 Lasche " .. i, liste[i] and liste[i].schluessel, k)
         pruefe("2 Name " .. i, liste[i] and liste[i].text, NAMEN[i])

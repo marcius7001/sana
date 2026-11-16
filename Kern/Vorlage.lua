@@ -580,6 +580,29 @@ local MASSE = {
 -- den es nicht mehr gibt, darf keine Vorlagenart werden -- V.Holen
 -- legte sonst eine Vorlage an, die niemand stellt.
 -------------------------------------------------
+-- EINE ART ZUR LAUFZEIT (0.130.0): die Vorlage eines eigenen Fensters.
+-- Angemeldet von Rahmen/Eigen.lua, sobald die Datenbank geladen ist --
+-- NACH Sp.RahmenAnmelden, denn die Art IST der Rahmen.
+V.EIGEN = {}
+function V.ArtAnmelden(art, breite, hoehe)
+    if type(art) ~= "string" or art == "" or MASSE[art] then return false end
+    MASSE[art] = {["breite"] = tonumber(breite) or 100,
+        ["hoehe"] = tonumber(hoehe) or 40}
+    V.ARTEN[#V.ARTEN + 1] = art
+    V.EIGEN[art] = true
+    return true
+end
+
+function V.ArtAbmelden(art)
+    if V.EIGEN[art] ~= true then return false end
+    for i = #V.ARTEN, 1, -1 do
+        if V.ARTEN[i] == art then table.remove(V.ARTEN, i) end
+    end
+    MASSE[art] = nil
+    V.EIGEN[art] = nil
+    return true
+end
+
 local function Quelle(art)
     if Sp and type(Sp.Quelle) == "function" then
         local q = Sp.Quelle(art, "vorlage")

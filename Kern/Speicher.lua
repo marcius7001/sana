@@ -145,6 +145,50 @@ local MEHRFACH = {["gruppe"] = true, ["gruppenziel"] = true,
     ["gruppenbegleiter"] = true, ["gruppentanks"] = true}
 Sp.MEHRFACH = MEHRFACH
 
+-------------------------------------------------
+-- EIGENE FENSTER SIND RAHMEN, DIE ZUR LAUFZEIT DAZUKOMMEN (0.130.0)
+--
+-- Verlangt: "ich moechte gern selber Fenster erzeugen koennen" --
+-- beliebig viele, jedes mit eigenem Template. Ein eigenes Fenster IST
+-- ein Rahmen wie "gruppentanks": eigener Schluessel, eigene Vorlage,
+-- eigene Bereiche. Nur steht sein Name nicht in der Liste oben, sondern
+-- in der Datenbank (SanaDB["eigen"]), und er meldet sich hier an,
+-- sobald die geladen ist (Rahmen/Eigen.lua).
+--
+-- IMMER MEHRFACH: ein eigenes Fenster zeigt Gruppenmitglieder.
+--
+-- ANGEHAENGT UND NIE EINGEFUEGT: die neun festen Rahmen behalten ihre
+-- Plaetze, und wer mit ipairs ueber RAHMEN laeuft, sieht die eigenen
+-- danach.
+-------------------------------------------------
+local EIGEN = {}
+Sp.EIGEN = EIGEN
+local RahmenAuffuellenSpaeter   -- steht weiter unten
+
+function Sp.RahmenAnmelden(rahmen)
+    if type(rahmen) ~= "string" or rahmen == "" then return false end
+    if Sp.IstRahmen(rahmen) then return false end
+    RAHMEN[#RAHMEN + 1] = rahmen
+    MEHRFACH[rahmen] = true
+    EIGEN[rahmen] = true
+    if type(Sp.db) == "table" and RahmenAuffuellenSpaeter then
+        RahmenAuffuellenSpaeter(Sp.db)
+    end
+    return true
+end
+
+-- Nur was sich angemeldet hat, laesst sich abmelden -- die festen
+-- Rahmen nicht.
+function Sp.RahmenAbmelden(rahmen)
+    if EIGEN[rahmen] ~= true then return false end
+    for i = #RAHMEN, 1, -1 do
+        if RAHMEN[i] == rahmen then table.remove(RAHMEN, i) end
+    end
+    MEHRFACH[rahmen] = nil
+    EIGEN[rahmen] = nil
+    return true
+end
+
 function Sp.IstEinzel(rahmen)
     if not Sp.IstRahmen(rahmen) then return false end
     return MEHRFACH[rahmen] ~= true
@@ -739,6 +783,14 @@ local VORGABEN = {
     -- Rahmen/Gruppentanks.lua). Aus, bis es jemand einschaltet; dann
     -- im Schlachtzug an und in der 5er-Gruppe (ein Tank) aus.
     -- Untereinander: so stehen Tanks ueblicherweise neben dem Raid.
+    -- Die eigenen Fenster (0.130.0, Rahmen/Eigen.lua): eine Liste und
+    -- ein Zaehler fuer die Kennungen. Der Zaehler faellt nie zurueck --
+    -- eine geloeschte Kennung wird nicht wiederverwendet, sonst erbte
+    -- ein neues Fenster die Reste des alten.
+    ["eigen"] = {
+        ["zaehler"] = 0,
+        ["liste"] = {},
+    },
     ["gruppentanks"] = {
         ["an"] = false,
         ["inGruppe"] = false,
@@ -1004,6 +1056,7 @@ local function RahmenAuffuellen(db)
     end
 end
 Sp.RahmenAuffuellen = RahmenAuffuellen
+RahmenAuffuellenSpaeter = RahmenAuffuellen
 
 -- Umbenennungen, die schon gespeicherte Einstellungen betreffen.
 --
@@ -1368,6 +1421,16 @@ local function Wandern(db)
 end
 Sp.Wandern = Wandern
 
+-- Wer nach dem Laden etwas aus der Datenbank einrichten muss, traegt
+-- sich hier ein (0.130.0: die eigenen Fenster melden ihre Rahmen an).
+-- BEI JEDEM Laden gerufen, nicht nur beim ersten: Sp.Laden kann laufen,
+-- bevor Kern/Profil das Profil eingehaengt hat, und laeuft dann noch
+-- einmal -- mit einer anderen Datenbank.
+local nachLaden = {}
+function Sp.NachLaden(fn)
+    if type(fn) == "function" then nachLaden[#nachLaden + 1] = fn end
+end
+
 function Sp.Laden()
     if type(_G.SanaDB) ~= "table" then _G.SanaDB = {} end
     -- VOR dem Auffüllen: sonst legt Auffüllen die neuen Abschnitte mit
@@ -1376,6 +1439,7 @@ function Sp.Laden()
     Auffuellen(_G.SanaDB, VORGABEN)
     RahmenAuffuellen(_G.SanaDB)
     Sp.db = _G.SanaDB
+    for i = 1, #nachLaden do pcall(nachLaden[i], Sp.db) end
     return Sp.db
 end
 
