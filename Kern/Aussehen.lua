@@ -630,6 +630,9 @@ local BALKEN_FORMEN = {
     {datei = "Schuppen", text = "Schuppen", kachelt = true},
     {datei = "Diamant",  text = "Diamant",  kachelt = true},
     {datei = "Sand",     text = "Sand",     kachelt = true},
+    -- HOLZ (0.124.0), aus Media/Balken/Holz_erzeugen.py: Maserung mit
+    -- Astaugen, grau wie alle -- kachelt mit der ganzen Breite.
+    {datei = "Holz",     text = "Holz",     kachelt = true},
 }
 local BALKEN_EIGENE, EIGEN_KACHELT = {}, {}
 if BALKEN_ORDNER then

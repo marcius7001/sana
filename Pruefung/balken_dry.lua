@@ -52,6 +52,8 @@ local SOLL = {
     {"Rohr.tga", "Rohr", 0}, {"Rillen.tga", "Rillen", 0},
     {"Segmente.tga", "Segmente", 32}, {"Schuppen.tga", "Schuppen", 16},
     {"Diamant.tga", "Diamant", 8}, {"Sand.tga", "Sand", 256},
+    -- Holz (0.124.0).
+    {"Holz.tga", "Holz", 256},
 }
 local BREITE, HOEHE = 256, 32
 local ORDNER = WURZEL .. "/Media/Balken/"

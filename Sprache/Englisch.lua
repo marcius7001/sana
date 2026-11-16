@@ -354,6 +354,7 @@ L.Lade("en", {
     ["Hinter fast jeder Beschriftung steht ein kleines i. Mit der Maus darauf erscheint eine kurze Erklärung. Abschalten lassen sich die Symbole auf der Seite „Einstellungen“."] = "Behind almost every label there is a small i. Hover it for a short explanation. The icons can be turned off on the \"Settings\" page.",
     ["Hintergrund"] = "Background",
     ["Hoch"] = "Up",
+    ["Holz"] = "Wood",
     ["Holzleisten"] = "Wooden Bars",
     ["Hängt an der Gesundheitsleiste -- Lage und Größe folgen ihm."] = "Attached to the health bar -- position and size follow it.",
     ["Hängt an jedes Unitframe der Gruppe ein kleines zweites, das zeigt, wen dieses Mitglied im Ziel hat."] = "Attaches a small second frame to each group unit frame showing whom that member is targeting.",

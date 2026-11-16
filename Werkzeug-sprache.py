@@ -816,6 +816,7 @@ E("Segmente", "Segments")
 E("Schuppen", "Scales")
 E("Diamant", "Diamond")
 E("Sand", "Sand")
+E("Holz", "Wood")
 E("Korn", "Grain")
 
 # Schriftwahl

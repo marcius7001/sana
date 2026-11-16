@@ -15194,3 +15194,18 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 - Im Spiel ungeprüft: ob `SetColorTexture` den GEHEIMEN Wert wirklich
   annimmt. Fest gesetzt (Schritt 3) ist der Weg bewiesen. Geprüft per
   Trockenlauf mit sieben Gegenproben.
+
+## 0.124.0 -- Balkentextur „Holz“
+
+- Verlangt: „hier noch eine schöne Textur für Balken“ (Bild eines
+  Bretts) -- aus zwei Fassungen gewählt: A, grau.
+- Neue Balkentextur **„Holz“**: wellige Maserung mit drei Astaugen und
+  abgedunkelten Kanten, dem Bild nachempfunden und gerechnet
+  (`Media/Balken/Holz_erzeugen.py`). Grau wie alle Balkentexturen --
+  Klassenfarbe, Farbverlauf und eigene Farbe tönen sie. Kachelt nahtlos
+  mit der ganzen Breite.
+- Damit neunzehn eigene Balkentexturen.
+- Bestätigt vom Nutzer: die Gesundheitswarnung aus 0.123.5 funktioniert
+  -- `SetColorTexture` nimmt auf Forever den geheimen Wert der Kurve an.
+- Im Spiel ungeprüft; geprüft per Trockenlauf. Neue Datei: das Spiel
+  einmal neu starten.
