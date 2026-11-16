@@ -871,6 +871,76 @@ end
 -- dokumentiert, gibt also IMMER etwas zurück. nil heißt damit
 -- eindeutig "geworfen oder gar nicht vorhanden" -- und beides
 -- bedeutet: nicht anbieten.
+-------------------------------------------------
+-- GETEILTE MEDIEN ANDERER ADDONS (0.134.0)
+--
+-- Verlangt: Schriften und Texturen anderer Addons zur Auswahl. Der Weg
+-- dorthin ist die Bibliothek "LibSharedMedia-3.0", bei der Addons ihre
+-- Medien anmelden.
+--
+-- SIE WIRD NICHT EINGEBETTET. Sana bringt keinen fremden Code mit, und
+-- dabei bleibt es: gefragt wird nur, ob ein ANDERES Addon die
+-- Bibliothek geladen hat. Ohne sie gibt es hier nichts -- und Sana
+-- laeuft wie vorher.
+--
+-- BELEGT aus der API-Dokumentation der Bibliothek (wowace.com,
+-- "API Documentation"): :List(art) gibt eine sortierte Liste der
+-- Namen, :Fetch(art, name, noDefault) den Pfad oder nil. Die Arten
+-- heissen "statusbar" und "font". Gemeldet wird eine neue Anmeldung
+-- ueber den Rueckruf "LibSharedMedia_Registered" (art, name).
+--
+-- GEHOLT wird sie ueber das globale LibStub, wie es jedes Addon tut,
+-- das sie benutzt -- mit dem zweiten Argument true (still), und in
+-- pcall: LibStub ist nicht Sanas Code.
+-------------------------------------------------
+A.MEDIEN_NAME = "LibSharedMedia-3.0"
+
+function A.Medienbibliothek()
+    local stub = _G.LibStub
+    if stub == nil then return nil end
+    local ok, lib = pcall(stub, A.MEDIEN_NAME, true)
+    if not ok or type(lib) ~= "table" then return nil end
+    if type(lib.List) ~= "function" or type(lib.Fetch) ~= "function" then
+        return nil
+    end
+    return lib
+end
+
+-- Die Medien einer Art als lueckenlose Liste {name =, pfad =}, in der
+-- Reihenfolge der Bibliothek (sortiert). Nur Eintraege mit einem PFAD
+-- als Zeichenkette: eine Dateinummer koennten die Auswahllisten nicht
+-- zeigen und die Datenbank nicht sinnvoll tragen.
+function A.Medien(art)
+    local liste = {}
+    local lib = A.Medienbibliothek()
+    if not lib then return liste end
+    local ok, namen = pcall(lib.List, lib, art)
+    if not ok or type(namen) ~= "table" then return liste end
+    for _, name in ipairs(namen) do
+        if type(name) == "string" and name ~= "" then
+            local gut, pfad = pcall(lib.Fetch, lib, art, name, true)
+            if gut and type(pfad) == "string" and pfad ~= "" then
+                liste[#liste + 1] = {name = name, pfad = pfad}
+            end
+        end
+    end
+    return liste
+end
+
+-- Bei jeder NEUEN Anmeldung rufen lassen. Gibt zurueck, ob es gelang.
+function A.MedienHorchen(fn)
+    local lib = A.Medienbibliothek()
+    if not lib or type(lib.RegisterCallback) ~= "function"
+        or type(fn) ~= "function" then
+        return false
+    end
+    A.medienHoerer = A.medienHoerer or {}
+    return (pcall(lib.RegisterCallback, A.medienHoerer,
+        "LibSharedMedia_Registered", function(_, art, name)
+            pcall(fn, art, name)
+        end))
+end
+
 function A.BalkenTraegt(pfad, art)
     if type(pfad) ~= "string" or pfad == "" then return false end
     -- Ein Atlasname, den dieser Client nicht kennt, fällt durch --

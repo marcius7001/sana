@@ -423,10 +423,18 @@ F.KANDIDATEN = KANDIDATEN
 -- ungeprüfter Eintrag, und ohne ihn hätte die Seite nichts zu zeigen,
 -- falls ein Client gar keine Probe zulässt.
 local gepruefte = nil
+-- Wie viele geteilte Texturen beim letzten Bau da waren (0.134.0):
+-- andere Addons melden ihre Medien an, wann sie wollen. Hat sich die
+-- Zahl geaendert, wird neu gebaut.
+local geteiltZahl = -1
+F.MEDIEN_VORSATZ = "SM: "
 
 function F.Texturen()
-    if gepruefte then return gepruefte end
     local A = S.kern.aussehen
+    local geteilt = (type(A.Medien) == "function") and A.Medien("statusbar")
+        or {}
+    if gepruefte and geteiltZahl == #geteilt then return gepruefte end
+    geteiltZahl = #geteilt
     gepruefte = {}
     for _, k in ipairs(KANDIDATEN) do
         local nimm = (k.wert == TEXTUR_VORGABE)
@@ -436,6 +444,28 @@ function F.Texturen()
             -- man waehlt, ist die, die neben ihrem Namen steht.
             gepruefte[#gepruefte + 1] = {wert = k.wert, text = k.text,
                 art = k.art, muster = k.wert}
+        end
+    end
+    -- DIE GETEILTEN TEXTUREN ANDERER ADDONS, HINTEN AN (0.134.0). Mit
+    -- Vorsatz, damit ein "Glas" von dort nicht wie Sanas "Glas"
+    -- aussieht. Was Sana oder Blizzard schon fuehrt (derselbe Pfad),
+    -- kommt nicht doppelt. Geprueft wie jede andere: was der Client
+    -- nicht laedt, erscheint nicht.
+    local da = {}
+    for _, e in ipairs(gepruefte) do
+        if type(e.wert) == "string" then da[e.wert:lower()] = true end
+    end
+    F.geteilteTexturen = 0
+    for _, m in ipairs(geteilt) do
+        local schluessel = m.pfad:lower():gsub("%.tga$", ""):gsub("%.blp$", "")
+        if not da[m.pfad:lower()] and not da[schluessel]
+            and type(A.BalkenTraegt) == "function" and A.BalkenTraegt(m.pfad)
+        then
+            da[m.pfad:lower()] = true
+            gepruefte[#gepruefte + 1] = {wert = m.pfad,
+                text = F.MEDIEN_VORSATZ .. m.name, muster = m.pfad,
+                geteilt = true}
+            F.geteilteTexturen = F.geteilteTexturen + 1
         end
     end
     return gepruefte

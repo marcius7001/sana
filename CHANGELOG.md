@@ -15562,3 +15562,30 @@ wie überall, beliebig viele.
   Lücke vor einzelnen Aufgaben ist damit weg.
 - Im Spiel ungeprüft; `v120_dry.lua` prüft Lage, Höhe, Hinterlegung und
   Knopf jeder der 21 Zeilen, drei Gegenproben.
+
+## 0.134.0 -- Schriften und Texturen anderer Addons
+
+- Verlangt, nach dem Vergleich mit anderen Unitframe-Addons: Schriften
+  und Texturen anderer Addons sollen zur Auswahl stehen.
+- Sana liest jetzt **LibSharedMedia-3.0**, die Bibliothek, bei der
+  Addons ihre Medien anmelden -- wenn ein anderes Addon sie mitbringt:
+  - **Balkentexturen** stehen hinten in jeder Texturauswahl, mit dem
+    Vorsatz „SM:“. Was Sana oder Blizzard schon führt, erscheint nicht
+    doppelt.
+  - **Schriften** stehen in der Schriftwahl, ebenfalls mit „SM:“, jede
+    in ihrer eigenen Schrift gezeigt. Die Größe stellt wie bisher der
+    Regler daneben.
+- **Die Bibliothek ist nicht eingebettet.** Sana bringt weiter keinen
+  fremden Code mit; ohne ein Addon, das sie lädt (etwa ein
+  SharedMedia-Paket oder eine der großen Oberflächen), ändert sich
+  nichts.
+- Meldet ein Addon seine Medien erst später an, kommen sie dazu.
+- Wird das liefernde Addon entfernt, fällt eine gewählte Schrift still
+  auf die Standardschrift zurück. Eine gewählte Textur bleibt als Pfad
+  gespeichert; fehlt die Datei dann, muss eine andere gewählt werden.
+- `/sana schriften` nennt, ob die Bibliothek geladen ist und wie viele
+  ihrer Schriften tragen.
+- Im Spiel ungeprüft; neuer Trockenlauf `medien_dry.lua` mit sechs
+  Gegenproben. Die Schnittstelle ist aus der Dokumentation der
+  Bibliothek belegt (`:List`, `:Fetch`, der Rückruf
+  `LibSharedMedia_Registered`).

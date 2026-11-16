@@ -333,8 +333,46 @@ function Sw.Anmelden()
         end
     end
 
+    -- DIE GETEILTEN SCHRIFTEN ANDERER ADDONS (0.134.0, siehe
+    -- Kern/Aussehen, A.Medien). Je Schrift EIN Schriftobjekt in Größe
+    -- 12 -- die Größe stellt der Regler daneben (schriftGroesse).
+    --
+    -- DER NAME DES OBJEKTS KOMMT AUS DEM NAMEN DER SCHRIFT, nicht aus
+    -- ihrem Platz in der Liste: gespeichert wird der Objektname, und
+    -- der muss beim nächsten Anmelden derselbe sein, auch wenn
+    -- inzwischen ein Addon mit weiteren Schriften dazukam.
+    --
+    -- FEHLT DAS ADDON SPÄTER, gibt es das Objekt nicht, und
+    -- Rahmen/Indikator fällt still auf die Standardschrift zurück.
+    befund.geteilt = {}
+    local A = S.kern.aussehen
+    if type(A) == "table" and type(A.Medien) == "function" then
+        local vergeben = {}
+        for _, m in ipairs(A.Medien("font")) do
+            local name = Sw.GeteiltName(m.name)
+            if name and not vergeben[name] then
+                vergeben[name] = true
+                local objekt, grund = Anlegen(name, m.pfad, 12)
+                befund.geteilt[#befund.geteilt + 1] = {
+                    name = name, pfad = m.pfad, text = m.name,
+                    traegt = objekt ~= nil, grund = grund,
+                }
+            end
+        end
+    end
+
     liste = nil                 -- beim nächsten Sw.Schriften() neu bauen
     return true
+end
+
+-- Aus dem Namen einer geteilten Schrift der Name ihres Schriftobjekts:
+-- nur Buchstaben und Ziffern, davor Sanas Vorsatz. nil, wenn nichts
+-- übrig bleibt.
+function Sw.GeteiltName(name)
+    if type(name) ~= "string" then return nil end
+    local sauber = name:gsub("[^%w]", "")
+    if sauber == "" then return nil end
+    return S.PRAEFIX .. "SchriftSM" .. sauber
 end
 
 -------------------------------------------------
@@ -390,6 +428,12 @@ function Sw.Schriften()
                     text = "Eigen: " .. tostring(type(e) == "table" and e.pfad or e),
                 }
             end
+        end
+    end
+
+    for _, d in ipairs(befund.geteilt or {}) do
+        if d.traegt and Schriftobjekt(d.name) then
+            neu[#neu + 1] = {name = d.name, text = "SM: " .. d.text}
         end
     end
 
@@ -951,6 +995,18 @@ function Sw.Bericht()
     end
 
     sag("eigene Pfade: " .. befund.eigene)
+    do
+        local A = S.kern.aussehen
+        local da = type(A) == "table" and type(A.Medienbibliothek) == "function"
+            and A.Medienbibliothek() ~= nil
+        local traegt = 0
+        for _, d in ipairs(befund.geteilt or {}) do
+            if d.traegt then traegt = traegt + 1 end
+        end
+        sag("geteilte Schriften (LibSharedMedia): "
+            .. (da and (traegt .. " von " .. #(befund.geteilt or {}))
+                or "die Bibliothek ist nicht geladen"))
+    end
     sag("Liste: " .. #Sw.Schriften() .. " Einträge, " .. ZEILEN .. " Zeilen je Seite")
     sag("Fenster: " .. (rahmen and "gebaut" or "noch nicht gebaut")
         .. ", Mausrad " .. (befund.rad == nil and "ungeprüft"
@@ -973,4 +1029,17 @@ local lauscher = CreateFrame("Frame")
 lauscher:RegisterEvent("PLAYER_LOGIN")
 lauscher:SetScript("OnEvent", function()
     W.Gelingt(Sw.Anmelden)
+    -- Meldet ein Addon SPÄTER eine Schrift an, entsteht ihr Objekt
+    -- dann -- und die Indikatoren, die sie tragen, zeichnen neu.
+    local A = S.kern.aussehen
+    if type(A) == "table" and type(A.MedienHorchen) == "function" then
+        A.MedienHorchen(function(art)
+            if art ~= "font" then return end
+            W.Gelingt(Sw.Anmelden)
+            local K = S.rahmen and S.rahmen.knopf
+            if type(K) == "table" and type(K.AlleAuffrischen) == "function" then
+                W.Gelingt(K.AlleAuffrischen, "indikatoren")
+            end
+        end)
+    end
 end)
