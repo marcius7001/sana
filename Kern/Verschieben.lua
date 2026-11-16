@@ -86,7 +86,11 @@ function V.Griff(ziel, beschriftung, gespeichert)
         end
     end)
 
-    local eintrag = {griff = griff, ziel = ziel, speicher = gespeichert}
+    -- name (0.125.0): unter diesem Namen merkt Kern/Skala die EIGENE
+    -- Skala des Rahmens. Es ist die Beschriftung des Griffs -- ein
+    -- fester Name aus dem Code, kein übersetzter Text.
+    local eintrag = {griff = griff, ziel = ziel, speicher = gespeichert,
+        name = beschriftung}
     griffe[#griffe + 1] = eintrag
     for _, fn in ipairs(anmeldungen) do fn(eintrag) end
     return griff

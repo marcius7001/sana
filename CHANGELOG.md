@@ -15231,3 +15231,26 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 - Gespeichert bleibt alles in denselben Feldern; an Vorlagen ändert
   sich nichts außer der Linie unter einem Band.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit drei Gegenproben.
+
+## 0.125.0 -- Eigene Skala je Unitframe
+
+- Verlangt: „ich möchte einzelne Skalierungsoptionen in den Frames,
+  aktuell gibt es ja nur eine für alle“.
+- Neuer Regler **„Eigene Skala“** (0,50 bis 2,00) bei jedem Unitframe:
+  - Seite „Unitframes“: je einer für Spieler, Ziel, Ziel des Ziels,
+    Fokus und Begleiter, in der Zeile des Unitframes;
+  - Seite „Allgemein“: Lasche „Gruppe“ (gilt für Gruppe und
+    Schlachtzug zusammen -- sie teilen ein Fenster), Lasche „Tanks“,
+    Lasche „Begleiter“.
+- Die eigene Skala wird mit der gemeinsamen **malgenommen**. Der Regler
+  „Skala“ und „Empfohlen“ auf der Seite „Bearbeitungsmodus“ machen
+  weiter alles zusammen größer oder kleiner; die Verhältnisse bleiben.
+- Ein Unitframe bleibt beim Skalieren liegen, wo es ist (der
+  gespeicherte Versatz wird umgerechnet, nur für dieses eine).
+- Das Ziel des Mitglieds hängt an seinem Gruppenknopf und erbt die Skala
+  der Gruppe.
+- Im Kampf wirkt die Skala erst danach, wie bisher. `/sana skala` nennt
+  die eigenen Werte.
+- Vorgabe überall 1,00 -- an bestehenden Aufstellungen ändert sich
+  nichts.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit sieben Gegenproben.

@@ -226,3 +226,4 @@ Newest version at the bottom.
 | 0.123.5 | Low health warning no longer blinks permanently: the fade now goes through the alpha of the colour, the only path that works while the pulse animation is running on this client |
 | 0.124.0 | New bar texture "Wood": wavy grain with knots, greyscale so class colour, gradient and custom colour tint it |
 | 0.124.1 | Designer: border settings of a surface are grouped (Border, Border Style, thickness and color for the plain line only, then shadow, then corner radius) |
+| 0.125.0 | New slider "Own Scale" for each unit frame (player, target, target of target, focus, pet, group/raid, tanks, group pets); it multiplies the common scale and keeps the frame in place |

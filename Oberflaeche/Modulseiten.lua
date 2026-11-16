@@ -850,7 +850,8 @@ F.Lasche("allgemein", "gruppenbegleiter", "Begleiter",
         function() return Bg.Einstellung()["imRaid"] ~= false end,
         function(wert) Bg.Stellen("imRaid", wert and true or false) end)
 
-    local b3 = F.Spalten(inhalt, 2)
+    local b3 = F.Spalten(inhalt, 3)
+    F.EigeneSkala(b3[3], "Gruppenbegleiter")
     F.Regler(b3[1], "Begleiter je Reihe", 1, 10, 1,
         function() return Bg.Einstellung()["jeBlock"] or 5 end,
         function(w) Bg.Stellen("jeBlock", w) end)
@@ -901,7 +902,8 @@ F.Lasche("allgemein", "gruppentanks", "Tanks",
         function() return Tk.Einstellung()["inGruppe"] == true end,
         function(wert) Tk.Stellen("inGruppe", wert and true or false) end)
 
-    local b3 = F.Spalten(inhalt, 2)
+    local b3 = F.Spalten(inhalt, 3)
+    F.EigeneSkala(b3[3], "Tanks")
     F.Regler(b3[1], "Tanks je Reihe", 1, 10, 1,
         function() return Tk.Einstellung()["jeBlock"] or 5 end,
         function(w) Tk.Stellen("jeBlock", w) end)

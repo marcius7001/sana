@@ -785,6 +785,9 @@ local VORGABEN = {
     -------------------------------------------------
     ["skala"] = {
         ["wert"] = 1,
+        -- DIE EIGENE SKALA JE UNITFRAME (0.125.0): Name des Griffs ->
+        -- Faktor, der mit "wert" malgenommen wird. Leer heißt: alle 1.
+        ["je"] = {},
     },
     -------------------------------------------------
     -- Die Reichweitenanzeige, seit 0.25.0

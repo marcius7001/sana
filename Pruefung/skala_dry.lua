@@ -821,6 +821,163 @@ do
     end
 end
 
+-------------------------------------------------
+-- 10. Die eigene Skala je Unitframe (0.125.0)
+--
+-- Verlangt: "ich möchte einzelne Skalierungsoptionen in den Frames,
+-- aktuell gibt es ja nur eine für alle".
+-------------------------------------------------
+do
+    Sk.Stellen(1)
+    local t = Sk.Abschnitt()
+    wahr("10 der Abschnitt hat keine Tabelle je", type(t["je"]) == "table")
+    pruefe("10 die Vorgabe speichert schon etwas", next(t["je"]), nil)
+
+    -- Jeder Griff trägt seinen Namen, und alle sind verschieden.
+    local namen = Sk.Namen()
+    pruefe("10 nicht so viele Namen wie Griffe", #namen, #V.griffe)
+    local gesehen = {}
+    for i, n in ipairs(namen) do
+        wahr("10 Griff " .. i .. " ohne Namen", type(n) == "string" and n ~= "")
+        wahr("10 der Name " .. tostring(n) .. " kommt doppelt vor", not gesehen[n])
+        gesehen[n] = true
+        pruefe("10 NameVon(" .. tostring(n) .. ")", Sk.NameVon(V.griffe[i].ziel), n)
+        pruefe("10 Eigen ohne Angabe: " .. tostring(n), Sk.Eigen(n), 1)
+    end
+    for _, n in ipairs({"Spieler", "Ziel", "ZielDesZiels", "Fokus", "Begleiter", "Gruppe"}) do
+        wahr("10 der Griff " .. n .. " fehlt", gesehen[n])
+    end
+    pruefe("10 Eigen eines unbekannten Namens", Sk.Eigen("Gibtesnicht"), 1)
+    pruefe("10 Eigen ohne Namen", Sk.Eigen(nil), 1)
+    pruefe("10 NameVon eines fremden Rahmens", Sk.NameVon(u.CreateFrame("Frame")), nil)
+
+    -- Die Gruppe legen und merken.
+    local halter = G.Halter()
+    local e = G.Einstellung()
+    halter:ClearAllPoints()
+    halter:SetPoint("CENTER", u.UIParent, "CENTER", 120, -80)
+    e["position"] = {"CENTER", "CENTER", 120, -80}
+    local spieler
+    for _, g in ipairs(V.griffe) do if g.name == "Spieler" then spieler = g end end
+    spieler.ziel:ClearAllPoints()
+    spieler.ziel:SetPoint("CENTER", u.UIParent, "CENTER", 50, 40)
+    if type(spieler.speicher) == "table" then
+        spieler.speicher["position"] = {"CENTER", "CENTER", 50, 40}
+    end
+
+    -- NUR DIE GRUPPE auf 1,5.
+    pruefe("10 EigenStellen gibt den Wert nicht", Sk.EigenStellen("Gruppe", 1.5), 1.5)
+    pruefe("10 Eigen der Gruppe", Sk.Eigen("Gruppe"), 1.5)
+    pruefe("10 gespeichert", t["je"]["Gruppe"], 1.5)
+    pruefe("10 die Gruppe hat die Skala nicht", halter:GetScale(), 1.5)
+    for _, g in ipairs(V.griffe) do
+        if g.name ~= "Gruppe" then
+            pruefe("10 " .. g.name .. " WURDE MITSKALIERT", g.ziel:GetScale(), 1)
+        end
+    end
+    -- Der Ort auf dem Schirm bleibt: Versatz mal Skala.
+    nah("10 der gespeicherte Versatz x der Gruppe", e["position"][3], 120 / 1.5, 1e-9)
+    nah("10 der gespeicherte Versatz y der Gruppe", e["position"][4], -80 / 1.5, 1e-9)
+    local _, _, _, x, y = halter:GetPoint(1)
+    nah("10 der lebende Versatz x der Gruppe", x * 1.5, 120, 1.5)
+    nah("10 der lebende Versatz y der Gruppe", y * 1.5, -80, 1.5)
+    if type(spieler.speicher) == "table" then
+        pruefe("10 DIE POSITION DES SPIELERS WURDE UMGERECHNET",
+            spieler.speicher["position"][3], 50)
+    end
+    local _, _, _, sx = spieler.ziel:GetPoint(1)
+    nah("10 der Spieler wurde verschoben", sx, 50, 1)
+
+    -- Die gemeinsame Skala nimmt mal: Verhältnisse bleiben.
+    Sk.Stellen(1.2)
+    nah("10 Gruppe unter gemeinsamer Skala 1,2", halter:GetScale(), 1.8, 1e-9)
+    nah("10 Spieler unter gemeinsamer Skala 1,2", spieler.ziel:GetScale(), 1.2, 1e-9)
+    nah("10 Wirksam der Gruppe", Sk.Wirksam("Gruppe"), 1.8, 1e-9)
+    nah("10 der gespeicherte Versatz nach dem gemeinsamen Wechsel",
+        e["position"][3], 120 / 1.8, 1e-9)
+    pruefe("10 die eigene Skala wurde vom gemeinsamen Regler verändert",
+        Sk.Eigen("Gruppe"), 1.5)
+    Sk.Stellen(1)
+
+    -- Klemmen, und 1 wird nicht gespeichert.
+    pruefe("10 nach oben geklemmt", Sk.EigenStellen("Gruppe", 9), Sk.MAX)
+    pruefe("10 nach unten geklemmt", Sk.EigenStellen("Gruppe", 0.01), Sk.MIN)
+    pruefe("10 zurück auf 1", Sk.EigenStellen("Gruppe", 1), 1)
+    pruefe("10 eine 1 bleibt gespeichert", t["je"]["Gruppe"], nil)
+    pruefe("10 die Gruppe ist nicht zurück", halter:GetScale(), 1)
+    nah("10 der Versatz ist nicht zurück", e["position"][3], 120, 1e-6)
+    pruefe("10 EigenStellen ohne Namen", Sk.EigenStellen(nil, 1.5), nil)
+
+    -- Ein gespeicherter Wert gilt beim Anmelden: Anwenden liest ihn.
+    t["je"]["Spieler"] = 0.8
+    Sk.Alle()
+    nah("10 ein gespeicherter Wert kommt beim Anwenden nicht an",
+        spieler.ziel:GetScale(), 0.8, 1e-9)
+    t["je"]["Spieler"] = nil
+    Sk.Alle()
+    pruefe("10 Spieler nicht zurück", spieler.ziel:GetScale(), 1)
+    -- Unsinn in der Datenbank wirft nicht und gilt als 1.
+    t["je"]["Ziel"] = "gross"
+    pruefe("10 Unsinn als eigene Skala", Sk.Eigen("Ziel"), 1)
+    t["je"]["Ziel"] = nil
+    t["je"] = nil
+    pruefe("10 ohne Tabelle", Sk.Eigen("Ziel"), 1)
+    pruefe("10 EigenStellen legt die Tabelle nicht neu an", Sk.EigenStellen("Ziel", 1.1), 1.1)
+    Sk.EigenStellen("Ziel", 1)
+
+    -- Der Regler steht bei jedem Unitframe.
+    local function Regler(inhalt, treffer)
+        for _, b in ipairs(inhalt._sanaBausteine or {}) do
+            if b.infoSchluessel == "Eigene Skala" or (b.beschriftung == "Eigene Skala") then
+                treffer[#treffer + 1] = b
+            end
+            for _, f2 in ipairs(b._sanaFaecher or {}) do Regler(f2, treffer) end
+        end
+        return treffer
+    end
+    local Fe = S.oberflaeche.fenster
+    Fe.Oeffnen("rahmen")
+    local quelle = {}
+    for _, d in ipairs({"Oberflaeche/Fenster.lua", "Oberflaeche/Modulseiten.lua"}) do
+        local f = assert(io.open(WURZEL .. "/" .. d, "rb"))
+        quelle[d] = f:read("*a"); f:close()
+    end
+    local function Zahl(text, muster)
+        local n, ab = 0, 1
+        while true do
+            local a2 = text:find(muster, ab, true)
+            if not a2 then return n end
+            n = n + 1; ab = a2 + 1
+        end
+    end
+    pruefe("10 Regler an den Einzelrahmen",
+        Zahl(quelle["Oberflaeche/Fenster.lua"], "F.EigeneSkala(zeile[3], eintrag.name)"), 1)
+    pruefe("10 Regler an der Gruppe",
+        Zahl(quelle["Oberflaeche/Fenster.lua"], 'F.EigeneSkala(b[3], "Gruppe")'), 1)
+    pruefe("10 Regler an den Tanks",
+        Zahl(quelle["Oberflaeche/Modulseiten.lua"], 'F.EigeneSkala(b3[3], "Tanks")'), 1)
+    pruefe("10 Regler an den Begleitern",
+        Zahl(quelle["Oberflaeche/Modulseiten.lua"], 'F.EigeneSkala(b3[3], "Gruppenbegleiter")'), 1)
+    -- Die Namen in der Oberfläche sind die der Griffe.
+    local Tk, Bg = "Tanks", "Gruppenbegleiter"
+    for _, d in ipairs({"Rahmen/Gruppentanks.lua", "Rahmen/Gruppenbegleiter.lua"}) do
+        local f = assert(io.open(WURZEL .. "/" .. d, "rb"))
+        local q = f:read("*a"); f:close()
+        wahr("10 der Griffname in " .. d .. " passt nicht zum Regler",
+            q:find('V.Griff(halter, "' .. (d:find("tanks") and Tk or Bg) .. '"', 1, true) ~= nil)
+    end
+    -- Der Regler schreibt wirklich: über F.EigeneSkala gebaut.
+    local fach = u.CreateFrame("Frame")
+    fach:SetSize(200, 60)
+    local r = Fe.EigeneSkala(fach, "Fokus")
+    wahr("10 F.EigeneSkala baut nichts", r ~= nil)
+    local fokus
+    for _, g in ipairs(V.griffe) do if g.name == "Fokus" then fokus = g end end
+    Sk.EigenStellen("Fokus", 1.3)
+    nah("10 der Fokus hat die Skala nicht", fokus.ziel:GetScale(), 1.3, 1e-9)
+    Sk.EigenStellen("Fokus", 1)
+end
+
 print(fehler == 0 and "skala_dry: alles gut"
     or ("skala_dry: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

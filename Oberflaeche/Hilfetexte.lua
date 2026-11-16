@@ -276,6 +276,8 @@ H["optionen"] = {
 }
 
 H["allgemein.gruppentanks"] = {
+    ["Eigene Skala"] =
+        "Die Größe nur dieses Unitframes. Sie wird mit der Skala aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Tanks in eigenem Fenster zeigen"] =
         "Führt alle Tanks der Gruppe zusätzlich in einem eigenen, verschiebbaren Fenster. In der Gruppe selbst bleiben sie stehen.",
     ["Tanks untereinander"] =
@@ -291,6 +293,8 @@ H["allgemein.gruppentanks"] = {
 }
 
 H["allgemein.gruppe"] = {
+    ["Eigene Skala"] =
+        "Die Größe von Gruppe und Schlachtzug zusammen. Sie wird mit der Skala aller Unitframes malgenommen; 1.00 heißt: wie alle anderen.",
     ["Unitframes je Block"] =
         "Nach so vielen Unitframes beginnt eine neue Reihe oder Spalte.",
     ["Senkrecht anordnen"] =
@@ -323,6 +327,8 @@ H["allgemein.schlachtzug"] = {
 }
 
 H["allgemein.gruppenbegleiter"] = {
+    ["Eigene Skala"] =
+        "Die Größe nur dieses Unitframes. Sie wird mit der Skala aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Begleiter in eigenem Fenster zeigen"] =
         "Führt die Begleiter aller Gruppenmitglieder in einem eigenen, verschiebbaren Fenster.",
     ["Begleiter untereinander"] =
@@ -404,6 +410,8 @@ H["profile.klick"] = {
 }
 
 H["rahmen"] = {
+    ["Eigene Skala"] =
+        "Die Größe nur dieses Unitframes. Sie wird mit der Skala aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Unitframe zeigen"] =
         "Zeigt Sanas Unitframe für diese Einheit. Ohne Haken gibt es dort keines von Sana.",
     ["Blizzards Unitframe aus"] =

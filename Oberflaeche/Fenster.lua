@@ -4275,6 +4275,22 @@ local rahmenJetzt = nil
 
 -- Deutsche Beschriftung je Rahmen. Die SCHLÜSSEL bleiben, wie sie in
 -- der Datenbank stehen -- übersetzt wird nur, was der Nutzer liest.
+-- Griffname (Kern/Verschieben) -> Anzeigename; gefüllt gleich unter
+-- der Tabelle (0.125.0).
+F.SKALA_NAME = {}
+
+-- DER REGLER "Eigene Skala" (0.125.0), derselbe auf jeder Seite eines
+-- Unitframes: Seite "Unitframes" je Einzelrahmen, Laschen Gruppe, Tanks
+-- und Begleiter. Auf der Seite "Bearbeitungsmodus" war für acht Regler
+-- kein Platz (die Seite scrollt nicht, gemessen: 600 von 440) -- und
+-- beim Unitframe selbst sucht man seine Größe auch eher.
+function F.EigeneSkala(fach, name)
+    local Sk = S.kern.skala
+    if type(Sk) ~= "table" or type(Sk.EigenStellen) ~= "function" then return nil end
+    return F.Regler(fach, "Eigene Skala", Sk.MIN, Sk.MAX, Sk.SCHRITT,
+        function() return Sk.Eigen(name) end,
+        function(wert) Sk.EigenStellen(name, wert) end)
+end
 F.RAHMEN_NAME = {
     spieler   = "Spieler",
     -- Ziel, Fokus und Begleiter aus dem Client (0.82.0); die uebrigen
@@ -4291,6 +4307,12 @@ F.RAHMEN_NAME = {
     gruppenbegleiter = "Gruppenbegleiter",
     gruppentanks = "Tanks",
 }
+for griff, schluessel in pairs({Spieler = "spieler", Ziel = "ziel",
+    ZielDesZiels = "zielziel", Fokus = "fokus", Begleiter = "begleiter",
+    Tanks = "gruppentanks", Gruppenbegleiter = "gruppenbegleiter"}) do
+    F.SKALA_NAME[griff] = F.RAHMEN_NAME[schluessel]
+end
+F.SKALA_NAME["Gruppe"] = F.RAHMEN_NAME["gruppe"]
 
 -- Deutsche Beschriftung je Seite, an der das Ziel eines Mitglieds
 -- hängen kann. Die SCHLUESSEL bleiben, wie sie in der Datenbank
@@ -5865,9 +5887,13 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
         function() return e().senkrecht end,
         function(w) Setzen("senkrecht", w) end)
 
-    local b = F.Spalten(inhalt, 2)
+    -- DREI SPALTEN seit 0.125.0: die eigene Skala daneben. Eine eigene
+    -- Zeile machte die Lasche 464 hoch bei 440 nutzbaren. Gruppe und
+    -- Schlachtzug teilen einen Halter und damit eine Skala.
+    local b = F.Spalten(inhalt, 3)
     Regler(b[1], "Abstand waagerecht", "abstandX", 0, 20, 1)
     Regler(b[2], "Abstand senkrecht", "abstandY", 0, 20, 1)
+    F.EigeneSkala(b[3], "Gruppe")
 
     -------------------------------------------------
     -- Nach Rollen sortieren (0.19.0)
@@ -6018,7 +6044,8 @@ F.Seite("rahmen", "Unitframes", "Welche Unitframes Sana zeigt, und ob Blizzards"
 
     for _, eintrag in ipairs(E.RAHMEN or {}) do
         local schluessel = eintrag.schluessel
-        local zeile = F.Spalten(inhalt, 2)
+        -- Dritte Spalte (0.125.0): die eigene Skala dieses Unitframes.
+        local zeile = F.Spalten(inhalt, 3)
         local name = F.RAHMEN_NAME[schluessel] or schluessel
         local zeigen = F.Haken(zeile[1], name,
             function() return E.An(schluessel) end,
@@ -6032,6 +6059,7 @@ F.Seite("rahmen", "Unitframes", "Welche Unitframes Sana zeigt, und ob Blizzards"
         F.Haken(zeile[2], "Blizzards Unitframe aus",
             function() return E.BlizzAus(schluessel) end,
             function(wert) E.BlizzUmschalten(schluessel, wert) end)
+        F.EigeneSkala(zeile[3], eintrag.name)
     end
 
     F.Trenner(inhalt)

@@ -281,6 +281,59 @@ end
 -- (SanaGruppe, SanaCharakterSpieler ...); ein namenloser Rahmen
 -- bekommt eine laufende Nummer, damit zwei namenlose sich nicht
 -- gegenseitig aus der Warteschlange drängen.
+-------------------------------------------------
+-- DIE EIGENE SKALA JE UNITFRAME (0.125.0)
+--
+-- Verlangt: "ich möchte einzelne Skalierungsoptionen in den Frames,
+-- aktuell gibt es ja nur eine für alle".
+--
+-- EIN FAKTOR JE RAHMEN, MALGENOMMEN MIT DER GEMEINSAMEN SKALA -- nicht
+-- eine zweite, unabhängige Skala. So bleibt der Regler "Skala" (und
+-- "Empfohlen") das, was er war: er macht alles zusammen größer oder
+-- kleiner, und die Verhältnisse der Rahmen untereinander bleiben.
+--
+-- DER NAME ist der des Griffs (Kern/Verschieben, eintrag.name):
+-- "Spieler", "Ziel", "ZielDesZiels", "Fokus", "Begleiter", "Gruppe",
+-- "Tanks", "Gruppenbegleiter". Gruppe und Schlachtzug teilen einen
+-- Halter und damit eine Skala; das Ziel des Mitglieds ist ein Kind
+-- seines Gruppenknopfes und erbt sie.
+--
+-- Gespeichert wird nur, was von 1 abweicht.
+-------------------------------------------------
+function Sk.Eigen(name)
+    if type(name) ~= "string" then return 1 end
+    local t = Abschnitt()
+    local je = t and t["je"]
+    local w = type(je) == "table" and W.Zahl(je[name]) or nil
+    if w == nil then return 1 end
+    return Sk.Klemmen(w)
+end
+
+-- Der Name des Griffs, an dem dieser Rahmen hängt -- oder nil.
+local function NameVon(rahmen)
+    if type(V) ~= "table" or type(V.griffe) ~= "table" then return nil end
+    for _, eintrag in ipairs(V.griffe) do
+        if eintrag.ziel == rahmen then return eintrag.name end
+    end
+    return nil
+end
+Sk.NameVon = NameVon
+
+-- Was am Rahmen wirklich gesetzt wird.
+function Sk.Wirksam(name)
+    return Sk.Jetzt() * Sk.Eigen(name)
+end
+
+-- Die Namen aller gelegten Rahmen, in der Reihenfolge ihrer Anmeldung.
+function Sk.Namen()
+    local liste = {}
+    if type(V) ~= "table" or type(V.griffe) ~= "table" then return liste end
+    for _, eintrag in ipairs(V.griffe) do
+        if type(eintrag.name) == "string" then liste[#liste + 1] = eintrag.name end
+    end
+    return liste
+end
+
 local laufend = 0
 local function Schluessel(rahmen)
     local name = W.Ruf(rahmen.GetName, rahmen)
@@ -307,7 +360,7 @@ Sk.ungelesen = 0
 -- Skala abhängt (Kern/Pixel).
 function Sk.Anwenden(rahmen, faktor)
     if type(rahmen) ~= "table" then return false end
-    local wert = Sk.Jetzt()
+    local wert = Sk.Wirksam(NameVon(rahmen))
     local f = W.Zahl(faktor)
     if f == nil or f <= 0 then f = 1 end
 
@@ -463,6 +516,35 @@ function Sk.Stellen(wert)
     return neu
 end
 
+-- Die eigene Skala EINES Rahmens stellen. Wie Sk.Stellen, nur für
+-- einen: der gespeicherte Versatz und der gesetzte werden mit alt/neu
+-- umgerechnet, damit der Rahmen auf dem Schirm bleibt, wo er liegt.
+function Sk.EigenStellen(name, wert)
+    if type(name) ~= "string" then return nil end
+    local alt = Sk.Eigen(name)
+    local neu = Sk.Klemmen(wert)
+
+    local t = Abschnitt()
+    if type(t) == "table" then
+        if type(t["je"]) ~= "table" then t["je"] = {} end
+        t["je"][name] = (neu ~= 1) and neu or nil
+    end
+
+    local faktor = 1
+    if neu ~= alt and alt > 0 and neu > 0 then faktor = alt / neu end
+
+    for _, eintrag in ipairs(Griffe()) do
+        if eintrag.name == name then
+            if faktor ~= 1 then PositionUmrechnen(eintrag.speicher, faktor) end
+            if type(eintrag.ziel) == "table" then
+                Sk.Anwenden(eintrag.ziel, faktor)
+            end
+        end
+    end
+    TeileStellen()
+    return neu
+end
+
 function Sk.Empfohlen()
     return Sk.Stellen(Sk.Vorschlag())
 end
@@ -503,6 +585,13 @@ function Sk.Bericht()
         end
     end
     z[#z + 1] = "skalierte Rahmen: " .. n
+    -- Die eigene Skala je Unitframe (0.125.0), nur was von 1 abweicht.
+    local eigene = {}
+    for _, name in ipairs(Sk.Namen()) do
+        local w = Sk.Eigen(name)
+        if w ~= 1 then eigene[#eigene + 1] = name .. " " .. string.format("%.2f", w) end
+    end
+    z[#z + 1] = "eigene Skala: " .. (#eigene > 0 and table.concat(eigene, ", ") or "überall 1.00")
         .. " (das Ziel des Mitglieds hängt am Gruppenknopf und erbt)"
     z[#z + 1] = "Anker nicht lesbar gewesen: " .. Sk.ungelesen
     local offen = 0
