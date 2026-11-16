@@ -838,7 +838,7 @@ F.Lasche("allgemein", "gruppenbegleiter", "Begleiter",
     F.Haken(b1[1], "Begleiter in eigenem Fenster zeigen",
         function() return Bg.An() end,
         function(wert) Bg.Stellen("an", wert and true or false) end)
-    F.Haken(b1[2], "Begleiter untereinander",
+    F.Haken(b1[2], "Begleiter senkrecht anordnen",
         function() return Bg.Einstellung()["senkrecht"] and true or false end,
         function(wert) Bg.Stellen("senkrecht", wert and true or false) end)
 
@@ -890,7 +890,7 @@ F.Lasche("allgemein", "gruppentanks", "Tanks",
     F.Haken(b1[1], "Tanks in eigenem Fenster zeigen",
         function() return Tk.An() end,
         function(wert) Tk.Stellen("an", wert and true or false) end)
-    F.Haken(b1[2], "Tanks untereinander",
+    F.Haken(b1[2], "Tanks senkrecht anordnen",
         function() return Tk.Einstellung()["senkrecht"] ~= false end,
         function(wert) Tk.Stellen("senkrecht", wert and true or false) end)
 
@@ -1028,6 +1028,16 @@ F.Seite("optionen", "Einstellungen",
             St.ThemaWechseln(wert)
             F.Alles(inhalt)
         end)
+    -- 0.126.0: die Farben der Debuff-Arten fuer Farbfehlsichtige.
+    F.Haken(b[2], "Farbenblind-Palette",
+        function()
+            local D = S.module and S.module.dispelbilder
+            return type(D) == "table" and D.Farbenblind() or false
+        end,
+        function(an)
+            local D = S.module and S.module.dispelbilder
+            if type(D) == "table" then D.FarbenblindSetzen(an) end
+        end)
     F.Hinweis(inhalt, "Ein Farbthema ändert die Farben dieses Fensters,"
         .. " nicht die der Unitframes.")
 end)
@@ -1054,83 +1064,75 @@ F.Seite("start", "Erste Schritte",
     F.Laschenseite(inhalt, "start")
 end)
 
+-- EINE AUFGABE (0.126.0): Überschrift, daneben der Knopf "Dorthin", der
+-- die Seite öffnet, von der der Text spricht -- und darunter der Text.
+-- Aus der Recherche zu Einführungen: der Nutzer soll die Sache TUN
+-- können, nicht nur davon lesen. Der Knopf steht NEBEN der Überschrift
+-- und nicht darunter: fünf eigene Zeilen machten die Lasche zu hoch.
+local function Aufgabe(inhalt, titel, ziel, text)
+    local z = F.Spalten(inhalt, 2)
+    F.Ueberschrift(z[1], titel)
+    F.Knopf(z[2], "Dorthin", function() F.Oeffnen(ziel) end)
+    F.Hinweis(inhalt, text)
+end
+M.Aufgabe = Aufgabe
+
 F.Lasche("start", "einstieg", "Einstieg", function(inhalt)
-    F.Ueberschrift(inhalt, "Unitframes an ihren Platz ziehen")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Unitframes an ihren Platz ziehen", "anordnen",
         "Seite „Bearbeitungsmodus“ öffnen und „Verschieben an“ drücken. Die blauen Flächen mit der Maus ziehen, danach „Verschieben aus“. Schneller: Rechtsklick auf den Knopf an der Minimap. Das geht nur außerhalb des Kampfes.")
-    F.Ueberschrift(inhalt, "Ohne Gruppe einrichten")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Ohne Gruppe einrichten", "anordnen",
         "Auf der Seite „Bearbeitungsmodus“ bei „Gruppe zur Probe“ eine Größe wählen: es erscheinen so viele Platzhalter. „Probegruppe beleben“ lässt Gesundheit, Buffs und Debuffs laufen, damit die Indikatoren etwas zeigen.")
-    F.Ueberschrift(inhalt, "Größe ändern")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Größe ändern", "anordnen",
         "„Skalierung“ auf der Seite „Bearbeitungsmodus“ vergrößert alle Unitframes gemeinsam. Breite und Höhe eines einzelnen Unitframes stehen im Designer in der linken Spalte.")
-    F.Ueberschrift(inhalt, "Blizzards Unitframes ausblenden")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Blizzards Unitframes ausblenden", "rahmen",
         "Auf der Seite „Unitframes“ steht neben jedem Unitframe von Sana der Haken „Blizzards Unitframe aus“.")
-    F.Ueberschrift(inhalt, "Was tut diese Einstellung?")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Was tut diese Einstellung?", "optionen",
         "Hinter fast jeder Beschriftung steht ein kleines i. Mit der Maus darauf erscheint eine kurze Erklärung. Abschalten lassen sich die Symbole auf der Seite „Einstellungen“.")
 end)
 
 F.Lasche("start", "designer", "Designer", function(inhalt)
-    F.Ueberschrift(inhalt, "Einen Indikator hinzufügen")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Einen Indikator hinzufügen", "designer",
         "Im Designer oben das Template wählen, etwa „Gruppe“. Dann links „Anlegen: aus Katalog“ öffnen und einen Eintrag wählen. Er erscheint in der Vorschau und lässt sich dort mit der Maus an seinen Platz ziehen; rechts stehen seine Einstellungen.")
-    F.Ueberschrift(inhalt, "Einen Indikator ausblenden oder entfernen")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Einen Indikator ausblenden oder entfernen", "designer",
         "„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template.")
-    F.Ueberschrift(inhalt, "Ein Unitframe sieht aus wie ein anderes")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Ein Unitframe sieht aus wie ein anderes", "vererbung",
         "Auf der Seite „Vererbung“ das Unitframe wählen und bei „Template“ das Vorbild einstellen. Es übernimmt dann Maße und Indikatoren und folgt jeder Änderung. „eigen“ löst die Verbindung wieder.")
 end)
 
 F.Lasche("start", "buffs", "Buffs und Debuffs", function(inhalt)
-    F.Ueberschrift(inhalt, "Eigene HoTs als farbige Formen")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Eigene HoTs als farbige Formen", "designer",
         "Im Designer den Indikator „Buffs“ wählen, Lasche „Anzeige“. Unter „Eigenen Zauber hinzufügen“ den Zauber wählen, dann Darstellung und Farbe einstellen. Für jeden weiteren Zauber wiederholen. Ohne den Haken „Übrige Buffs zeigen“ erscheinen nur diese.")
-    F.Ueberschrift(inhalt, "Einen störenden Buff ausblenden")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Einen störenden Buff ausblenden", "designer",
         "Am Indikator „Buffs“ auf der Lasche „Filter“ unter „Buff ausblenden“ den Buff wählen. Die Liste zeigt, was Sana schon gesehen hat; „Buff suchen“ kürzt sie.")
-    F.Ueberschrift(inhalt, "Sehen, wem ein Dauerbuff fehlt")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Sehen, wem ein Dauerbuff fehlt", "bufftracker",
         "Seite „Allgemein“, Lasche „Bufftracker“: unter „Buff überwachen“ die Buffs wählen. Außerhalb des Kampfes zeigt ein kleines Fenster, wem einer fehlt.")
-    F.Ueberschrift(inhalt, "Bannbares deutlich zeigen")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Bannbares deutlich zeigen", "designer",
         "Der Indikator „Bannbare Debuffs“ zeigt, was du entfernen kannst. Mit „Unitframe einfärben“ färbt sich zusätzlich das ganze Unitframe in der Farbe der Art.")
-    F.Ueberschrift(inhalt, "Sehen, wie lange jemand tot oder offline ist")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Sehen, wie lange jemand tot oder offline ist", "designer",
         "Im Designer den Indikator „Statustext“ wählen und „Dauer zeigen“ anhaken. Gezählt wird ab dem Moment, in dem Sana den Zustand zuerst sieht.")
 end)
 
 F.Lasche("start", "klick", "Klickzauber", function(inhalt)
-    F.Ueberschrift(inhalt, "Einen Zauber auf einen Klick legen")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Einen Zauber auf einen Klick legen", "klick",
         "Auf der Seite „Klickzauber“ das Unitframe wählen und „Zeile hinzufügen“ drücken. In der Zeile die Taste, die Art und den Zauber wählen. Mit „Max. Rang“ wirkt immer der höchste Rang.")
-    F.Ueberschrift(inhalt, "Dieselbe Belegung auf mehreren Unitframes")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Dieselbe Belegung auf mehreren Unitframes", "vererbung",
         "Auf der Seite „Vererbung“ das Unitframe wählen und bei „Klickzauber“ einstellen, von welchem es die Belegung übernimmt. Tanks und Begleiter tun das von Anfang an mit der Gruppe.")
-    F.Ueberschrift(inhalt, "Wiederbeleben per Klick")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Wiederbeleben per Klick", "klick",
         "Eine eigene Zeile mit dem Wiederbelebungszauber anlegen und „Tote“ anhaken: sie wirkt dann auf tote Einheiten, und dieselbe Taste kann für Lebende einen Heilzauber tragen.")
 end)
 
 F.Lasche("start", "raid", "Schlachtzug", function(inhalt)
-    F.Ueberschrift(inhalt, "Den Schlachtzug nach Gruppen ordnen")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Den Schlachtzug nach Gruppen ordnen", "schlachtzug",
         "Seite „Allgemein“, Lasche „Schlachtzug“: der Haken „Titelleisten“ setzt über jede Gruppe ihren Titel und ordnet die Mitglieder nach ihrer echten Gruppe.")
-    F.Ueberschrift(inhalt, "Kleinere Unitframes im großen Schlachtzug")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Kleinere Unitframes im großen Schlachtzug", "schlachtzug",
         "Auf derselben Lasche „Eigenes Profil bis 25“ oder „bis 40“ anhaken. Danach im Designer bei „Template“ den Eintrag „Gruppe (bis 25)“ wählen und Maße und Indikatoren für diese Größe einrichten.")
-    F.Ueberschrift(inhalt, "Tanks und Begleiter in eigenen Fenstern")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Tanks und Begleiter in eigenen Fenstern", "gruppentanks",
         "Seite „Allgemein“, Laschen „Tanks“ und „Begleiter“: jeweils der erste Haken schaltet das Fenster ein. Verschoben werden sie wie die Gruppe.")
 end)
 
 F.Lasche("start", "profile", "Profile", function(inhalt)
-    F.Ueberschrift(inhalt, "Einstellungen sichern oder weitergeben")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Einstellungen sichern oder weitergeben", "profile",
         "Seite „Profile“: „Exportieren“ erzeugt einen Text, den du sichern oder jemandem schicken kannst; „Importieren“ liest ihn wieder ein.")
-    F.Ueberschrift(inhalt, "Ein zweiter Charakter, andere Einstellungen")
-    F.Hinweis(inhalt,
+    Aufgabe(inhalt, "Ein zweiter Charakter, andere Einstellungen", "profile",
         "Auf der Seite „Profile“ mit „Neu“ oder „Kopie des aktiven“ ein Profil anlegen und unter „Aktiv“ wählen. Die Klickbelegung hat ihre eigene Lasche und ihr eigenes Profil je Charakter.")
 end)

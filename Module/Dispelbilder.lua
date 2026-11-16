@@ -201,6 +201,41 @@ local EIGEN = {
 local OHNE_BLIZZARD = {["Enrage"] = true, ["Disease"] = true}
 
 -------------------------------------------------
+-- DIE FARBENBLIND-PALETTE (0.126.0)
+--
+-- Rot und Gruen (Blutung, Gift) und Lila und Blau (Fluch, Magie) sind
+-- genau die Paare, die bei Rot-Gruen-Schwaeche zusammenfallen. Die
+-- sechs Werte hier sind die Palette von Okabe und Ito (2008), die fuer
+-- alle drei Formen der Farbfehlsichtigkeit unterscheidbar gebaut ist.
+--
+-- MIT DEM SCHALTER GILT SIE FUER ALLE ARTEN, auch dort, wo sonst
+-- Blizzard gefragt wird: eine halbe Palette waere keine -- Blizzards
+-- Gruen neben Okabes Zinnober ist wieder das alte Paar.
+--
+-- DER SCHALTER STEHT IN SanaProfile (wie das Farbthema): er haengt am
+-- Menschen vor dem Bildschirm, nicht am Profil eines Charakters.
+-------------------------------------------------
+local FARBENBLIND = {
+    ["Magic"]   = {0.00, 0.45, 0.70},   -- Blau
+    ["Curse"]   = {0.80, 0.47, 0.65},   -- Rotviolett
+    ["Disease"] = {0.94, 0.89, 0.26},   -- Gelb
+    ["Poison"]  = {0.00, 0.62, 0.45},   -- Blaugruen
+    ["Bleed"]   = {0.84, 0.37, 0.00},   -- Zinnober
+    ["Enrage"]  = {0.90, 0.62, 0.00},   -- Orange
+}
+D.FARBENBLIND = FARBENBLIND
+
+function D.Farbenblind()
+    local p = _G.SanaProfile
+    return type(p) == "table" and p["farbenblind"] == true
+end
+
+local function Palette()
+    if D.Farbenblind() then return FARBENBLIND end
+    return EIGEN
+end
+
+-------------------------------------------------
 -- Karte: Entfernart -> Grafik
 --
 -- größe ist die Kantenlänge des Aurenplatzes in UI-Einheiten und
@@ -493,7 +528,8 @@ function D.Farben()
     local karte, n = {}, 0
     for _, art in ipairs(ARTEN) do
         local farbe = nil
-        if vonBlizzard and not OHNE_BLIZZARD[art] then
+        if vonBlizzard and not OHNE_BLIZZARD[art]
+            and not D.Farbenblind() then
             -- W.Ruf und nicht der nackte Aufruf: die Funktion schlägt
             -- in einer Tabelle nach, die ein anderes Addon ersetzt
             -- haben kann.
@@ -503,7 +539,7 @@ function D.Farben()
             end
         end
         if not farbe and type(CreateColor) == "function" then
-            local e = EIGEN[art]
+            local e = Palette()[art]
             local c = W.Ruf(CreateColor, e[1], e[2], e[3], 1)
             if type(c) == "table" and type(c.GetRGBA) == "function" then
                 farbe = c
@@ -546,7 +582,7 @@ function D.FarbeVon(art)
     end
     -- Kein ColorMixin zu haben (ein Client ohne CreateColor): dann
     -- stehen Sanas eigene Werte immer noch hier.
-    local e = EIGEN[art]
+    local e = Palette()[art]
     if type(e) == "table" then return e[1], e[2], e[3] end
     return 1, 1, 1
 end
@@ -588,8 +624,17 @@ D.ARTKENNUNG = ARTKENNUNG
 -- und es je Lauf nur eines geben soll. false heißt "schon geprüft,
 -- gibt es nicht" -- sonst würde bei jedem Aufruf neu gefragt.
 local kurve = nil
+-- Fuer welche Palette sie gebaut ist (0.126.0): wechselt der Schalter,
+-- entsteht eine neue. Die alte haengt noch an den stehenden Behaeltern
+-- und geht mit ihnen.
+local kurveBlind = nil
 
 function D.Kurve()
+    local blind = D.Farbenblind()
+    if kurveBlind ~= blind then
+        kurve = nil
+        kurveBlind = blind
+    end
     if kurve ~= nil then
         if kurve == false then return nil end
         return kurve
@@ -633,7 +678,7 @@ function D.Kurve()
     local gesetzt = 0
     for _, art in ipairs(ARTEN) do
         local x = ARTKENNUNG[art]
-        local e = EIGEN[art]
+        local e = Palette()[art]
         if type(x) == "number" and e then
             local c = W.Ruf(CreateColor, e[1], e[2], e[3], 1)
             if c and W.Gelingt(k.AddPoint, k, x, c) then
@@ -647,6 +692,20 @@ function D.Kurve()
     end
     kurve = k
     return k
+end
+
+-- DEN SCHALTER STELLEN (0.126.0). Die Farben stehen in den Optionen
+-- der Aurenbehaelter und werden beim BAU uebergeben -- darum steht der
+-- Schalter im Abdruck (Module/Auren), und das Auffrischen baut jeden
+-- Behaelter neu, dessen Abdruck sich damit geaendert hat.
+function D.FarbenblindSetzen(an)
+    if type(_G.SanaProfile) ~= "table" then return false end
+    _G.SanaProfile["farbenblind"] = (an == true) and true or nil
+    local K = S.rahmen and S.rahmen.knopf
+    if type(K) == "table" and type(K.AlleAuffrischen) == "function" then
+        W.Gelingt(K.AlleAuffrischen, "indikatoren")
+    end
+    return true
 end
 
 -------------------------------------------------

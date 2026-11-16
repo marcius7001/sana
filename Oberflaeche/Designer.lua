@@ -5221,9 +5221,9 @@ local function RechtsBauen()
         rechtsGilt = WoGilt})
 
     Reihe("versatz", {hoehe = 46,
-        links = ZahlRegler(rechtsFach, "Versatz X", "x", Halb),
+        links = ZahlRegler(rechtsFach, "Versatz waagerecht", "x", Halb),
         linksGilt = WoGilt,
-        rechts = ZahlRegler(rechtsFach, "Versatz Y", "y", Halb),
+        rechts = ZahlRegler(rechtsFach, "Versatz senkrecht", "y", Halb),
         rechtsGilt = WoGilt})
 
     -- Breite und Höhe NICHT: ein Aurenbehälter bemisst sich selbst
@@ -5423,7 +5423,7 @@ local function RechtsBauen()
     -- DER AKZENTRAND (0.110.0) um Leisten, und das feine Band auch um
     -- Flächen. Die Felder sind die der Fläche (randAn, randDicke,
     -- randFarbe); die Beschriftungen nennen den AKZENT, weil "Rand",
-    -- "Randdicke" und "Farbe des Randes" schon an der Fläche stehen
+    -- "Dicke des Randes" und "Farbe des Randes" schon an der Fläche stehen
     -- und zwei Reihen mit demselben Text einander in der Prüfung
     -- verdecken.
     --
@@ -5433,7 +5433,7 @@ local function RechtsBauen()
         links = HakenFeld(rechtsFach, "Akzentrand", "randAn", Halb),
         linksGilt = Oder(Oder(IstRessourcenart, IstFaehigkeiten),
             IstLebensbalken),
-        rechts = Auswahl(rechtsFach, "Akzentrahmen", "randZier",
+        rechts = Auswahl(rechtsFach, "Art des Akzentrands", "randZier",
             {[""] = "Linie"}, Halb),
         -- OHNE DIE FLAECHE (0.124.1): dort stand die Auswahl allein
         -- unter "Aussehen", ihr Haken "Rand" aber vier Reihen tiefer
@@ -5710,7 +5710,7 @@ local function RechtsBauen()
     --     Randdicke | Farbe des Randes      -- nur bei der Linie
     --     Schatten  | Stärke des Schattens
     --     Eckradius
-    -- "Art des Randes" und nicht "Akzentrahmen": so heißt schon die
+    -- "Art des Randes" und nicht "Art des Akzentrands": so heißt schon die
     -- Auswahl an den Leisten, und zwei Reihen mit demselben Text
     -- verdecken einander in der Prüfung.
     Reihe("flaecheArt", {hoehe = 24,
@@ -5727,7 +5727,7 @@ local function RechtsBauen()
     -- die nach Beschriftung nachschlägt -- genau die Falle, die bis
     -- 0.54.1 eine Hilfsbeschriftung nötig machte.
     Reihe("flaecheRand", {hoehe = 46,
-        links = ZahlRegler(rechtsFach, "Randdicke", "randDicke", Halb),
+        links = ZahlRegler(rechtsFach, "Dicke des Randes", "randDicke", Halb),
         linksGilt = Und(IstKasten, function() return Lesen("randZier", "") == "" end),
         rechts = FarbFeld(rechtsFach, "Farbe des Randes", "randFarbe",
             Halb),
@@ -6399,7 +6399,7 @@ local function RechtsBauen()
         linksGilt = AurenReihe("zeit"),
         -- Der schrumpfende Balken am unteren Rand (0.115.0); Farbe
         -- von der Lasche "Anzeige".
-        rechts = HakenFeld(rechtsFach, "Restzeit-Balken", "restBalken",
+        rechts = HakenFeld(rechtsFach, "Laufzeit-Balken", "restBalken",
             Halb),
         rechtsGilt = AurenReihe("zeit", "aurenBuffs")})
 end

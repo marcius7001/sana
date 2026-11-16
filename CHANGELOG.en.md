@@ -228,3 +228,4 @@ Newest version at the bottom.
 | 0.124.1 | Designer: border settings of a surface are grouped (Border, Border Style, thickness and color for the plain line only, then shadow, then corner radius) |
 | 0.125.0 | New slider "Own Scale" for each unit frame (player, target, target of target, focus, pet, group/raid, tanks, group pets); it multiplies the common scale and keeps the frame in place |
 | 0.125.1 | German wording only: "Skalierung" instead of "Skala" |
+| 0.126.0 | "Getting Started": every task has a "Go There" button that opens the page in question; clearer German labels (English: "Accent Border Style", "Duration Bar"); new "Colorblind Palette" checkbox under Settings › Appearance that colors the six debuff types in the Okabe-Ito palette |

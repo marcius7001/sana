@@ -1005,7 +1005,7 @@ local NAMEN = {
     ["textur"] = {"Texturpfad", nil},
     ["wo"] = {"Überschrift Wo", nil},
     ["punkt"] = {"Punkt", "Ebene"},
-    ["versatz"] = {"Versatz X", "Versatz Y"},
+    ["versatz"] = {"Versatz waagerecht", "Versatz senkrecht"},
     ["masse"] = {"Breite", "Höhe"},
     -- EIN REGLER STATT ZWEI, für die Art "symbol" (0.48.0). Die
     -- Reihe schließt "masse" aus und umgekehrt -- beide messen
@@ -1092,7 +1092,7 @@ local NAMEN = {
     ["aurenDispelFarbhinweis"] = {"Hinweis Artfarbe", nil},
     ["aurenZeitKopf"] = {"Überschrift Zeit", nil},
     ["aurenZeit"] = {"Laufzeit", "Stapelzahl"},
-    ["aurenWischer"] = {"Cooldownwischer", "Restzeit-Balken"},
+    ["aurenWischer"] = {"Cooldownwischer", "Laufzeit-Balken"},
     -- Die vier Reihen der sechsten Art (0.43.0). "Wirken" ist das
     -- Feld "farbe" -- derselbe Wähler wie oben in "farbe", nur
     -- anders beschriftet, weil er beim Balken etwas anderes bedeutet.
@@ -1103,7 +1103,7 @@ local NAMEN = {
     ["flaecheKopf"]     = {"Überschrift Fläche", nil},
     ["flaecheArt"]      = {"Rand", "Art des Randes"},
     ["flaecheRadius"]   = {"Eckradius", nil},
-    ["flaecheRand"]     = {"Randdicke", "Farbe des Randes"},
+    ["flaecheRand"]     = {"Dicke des Randes", "Farbe des Randes"},
     ["flaecheSchatten"] = {"Schatten", "Stärke des Schattens"},
     ["balkenKopf"] = {"Überschrift Balken", nil},
     ["balkenFarben1"] = {"Wirken", "Kanalisieren"},
@@ -1129,7 +1129,7 @@ local NAMEN = {
     -- Der Zierrahmen (0.109.0).
     ["zier"] = {"Zierrahmen", "Rahmendicke"},
     -- Der Akzentrand (0.110.0).
-    ["akzent"] = {"Akzentrand", "Akzentrahmen"},
+    ["akzent"] = {"Akzentrand", "Art des Akzentrands"},
     ["akzentLinie"] = {"Dicke des Akzentrands", "Farbe des Akzentrands"},
     ["punkteAbstand"] = {"Abstand der Punkte", nil},
     -- Rund und eigene Farbe der Punkte (0.92.0).
@@ -1358,15 +1358,15 @@ do
     local linie = Stand("")
     pruefe("5f Rand", linie["Rand"], true)
     pruefe("5f Art des Randes", linie["Art des Randes"], true)
-    pruefe("5f DER AKZENTRAHMEN STEHT NOCH UNTER AUSSEHEN", linie["Akzentrahmen"], false)
-    pruefe("5f Linie: Randdicke", linie["Randdicke"], true)
+    pruefe("5f DER AKZENTRAHMEN STEHT NOCH UNTER AUSSEHEN", linie["Art des Akzentrands"], false)
+    pruefe("5f Linie: Randdicke", linie["Dicke des Randes"], true)
     pruefe("5f Linie: Farbe des Randes", linie["Farbe des Randes"], true)
     pruefe("5f Schatten", linie["Schatten"], true)
     pruefe("5f Stärke des Schattens", linie["Stärke des Schattens"], true)
     pruefe("5f Eckradius", linie["Eckradius"], true)
     local band = Stand("Eisen")
     pruefe("5f Band: Art des Randes", band["Art des Randes"], true)
-    pruefe("5f Band: die Randdicke steht noch da", band["Randdicke"], false)
+    pruefe("5f Band: die Randdicke steht noch da", band["Dicke des Randes"], false)
     pruefe("5f Band: die Farbe des Randes steht noch da", band["Farbe des Randes"], false)
     pruefe("5f Band: Schatten", band["Schatten"], true)
     -- Die Reihenfolge: Art, Linie, Schatten, Radius -- und der Schatten
@@ -1392,7 +1392,7 @@ do
     D.Auffrischen()
     D.Waehlen(kennung)
     local leiste = Sichtbar()
-    pruefe("5f Leiste: Akzentrahmen", leiste["Akzentrahmen"], true)
+    pruefe("5f Leiste: Akzentrahmen", leiste["Art des Akzentrands"], true)
     pruefe("5f Leiste: Art des Randes", leiste["Art des Randes"], false)
     -- Mit einem Band keine Linie darunter.
     local f = assert(io.open(WURZEL .. "/Rahmen/Indikator.lua", "rb"))
@@ -1462,7 +1462,7 @@ Pruefe("text", {["Hinweis"] = false, ["Art"] = true, ["Inhalt"] = true,
     -- Art wie die Entfernarten selbst.
     ["Probe auf dem Rahmen"] = false, ["Hinweis Artfarbe"] = false,
     ["Unitframe einfärben"] = false, ["Stärke"] = false,
-    ["Punkt"] = true, ["Ebene"] = true, ["Versatz X"] = true,
+    ["Punkt"] = true, ["Ebene"] = true, ["Versatz waagerecht"] = true,
     ["Farbe"] = true, ["Klassenfarbe"] = true, ["Ausrichtung"] = true,
     ["Reaktionsfarbe (NPC)"] = true,
     -- Ein Textindikator ist kein Portrait: die vier Reihen aus
@@ -1677,7 +1677,7 @@ Pruefe("faehigkeiten", {
     ["Art"] = true, ["Inhalt"] = true,
     ["Text"] = false, ["Texturpfad"] = true,
     ["Schrift"] = true, ["Schriftgröße"] = true,
-    ["Punkt"] = true, ["Ebene"] = true, ["Versatz X"] = true,
+    ["Punkt"] = true, ["Ebene"] = true, ["Versatz waagerecht"] = true,
     -- Der Balken braucht ZWEI Achsen, und zwar mit verschiedener
     -- Bedeutung (Breite 0 heißt "so breit wie der Knopf", Höhe 0
     -- "die Vorgabehoehe eines Balkens"). Ein Groessenregler wäre
@@ -1721,7 +1721,7 @@ Pruefe("heilvorschau", {
     ["Art"] = true, ["Inhalt"] = true, ["Indikator an"] = true,
     -- Keine Lage, keine Maße, keine Schrift, keine Ausrichtung.
     ["Überschrift Wo"] = false, ["Punkt"] = false, ["Ebene"] = false,
-    ["Versatz X"] = false, ["Versatz Y"] = false,
+    ["Versatz waagerecht"] = false, ["Versatz senkrecht"] = false,
     ["Breite"] = false, ["Höhe"] = false, ["Größe"] = false,
     ["Schrift"] = false, ["Schriftgröße"] = false,
     ["Ausrichtung"] = false, ["Text"] = false, ["Texturpfad"] = true,
@@ -1779,7 +1779,7 @@ local RESS_SOLL = {
     -- geworden.
     ["Überschrift Wo"] = true,
     ["Punkt"] = true, ["Ebene"] = true,
-    ["Versatz X"] = true, ["Versatz Y"] = true,
+    ["Versatz waagerecht"] = true, ["Versatz senkrecht"] = true,
     -- ZWEI ACHSEN, kein Groessenregler: I.BalkenMasse rechnet für
     -- sie dasselbe wie für den Faehigkeitenbalken (Breite 0 heißt
     -- "so breit wie der Knopf").

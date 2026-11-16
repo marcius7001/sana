@@ -61,12 +61,12 @@ H["designer"] = {
     ["Texturpfad"] =
         "Die Grafik der Leiste oder des Symbols: aus der Liste wählen oder einen eigenen Pfad eintragen. Bleibt die Vorschau daneben leer, stimmt der Pfad nicht.",
     ["Punkt"] =
-        "Die Stelle des Unitframes, an der der Indikator hängt, zum Beispiel oben links oder Mitte. Versatz X und Y verschieben ihn von dort aus.",
+        "Die Stelle des Unitframes, an der der Indikator hängt, zum Beispiel oben links oder Mitte. Versatz waagerecht und senkrecht verschieben ihn von dort aus.",
     ["Ebene"] =
         "Was über was liegt. Ein Indikator auf einer höheren Ebene verdeckt die darunter.",
-    ["Versatz X"] =
+    ["Versatz waagerecht"] =
         "Verschiebt den Indikator waagerecht, in Bildpunkten: positiv nach rechts, negativ nach links.",
-    ["Versatz Y"] =
+    ["Versatz senkrecht"] =
         "Verschiebt den Indikator senkrecht, in Bildpunkten: positiv nach oben, negativ nach unten.",
     ["Breite"] =
         "Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze.",
@@ -90,12 +90,12 @@ H["designer"] = {
         "Die Farbe der Ressourcenleiste, wenn „Eigene Balkenfarbe“ angehakt ist.",
     ["Akzentrand"] =
         "Zieht eine feine Linie um diese Leiste oder Fläche und hebt sie so vom Rest des Unitframes ab.",
-    ["Akzentrahmen"] =
+    ["Art des Akzentrands"] =
         "Statt der einfachen Linie ein fein gezeichneter Rahmen. Braucht den Haken „Akzentrand“.",
     ["Dicke des Akzentrands"] =
-        "Die Stärke der einfachen Linie in Bildpunkten. Ein Akzentrahmen bringt seine eigene mit.",
+        "Die Stärke der einfachen Linie in Bildpunkten. Ein Band bringt seine eigene mit.",
     ["Farbe des Akzentrands"] =
-        "Die Farbe der einfachen Linie. Ein Akzentrahmen bringt seine eigene mit.",
+        "Die Farbe der einfachen Linie. Ein Band bringt seine eigene mit.",
     ["Einkürzen"] =
         "Schneidet zu langen Text am Rand des Unitframes ab und setzt drei Punkte. Eine eingetragene Breite geht vor.",
     ["Animation"] =
@@ -130,7 +130,7 @@ H["designer"] = {
         "Wie stark die Ecken der Fläche abgerundet sind. 0 ergibt scharfe Ecken.",
     ["Rand"] =
         "Zieht eine Linie um die Fläche. Dicke und Farbe stehen darunter.",
-    ["Randdicke"] =
+    ["Dicke des Randes"] =
         "Die Stärke des Randes in Bildpunkten.",
     ["Art des Randes"] =
         "Wie der Rand der Fläche aussieht: eine einfache Linie in eigener Dicke und Farbe oder ein fein gezeichnetes Band. Braucht den Haken „Rand“.",
@@ -203,7 +203,7 @@ H["designer"] = {
     ["Darstellung"] =
         "Wie ein Buff erscheint: als Zaubersymbol, Farbfläche, Farbverlauf oder Form. Gilt für das, was unter „Einstellen für“ gewählt ist.",
     ["Farbe der Darstellung"] =
-        "Die Farbe von Fläche, Verlauf, Form und Restzeit-Balken. Gilt für das, was unter „Einstellen für“ gewählt ist.",
+        "Die Farbe von Fläche, Verlauf, Form und Laufzeit-Balken. Gilt für das, was unter „Einstellen für“ gewählt ist.",
     ["Einstellen für"] =
         "Wessen Darstellung und Farbe die zwei Felder darüber zeigen und ändern: die eines eigenen Zaubers oder die der übrigen Buffs.",
     ["Übrige Buffs zeigen"] =
@@ -262,7 +262,7 @@ H["designer"] = {
         "Zeigt die Zahl der Stapel auf dem Symbol.",
     ["Cooldownwischer"] =
         "Ein dunkler Zeiger, der im Uhrzeigersinn über das Symbol läuft und die verbleibende Zeit zeigt.",
-    ["Restzeit-Balken"] =
+    ["Laufzeit-Balken"] =
         "Ein schmaler Balken am unteren Rand des Buffs, der mit der Restzeit schrumpft. Er trägt die Farbe der Darstellung.",
 }
 
@@ -273,6 +273,8 @@ H["optionen"] = {
         "Blendet die kleinen i hinter den Beschriftungen ein oder aus. Gilt für alle Charaktere.",
     ["Farbthema"] =
         "Die Farben dieses Fensters. Im Standard ist der Akzent die Klassenfarbe; die anderen Themen bringen ihren eigenen mit. Gilt sofort und für alle Charaktere.",
+    ["Farbenblind-Palette"] =
+        "Färbt die Debuff-Arten in sechs Farben, die auch bei Farbfehlsichtigkeit auseinanderzuhalten sind. Gilt für Symbolränder, Dispelbilder und Legende, für alle Charaktere.",
 }
 
 H["allgemein.gruppentanks"] = {
@@ -280,7 +282,7 @@ H["allgemein.gruppentanks"] = {
         "Die Größe nur dieses Unitframes. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Tanks in eigenem Fenster zeigen"] =
         "Führt alle Tanks der Gruppe zusätzlich in einem eigenen, verschiebbaren Fenster. In der Gruppe selbst bleiben sie stehen.",
-    ["Tanks untereinander"] =
+    ["Tanks senkrecht anordnen"] =
         "Stapelt die Tanks senkrecht. Ohne Haken stehen sie nebeneinander.",
     ["Tanks im Schlachtzug"] =
         "Zeigt das Fenster im Schlachtzug.",
@@ -331,7 +333,7 @@ H["allgemein.gruppenbegleiter"] = {
         "Die Größe nur dieses Unitframes. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Begleiter in eigenem Fenster zeigen"] =
         "Führt die Begleiter aller Gruppenmitglieder in einem eigenen, verschiebbaren Fenster.",
-    ["Begleiter untereinander"] =
+    ["Begleiter senkrecht anordnen"] =
         "Stapelt die Begleiter senkrecht. Ohne Haken stehen sie nebeneinander.",
     ["Begleiter in der 5er-Gruppe"] =
         "Zeigt das Fenster in der 5er-Gruppe.",

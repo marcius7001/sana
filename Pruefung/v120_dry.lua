@@ -383,6 +383,27 @@ do
         end
     end
     wahr("5 verdächtig wenige Beschriftungen: " .. zahl, zahl >= 40)
+
+    -- DER KNOPF "Dorthin" (0.126.0): jede Aufgabe nennt eine Seite oder
+    -- Lasche, und die lässt sich wirklich öffnen.
+    local ziele, n = {}, 0
+    for titel, ziel in block:gmatch('Aufgabe%(inhalt, "([^"]*)", "([%w]+)"') do
+        n = n + 1
+        ziele[ziel] = true
+        pruefe("5 „" .. titel .. "“: das Ziel " .. ziel .. " öffnet nicht", F.Oeffnen(ziel), true)
+    end
+    pruefe("5 Aufgaben mit Knopf", n, 21)
+    wahr("5 alle Aufgaben führen auf dieselbe Seite", next(ziele, next(ziele)) ~= nil)
+    wahr("5 der Helfer baut keinen Knopf",
+        block:find('F.Knopf(z[2], "Dorthin", function() F.Oeffnen(ziel) end)', 1, true) ~= nil)
+    -- Der Helfer selbst: Überschrift und Knopf in einer Zeile, Text darunter.
+    local M = S.oberflaeche.modulseiten
+    local probe = u.CreateFrame("Frame")
+    probe:SetSize(500, 400)
+    local vorher = #(probe._sanaBausteine or {})
+    local ok, err = pcall(M.Aufgabe, probe, "Probe", "profile", "Text")
+    wahr("5 der Helfer wirft: " .. tostring(err), ok)
+    F.Oeffnen("start")
 end
 
 -------------------------------------------------

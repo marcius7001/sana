@@ -1865,6 +1865,98 @@ do
     end
 end
 
+-------------------------------------------------
+-- 21. DIE FARBENBLIND-PALETTE (0.126.0)
+-------------------------------------------------
+do
+    local S21, u21 = Laden()
+    local D21 = S21.module.dispelbilder
+    local A21 = S21.module.auren
+    u21.SanaProfile = u21.SanaProfile or {}
+    local function Satz()
+        local s = {}
+        for _, art in ipairs(ARTEN) do
+            local r, g, b = D21.FarbeVon(art)
+            s[art] = string.format("%.2f/%.2f/%.2f", r, g, b)
+        end
+        return s
+    end
+    pruefe("21 der Schalter ist ohne Eintrag an", D21.Farbenblind(), false)
+    local vorher = Satz()
+    local eintrag = {quelle = "aurenDebuffs", kennung = "x"}
+    local abVor = A21.Abdruck(eintrag)
+    -- Die Kennungen sind heute leer (Abschnitt 14); mit ihnen gefuellt
+    -- steht der Weg zur Kurve, und nur dann ist hier etwas zu messen.
+    for i, art in ipairs(ARTEN) do D21.ARTKENNUNG[art] = i end
+    local kVor = D21.Kurve()
+    wahr("21 keine Kurve vor dem Stellen", type(kVor) == "table")
+
+    -- Zaehlen, ob das Stellen die Rahmen auffrischt.
+    local K21 = S21.rahmen.knopf
+    local echt, gerufen = K21.AlleAuffrischen, nil
+    K21.AlleAuffrischen = function(art) gerufen = art end
+    pruefe("21 Setzen meldet Misserfolg", D21.FarbenblindSetzen(true), true)
+    K21.AlleAuffrischen = echt
+    pruefe("21 das Stellen frischt die Rahmen nicht auf", gerufen,
+        "indikatoren")
+    pruefe("21 der Schalter steht nicht im Speicher",
+        u21.SanaProfile["farbenblind"], true)
+
+    -- a) ALLE SECHS kommen aus der Palette, auch die, die sonst
+    -- Blizzard liefert.
+    for _, art in ipairs(ARTEN) do
+        local e = D21.FARBENBLIND[art]
+        local r, g, b = D21.FarbeVon(art)
+        nahe("21 " .. art .. " rot", r, e[1], 0.001)
+        nahe("21 " .. art .. " gruen", g, e[2], 0.001)
+        nahe("21 " .. art .. " blau", b, e[3], 0.001)
+    end
+    -- b) sechs verschiedene, und jede anders als vorher.
+    local jetzt, gesehen, n = Satz(), {}, 0
+    for _, art in ipairs(ARTEN) do
+        if not gesehen[jetzt[art]] then gesehen[jetzt[art]] = true n = n + 1 end
+        wahr("21 " .. art .. " hat die Farbe nicht gewechselt",
+            jetzt[art] ~= vorher[art])
+    end
+    pruefe("21 zwei Arten teilen sich eine Farbe", n, #ARTEN)
+    -- c) HELLIGKEIT: jede Farbe muss auf dunklem Grund stehen koennen
+    -- und sich vom Nachbarn in der Helligkeit ODER im Blauanteil
+    -- trennen -- das ist, was bei Rot-Gruen-Schwaeche bleibt.
+    for i = 1, #ARTEN do
+        for j = i + 1, #ARTEN do
+            local a, b = D21.FARBENBLIND[ARTEN[i]], D21.FARBENBLIND[ARTEN[j]]
+            local la = 0.2126 * a[1] + 0.7152 * a[2] + 0.0722 * a[3]
+            local lb = 0.2126 * b[1] + 0.7152 * b[2] + 0.0722 * b[3]
+            wahr("21 " .. ARTEN[i] .. " und " .. ARTEN[j]
+                .. " trennt weder Helligkeit noch Blau",
+                math.abs(la - lb) >= 0.08 or math.abs(a[3] - b[3]) >= 0.20)
+        end
+    end
+    -- d) Der Abdruck wechselt: sonst blieben die Behaelter stehen.
+    wahr("21 der Abdruck kennt den Schalter nicht",
+        A21.Abdruck(eintrag) ~= abVor)
+    -- e) Die Kurve ist eine neue.
+    local kNach = D21.Kurve()
+    wahr("21 die Farbkurve ist die alte",
+        type(kNach) == "table" and kNach ~= kVor)
+    wahr("21 die neue Kurve wird nicht gemerkt", D21.Kurve() == kNach)
+    -- f) Und zurueck: alles wie vorher, der Eintrag ist weg.
+    D21.FarbenblindSetzen(false)
+    pruefe("21 aus hinterlaesst einen Eintrag",
+        u21.SanaProfile["farbenblind"], nil)
+    local danach = Satz()
+    for _, art in ipairs(ARTEN) do
+        pruefe("21 " .. art .. " kommt nicht zurueck", danach[art],
+            vorher[art])
+    end
+    pruefe("21 der Abdruck kommt nicht zurueck", A21.Abdruck(eintrag), abVor)
+    -- g) Der Haken steht auf der Seite.
+    local f = io.open(WURZEL .. "/Oberflaeche/Modulseiten.lua", "rb")
+    local text = f:read("*a"); f:close()
+    wahr("21 der Haken fehlt auf der Seite Einstellungen",
+        text:find('F.Haken(b[2], "Farbenblind-Palette"', 1, true) ~= nil)
+end
+
 print(fehler == 0 and "---- dispel_dry: alles gut"
     or ("---- dispel_dry: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

@@ -1119,6 +1119,12 @@ local function Abdruck(eintrag)
     if eintrag.quelle == "aurenBuffs" then
         teile[#teile + 1] = I.AurenUnterText(I.AurenUnter(eintrag))
     end
+    -- DIE FARBENBLIND-PALETTE (0.126.0): die Farben der Entfernarten
+    -- gehen beim Bau in die Optionen des Behaelters.
+    local DB = Dispelmodul()
+    if type(DB) == "table" and type(DB.Farbenblind) == "function" then
+        teile[#teile + 1] = tostring(DB.Farbenblind())
+    end
     return table.concat(teile, "\30")
 end
 M.Abdruck = Abdruck

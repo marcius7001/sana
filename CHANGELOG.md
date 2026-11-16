@@ -15265,3 +15265,28 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 - Der Befehl selbst heißt weiter `/sana skala` (englisch `/sana scale`),
   und an den gespeicherten Einstellungen ändert sich nichts. Englisch
   bleibt „Scale“.
+
+## 0.126.0 -- Sprungknöpfe, klarere Begriffe, Farbenblind-Palette
+
+Die ersten drei von sechs Verbesserungen aus der Recherche zur
+Bedienbarkeit.
+
+- **„Erste Schritte“ führt hin:** jede der 21 Aufgaben hat rechts neben
+  der Überschrift den Knopf „Dorthin“, der die Seite öffnet, um die es
+  geht.
+- **Begriffe vereinheitlicht** (an den gespeicherten Einstellungen
+  ändert sich nichts):
+  - „Akzentrahmen“ → „Art des Akzentrands“
+  - „Randdicke“ → „Dicke des Randes“
+  - „Versatz X / Y“ → „Versatz waagerecht / senkrecht“
+  - „Begleiter untereinander“, „Tanks untereinander“ → „… senkrecht
+    anordnen“
+  - „Restzeit-Balken“ → „Laufzeit-Balken“
+- **Farbenblind-Palette:** neuer Haken auf der Seite „Einstellungen“
+  unter „Aussehen“. Er färbt die sechs Debuff-Arten in den Farben von
+  Okabe und Ito, die bei allen Formen der Farbfehlsichtigkeit
+  auseinanderzuhalten sind (Magie Blau, Fluch Rotviolett, Krankheit
+  Gelb, Gift Blaugrün, Blutung Zinnober, Raserei Orange). Gilt für
+  Symbolränder, Dispelbilder, Flut und Legende, für alle Charaktere,
+  und sofort -- die Aurenanzeigen werden dafür neu aufgebaut.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit Gegenproben.
