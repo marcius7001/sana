@@ -692,6 +692,11 @@ local VORGABEN = {
         -- Titelleisten je Schlachtzugsgruppe (0.112.0); mit ihnen wird
         -- nach den echten Gruppen geordnet (Rahmen/Gruppe.NachGruppen).
         ["titel"] = false,
+        -- WANN DIE GRUPPE ZU SEHEN IST (0.131.0): allein, in der
+        -- 5er-Gruppe, im Schlachtzug. Alle drei an -- so war es immer.
+        ["allein"] = true,
+        ["inGruppe"] = true,
+        ["imRaid"] = true,
         ["jeBlock"] = 5,
         ["abstandX"] = 3,
         ["abstandY"] = 3,
@@ -772,6 +777,7 @@ local VORGABEN = {
     -- die beiden Gruppenarten sind dann beide an.
     ["gruppenbegleiter"] = {
         ["an"] = false,
+        ["allein"] = false,
         ["inGruppe"] = true,
         ["imRaid"] = true,
         ["jeBlock"] = 5,
@@ -793,6 +799,7 @@ local VORGABEN = {
     },
     ["gruppentanks"] = {
         ["an"] = false,
+        ["allein"] = false,
         ["inGruppe"] = false,
         ["imRaid"] = true,
         ["jeBlock"] = 5,

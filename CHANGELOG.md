@@ -15449,3 +15449,34 @@ wie überall, beliebig viele.
   Spiel muss einmal ganz neu gestartet werden.
 - Neuer Trockenlauf `eigen_dry.lua` mit dreizehn Abschnitten und zwölf
   Gegenproben.
+
+## 0.130.1 -- Eigene Fenster auch allein
+
+- Verlangt: „ich möchte custom windows auch solo sehen können“.
+- Neuer Haken „Fenster auch allein“ auf der Lasche „Eigene Fenster“,
+  Vorgabe an -- auch für Fenster, die es schon gab. Ohne Gruppe steht
+  dann der eigene Charakter darin, sofern der Filter ihn nimmt (ein
+  Fenster „Nur Tanks“ bleibt für einen Heiler leer).
+- Der Haken „Mitglieder senkrecht anordnen“ steht jetzt neben den
+  beiden Reglern.
+
+## 0.131.0 -- Allein, 5er-Gruppe, Schlachtzug: für jedes Gruppenfenster
+
+- Verlangt: „diese Option brauchen alle Gruppenfenster, dass ich wählen
+  kann, ob solo, Gruppe oder Schlachtzug enabled oder disabled“.
+- Jedes der vier Gruppenfenster hat jetzt drei Haken -- allein, in der
+  5er-Gruppe, im Schlachtzug:
+  - **Gruppe** (Lasche „Gruppe“): neu alle drei, Vorgabe an -- es
+    ändert sich nichts, bis man einen abwählt. Damit lässt sich die
+    Gruppe etwa allein oder im Schlachtzug ganz ausblenden.
+  - **Tanks:** neu „Tanks allein“ (Vorgabe aus) -- zeigt den eigenen
+    Charakter, wenn er die Rolle Tank hat.
+  - **Begleiter:** neu „Begleiter allein“ (Vorgabe aus) -- zeigt den
+    eigenen Begleiter.
+  - **Eigene Fenster:** seit 0.130.1.
+- Die Vorschau der Gruppe füllt auch ein ausgeschaltetes Fenster, damit
+  es sich einrichten lässt.
+- Auf der Lasche „Gruppe“ ist dafür der Trennstrich über dem Hinweis
+  entfallen.
+- Im Spiel ungeprüft; neuer Trockenlauf `zeigen_dry.lua` mit vier
+  Gegenproben.

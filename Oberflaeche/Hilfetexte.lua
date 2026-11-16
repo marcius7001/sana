@@ -294,6 +294,8 @@ H["allgemein.eigen"] = {
         "Zeigt das Fenster im Schlachtzug.",
     ["Fenster in der 5er-Gruppe"] =
         "Zeigt das Fenster in der 5er-Gruppe.",
+    ["Fenster auch allein"] =
+        "Zeigt das Fenster auch ohne Gruppe -- dann steht nur dein eigener Charakter darin.",
     ["Mitglieder senkrecht anordnen"] =
         "Stapelt die Mitglieder senkrecht. Ohne Haken stehen sie nebeneinander.",
     ["Mitglieder je Reihe"] =
@@ -303,6 +305,8 @@ H["allgemein.eigen"] = {
 }
 
 H["allgemein.gruppentanks"] = {
+    ["Tanks allein"] =
+        "Zeigt das Fenster auch ohne Gruppe -- mit deinem Charakter, wenn er die Rolle Tank hat.",
     ["Eigene Skalierung"] =
         "Die Größe nur dieses Unitframes. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Tanks in eigenem Fenster zeigen"] =
@@ -320,6 +324,12 @@ H["allgemein.gruppentanks"] = {
 }
 
 H["allgemein.gruppe"] = {
+    ["Gruppe allein zeigen"] =
+        "Zeigt das Gruppenfenster auch ohne Gruppe -- mit deinem eigenen Charakter.",
+    ["Gruppe in der 5er-Gruppe"] =
+        "Zeigt das Gruppenfenster in der 5er-Gruppe.",
+    ["Gruppe im Schlachtzug"] =
+        "Zeigt das Gruppenfenster im Schlachtzug.",
     ["Eigene Skalierung"] =
         "Die Größe von Gruppe und Schlachtzug zusammen. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen.",
     ["Unitframes je Block"] =
@@ -354,6 +364,8 @@ H["allgemein.schlachtzug"] = {
 }
 
 H["allgemein.gruppenbegleiter"] = {
+    ["Begleiter allein"] =
+        "Zeigt das Fenster auch ohne Gruppe -- mit deinem eigenen Begleiter.",
     ["Eigene Skalierung"] =
         "Die Größe nur dieses Unitframes. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Begleiter in eigenem Fenster zeigen"] =

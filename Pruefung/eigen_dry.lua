@@ -250,7 +250,26 @@ E.Stellen(k1, "inGruppe", true); Kampf.Nachholen()
 
 welt.gruppe = 0; welt.vorhanden = {player = true}
 Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
-pruefe("4 ohne Gruppe", Belegt(k1), "")
+-- ALLEIN (0.130.1): der Spieler selbst, Vorgabe an.
+pruefe("4 allein: Vorgabe", E.Finden(k1)["allein"], true)
+pruefe("4 allein steht der Spieler nicht da", Belegt(k1), "player")
+pruefe("4 allein gilt nicht", E.Gilt(E.Finden(k1)), true)
+-- Der Filter gilt auch allein: k2 zeigt Tanks, der Spieler ist keiner.
+welt.rollen = {player = "HEALER"}
+Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+pruefe("4 allein: der Filter gilt nicht", Belegt(k2), "")
+welt.rollen = {player = "TANK"}
+Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+pruefe("4 allein: ein Tank steht nicht im Tankfenster", Belegt(k2), "player")
+-- Ein Fenster, das den Schlüssel noch nicht hat (aus 0.130.0), gilt an.
+E.Finden(k1)["allein"] = nil
+Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+pruefe("4 allein: ohne Eintrag", Belegt(k1), "player")
+-- Und abschaltbar.
+wahr("4 allein abschalten", E.Stellen(k1, "allein", false)); Kampf.Nachholen()
+pruefe("4 allein aus", Belegt(k1), "")
+E.Stellen(k2, "allein", false); Kampf.Nachholen()
+pruefe("4 allein aus (zweites)", Belegt(k2), "")
 
 -------------------------------------------------
 -- 11. Die Vorschau der Gruppe

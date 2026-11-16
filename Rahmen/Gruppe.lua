@@ -516,11 +516,26 @@ local function NachGruppen(liste, echteZahl, gesamt)
     return neu
 end
 
+-- WANN DIE GRUPPE ZU SEHEN IST (0.131.0). Verlangt: "diese Option
+-- brauchen alle Gruppenfenster, dass ich waehlen kann, ob solo, Gruppe
+-- oder Schlachtzug enabled oder disabled". Drei Haken, Vorgabe an --
+-- ein fehlender Eintrag heisst "an", damit eine Datenbank von vorher
+-- nichts verliert.
+function G.Gilt()
+    local e = Einstellung()
+    if type(e) ~= "table" then return true end
+    if IsInRaid() then return e["imRaid"] ~= false end
+    if (GetNumGroupMembers() or 0) > 0 then return e["inGruppe"] ~= false end
+    return e["allein"] ~= false
+end
+
 function G.Charaktere()
     local liste = {}
     local anzahl = GetNumGroupMembers() or 0
 
-    if IsInRaid() then
+    if not G.Gilt() then
+        -- nichts Echtes: nur die Vorschau unten
+    elseif IsInRaid() then
         for i = 1, anzahl do liste[#liste + 1] = "raid" .. i end
     elseif anzahl > 0 then
         liste[#liste + 1] = "player"

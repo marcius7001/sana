@@ -33,9 +33,10 @@ Einheit ein weiteres Mal, wie das Tankfenster.
 
 GEORDNET, ANGELEGT UND GELOESCHT WIRD AUSSERHALB DES KAMPFES.
 
-OHNE GRUPPE NICHTS -- ausser der Vorschau der Gruppe (G.Vorschau): die
-fuellt jedes eigene Fenster mit "player", damit es sich im Designer und
-im Bearbeitungsmodus einrichten laesst.
+OHNE GRUPPE DER SPIELER SELBST (0.130.1, Haken "allein", Vorgabe an) --
+wenn der Filter ihn nimmt. Dazu die Vorschau der Gruppe (G.Vorschau):
+die fuellt jedes eigene Fenster mit "player" auf, damit es sich im
+Designer und im Bearbeitungsmodus einrichten laesst.
 
 IM SPIEL ZU MESSEN und hier nicht: ob UnitGroupRolesAssigned auf
 Forever Rollen liefert (die Filter Heiler und Schadensklassen haengen
@@ -184,7 +185,9 @@ function E.Gilt(e)
     if type(e) ~= "table" or e["an"] ~= true then return false end
     if IsInRaid() then return e["imRaid"] ~= false end
     if (GetNumGroupMembers() or 0) > 0 then return e["inGruppe"] ~= false end
-    return false
+    -- ALLEIN (0.130.1). Verlangt: "ich moechte custom windows auch solo
+    -- sehen koennen". Vorgabe an -- auch fuer Fenster, die es schon gab.
+    return e["allein"] ~= false
 end
 
 local function VorschauZahl()
@@ -212,6 +215,9 @@ function E.Einheiten(e)
                     da[#da + 1] = "party" .. i
                 end
             end
+        else
+            -- Allein: der Spieler selbst, wenn der Filter ihn nimmt.
+            if Passt("player", nil, wer) then da[#da + 1] = "player" end
         end
     end
     -- Die Vorschau der Gruppe fuellt auf -- auch ohne Gruppe.
@@ -379,6 +385,7 @@ function E.Neu(name, wie)
     local e = {
         ["kennung"] = k, ["name"] = sauber, ["an"] = true,
         ["wer"] = "alle", ["inGruppe"] = true, ["imRaid"] = true,
+        ["allein"] = true,
         ["jeBlock"] = 5, ["abstandX"] = 3, ["abstandY"] = 3,
         ["senkrecht"] = true,
     }
@@ -435,6 +442,7 @@ end
 
 local ERLAUBT = {
     ["an"] = "boolean", ["inGruppe"] = "boolean", ["imRaid"] = "boolean",
+    ["allein"] = "boolean",
     ["senkrecht"] = "boolean", ["wer"] = "string", ["name"] = "string",
     ["jeBlock"] = "number", ["abstandX"] = "number", ["abstandY"] = "number",
 }
@@ -516,6 +524,7 @@ function E.Bericht()
         z[#z + 1] = "  " .. k .. " \"" .. tostring(e["name"]) .. "\""
             .. "   an: " .. tostring(e["an"] == true)
             .. "   zeigt: " .. tostring(e["wer"])
+            .. "   allein: " .. tostring(e["allein"] ~= false)
             .. "   gilt jetzt: " .. tostring(E.Gilt(e))
             .. "   Rahmen: " .. tostring(Sp.IstRahmen(k))
         z[#z + 1] = "     Masse " .. tostring(breite) .. "x" .. tostring(hoehe)

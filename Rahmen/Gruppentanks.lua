@@ -96,7 +96,8 @@ function B.Gilt()
     -- In der 5er-Gruppe gibt es EINEN Tank; das Fenster dort ist die
     -- Ausnahme und darum Vorgabe aus.
     if (GetNumGroupMembers() or 0) > 0 then return e["inGruppe"] == true end
-    return false
+    -- Allein (0.131.0): Vorgabe aus.
+    return e["allein"] == true
 end
 
 -- DIE VORSCHAU haengt an der der Gruppe (G.Vorschau): EIN Tank je zehn
@@ -118,8 +119,11 @@ function B.Einheiten()
     local probe = B.An() and VorschauZahl() or 0
     if not B.Gilt() and probe == 0 then return da, 0 end
     local n = B.Gilt() and (GetNumGroupMembers() or 0) or 0
-    if n == 0 then
+    if not B.Gilt() then
         -- nichts Echtes: nur die Vorschau unten
+    elseif n == 0 then
+        -- Allein: der Spieler, wenn er ein Tank ist.
+        if IstTank("player") then da[#da + 1] = "player" end
     elseif IsInRaid() then
         for i = 1, n do
             if IstTank("raid" .. i, i) then da[#da + 1] = "raid" .. i end
@@ -255,6 +259,7 @@ end
 
 local ERLAUBT = {
     ["an"] = "boolean", ["inGruppe"] = "boolean", ["imRaid"] = "boolean",
+    ["allein"] = "boolean",
     ["senkrecht"] = "boolean",
     ["jeBlock"] = "number", ["abstandX"] = "number", ["abstandY"] = "number",
 }

@@ -842,7 +842,10 @@ F.Lasche("allgemein", "gruppenbegleiter", "Begleiter",
         function() return Bg.Einstellung()["senkrecht"] and true or false end,
         function(wert) Bg.Stellen("senkrecht", wert and true or false) end)
 
-    local b2 = F.Spalten(inhalt, 2)
+    local b2 = F.Spalten(inhalt, 3)
+    F.Haken(b2[3], "Begleiter allein",
+        function() return Bg.Einstellung()["allein"] == true end,
+        function(wert) Bg.Stellen("allein", wert and true or false) end)
     F.Haken(b2[1], "Begleiter in der 5er-Gruppe",
         function() return Bg.Einstellung()["inGruppe"] ~= false end,
         function(wert) Bg.Stellen("inGruppe", wert and true or false) end)
@@ -894,7 +897,10 @@ F.Lasche("allgemein", "gruppentanks", "Tanks",
         function() return Tk.Einstellung()["senkrecht"] ~= false end,
         function(wert) Tk.Stellen("senkrecht", wert and true or false) end)
 
-    local b2 = F.Spalten(inhalt, 2)
+    local b2 = F.Spalten(inhalt, 3)
+    F.Haken(b2[3], "Tanks allein",
+        function() return Tk.Einstellung()["allein"] == true end,
+        function(wert) Tk.Stellen("allein", wert and true or false) end)
     F.Haken(b2[1], "Tanks im Schlachtzug",
         function() return Tk.Einstellung()["imRaid"] ~= false end,
         function(wert) Tk.Stellen("imRaid", wert and true or false) end)
@@ -1041,11 +1047,14 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
     local gruppe = F.Haken(c[2], "Fenster in der 5er-Gruppe",
         function() return Lesen("inGruppe", true) ~= false end,
         function(wert) Stellen("inGruppe", wert and true or false) end)
-    local senk = F.Haken(c[3], "Mitglieder senkrecht anordnen",
+    local allein = F.Haken(c[3], "Fenster auch allein",
+        function() return Lesen("allein", true) ~= false end,
+        function(wert) Stellen("allein", wert and true or false) end)
+
+    local d = F.Spalten(inhalt, 3)
+    local senk = F.Haken(d[3], "Mitglieder senkrecht anordnen",
         function() return Lesen("senkrecht", true) ~= false end,
         function(wert) Stellen("senkrecht", wert and true or false) end)
-
-    local d = F.Spalten(inhalt, 2)
     local je = F.Regler(d[1], "Mitglieder je Reihe", 1, 40, 1,
         function() return Lesen("jeBlock", 5) end,
         function(w) Stellen("jeBlock", w) end)
@@ -1057,8 +1066,8 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
             Eg.Stellen(wahl, "abstandY", w)
         end)
     -- OHNE FENSTER NICHTS ZU STELLEN: sichtbar, aber gesperrt.
-    for _, halter in ipairs({nameFeld, weg, an, wer, raid, gruppe, senk,
-        je, ab}) do
+    for _, halter in ipairs({nameFeld, weg, an, wer, raid, gruppe, allein,
+        senk, je, ab}) do
         F.Sperren(halter, Keines)
     end
 
@@ -1066,8 +1075,8 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
         .. " stehen im Designer: dort erscheint es unter seinem Namen in"
         .. " der Liste \"Template\". Verschieben lässt es sich im"
         .. " Bearbeitungsmodus. Die Klickbelegung ist die der Gruppe."
-        .. " Ohne Gruppe ist ein Fenster leer -- die Vorschau der Gruppe"
-        .. " füllt es zum Einrichten.")
+        .. " Allein zeigt ein Fenster nur dich selbst -- die Vorschau der"
+        .. " Gruppe füllt es zum Einrichten.")
 end)
 
 -------------------------------------------------

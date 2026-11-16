@@ -98,7 +98,8 @@ function B.Gilt()
     if not e["an"] then return false end
     if IsInRaid() then return e["imRaid"] ~= false end
     if (GetNumGroupMembers() or 0) > 0 then return e["inGruppe"] ~= false end
-    return false
+    -- Allein (0.131.0): Vorgabe aus.
+    return e["allein"] == true
 end
 
 -- DIE VORSCHAU (0.111.1). Verlangt: "wir brauchen dafuer auch eine
@@ -131,8 +132,11 @@ function B.Einheiten()
     local probe = B.An() and VorschauZahl() or 0
     if not B.Gilt() and probe == 0 then return alle, 0 end
     local n = B.Gilt() and (GetNumGroupMembers() or 0) or 0
-    if n == 0 then
+    if not B.Gilt() then
         -- nichts Echtes: nur die Vorschau unten
+    elseif n == 0 then
+        -- Allein: der eigene Begleiter.
+        alle[#alle + 1] = "pet"
     elseif IsInRaid() then
         for i = 1, n do alle[#alle + 1] = "raidpet" .. i end
     else
@@ -272,6 +276,7 @@ end
 
 local ERLAUBT = {
     ["an"] = "boolean", ["inGruppe"] = "boolean", ["imRaid"] = "boolean",
+    ["allein"] = "boolean",
     ["senkrecht"] = "boolean",
     ["jeBlock"] = "number", ["abstandX"] = "number", ["abstandY"] = "number",
 }

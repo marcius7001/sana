@@ -6167,7 +6167,31 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
             function(liste) G.FolgeStellen(liste) end)
     end
 
-    F.Trenner(inhalt)
+    -- WANN DIE GRUPPE ZU SEHEN IST (0.131.0). An der Stelle des
+    -- Trenners: die Lasche steht bei 410 von 440, eine weitere Reihe
+    -- (32) haette sie darueber gehoben.
+    do
+        local function Zeigt(schluessel)
+            local t = G.Einstellung()
+            return type(t) ~= "table" or t[schluessel] ~= false
+        end
+        local function Stellt(schluessel, an)
+            local t = G.Einstellung()
+            if type(t) ~= "table" then return end
+            t[schluessel] = an and true or false
+            if type(G.Aufbauen) == "function" then G.Aufbauen() end
+        end
+        local z = F.Spalten(inhalt, 3)
+        F.Haken(z[1], "Gruppe allein zeigen",
+            function() return Zeigt("allein") end,
+            function(w) Stellt("allein", w) end)
+        F.Haken(z[2], "Gruppe in der 5er-Gruppe",
+            function() return Zeigt("inGruppe") end,
+            function(w) Stellt("inGruppe", w) end)
+        F.Haken(z[3], "Gruppe im Schlachtzug",
+            function() return Zeigt("imRaid") end,
+            function(w) Stellt("imRaid", w) end)
+    end
     F.Hinweis(inhalt, "Bei senkrechter Anordnung ist ein Block eine Spalte:"
         .. " 5 heißt eine Spalte je Gruppe. Die Maße eines einzelnen"
         .. " Unitframes gehören zum Template und stehen auf der Seite"
