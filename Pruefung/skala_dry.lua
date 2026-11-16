@@ -953,7 +953,7 @@ do
     pruefe("10 Regler an den Einzelrahmen",
         Zahl(quelle["Oberflaeche/Fenster.lua"], "F.EigeneSkala(zeile[3], eintrag.name)"), 1)
     pruefe("10 Regler an der Gruppe",
-        Zahl(quelle["Oberflaeche/Fenster.lua"], 'F.EigeneSkala(b[3], "Gruppe")'), 1)
+        Zahl(quelle["Oberflaeche/Fenster.lua"], 'F.EigeneSkala(s[1], "Gruppe")'), 1)
     pruefe("10 Regler an den Tanks",
         Zahl(quelle["Oberflaeche/Modulseiten.lua"], 'F.EigeneSkala(b3[3], "Tanks")'), 1)
     pruefe("10 Regler an den Begleitern",

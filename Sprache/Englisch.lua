@@ -606,6 +606,7 @@ L.Lade("en", {
     ["Senkrecht füllen"] = "Fill Vertically",
     ["Senkrecht stapeln"] = "Stack Vertically",
     ["Setzt über jede Schlachtzugsgruppe einen Titel und ordnet die Mitglieder nach ihrer echten Gruppe. Leere Gruppen fallen weg."] = "Puts a title above each raid group and arranges the members by their real group. Empty groups are left out.",
+    ["Sichtbarkeit und Größe"] = "Visibility and Size",
     ["Silber"] = "Silver",
     ["Skalierung"] = "Scale",
     ["So heißt das Fenster in den Listen und an seinem Griff im Bearbeitungsmodus. Höchstens 24 Zeichen."] = "The window's name in lists and on its handle in Edit Mode. 24 characters at most.",

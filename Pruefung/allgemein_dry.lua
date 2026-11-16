@@ -170,4 +170,49 @@ do
     L.Setzen(L.DE); L.Festlegen()
 end
 
+-------------------------------------------------
+-- DIE LEISTE ZEIGT, WAS OFFEN IST (0.132.1). Gemeldet mit Bild:
+-- "Gruppe ist geöffnet, aber der Fokus liegt noch auf Eigene Fenster".
+-------------------------------------------------
+do
+    local inh = F.seiten["allgemein"].inhalt
+    local reihe = inh._sanaLaschenReihe
+    wahr("L keine Laschenreihe gemerkt", type(reihe) == "table"
+        and type(reihe.knoepfe) == "table")
+    local function Markiert()
+        local t = {}
+        for _, k in ipairs(reihe and reihe.knoepfe or {}) do
+            if k.sanaFarbe == "akzent" then t[#t + 1] = k.sanaWert end
+        end
+        return table.concat(t, ",")
+    end
+    local function Sichtbar()
+        local t = {}
+        for schluessel, fach in pairs(inh._sanaLaschenFaecher or {}) do
+            if fach.halter:IsShown() then t[#t + 1] = schluessel end
+        end
+        table.sort(t)
+        return table.concat(t, ",")
+    end
+    -- a) Über den Befehl/Sprungknopf: F.Oeffnen einer Lasche.
+    for _, k in ipairs({"eigen", "gruppe", "reichweite", "gruppentanks"}) do
+        pruefe("L " .. k .. " öffnet nicht", F.Oeffnen(k), true)
+        pruefe("L " .. k .. ": falsches Fach", Sichtbar(), k)
+        pruefe("L " .. k .. ": die Markierung liegt woanders", Markiert(), k)
+    end
+    -- b) Über den Klick auf die Lasche selbst.
+    for _, knopf in ipairs(reihe and reihe.knoepfe or {}) do
+        knopf._skripte.OnClick(knopf)
+        pruefe("L Klick " .. tostring(knopf.sanaWert) .. ": falsches Fach",
+            Sichtbar(), knopf.sanaWert)
+        pruefe("L Klick " .. tostring(knopf.sanaWert)
+            .. ": die Markierung liegt woanders", Markiert(), knopf.sanaWert)
+    end
+    -- c) F.LascheWaehlen direkt.
+    F.LascheWaehlen("allgemein", "eigen")
+    pruefe("L LascheWaehlen: Markierung", Markiert(), "eigen")
+    F.LascheWaehlen("allgemein", "gruppe")
+    pruefe("L LascheWaehlen zurück: Markierung", Markiert(), "gruppe")
+end
+
 if fehler == 0 then print("alles gut") else print(fehler .. " Fehler") os.exit(1) end

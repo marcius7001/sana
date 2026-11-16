@@ -4935,6 +4935,16 @@ Zeigen = function(seite, inhalt)
             W.Gelingt(halter.SetShown, halter, schluessel == jetzt)
         end
     end
+    -- UND DIE LEISTE ZEIGT, WAS OFFEN IST (0.132.1). Gemeldet mit Bild:
+    -- "Gruppe ist geoeffnet, aber der Fokus liegt noch auf Eigene
+    -- Fenster". Das Fach wechselte hier, die Markierung der Knoepfe
+    -- aber nur beim Auffrischen der ganzen Seite -- wer eine Lasche
+    -- anklickte oder ueber einen Befehl oeffnete, sah den Inhalt der
+    -- neuen unter der Markierung der alten.
+    local reihe = inhalt._sanaLaschenReihe
+    if type(reihe) == "table" and type(reihe.Auffrischen) == "function" then
+        W.Gelingt(reihe.Auffrischen)
+    end
     return true
 end
 
@@ -4963,7 +4973,7 @@ function F.Laschenseite(inhalt, seite)
         for i, m in ipairs(mit) do liste[i] = m.l end
     end
 
-    F.Laschen(inhalt, function()
+    inhalt._sanaLaschenReihe = F.Laschen(inhalt, function()
             local e = {}
             for i, l in ipairs(liste) do
                 e[i] = {wert = l.schluessel, text = l.text}
@@ -6112,64 +6122,55 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
             function(w) Setzen(schluessel, w) end)
     end
 
+    -- EIN RASTER AUS DREI SPALTEN, DURCH DIE GANZE LASCHE (0.132.1).
+    -- Gemeldet mit Bild: "das Fenster hier noch aufraeumen". Bis hierher
+    -- wechselten die Reihen zwischen zwei und drei Spalten, und jede
+    -- begann ihre zweite Spalte an einer anderen Stelle. Jetzt: erst
+    -- die drei Regler, dann die drei kurzen Dinge; was die Gruppe zeigt
+    -- und wie gross sie ist, hat einen eigenen Absatz.
+    --
+    -- breite und höhe stehen hier NICHT: die Knopfmasse trägt die
+    -- Vorlage "gruppe", gestellt werden sie im Designer.
+    --
+    -- GEMESSEN, NICHT GERECHNET (Pruefung/voll_dry.lua gibt die Höhe
+    -- aus): die Lasche steht damit bei 438 von 440. Die neue
+    -- Überschrift (28) hat den Trennstrich vor "Ziel des Mitglieds"
+    -- (16) gekostet -- dort ist die Überschrift der Absatz.
     F.Ueberschrift(inhalt, "Anordnung")
 
-    -- breite und höhe stehen hier NICHT mehr (geändert in 0.5.0): die
-    -- Knopfmasse trägt die Vorlage "gruppe", und gestellt werden sie
-    -- auf der Designer-Seite. Nur eine Quelle je Zahl.
-    local a = F.Spalten(inhalt, 2)
+    local a = F.Spalten(inhalt, 3)
     Regler(a[1], "Unitframes je Block", "jeBlock", 1, 10, 1)
-    F.Haken(a[2], "Senkrecht anordnen",
+    Regler(a[2], "Abstand waagerecht", "abstandX", 0, 60, 1)
+    Regler(a[3], "Abstand senkrecht", "abstandY", 0, 60, 1)
+
+    -- Nach Rollen sortieren (0.19.0) steht unter "Anordnung": in
+    -- welcher Reihenfolge die Knöpfe stehen, ist dieselbe Frage wie
+    -- "wie viele stehen nebeneinander". SCHREIBEN GEHT UEBER DAS MODUL
+    -- (G.RollenStellen, G.FolgeStellen rufen G.Aufbauen): die
+    -- Sortierung ändert die ZUWEISUNG, nicht nur die Geometrie.
+    local c = F.Spalten(inhalt, 3)
+    F.Haken(c[1], "Senkrecht anordnen",
         function() return e().senkrecht end,
         function(w) Setzen("senkrecht", w) end)
-
-    -- DREI SPALTEN seit 0.125.0: die eigene Skala daneben. Eine eigene
-    -- Zeile machte die Lasche 464 hoch bei 440 nutzbaren. Gruppe und
-    -- Schlachtzug teilen einen Halter und damit eine Skala.
-    local b = F.Spalten(inhalt, 3)
-    Regler(b[1], "Abstand waagerecht", "abstandX", 0, 60, 1)
-    Regler(b[2], "Abstand senkrecht", "abstandY", 0, 60, 1)
-    F.EigeneSkala(b[3], "Gruppe")
-
-    -------------------------------------------------
-    -- Nach Rollen sortieren (0.19.0)
-    --
-    -- HIER UND NICHT AUF EINER EIGENEN SEITE: "in welcher Reihenfolge
-    -- die Knöpfe stehen" ist dieselbe Frage wie "wie viele stehen
-    -- nebeneinander", und die steht unter "Anordnung". Eine eigene
-    -- Seite für einen Haken und drei Symbole wäre ein Klick mehr
-    -- für dasselbe.
-    --
-    -- Was es kostet, GEMESSEN und nicht gerechnet (der Trockenlauf
-    -- gibt die Höhe aus): die Seite stand bei 388 von 440 nutzbaren
-    -- Einheiten, also 52 uebrig. Eine Spaltenreihe mit zwei
-    -- Bausteinen von je ZEILE kostet 24 + 8 = 32 -- und KEIN Trenner
-    -- und KEIN Hinweis dazu, denn ein F.Hinweis MISST seine Höhe und
-    -- wäre das Teuerste auf der Seite. Der Hinweis steht darum im
-    -- Hinweisfenster des Streifens.
-    --
-    -- SCHREIBEN GEHT UEBER DAS MODUL, nicht über das Setzen oben:
-    -- Setzen ruft G.Auslegen (Geometrie), die Sortierung ändert aber
-    -- die ZUWEISUNG. G.RollenStellen und G.FolgeStellen rufen darum
-    -- G.Aufbauen -- und sie wissen auch, wie eine Folge zu heilen ist.
-    -- Dasselbe Muster wie bei Zg.Stellen: ein Modul weiß, wie seine
-    -- Einstellung wirksam wird, nicht die Oberfläche (Regel 6).
-    -------------------------------------------------
     if type(G.RollenStellen) == "function"
         and type(G.Rollenfolge) == "function"
     then
-        local c = F.Spalten(inhalt, 2)
-        F.Haken(c[1], "Nach Rollen sortieren",
+        F.Haken(c[2], "Nach Rollen sortieren",
             function() return G.RollenAn() end,
             function(wert) G.RollenStellen(wert) end)
-        F.Rollenfolge(c[2], "Reihenfolge",
+        F.Rollenfolge(c[3], "Reihenfolge",
             function() return G.Rollenfolge() end,
             function(liste) G.FolgeStellen(liste) end)
     end
+    F.Hinweis(inhalt, "Bei senkrechter Anordnung ist ein Block eine Spalte:"
+        .. " 5 heißt eine Spalte je Gruppe. Die Maße eines einzelnen"
+        .. " Unitframes gehören zum Template und stehen auf der Seite"
+        .. " \"Designer\".")
 
-    -- WANN DIE GRUPPE ZU SEHEN IST (0.131.0). An der Stelle des
-    -- Trenners: die Lasche steht bei 410 von 440, eine weitere Reihe
-    -- (32) haette sie darueber gehoben.
+    -- WANN DIE GRUPPE ZU SEHEN IST (0.131.0) UND WIE GROSS (0.125.0).
+    -- Gruppe und Schlachtzug teilen einen Halter und damit eine
+    -- Skalierung.
+    F.Ueberschrift(inhalt, "Sichtbarkeit und Größe")
     do
         local function Zeigt(schluessel)
             local t = G.Einstellung()
@@ -6191,79 +6192,43 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
         F.Haken(z[3], "Gruppe im Schlachtzug",
             function() return Zeigt("imRaid") end,
             function(w) Stellt("imRaid", w) end)
+        local s = F.Spalten(inhalt, 3)
+        F.EigeneSkala(s[1], "Gruppe")
     end
-    F.Hinweis(inhalt, "Bei senkrechter Anordnung ist ein Block eine Spalte:"
-        .. " 5 heißt eine Spalte je Gruppe. Die Maße eines einzelnen"
-        .. " Unitframes gehören zum Template und stehen auf der Seite"
-        .. " \"Designer\".")
 
-    -------------------------------------------------
-    -- Das Ziel des Mitglieds (0.16.0)
-    --
-    -- WARUM AUF DIESER SEITE und nicht auf einer eigenen. GEMESSEN,
-    -- nicht gerechnet: "Gruppe" stand bei 210 von 440 nutzbaren
-    -- Einheiten (Pruefung/voll_dry.lua) -- die kürzeste der
-    -- Rahmenseiten und mit 230 Einheiten Luft die mit dem meisten
-    -- Platz. Die Regel heißt "eine volle Seite ist ein Grund für
-    -- eine neue Seite"; diese ist nicht voll.
-    --
-    -- Und es gehört hierher: OB an jedem Gruppenknopf noch ein
-    -- kleiner Knopf hängt und AN WELCHER SEITE, ist eine Frage der
-    -- Anordnung der Gruppe -- genau wie "wie viele stehen
-    -- nebeneinander". Wie EIN Zielknopf aussieht, steht dagegen auf
-    -- den Rahmenseiten unter dem Rahmen "Ziel des Mitglieds", seine
-    -- Maße und seine Indikatoren im Designer, seine Klickbelegung
-    -- auf der Seite "Klickzauber". Eine eigene Seite hätte dieselbe
-    -- Frage ein zweites Mal gestellt.
-    --
-    -- Was das kostet (gemessen wird im Trockenlauf, die Rechnung
-    -- steht hier nur, damit der nächste sieht, wo die Luft ist):
-    --     Trenner                               8 + 8 =  16
-    --     Überschrift                         20 + 8 =  28
-    --     Haken und Auswahl in EINER Reihe     24 + 8 =  32
-    --     zwei Regler in EINER Reihe           24 + 8 =  32
-    --     Hinweis (misst seine Höhe selbst)        etwa 52
-    --     ------------------------------------------------
-    --                                                  160
-    -------------------------------------------------
+    -- Das Ziel des Mitglieds (0.16.0). AUF DIESER LASCHE: ob an jedem
+    -- Gruppenknopf noch ein kleiner Knopf hängt und an welcher Seite,
+    -- ist eine Frage der Anordnung der Gruppe. Wie EIN Zielknopf
+    -- aussieht, steht unter dem Unitframe "Ziel des Mitglieds".
     local Zg = S.rahmen.gruppenziel
     if not (type(Zg) == "table" and type(Zg.Stellen) == "function") then
-        -- Kein Fehler: auf einem Stand ohne Rahmen/Gruppenziel.lua
-        -- muss die Seite trotzdem aufgehen.
         return
     end
 
-    F.Trenner(inhalt)
     F.Ueberschrift(inhalt, "Ziel des Mitglieds")
 
-    local z1 = F.Spalten(inhalt, 2)
-    F.Haken(z1[1], "Ziel jedes Mitglieds zeigen",
+    F.Haken(inhalt, "Ziel jedes Mitglieds zeigen",
         function() return Zg.An() end,
         function(wert) Zg.Stellen("an", wert and true or false) end)
-    F.Liste(z1[2], "Seite",
+
+    local z2 = F.Spalten(inhalt, 3)
+    F.Liste(z2[1], "Seite",
         function()
-            local e = {}
-            -- Die Liste kommt aus dem Modul und nicht aus einer
-            -- Abschrift: dort stehen die Anker.
+            local liste = {}
             for i, s in ipairs(Zg.SEITEN_FOLGE or {}) do
-                e[i] = {wert = s, text = SEITE_NAME[s] or s}
+                liste[i] = {wert = s, text = SEITE_NAME[s] or s}
             end
-            return e
+            return liste
         end,
         function() return Zg.Seite() end,
         function(wert) Zg.Stellen("seite", wert) end)
-
-    local z2 = F.Spalten(inhalt, 2)
-    F.Regler(z2[1], "Versatz waagerecht", -60, 60, 1,
+    F.Regler(z2[2], "Versatz waagerecht", -60, 60, 1,
         function() return Zg.Einstellung()["versatzX"] or 0 end,
         function(w) Zg.Stellen("versatzX", w) end)
-    F.Regler(z2[2], "Versatz senkrecht", -60, 60, 1,
+    F.Regler(z2[3], "Versatz senkrecht", -60, 60, 1,
         function() return Zg.Einstellung()["versatzY"] or 0 end,
         function(w) Zg.Stellen("versatzY", w) end)
 
-    -- KURZ GEHALTEN, und das ist gemessen: F.Hinweis MISST seine
-    -- Höhe (GetStringHeight), und jede Zeile kostet 12. Mit vier
-    -- Saetzen stand die Seite bei 424 von 440.
     F.Hinweis(inhalt, "Aussehen, Maße, Indikatoren und Klickbelegung"
         .. " stehen unter dem Unitframe \""
         .. (F.RAHMEN_NAME["gruppenziel"] or "gruppenziel")

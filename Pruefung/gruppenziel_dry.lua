@@ -999,7 +999,7 @@ do
         -- 18 WAREN ES BIS 0.18.0. Seit 0.19.0 kommt die Reihe "nach
         -- Rollen sortieren" dazu: die Reihe selbst, ihr Haken und der
         -- Rollenstreifen -- drei Bausteine mehr.
-        pruefe("12 nicht so viele Bausteine wie erwartet", #bausteine, 25)  -- 25 seit 0.131.0: drei Haken allein/5er/Schlachtzug, der Trenner ist weg;  -- 22 seit 0.125.0: Eigene Skala
+        pruefe("12 nicht so viele Bausteine wie erwartet", #bausteine, 24)  -- 24 seit 0.132.1: aufgeräumt, Dreispaltenraster;  -- 25 seit 0.131.0: drei Haken allein/5er/Schlachtzug, der Trenner ist weg;  -- 22 seit 0.125.0: Eigene Skala
         if not KARG then
             -- MIT Blizzards Vorlagen tragen die Bausteine ihre Art:
             -- DREI Haken (senkrecht anordnen, nach Rollen sortieren,

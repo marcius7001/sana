@@ -15522,3 +15522,25 @@ wie überall, beliebig viele.
 - Die Gruppe selbst hat keinen Reiter; im Schlachtzug gibt es dort die
   Titelleisten je Gruppe.
 - Im Spiel ungeprüft; `zeigen_dry.lua` Abschnitt 7, zwei Gegenproben.
+
+## 0.132.1 -- Lasche „Gruppe“ aufgeräumt, Markierung der Laschen
+
+- **Fehler behoben:** Gemeldet mit Bild -- „Gruppe ist geöffnet, aber
+  der Fokus liegt noch auf Eigene Fenster“. Beim Wechsel der Lasche
+  wechselte der Inhalt sofort, die Markierung in der Leiste aber erst
+  beim nächsten Auffrischen der Seite: sie hing immer einen Schritt
+  hinterher. Das galt für den Klick auf eine Lasche genauso wie für
+  das Öffnen über einen Befehl oder einen „Dorthin“-Knopf, und auf
+  jeder Seite mit Laschen. Jetzt stellt dieselbe Stelle beides.
+- **Lasche „Gruppe“ aufgeräumt:** ein Raster aus drei Spalten durch die
+  ganze Lasche, wo vorher jede Reihe anders geteilt war.
+  - „Anordnung“: die drei Regler in einer Reihe (Unitframes je Block,
+    Abstand waagerecht, Abstand senkrecht), darunter „Senkrecht
+    anordnen“, „Nach Rollen sortieren“ und die Reihenfolge.
+  - Neuer Absatz „Sichtbarkeit und Größe“: allein / 5er-Gruppe /
+    Schlachtzug und die eigene Skalierung.
+  - „Ziel des Mitglieds“: der Haken, darunter Seite und die beiden
+    Versatzregler in einer Reihe. Der Trennstrich davor ist entfallen,
+    die Überschrift ist der Absatz.
+- Im Spiel ungeprüft; `allgemein_dry.lua` prüft die Markierung auf
+  allen drei Wegen, mit Gegenprobe.
