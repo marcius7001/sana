@@ -244,7 +244,17 @@ if __name__ == "__main__":
     # braucht, dreht die Textur in Lua -- eine zweite Datei waere
     # dieselbe Form unter zwei Namen.
     tga_schreiben("Pfeil.tga", linienzug([(7, 12), (16, 21), (25, 12)], 3.5))
-    print("fertig: Haken.tga und Pfeil.tga, %d x %d Texel"
+    # Die KEHRE (0.127.1): "auf Vorgabe zurueck". Ein Pfeil nach links,
+    # der hinten in einem Bogen umkehrt -- zwei Linienzuege, Schaft mit
+    # Bogen und die Spitze, uebereinandergelegt.
+    import math
+    bogen = [(19 + 6.5 * math.cos(math.radians(-90 + 180 * i / 24.0)),
+              18.5 + 6.5 * math.sin(math.radians(-90 + 180 * i / 24.0)))
+             for i in range(25)]
+    schaft = linienzug([(8, 12), (19, 12)] + bogen[1:] + [(10, 25)], 3.6)
+    spitze = linienzug([(13, 5.5), (6.5, 12), (13, 18.5)], 3.6)
+    tga_schreiben("Kehre.tga", np.maximum(schaft, spitze))
+    print("fertig: Haken.tga, Pfeil.tga und Kehre.tga, %d x %d Texel"
           % (GROESSE, GROESSE))
 
     # Radius 0 ist SchattenEckig.tga -- siehe Kopf.

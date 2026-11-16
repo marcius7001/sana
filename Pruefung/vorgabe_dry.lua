@@ -161,6 +161,30 @@ if type(st) == "table" then
     pruefe("2e y", V.Finden(ART, k).y, 0)
 end
 
+-- DER PFEIL (0.127.1): die Kehre, 14 gross, in der Akzentfarbe und
+-- unter der Maus weiss.
+do
+    local St = S.oberflaeche.stil
+    local k = D.Vg.knoepfe[1]
+    local z = k and k.sanaZeichen
+    wahr("6 der Knopf trägt kein Zeichen", type(z) == "table")
+    if type(z) == "table" then
+        pruefe("6 falsche Grafik", z._textur, St.KEHRE)
+        wahr("6 Breite des Knopfes " .. tostring(k:GetWidth()),
+            math.abs(k:GetWidth() - 14) < 0.5)
+        local f = St.AkzentFarbe(1)
+        pruefe("6 nicht in der Akzentfarbe", z._vertex and z._vertex[1], f[1])
+        k._skripte.OnEnter(k)
+        pruefe("6 unter der Maus nicht weiss",
+            z._vertex[1] + z._vertex[2] + z._vertex[3], 3)
+        k._skripte.OnLeave(k)
+        pruefe("6 danach nicht wieder Akzent", z._vertex[2], f[2])
+    end
+    local f = io.open(WURZEL .. "/Media/Rund/Kehre.tga", "rb")
+    wahr("6 Media/Rund/Kehre.tga fehlt", f ~= nil)
+    if f then f:close() end
+end
+
 -- f) Wer die QUELLE umstellt, hat keinen Statustext mehr: dann gilt
 -- der Katalogeintrag nicht, und die Vorgabe ist die des Feldes.
 if type(st) == "table" then

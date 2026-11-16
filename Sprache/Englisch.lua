@@ -209,7 +209,7 @@ L.Lade("en", {
     ["Diese Kennungen aus"] = "Exclude These IDs",
     ["Dieselbe Belegung auf mehreren Unitframes"] = "The Same Bindings on Several Unit Frames",
     ["Dieser Buff erscheint in diesem Indikator nicht mehr. Die Liste zeigt Buffs, die Sana schon gesehen hat."] = "This buff no longer appears in this indicator. The list shows buffs Sana has already seen.",
-    ["Dieser Wert weicht von der Vorgabe ab. Ein Klick auf den Punkt stellt die Vorgabe wieder her."] = "This value differs from the default. Click the dot to restore the default.",
+    ["Dieser Wert weicht von der Vorgabe ab. Ein Klick auf den Pfeil stellt die Vorgabe wieder her."] = "This value differs from the default. Click the arrow to restore the default.",
     ["Dorthin"] = "Go There",
     ["Dreieck"] = "Triangle",
     ["Ebene"] = "Layer",

@@ -15312,3 +15312,12 @@ Der vierte von sechs Punkten aus der Recherche zur Bedienbarkeit.
   jeden Katalogeintrag).
 - Im Spiel ungeprüft; neuer Trockenlauf `vorgabe_dry.lua` mit
   Gegenproben.
+
+## 0.127.1 -- Kehrtpfeil statt Punkt
+
+- Verlangt: „anstatt des Vierecks hätte ich gern ein U-Turn-Pfeil“.
+- Das Zeichen hinter einer geänderten Einstellung ist jetzt ein Pfeil
+  nach links mit Rückbogen (Entwurf C aus drei Vorschlägen), 14 statt 9
+  Bildpunkte groß, in der Akzentfarbe und unter der Maus weiß.
+- Neue Grafik `Media/Rund/Kehre.tga` -- das Spiel muss dafür einmal
+  ganz neu gestartet werden, ein `/reload` reicht nicht.

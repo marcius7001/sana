@@ -173,6 +173,8 @@ St.ZEICHEN = 10         -- Haken und Pfeil werden so groß benutzt
 local ORDNER = "Interface\\AddOns\\" .. S.ORDNER .. "\\Media\\Rund\\"
 St.HAKEN = ORDNER .. "Haken.tga"
 St.PFEIL = ORDNER .. "Pfeil.tga"
+-- Die Kehre (0.127.1): "auf Vorgabe zurueck".
+St.KEHRE = ORDNER .. "Kehre.tga"
 
 -------------------------------------------------
 -- Die Akzentfarbe: die Klassenfarbe des Spielers
@@ -387,13 +389,16 @@ end
 -- ändern beide ihre Farbe -- mit festen Farben braeuchte es vier
 -- Dateien.
 --
--- art: "haken" oder "pfeil".
+-- art: "haken", "pfeil" oder "kehre".
 -------------------------------------------------
 function St.Zeichen(ziel, art, groesse, lage)
     if type(ziel) ~= "table" then return nil end
     local tex = W.Ruf(ziel.CreateTexture, ziel, nil, lage or "ARTWORK")
     if not tex then return nil end
-    tex:SetTexture(art == "haken" and St.HAKEN or St.PFEIL)
+    local datei = St.PFEIL
+    if art == "haken" then datei = St.HAKEN
+    elseif art == "kehre" then datei = St.KEHRE end
+    tex:SetTexture(datei)
     local n = (type(groesse) == "number" and groesse > 0)
         and groesse or St.ZEICHEN
     S.kern.pixel.Groesse(tex, n, n)

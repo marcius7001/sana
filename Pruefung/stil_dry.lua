@@ -111,7 +111,8 @@ wahr("1 St.ZEICHEN ist keine brauchbare Größe",
 -- Die beiden Zeichen zeigen in den Medienordner UND tragen den
 -- Addon-Ordner aus Kern/Kennung.lua -- abgeschrieben wäre der Pfad
 -- beim Umbenennen still falsch.
-for _, paar in ipairs({{"HAKEN", "Haken.tga"}, {"PFEIL", "Pfeil.tga"}}) do
+for _, paar in ipairs({{"HAKEN", "Haken.tga"}, {"PFEIL", "Pfeil.tga"},
+    {"KEHRE", "Kehre.tga"}}) do
     local pfad = St[paar[1]]
     wahr("1 St." .. paar[1] .. " ist kein Pfad", type(pfad) == "string")
     if type(pfad) == "string" then

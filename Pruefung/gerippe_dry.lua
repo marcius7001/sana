@@ -452,7 +452,7 @@ local MASKE_BYTES = 18 + 32 * 32 * 4
 -- Größe und darum dieselbe Prüfung. Fehlt eine davon, hat der
 -- Haken kein Häkchen und die Auswahlliste keinen Pfeil, und zwar
 -- still: SetTexture auf eine fehlende Datei wirft nicht.
-for _, name in ipairs({"Haken.tga", "Pfeil.tga"}) do
+for _, name in ipairs({"Haken.tga", "Pfeil.tga", "Kehre.tga"}) do
     local f = io.open(WURZEL .. "/Media/Rund/" .. name, "rb")
     if not f then
         melde("5c Zeichen fehlt: " .. name)

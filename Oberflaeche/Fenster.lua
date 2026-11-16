@@ -1972,8 +1972,10 @@ end
 -------------------------------------------------
 -- F.Geaendert: "dieser Wert weicht von der Vorgabe ab" (0.127.0)
 --
--- Ein kleiner Punkt in der Akzentfarbe hinter der Beschriftung (und
--- hinter dem Info-Symbol, wenn es eines gibt). Er steht NUR da, wenn
+-- Ein kleiner Kehrtpfeil in der Akzentfarbe hinter der Beschriftung
+-- (und hinter dem Info-Symbol, wenn es eines gibt). Seit 0.127.1 der
+-- Pfeil und kein Punkt mehr -- gemeldet: "anstatt des Vierecks haette
+-- ich gern einen U-Turn-Pfeil". Er steht NUR da, wenn
 -- pruefen() wahr sagt; ein Klick ruft zurueck().
 --
 -- ZWEI AUFGABEN IN EINEM ZEICHEN, mit Absicht: er zeigt, WAS vom
@@ -1985,9 +1987,10 @@ end
 -- und wenn die Seite k.Stellen() ruft -- nach dem EIGENEN Schreiben
 -- frischt sich ein Baustein nicht auf, das muss die Seite tun.
 -------------------------------------------------
+F.GEAENDERT_KANTE = 14
 F.GEAENDERT_TITEL = "Geändert"
 F.GEAENDERT_TEXT = "Dieser Wert weicht von der Vorgabe ab. Ein Klick"
-    .. " auf den Punkt stellt die Vorgabe wieder her."
+    .. " auf den Pfeil stellt die Vorgabe wieder her."
 
 function F.Geaendert(halter, pruefen, zurueck)
     if type(halter) ~= "table" or type(pruefen) ~= "function"
@@ -1996,11 +1999,21 @@ function F.Geaendert(halter, pruefen, zurueck)
     if type(marke) ~= "table" then return nil end
 
     local k = Ohne("Button", halter)
-    P.Groesse(k, INFO_KANTE - 2, INFO_KANTE - 2)
-    St.Flaeche(k, {radius = (INFO_KANTE - 2) / 2, rand = false})
-    local function Faerben() St.Grund(k, St.AkzentFarbe(1)) end
+    P.Groesse(k, F.GEAENDERT_KANTE, F.GEAENDERT_KANTE)
+    local zeichen = St.Zeichen(k, "kehre", F.GEAENDERT_KANTE)
+    if zeichen then zeichen:SetPoint("CENTER", k, "CENTER", 0, 0) end
+    k.sanaZeichen = zeichen
+    local function Faerben(hell)
+        if not zeichen then return end
+        if hell == true then
+            W.Gelingt(zeichen.SetVertexColor, zeichen, 1, 1, 1, 1)
+        else
+            local f = St.AkzentFarbe(1)
+            W.Gelingt(zeichen.SetVertexColor, zeichen, f[1], f[2], f[3], 1)
+        end
+    end
     Faerben()
-    St.BeiWechsel(Faerben)
+    St.BeiWechsel(function() Faerben() end)
 
     local function Legen()
         k:ClearAllPoints()
@@ -2036,9 +2049,10 @@ function F.Geaendert(halter, pruefen, zurueck)
     -- beiden liegen nebeneinander, aber das Symbol soll ueber JEDEM
     -- Geschwister stehen (Pruefung/hilfe_dry, Abschnitt 8).
     W.Gelingt(k.SetFrameLevel, k, unten + INFO_UEBER - 1)
-    W.Gelingt(k.SetHitRectInsets, k, -3, -3, -4, -4)
+    W.Gelingt(k.SetHitRectInsets, k, -2, -2, -2, -2)
 
     k:SetScript("OnEnter", function(selbst)
+        Faerben(true)
         local t = _G and _G["GameTooltip"]
         if type(t) ~= "table" then return end
         if not W.Gelingt(t.SetOwner, t, selbst, "ANCHOR_RIGHT") then return end
@@ -2047,7 +2061,10 @@ function F.Geaendert(halter, pruefen, zurueck)
         W.Gelingt(t.AddLine, t, Lz(F.GEAENDERT_TEXT), 0.82, 0.82, 0.82, true)
         W.Gelingt(t.Show, t)
     end)
-    k:SetScript("OnLeave", InfoWeg)
+    k:SetScript("OnLeave", function()
+        Faerben()
+        InfoWeg()
+    end)
     k:SetScript("OnClick", function()
         zurueck()
         Stellen()
