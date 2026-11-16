@@ -21,6 +21,11 @@ das Fach für den einen Platz, an dem eine Liste beliebig lang werden
 kann (die Indikatorenliste des Designers), und dafür, dass die nächste
 Seite, die es braucht, das Rollsystem nicht abschreiben muss.
 
+SEIT 0.128.0 ROLLT EINE SEITE, DIE NICHT PASST (F.Roll). Auch das ist
+kein Widerruf: in der Vorgabegroesse passt jede Seite, und die Messung
+bleibt. Gerollt wird nur, wo sie nicht reicht -- im schmal gezogenen
+Fenster, in dem die Texte in mehr Zeilen umbrechen.
+
     +==========================================================+
     |                        Sana 0.8.0                     [X] |
     +----------------------------------------------------------+
@@ -5334,6 +5339,7 @@ function F.HoeheGesetzt()
     local h = W.Zahl(W.Ruf(fenster.GetHeight, fenster))
     if h then inhaltHoehe = InhaltGeklemmt(h - KOPF - RAND) end
     F.HoehenNachziehen()
+    F.Roll.Stellen()
     return inhaltHoehe
 end
 
@@ -5360,9 +5366,96 @@ function F.BreiteGesetzt()
     F.BreitenNachziehen()
     KopfNachmessen()
     F.HoehenNachziehen()
+    F.Roll.Stellen()
     return inhaltBreite
 end
 F.KopfHoehe = function() return kopfHoehe end
+
+-------------------------------------------------
+-- F.Roll: eine Seite, die NICHT PASST, rollt (0.128.0)
+--
+-- DER SATZ IM DATEIKOPF BLEIBT STEHEN: in der Vorgabegroesse rollt
+-- keine Seite, und Pruefung/voll_dry.lua misst weiter jede gegen die
+-- nutzbare Hoehe. Das hier ist das Netz darunter, fuer den Fall, den
+-- die Messung nicht deckt: ein SCHMAL gezogenes Fenster. Dort bricht
+-- jeder Hinweis und die Beschreibung im Kopf in mehr Zeilen um, die
+-- Seite wird hoeher und die nutzbare Hoehe kleiner -- und was unten
+-- uebersteht, hing bis hierher ueber den Fensterrand hinaus.
+--
+-- KEIN ScrollFrame UND KEIN F.Rollfach. Die Seite bleibt, wie sie ist:
+-- derselbe Rahmen an denselben zwei Ankern, nur dass beide um die
+-- Rollweite nach oben ruecken, und das Inhaltsfach schneidet ab
+-- (SetClipsChildren, SimpleFrameAPIDocumentation). Damit aendert sich
+-- an einer Seite, die passt, NICHTS -- keine schmalere Spalte fuer
+-- einen Balken, kein Umhaengen, kein Abschneiden.
+--
+-- "WIE VIEL KOMMT NOCH" -- der Einwand gegen das Rollen -- beantwortet
+-- der Zeiger am rechten Rand: so lang wie der sichtbare Anteil, an der
+-- Stelle, an der man steht. Gerollt wird mit dem Mausrad.
+-------------------------------------------------
+F.Roll = {weite = 0, SCHRITT = 40, ZEIGER = 4}
+
+function F.Roll.Max()
+    local seite = jetzt and seiten[jetzt]
+    local inh = seite and seite.inhalt
+    if type(inh) ~= "table" then return 0 end
+    local zuviel = -(inh._sanaY or 0) - F.NutzHoehe()
+    if zuviel < 1 then return 0 end
+    return math.ceil(zuviel)
+end
+
+function F.Roll.Stellen(weite)
+    local seite = jetzt and seiten[jetzt]
+    local inh = seite and seite.inhalt
+    if type(inh) ~= "table" or not inhaltsFach then return 0 end
+    local max = F.Roll.Max()
+    local w = W.Zahl(weite) or F.Roll.weite
+    if w > max then w = max end
+    if w < 0 then w = 0 end
+    F.Roll.weite = w
+
+    inh:ClearAllPoints()
+    P.Punkt(inh, "TOPLEFT", inhaltsFach, "TOPLEFT", 0, w)
+    P.Punkt(inh, "BOTTOMRIGHT", inhaltsFach, "BOTTOMRIGHT", 0, w)
+    -- NUR WENN ETWAS UEBERSTEHT. Eine Seite, die passt, wird nicht
+    -- beschnitten -- sie soll sich genau so verhalten wie vor 0.128.0.
+    F.Roll.schneidet = W.Gelingt(inhaltsFach.SetClipsChildren,
+        inhaltsFach, max > 0) and max > 0
+    -- DAS RAD NUR, WENN ES ETWAS ZU ROLLEN GIBT: ein Rahmen, der das
+    -- Mausrad nimmt, nimmt es der Kamera -- ueber einer Seite, die
+    -- passt, soll es weiter zoomen wie bisher.
+    F.Roll.rad = W.Gelingt(inhaltsFach.EnableMouseWheel, inhaltsFach,
+        max > 0) and max > 0
+
+    local z = F.Roll.zeiger
+    if max > 0 and not z then
+        z = inhaltsFach:CreateTexture(nil, "OVERLAY")
+        F.Roll.zeiger = z
+    end
+    if z then
+        if max > 0 then
+            local sicht = W.Zahl(W.Ruf(inhaltsFach.GetHeight, inhaltsFach))
+            if not sicht or sicht <= 0 then sicht = F.NutzHoehe() end
+            local lang = math.max(24, sicht * sicht / (sicht + max))
+            local weg = (sicht - lang) * (w / max)
+            local f = St.AkzentFarbe(0.8)
+            W.Gelingt(z.SetColorTexture, z, f[1], f[2], f[3], f[4])
+            P.Groesse(z, F.Roll.ZEIGER, lang)
+            z:ClearAllPoints()
+            P.Punkt(z, "TOPRIGHT", inhaltsFach, "TOPRIGHT", -2, -weg)
+            z:Show()
+        else
+            z:Hide()
+        end
+    end
+    return w
+end
+
+function F.Roll.Rad(richtung)
+    if F.Roll.Max() <= 0 then return F.Roll.weite end
+    local r = W.Zahl(richtung) or 0
+    return F.Roll.Stellen(F.Roll.weite - r * F.Roll.SCHRITT)
+end
 
 Waehlen = function(schluessel)
     local seite = seiten[schluessel]
@@ -5419,6 +5512,8 @@ Waehlen = function(schluessel)
     -- über Blizzards Panel oder über eine andere Seite. Darum beim
     -- Zeigen alles neu holen, nicht nur beim Bauen.
     F.Alles(seite.inhalt)
+    -- Jede Seite faengt oben an (0.128.0).
+    F.Roll.Stellen(0)
     return true
 end
 F.Waehlen = Waehlen
@@ -5748,6 +5843,11 @@ Bauen = function()
     P.Punkt(inhaltsFach, "BOTTOMRIGHT", f, "BOTTOMRIGHT", -RAND, RAND)
     Grund(inhaltsFach, 0.04)
     f.sanaInhaltsFach = inhaltsFach
+    -- Das Mausrad rollt eine Seite, die nicht passt (F.Roll schaltet
+    -- es ein). Ein Rollfach IN der Seite bekommt das Rad zuerst.
+    inhaltsFach:SetScript("OnMouseWheel", function(_, richtung)
+        F.Roll.Rad(richtung)
+    end)
 
     -------------------------------------------------
     -- DER ZIEHGRIFF (0.50.0)

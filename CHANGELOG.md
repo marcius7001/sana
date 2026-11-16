@@ -15321,3 +15321,26 @@ Der vierte von sechs Punkten aus der Recherche zur Bedienbarkeit.
   Bildpunkte groß, in der Akzentfarbe und unter der Maus weiß.
 - Neue Grafik `Media/Rund/Kehre.tga` -- das Spiel muss dafür einmal
   ganz neu gestartet werden, ein `/reload` reicht nicht.
+
+## 0.128.0 -- Eine Seite, die nicht passt, rollt
+
+Der fünfte Punkt aus der Recherche zur Bedienbarkeit.
+
+- Bisher galt: keine Seite rollt, jede ist auf die Vorgabegröße des
+  Fensters gemessen. Wer das Fenster aber schmal zog, bekam mehr
+  Zeilenumbrüche in Hinweisen und Seitenkopf -- die Seite wurde höher,
+  und ihr unteres Ende hing über den Fensterrand hinaus.
+- Jetzt rollt eine solche Seite mit dem Mausrad. Am rechten Rand zeigt
+  ein schmaler Streifen in der Akzentfarbe, wie viel es gibt und wo man
+  steht; was über- oder untersteht, wird am Rand des Inhalts
+  abgeschnitten.
+- An einer Seite, die passt, ändert sich nichts: kein Balken, keine
+  schmalere Spalte, kein Abschneiden, und das Mausrad zoomt über ihr
+  weiter die Kamera. In der Vorgabegröße passt jede Seite; die Messung
+  gegen die nutzbare Höhe bleibt bestehen.
+- Beim Seitenwechsel fängt jede Seite oben an; wird das Fenster wieder
+  größer gezogen, kehrt eine gerollte Seite von selbst zurück.
+- Gerollt wird nur mit dem Mausrad -- der Streifen lässt sich nicht
+  ziehen.
+- Im Spiel ungeprüft; neuer Trockenlauf `roll_dry.lua` mit acht
+  Gegenproben.

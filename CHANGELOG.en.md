@@ -231,3 +231,4 @@ Newest version at the bottom.
 | 0.126.0 | "Getting Started": every task has a "Go There" button that opens the page in question; clearer German labels (English: "Accent Border Style", "Duration Bar"); new "Colorblind Palette" checkbox under Settings › Appearance that colors the six debuff types in the Okabe-Ito palette |
 | 0.127.0 | Designer: every setting that differs from its default shows a small accent-colored dot; clicking the dot restores the default of that one setting (the default is the catalog entry the indicator was created from) |
 | 0.127.1 | The marker behind a changed setting is now a U-turn arrow instead of a dot (new graphic, needs a full client restart) |
+| 0.128.0 | A page that does not fit (window dragged narrow, so texts wrap into more lines) now scrolls with the mouse wheel, with a thin position indicator on the right; pages that fit are unchanged |
