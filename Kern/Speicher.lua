@@ -777,6 +777,7 @@ local VORGABEN = {
     -- die beiden Gruppenarten sind dann beide an.
     ["gruppenbegleiter"] = {
         ["an"] = false,
+        ["titel"] = false,
         ["allein"] = false,
         ["inGruppe"] = true,
         ["imRaid"] = true,
@@ -799,6 +800,7 @@ local VORGABEN = {
     },
     ["gruppentanks"] = {
         ["an"] = false,
+        ["titel"] = false,
         ["allein"] = false,
         ["inGruppe"] = false,
         ["imRaid"] = true,

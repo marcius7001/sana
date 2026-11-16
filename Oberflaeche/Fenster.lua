@@ -6127,8 +6127,8 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
     -- Zeile machte die Lasche 464 hoch bei 440 nutzbaren. Gruppe und
     -- Schlachtzug teilen einen Halter und damit eine Skala.
     local b = F.Spalten(inhalt, 3)
-    Regler(b[1], "Abstand waagerecht", "abstandX", 0, 20, 1)
-    Regler(b[2], "Abstand senkrecht", "abstandY", 0, 20, 1)
+    Regler(b[1], "Abstand waagerecht", "abstandX", 0, 60, 1)
+    Regler(b[2], "Abstand senkrecht", "abstandY", 0, 60, 1)
     F.EigeneSkala(b[3], "Gruppe")
 
     -------------------------------------------------

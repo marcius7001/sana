@@ -223,6 +223,8 @@ local function AuslegenJetzt()
         P.Groesse(h, imBlock * breite + (imBlock - 1) * ax,
             bloecke * hoehe + (bloecke - 1) * ay)
     end
+    -- Der Titel als Reiter (0.132.0), nur ueber einem besetzten Fenster.
+    V.Reiter(h, e["titel"] == true and vorhanden > 0, "Begleiter")
 end
 B.AuslegenJetzt = AuslegenJetzt
 
@@ -276,13 +278,13 @@ end
 
 local ERLAUBT = {
     ["an"] = "boolean", ["inGruppe"] = "boolean", ["imRaid"] = "boolean",
-    ["allein"] = "boolean",
+    ["allein"] = "boolean", ["titel"] = "boolean",
     ["senkrecht"] = "boolean",
     ["jeBlock"] = "number", ["abstandX"] = "number", ["abstandY"] = "number",
 }
 B.ERLAUBT = ERLAUBT
-local GRENZEN = {["jeBlock"] = {1, 40}, ["abstandX"] = {0, 40},
-    ["abstandY"] = {0, 40}}
+local GRENZEN = {["jeBlock"] = {1, 40}, ["abstandX"] = {0, 60},
+    ["abstandY"] = {0, 60}}
 B.GRENZEN = GRENZEN
 
 function B.Stellen(schluessel, wert)

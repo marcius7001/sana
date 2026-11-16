@@ -101,6 +101,72 @@ end
 
 -- Stellt eine gespeicherte Position wieder her. Ohne gespeicherte
 -- Position bleibt der Rahmen, wo er ist.
+-------------------------------------------------
+-- DER REITER: der Titel eines Fensters, wie ein Karteireiter (0.132.0)
+--
+-- Verlangt: "dann noch die Fenstertitel einblendbar machen wie ein
+-- Karteireiter". Ein kleines Schild UEBER der linken oberen Ecke des
+-- Fensters, mit dessen Namen -- im Spiel zu sehen, nicht nur im
+-- Bearbeitungsmodus (dort steht der Griff).
+--
+-- AUSSERHALB des Fensters: die Groesse des Halters bleibt, wie sie ist,
+-- und kein Mitglied rueckt.
+--
+-- OHNE MAUS: der Reiter ist Anzeige. Verschoben wird am Griff.
+--
+-- V.Reiter(ziel, an, text) legt ihn beim ersten "an" an und stellt ihn
+-- danach nur noch; zurueck kommt der Rahmen oder nil.
+-------------------------------------------------
+V.REITER_HOEHE = 16
+V.REITER_LUFT = 2
+
+function V.Reiter(ziel, an, text)
+    if type(ziel) ~= "table" then return nil end
+    local r = ziel.sanaReiter
+    if not an then
+        if r then r:Hide() end
+        return r
+    end
+    if not r then
+        r = CreateFrame("Frame", nil, ziel)
+        r:SetHeight(V.REITER_HOEHE)
+        r:SetPoint("BOTTOMLEFT", ziel, "TOPLEFT", 0, V.REITER_LUFT)
+        local grund = r:CreateTexture(nil, "BACKGROUND")
+        grund:SetAllPoints(r)
+        grund:SetColorTexture(0.094, 0.114, 0.169, 0.9)
+        -- Ein Strich in der Akzentfarbe am unteren Rand: die Kante, an
+        -- der der Reiter am Fenster sitzt.
+        local strich = r:CreateTexture(nil, "BORDER")
+        strich:SetPoint("BOTTOMLEFT", r, "BOTTOMLEFT", 0, 0)
+        strich:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", 0, 0)
+        strich:SetHeight(1)
+        local wort = r:CreateFontString(nil, "OVERLAY")
+        wort:SetFontObject("GameFontNormalSmall")
+        wort:SetPoint("LEFT", r, "LEFT", 6, 0)
+        r.sanaGrund, r.sanaStrich, r.sanaText = grund, strich, wort
+        ziel.sanaReiter = r
+    end
+    -- Die Akzentfarbe von JETZT: das Farbthema kann gewechselt haben.
+    local St = S.oberflaeche and S.oberflaeche.stil
+    local ar, ag, ab = 1, 0.82, 0
+    if type(St) == "table" and type(St.Akzent) == "function" then
+        local ok, x, y, z = pcall(St.Akzent)
+        if ok and type(x) == "number" then ar, ag, ab = x, y, z end
+    end
+    r.sanaStrich:SetColorTexture(ar, ag, ab, 0.9)
+    local L = S.kern.sprache
+    local zeigen = type(text) == "string" and text or ""
+    if type(L) == "table" and type(L.T) == "function" then
+        zeigen = L.T(zeigen)
+    end
+    r.sanaText:SetText(zeigen)
+    local breit = r.sanaText:GetStringWidth()
+    if type(breit) ~= "number" or breit <= 0 then breit = #zeigen * 6 end
+    r:SetWidth(breit + 12)
+    r:Show()
+    return r
+end
+
 function V.Stellen(ziel, gespeichert)
     if type(gespeichert) ~= "table" then return false end
     local pos = gespeichert["position"]

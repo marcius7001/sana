@@ -834,7 +834,10 @@ F.Lasche("allgemein", "gruppenbegleiter", "Begleiter",
 
     F.Ueberschrift(inhalt, "Begleiter der Gruppe")
 
-    local b1 = F.Spalten(inhalt, 2)
+    local b1 = F.Spalten(inhalt, 3)
+    F.Haken(b1[3], "Titel der Begleiter als Reiter",
+        function() return Bg.Einstellung()["titel"] == true end,
+        function(wert) Bg.Stellen("titel", wert and true or false) end)
     F.Haken(b1[1], "Begleiter in eigenem Fenster zeigen",
         function() return Bg.An() end,
         function(wert) Bg.Stellen("an", wert and true or false) end)
@@ -858,7 +861,7 @@ F.Lasche("allgemein", "gruppenbegleiter", "Begleiter",
     F.Regler(b3[1], "Begleiter je Reihe", 1, 10, 1,
         function() return Bg.Einstellung()["jeBlock"] or 5 end,
         function(w) Bg.Stellen("jeBlock", w) end)
-    F.Regler(b3[2], "Abstand der Begleiter", 0, 20, 1,
+    F.Regler(b3[2], "Abstand der Begleiter", 0, 60, 1,
         function() return Bg.Einstellung()["abstandX"] or 3 end,
         function(w) Bg.Stellen("abstandX", w) Bg.Stellen("abstandY", w) end)
 
@@ -889,7 +892,10 @@ F.Lasche("allgemein", "gruppentanks", "Tanks",
 
     F.Ueberschrift(inhalt, "Tanks der Gruppe")
 
-    local b1 = F.Spalten(inhalt, 2)
+    local b1 = F.Spalten(inhalt, 3)
+    F.Haken(b1[3], "Titel der Tanks als Reiter",
+        function() return Tk.Einstellung()["titel"] == true end,
+        function(wert) Tk.Stellen("titel", wert and true or false) end)
     F.Haken(b1[1], "Tanks in eigenem Fenster zeigen",
         function() return Tk.An() end,
         function(wert) Tk.Stellen("an", wert and true or false) end)
@@ -913,7 +919,7 @@ F.Lasche("allgemein", "gruppentanks", "Tanks",
     F.Regler(b3[1], "Tanks je Reihe", 1, 10, 1,
         function() return Tk.Einstellung()["jeBlock"] or 5 end,
         function(w) Tk.Stellen("jeBlock", w) end)
-    F.Regler(b3[2], "Abstand der Tanks", 0, 20, 1,
+    F.Regler(b3[2], "Abstand der Tanks", 0, 60, 1,
         function() return Tk.Einstellung()["abstandX"] or 3 end,
         function(w) Tk.Stellen("abstandX", w) Tk.Stellen("abstandY", w) end)
 
@@ -1025,7 +1031,10 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
         F.Alles(inhalt)
     end)
 
-    local b = F.Spalten(inhalt, 2)
+    local b = F.Spalten(inhalt, 3)
+    local reiter = F.Haken(b[3], "Titel als Reiter",
+        function() return Lesen("titel", false) == true end,
+        function(wert) Stellen("titel", wert and true or false) end)
     local an = F.Haken(b[1], "Fenster zeigen",
         function() return Lesen("an", false) == true end,
         function(wert) Stellen("an", wert and true or false) end)
@@ -1058,7 +1067,7 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
     local je = F.Regler(d[1], "Mitglieder je Reihe", 1, 40, 1,
         function() return Lesen("jeBlock", 5) end,
         function(w) Stellen("jeBlock", w) end)
-    local ab = F.Regler(d[2], "Abstand der Mitglieder", 0, 20, 1,
+    local ab = F.Regler(d[2], "Abstand der Mitglieder", 0, 60, 1,
         function() return Lesen("abstandX", 3) end,
         function(w)
             if not wahl then return end
@@ -1067,7 +1076,7 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
         end)
     -- OHNE FENSTER NICHTS ZU STELLEN: sichtbar, aber gesperrt.
     for _, halter in ipairs({nameFeld, weg, an, wer, raid, gruppe, allein,
-        senk, je, ab}) do
+        senk, je, ab, reiter}) do
         F.Sperren(halter, Keines)
     end
 

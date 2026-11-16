@@ -220,9 +220,36 @@ function E.Einheiten(e)
             if Passt("player", nil, wer) then da[#da + 1] = "player" end
         end
     end
-    -- Die Vorschau der Gruppe fuellt auf -- auch ohne Gruppe.
+    -- Die Vorschau der Gruppe fuellt auf -- auch ohne Gruppe. Dritte
+    -- Rueckgabe (0.131.1): wie viele davon ECHT sind. Die Gruppenprobe
+    -- belebt nur, was aufgefuellt ist.
+    local echte = #da
     for _ = #da + 1, VorschauZahl() do da[#da + 1] = "player" end
-    return da, #da
+    return da, #da, echte
+end
+
+-- DIE AUFGEFUELLTEN KNOEPFE ALLER FENSTER, fuer Module/Gruppenprobe
+-- (0.131.1). Gefragt: "sind eigene Fenster auch im belebten Testmodul
+-- integriert?" -- sie waren es nicht: die Probe belebte nur die
+-- Vorschauknoepfe der Gruppe, ein eigenes Fenster zeigte daneben
+-- zehnmal den eigenen Charakter bei vollem Leben. Jeder Eintrag ist
+-- {knopf, nummer}; die Nummer ist je Fenster verschieden, damit zwei
+-- Fenster nicht dieselben erfundenen Mitglieder zeigen.
+function E.Scheinknoepfe()
+    local liste = {}
+    for _, e in ipairs(E.Liste()) do
+        local b = type(e) == "table" and bau[e["kennung"]] or nil
+        if b then
+            local nummer = tonumber(tostring(e["kennung"]):match("(%d+)$")) or 0
+            for i = (b.echte or 0) + 1, b.vorhanden do
+                local knopf = b.knoepfe[i]
+                if knopf and knopf.zustand.charakter ~= nil then
+                    liste[#liste + 1] = {knopf, nummer * 100 + i}
+                end
+            end
+        end
+    end
+    return liste
 end
 
 -------------------------------------------------
@@ -291,6 +318,9 @@ local function Auslegen(e, b)
         P.Groesse(b.halter, imBlock * breite + (imBlock - 1) * ax,
             bloecke * hoehe + (bloecke - 1) * ay)
     end
+    -- Der Titel als Reiter (0.132.0) -- nur wenn jemand im Fenster
+    -- steht: ein Reiter ueber nichts waere ein Schild im leeren Raum.
+    V.Reiter(b.halter, e["titel"] == true and b.vorhanden > 0, e["name"])
 end
 
 local function Leeren(b)
@@ -300,6 +330,7 @@ local function Leeren(b)
         end
     end
     b.vorhanden = 0
+    b.echte = 0
 end
 
 local function AufbauenJetzt()
@@ -309,12 +340,13 @@ local function AufbauenJetzt()
             and Sp.IstRahmen(e["kennung"]) then
             local k = e["kennung"]
             lebt[k] = true
-            local einheiten, zahl = E.Einheiten(e)
+            local einheiten, zahl, echte = E.Einheiten(e)
             local b = bau[k]
             if #einheiten > 0 or b then
                 b = Bau(e)
                 W.Gelingt(b.halter.Show, b.halter)
                 b.vorhanden = zahl
+                b.echte = echte or zahl
                 for i = 1, #einheiten do
                     if not b.knoepfe[i] then
                         b.knoepfe[i] = K.Anlegen(b.halter, k)
@@ -442,13 +474,13 @@ end
 
 local ERLAUBT = {
     ["an"] = "boolean", ["inGruppe"] = "boolean", ["imRaid"] = "boolean",
-    ["allein"] = "boolean",
+    ["allein"] = "boolean", ["titel"] = "boolean",
     ["senkrecht"] = "boolean", ["wer"] = "string", ["name"] = "string",
     ["jeBlock"] = "number", ["abstandX"] = "number", ["abstandY"] = "number",
 }
 E.ERLAUBT = ERLAUBT
-local GRENZEN = {["jeBlock"] = {1, 40}, ["abstandX"] = {0, 40},
-    ["abstandY"] = {0, 40}}
+local GRENZEN = {["jeBlock"] = {1, 40}, ["abstandX"] = {0, 60},
+    ["abstandY"] = {0, 60}}
 E.GRENZEN = GRENZEN
 
 function E.Stellen(kennung, schluessel, wert)

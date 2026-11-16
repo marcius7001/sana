@@ -239,3 +239,6 @@ Newest version at the bottom.
 | 0.130.0 | Custom windows: create any number of extra windows showing group/raid members (all, tanks, healers or damage dealers), each with its own template in the Designer, same click bindings as the group; new tab General › Custom Windows, `/sana windows` (new file, needs a full client restart) |
 | 0.130.1 | Custom windows can be shown when solo (new checkbox "Window When Solo", on by default): the window then holds your own character |
 | 0.131.0 | Every group window (group, tanks, group pets, custom windows) can be switched on or off separately for solo, 5-player groups and raids |
+| 0.131.1 | The animated group simulation now also animates the preview members in custom windows (invented names, moving health, deaths, buffs, curse or poison) |
+| 0.131.2 | Spacing sliders of all four group windows now go up to 60 instead of 20 |
+| 0.132.0 | Window titles can be shown as a small tab above the top left corner: for each custom window, the tanks window and the group pets window |

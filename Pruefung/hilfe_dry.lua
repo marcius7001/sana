@@ -366,7 +366,7 @@ do
     pruefe("10 Tanks: Beschriftungen ohne Hilfetext: " .. table.concat(ohneT, " | "), #ohneT, 0)
     local zahlT = 0
     for _ in pairs(H["allgemein.gruppentanks"] or {}) do zahlT = zahlT + 1 end
-    pruefe("10 Tanks: Zahl der Texte", zahlT, 8)  -- 8 seit 0.131.0: Tanks allein;  -- 7 seit 0.125.0: Eigene Skala
+    pruefe("10 Tanks: Zahl der Texte", zahlT, 9)  -- 9 seit 0.132.0: Titel als Reiter;  -- 8 seit 0.131.0: Tanks allein;  -- 7 seit 0.125.0: Eigene Skala
 end
 
 if fehler == 0 then print("alles gut") else print(fehler .. " Fehler") os.exit(1) end

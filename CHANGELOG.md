@@ -15480,3 +15480,45 @@ wie überall, beliebig viele.
   entfallen.
 - Im Spiel ungeprüft; neuer Trockenlauf `zeigen_dry.lua` mit vier
   Gegenproben.
+
+## 0.131.1 -- Die belebte Gruppenprobe belebt auch eigene Fenster
+
+- Gefragt: „sind eigene Fenster auch im belebten Testmodul
+  integriert?“ -- sie waren es nicht. Die Gruppenprobe belebte nur die
+  Vorschauknöpfe der Gruppe; ein eigenes Fenster zeigte daneben den
+  eigenen Charakter bei vollem Leben, so oft die Vorschau reichte.
+- Jetzt leben die aufgefüllten Knöpfe eigener Fenster mit: erfundene
+  Namen und Klassen, bewegte Lebensbalken, Tod, Buffs -- und Fluch oder
+  Gift am Indikator „Bannbare Debuffs“. Ein Fenster fürs Entfluchen
+  lässt sich so einrichten, ohne dass jemand verflucht sein muss.
+- Echte Mitglieder (auch der eigene Charakter) bleiben echt, wie in
+  der Gruppe. Jedes Fenster zeigt andere erfundene Mitglieder.
+- Die Fenster für Tanks und Begleiter belebt die Probe weiterhin nicht.
+- Im Spiel ungeprüft; `eigen_dry.lua` Abschnitt 14, zwei Gegenproben.
+
+## 0.131.2 -- Abstände bis 60
+
+- Verlangt: „die Abstände zwischen Mitgliedern bitte auf 60 erweitern,
+  20 ist zu wenig“.
+- Die Abstandsregler aller vier Gruppenfenster gehen jetzt bis 60 statt
+  bis 20: Gruppe (waagerecht und senkrecht), Tanks, Begleiter und
+  eigene Fenster.
+
+## 0.132.0 -- Fenstertitel als Reiter
+
+- Verlangt: „dann noch die Fenstertitel einblendbar machen wie ein
+  Karteireiter“.
+- Neuer Haken „Titel als Reiter“ bei jedem eigenen Fenster, dazu
+  „Titel der Tanks als Reiter“ und „Titel der Begleiter als Reiter“.
+  Vorgabe aus.
+- Der Reiter ist ein kleines Schild über der linken oberen Ecke des
+  Fensters mit dessen Namen und einem Strich in der Akzentfarbe -- im
+  Spiel zu sehen, nicht nur im Bearbeitungsmodus.
+- Er liegt außerhalb des Fensters: kein Mitglied rückt, die Größe
+  bleibt. Über einem leeren Fenster steht keiner. Wird ein Fenster
+  umbenannt, folgt der Reiter.
+- Der Reiter nimmt keine Maus -- verschoben wird weiter am Griff im
+  Bearbeitungsmodus.
+- Die Gruppe selbst hat keinen Reiter; im Schlachtzug gibt es dort die
+  Titelleisten je Gruppe.
+- Im Spiel ungeprüft; `zeigen_dry.lua` Abschnitt 7, zwei Gegenproben.

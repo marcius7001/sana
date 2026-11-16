@@ -291,6 +291,63 @@ do
 end
 
 -------------------------------------------------
+-- 14. DIE BELEBTE GRUPPENPROBE BELEBT AUCH EIGENE FENSTER (0.131.1)
+-------------------------------------------------
+do
+    local Gp = S.module.gruppenprobe
+    local G = S.rahmen.gruppe
+    wahr("14 keine Gruppenprobe", type(Gp) == "table")
+    -- Allein, der Spieler steht echt im Fenster.
+    E.Stellen(k1, "allein", true); Kampf.Nachholen()
+    pruefe("14 INSTRUMENT: der Spieler steht nicht im Fenster", Belegt(k1),
+        "player")
+    pruefe("14 ohne Probe gibt es Scheinknöpfe", #E.Scheinknoepfe(), 0)
+    pruefe("14 lässt sich nicht einschalten", Gp.Schalten(true), true)
+    Kampf.Nachholen()
+    local v = G.Vorschau()
+    wahr("14 INSTRUMENT: die Vorschau ist nicht aufgefüllt", v >= 5)
+    Gp.Takt(0)
+    local knoepfe = E.bau[k1].knoepfe
+    do
+        local belegt = 0
+        for _, knopf in ipairs(knoepfe) do
+            if knopf.zustand.charakter then belegt = belegt + 1 end
+        end
+        pruefe("14 das Fenster ist nicht aufgefüllt", belegt, v)
+    end
+    pruefe("14 DER ECHTE KNOPF TRÄGT EINEN SCHEIN", Gp.Schein(knoepfe[1]), nil)
+    local belebt = 0
+    for i = 2, v do if Gp.Schein(knoepfe[i]) then belebt = belebt + 1 end end
+    pruefe("14 die aufgefüllten Knöpfe leben nicht", belebt, v - 1)
+    pruefe("14 der Knopf weiß nichts von seinem Schein", knoepfe[2].schein,
+        Gp.Schein(knoepfe[2]))
+    -- Die Gruppe lebt daneben weiter.
+    wahr("14 die Gruppe hat ihren Schein verloren",
+        Gp.Schein(G.knoepfe[v]) ~= nil)
+    -- Das zweite Fenster gilt allein nicht (kein echter Knopf), wird
+    -- von der Vorschau aber ganz aufgefüllt: v Scheinknöpfe dort,
+    -- v - 1 im ersten.
+    pruefe("14 Zahl der Scheinknöpfe", #E.Scheinknoepfe(), (v - 1) + v)
+    -- 200 Takte: nichts wirft.
+    local ok, grund = pcall(function() for _ = 1, 200 do Gp.Takt(0.25) end end)
+    wahr("14 der Takt wirft: " .. tostring(grund), ok)
+    -- Wird das Fenster ausgeschaltet, gehen die Scheine.
+    E.Stellen(k1, "an", false); Kampf.Nachholen(); Gp.Takt(0)
+    pruefe("14 ein ausgeschaltetes Fenster lebt weiter", Gp.Schein(knoepfe[2]),
+        nil)
+    E.Stellen(k1, "an", true); Kampf.Nachholen(); Gp.Takt(0)
+    wahr("14 wieder an lebt es nicht", Gp.Schein(knoepfe[2]) ~= nil)
+    -- Ausschalten der Probe räumt alles.
+    Gp.Schalten(false); Kampf.Nachholen()
+    pruefe("14 nach dem Ausschalten bleibt ein Schein", Gp.Schein(knoepfe[2]),
+        nil)
+    pruefe("14 nach dem Ausschalten bleibt knopf.schein", knoepfe[2].schein, nil)
+    G.VorschauStellen(0); Kampf.Nachholen()
+    E.Stellen(k1, "allein", false); Kampf.Nachholen()
+    pruefe("14 am Ende nicht wieder leer", Belegt(k1), "")
+end
+
+-------------------------------------------------
 -- 7. Umbenennen
 -------------------------------------------------
 pruefe("7 leerer Name", (E.Stellen(k1, "name", "  ")), false)

@@ -294,6 +294,8 @@ H["allgemein.eigen"] = {
         "Zeigt das Fenster im Schlachtzug.",
     ["Fenster in der 5er-Gruppe"] =
         "Zeigt das Fenster in der 5er-Gruppe.",
+    ["Titel als Reiter"] =
+        "Blendet den Namen des Fensters als kleinen Reiter über seiner linken oberen Ecke ein -- auch außerhalb des Bearbeitungsmodus.",
     ["Fenster auch allein"] =
         "Zeigt das Fenster auch ohne Gruppe -- dann steht nur dein eigener Charakter darin.",
     ["Mitglieder senkrecht anordnen"] =
@@ -305,6 +307,8 @@ H["allgemein.eigen"] = {
 }
 
 H["allgemein.gruppentanks"] = {
+    ["Titel der Tanks als Reiter"] =
+        "Blendet \"Tanks\" als kleinen Reiter über der linken oberen Ecke des Fensters ein.",
     ["Tanks allein"] =
         "Zeigt das Fenster auch ohne Gruppe -- mit deinem Charakter, wenn er die Rolle Tank hat.",
     ["Eigene Skalierung"] =
@@ -364,6 +368,8 @@ H["allgemein.schlachtzug"] = {
 }
 
 H["allgemein.gruppenbegleiter"] = {
+    ["Titel der Begleiter als Reiter"] =
+        "Blendet \"Begleiter\" als kleinen Reiter über der linken oberen Ecke des Fensters ein.",
     ["Begleiter allein"] =
         "Zeigt das Fenster auch ohne Gruppe -- mit deinem eigenen Begleiter.",
     ["Eigene Skalierung"] =

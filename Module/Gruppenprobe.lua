@@ -516,6 +516,16 @@ local function Abgleichen()
             if knopf then soll[knopf] = i end
         end
     end
+    -- UND DIE EIGENEN FENSTER (0.131.1): was die Vorschau dort
+    -- aufgefuellt hat, lebt mit. Ein Fenster fuers Entfluchen zeigt so
+    -- Fluch und Gift, ohne dass jemand verflucht sein muss.
+    local Eg = S.rahmen.eigen
+    if laeuft and type(Eg) == "table"
+        and type(Eg.Scheinknoepfe) == "function" then
+        for _, paar in ipairs(W.Ruf(Eg.Scheinknoepfe) or {}) do
+            soll[paar[1]] = paar[2]
+        end
+    end
     for knopf in pairs(alle) do
         if not soll[knopf] then Entlassen(knopf) end
     end

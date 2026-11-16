@@ -171,6 +171,98 @@ do
     end
 end
 
+-------------------------------------------------
+-- 6. ABSTAENDE BIS 60 (0.131.2). Verlangt: "die Abstände zwischen
+-- Mitgliedern bitte auf 60 erweitern, 20 ist zu wenig".
+-------------------------------------------------
+do
+    pruefe("6 Tanks nehmen 60 nicht", T.Stellen("abstandX", 60), true)
+    pruefe("6 Tanks nehmen 61", T.Stellen("abstandX", 61), false)
+    pruefe("6 Begleiter nehmen 60 nicht", B.Stellen("abstandY", 60), true)
+    pruefe("6 Begleiter nehmen 61", B.Stellen("abstandY", 61), false)
+    T.Stellen("abstandX", 3); B.Stellen("abstandY", 3)
+    local Eg = S.rahmen.eigen
+    local k = Eg.Neu("Abstand", "leer")
+    pruefe("6 ein eigenes Fenster nimmt 60 nicht", Eg.Stellen(k, "abstandX", 60), true)
+    pruefe("6 ein eigenes Fenster nimmt 61", Eg.Stellen(k, "abstandX", 61), false)
+    Eg.Loeschen(k)
+    local function Lies(rel)
+        local f = assert(io.open(WURZEL .. "/" .. rel, "rb"))
+        local s = f:read("*a"); f:close(); return s
+    end
+    local fenster, seiten = Lies("Oberflaeche/Fenster.lua"),
+        Lies("Oberflaeche/Modulseiten.lua")
+    for _, z in ipairs({'"Abstand waagerecht", "abstandX", 0, 60, 1',
+        '"Abstand senkrecht", "abstandY", 0, 60, 1'}) do
+        wahr("6 Regler der Gruppe: " .. z, fenster:find(z, 1, true))
+    end
+    for _, z in ipairs({'"Abstand der Begleiter", 0, 60, 1',
+        '"Abstand der Tanks", 0, 60, 1', '"Abstand der Mitglieder", 0, 60, 1'}) do
+        wahr("6 Regler: " .. z, seiten:find(z, 1, true))
+    end
+    wahr("6 irgendwo steht noch ein Abstandsregler bis 20",
+        not seiten:find('"Abstand[^"]*", 0, 20, 1'))
+end
+
+-------------------------------------------------
+-- 7. DER TITEL ALS REITER (0.132.0)
+-------------------------------------------------
+do
+    local Vs = S.kern.verschieben
+    local Eg = S.rahmen.eigen
+    Lage("gruppe")
+    local k = Eg.Neu("Entfluchen", "leer"); Kampf.Nachholen()
+    local halter = Eg.bau[k].halter
+    pruefe("7 Vorgabe: ein Reiter ohne Auftrag", halter.sanaReiter, nil)
+    wahr("7 stellen", Eg.Stellen(k, "titel", true)); Kampf.Nachholen()
+    local r = halter.sanaReiter
+    wahr("7 kein Reiter", type(r) == "table" and r:IsShown())
+    if type(r) == "table" then
+        pruefe("7 Text", r.sanaText:GetText(), "Entfluchen")
+        pruefe("7 hängt nicht am Fenster", r._eltern, halter)
+        local p = r._punkte[1]
+        pruefe("7 Ankerpunkt", p[1], "BOTTOMLEFT")
+        pruefe("7 Bezugspunkt", p[3], "TOPLEFT")
+        pruefe("7 Abstand", p[5], Vs.REITER_LUFT)
+        pruefe("7 der Reiter fängt die Maus", r._maus == true, false)
+        -- Umbenennen zieht den Reiter nach.
+        Eg.Stellen(k, "name", "Decurse"); Kampf.Nachholen()
+        pruefe("7 Text nach dem Umbenennen", r.sanaText:GetText(), "Decurse")
+        -- Die Größe des Fensters ist dieselbe wie ohne Reiter.
+        local b, h = halter:GetWidth(), halter:GetHeight()
+        Eg.Stellen(k, "titel", false); Kampf.Nachholen()
+        pruefe("7 aus: der Reiter steht noch", r:IsShown() and true or false,
+            false)
+        pruefe("7 der Reiter ändert die Breite", halter:GetWidth(), b)
+        pruefe("7 der Reiter ändert die Höhe", halter:GetHeight(), h)
+        -- Über einem leeren Fenster steht keiner.
+        Eg.Stellen(k, "titel", true); Kampf.Nachholen()
+        Eg.Stellen(k, "inGruppe", false); Kampf.Nachholen()
+        pruefe("7 Reiter über einem leeren Fenster",
+            r:IsShown() and true or false, false)
+    end
+    Eg.Loeschen(k)
+    -- Tanks und Begleiter.
+    pruefe("7 Vorgabe Tanks", T.Einstellung()["titel"], false)
+    pruefe("7 Vorgabe Begleiter", B.Einstellung()["titel"], false)
+    welt.rollen = {player = "TANK"}
+    T.Stellen("inGruppe", true); T.Stellen("titel", true); Kampf.Nachholen()
+    local rt = T.Halter().sanaReiter
+    wahr("7 Tanks: kein Reiter", type(rt) == "table" and rt:IsShown())
+    if rt then pruefe("7 Tanks: Text", rt.sanaText:GetText(), "Tanks") end
+    T.Stellen("titel", false); Kampf.Nachholen()
+    wahr("7 Tanks: aus", rt and not rt:IsShown())
+    B.Stellen("titel", true); Kampf.Nachholen()
+    local rb = B.Halter().sanaReiter
+    wahr("7 Begleiter: kein Reiter", type(rb) == "table" and rb:IsShown())
+    if rb then pruefe("7 Begleiter: Text", rb.sanaText:GetText(), "Begleiter") end
+    B.Stellen("titel", false); Kampf.Nachholen()
+    welt.rollen = nil
+    -- Ohne Auftrag legt V.Reiter nichts an.
+    local leer = u.CreateFrame("Frame")
+    pruefe("7 aus legt einen Reiter an", Vs.Reiter(leer, false, "x"), nil)
+end
+
 print("---- zeigen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)
