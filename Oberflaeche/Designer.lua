@@ -4837,7 +4837,8 @@ end
 --   3. sonst gibt es keine -- dann gibt es auch keinen Punkt.
 --
 -- ART UND QUELLE sind ausgenommen: sie sagen, WAS der Indikator ist,
--- und nicht, wie er aussieht.
+-- und nicht, wie er aussieht. HAKEN ebenfalls (0.128.1): sie haben
+-- nur zwei Zustaende.
 -------------------------------------------------
 D.Vg = {knoepfe = {}, OHNE = {art = true, quelle = true, kennung = true}}
 
@@ -4957,13 +4958,16 @@ local function HakenFeld(eltern, beschriftung, name, breite, danach)
         fehlende[#fehlende + 1] = name
         return nil
     end
-    return D.Vg.Anbringen(F.Haken(eltern, beschriftung,
+    -- KEIN PFEIL "auf Vorgabe zurueck" (0.128.1). Gemeldet: "Checkboxen
+    -- brauchen keinen Zurueckbutton, da sie nur zwei Zustaende kennen"
+    -- -- der Klick auf den Haken IST der Weg zurueck.
+    return F.Haken(eltern, beschriftung,
         function() return Lesen(name, Vorgabe(name)) == true end,
         function(an)
             Schreiben(name, an and true or false)
             if type(danach) == "function" then danach() end
         end,
-        breite), name, danach)
+        breite)
 end
 
 -------------------------------------------------
@@ -5410,7 +5414,6 @@ local function RechtsBauen()
         end,
         function(an) Schreiben("klassenfarbe", an and true or false) end,
         Halb)
-    D.Vg.Anbringen(klassenhaken, "klassenfarbe")
 
     -- DIE FARBE BLEIBT, DER HAKEN NICHT (0.49.1). eintrag.farbe liest
     -- auch ein Eintrag mit eigenem Modul -- Module/Zustand.lua:216,

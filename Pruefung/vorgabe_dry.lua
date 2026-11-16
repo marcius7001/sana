@@ -141,14 +141,12 @@ if type(st) == "table" then
     -- d) Haken, ohne Katalogwert: die Feldvorgabe gilt.
     V.Setzen(ART, k, "einkuerzen", true)
     D.Auffrischen()
-    pruefe("2d nur das Einkürzen ist geändert", Sichtbare(),
-        "einkuerzen")
-    local pk = Punkt("einkuerzen")
-    wahr("2d kein Punkt am Einkürzen", pk ~= nil)
-    if pk then
-        pk._skripte.OnClick(pk)
-        pruefe("3d Einkürzen", V.Finden(ART, k).einkuerzen, false)
-    end
+    -- EIN HAKEN TRÄGT KEINEN PFEIL (0.128.1): zwei Zustände, der
+    -- Klick auf den Haken ist der Weg zurück.
+    pruefe("2d ein Haken trägt einen Pfeil", Sichtbare(), "")
+    pruefe("2d Pfeil am Einkürzen", Punkt("einkuerzen"), nil)
+    V.Setzen(ART, k, "einkuerzen", false)
+    D.Auffrischen()
     pruefe("3 am Ende ist nichts mehr geändert", D.Vg.Marken(), 0)
 
     -- e) Das EIGENE Schreiben zieht den Punkt nach, ohne Auffrischen.
@@ -201,6 +199,20 @@ end
 for _, k in ipairs(D.Vg.knoepfe) do
     wahr("4 Punkt an " .. tostring(k.sanaFeld),
         k.sanaFeld ~= "art" and k.sanaFeld ~= "quelle")
+end
+do
+    -- Kein Pfeil hängt an einem Haken, auf keiner Reihe.
+    local anHaken = 0
+    for _, k in ipairs(D.Vg.knoepfe) do
+        local h = k:GetParent()
+        if type(h) == "table" and type(h.text) == "table"
+            and h.marke == nil and h.sanaMarke == nil then
+            for _, kind in ipairs(h._kinder or {}) do
+                if kind._art == "CheckButton" then anHaken = anHaken + 1 end
+            end
+        end
+    end
+    pruefe("4 Pfeile an Haken", anHaken, 0)
 end
 pruefe("4 Punkt an der Art", Punkt("art"), nil)
 pruefe("4 Punkt an der Quelle", Punkt("quelle"), nil)

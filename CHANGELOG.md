@@ -15344,3 +15344,11 @@ Der fünfte Punkt aus der Recherche zur Bedienbarkeit.
   ziehen.
 - Im Spiel ungeprüft; neuer Trockenlauf `roll_dry.lua` mit acht
   Gegenproben.
+
+## 0.128.1 -- Kein Kehrtpfeil an Haken
+
+- Verlangt: „Checkboxen brauchen keinen Zurückbutton, da sie nur zwei
+  Zustände kennen“.
+- Der Pfeil „auf Vorgabe zurück“ steht nur noch an Reglern, Listen und
+  Farbfeldern. An einem Haken ist der Klick auf den Haken selbst der
+  Weg zurück.

@@ -232,3 +232,4 @@ Newest version at the bottom.
 | 0.127.0 | Designer: every setting that differs from its default shows a small accent-colored dot; clicking the dot restores the default of that one setting (the default is the catalog entry the indicator was created from) |
 | 0.127.1 | The marker behind a changed setting is now a U-turn arrow instead of a dot (new graphic, needs a full client restart) |
 | 0.128.0 | A page that does not fit (window dragged narrow, so texts wrap into more lines) now scrolls with the mouse wheel, with a thin position indicator on the right; pages that fit are unchanged |
+| 0.128.1 | Checkboxes no longer show the restore-default arrow (they only have two states) |
