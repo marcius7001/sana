@@ -15376,3 +15376,18 @@ einheitlicher und übersichtlicher wirkt“.
 - **„Immer sichtbar“ statt „Fester Text“:** bei allem, was kein Text
   ist -- ein Zierrahmen mit dem Inhalt „Fester Text“ ergab keinen Sinn.
 - Im Spiel ungeprüft; neuer Trockenlauf `guss_dry.lua` mit Gegenproben.
+
+## 0.129.1 -- Der Unitframe-Bereich ist ein Kasten
+
+- Gemeldet mit Bild: „der Bereich Indikator ist als geschlossener
+  Kasten angelegt, der Unitframe-Bereich aber nicht“.
+- Der obere Bereich des Designers (Template, Breite, Höhe, Lupe,
+  Eckradius und die Werkzeuge zum Anordnen) liegt jetzt in einem Kasten,
+  gebaut wie der des Indikators: dieselbe Fläche, derselbe Rand in der
+  Akzentfarbe, dieselbe Rundung, dieselbe Titelzeile mit Strich
+  darunter.
+- „Unitframe“ steht in derselben Schrift und an derselben Stelle wie
+  „Indikator“.
+- Der Kasten um die Werkzeuge liegt jetzt innerhalb und reicht nicht
+  mehr bis an die Kante.
+- Im Spiel ungeprüft; `tafel_dry.lua` erweitert.

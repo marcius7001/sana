@@ -3842,7 +3842,7 @@ D.Auffrischen = Auffrischen
 -------------------------------------------------
 -- ABSTAND (0.104.1): "den Indikator-Frame noch etwas tiefer" -- so viel
 -- Luft liegt zusätzlich zwischen dem Werkzeugkasten und der Tafel.
-D.Tafel = {KOPF = 26, RAUS = 6, ABSTAND = 10, LISTENKOPF = 14}
+D.Tafel = {KOPF = 26, RAUS = 6, ABSTAND = 10, LISTENKOPF = 14, UNTEN = 8}
 
 -------------------------------------------------
 -- DER ROTE RAND AM ECHTEN UNITFRAME (0.105.0)
@@ -4032,19 +4032,43 @@ local function KopfBauen(inhalt)
         -- hier bis 0.104.0 lief, ist damit überflüssig.
         local r, g, b = St.Akzent()
         local band = F.roh.Ohne("Frame", h)
-        band:SetPoint("TOPLEFT", h, "TOPLEFT", -D.Tafel.RAUS, 5)
-        band:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", D.Tafel.RAUS, -3)
+        -- DAS BAND IST DIE TITELZEILE EINES KASTENS (0.129.1), nicht mehr
+        -- ein Kasten fuer sich. Gemeldet mit Bild: "der Bereich
+        -- Indikator ist als geschlossener Kasten angelegt, der
+        -- Unitframe-Bereich aber nicht". Der Kasten selbst entsteht
+        -- unten (D.Tafel.kopfKasten), wenn die letzte Reihe steht; das
+        -- Band liegt einen Bildpunkt innen wie bei der Indikatortafel
+        -- und traegt darum keinen eigenen Rand mehr.
+        band:SetPoint("TOPLEFT", h, "TOPLEFT", -D.Tafel.RAUS + 1, 4)
+        band:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", D.Tafel.RAUS - 1, -3)
         W.Gelingt(band.SetFrameLevel, band,
-            W.Zahl(W.Ruf(inhalt.GetFrameLevel, inhalt)) or 1)
+            (W.Zahl(W.Ruf(inhalt.GetFrameLevel, inhalt)) or 1) + 1)
         W.Gelingt(band.EnableMouse, band, false)
-        St.Flaeche(band, {radius = 6, flaeche = {r, g, b, 0.14},
-            rand = St.AkzentFarbe(0.4)})
+        local farbe = band:CreateTexture(nil, "ARTWORK")
+        farbe:SetAllPoints(band)
+        farbe:SetColorTexture(r, g, b, 0.14)
+        local strich = band:CreateTexture(nil, "ARTWORK")
+        strich:SetPoint("TOPLEFT", band, "BOTTOMLEFT", 0, 0)
+        strich:SetPoint("TOPRIGHT", band, "BOTTOMRIGHT", 0, 0)
+        strich:SetHeight(1)
+        strich:SetColorTexture(r, g, b, 0.4)
         St.BeiWechsel(function()
             local ar, ag, ab = St.Akzent()
-            St.Grund(band, {ar, ag, ab, 0.14})
-            St.RandFarbe(band, St.AkzentFarbe(0.4))
+            farbe:SetColorTexture(ar, ag, ab, 0.14)
+            strich:SetColorTexture(ar, ag, ab, 0.4)
         end)
+        -- DIESELBE SCHRIFT AN DERSELBEN STELLE wie "Indikator" -- und
+        -- AM BAND, nicht an der Ueberschrift: Band und Ueberschrift
+        -- liegen auf derselben Ebene, und welcher von zwei gleich hohen
+        -- Rahmen oben liegt, ist nicht zugesagt. Im selben Rahmen
+        -- entscheidet die Lage (ARTWORK unter OVERLAY).
+        local titel = F.roh.Text(band, "GameFontHighlightLarge")
+        titel:SetPoint("LEFT", band, "LEFT", 12, 0)
+        titel:SetText("Unitframe")
+        if type(h.text) == "table" then W.Gelingt(h.text.Hide, h.text) end
+        D.Tafel.kopfTitel = titel
         D.Tafel.kopf, D.Tafel.kopfBand = h, band
+        D.Tafel.kopfFarbe, D.Tafel.kopfStrich = farbe, strich
     end
 
     -- Die Liste links, die beiden Maße rechts daneben. F.Spalten legt
@@ -4232,8 +4256,12 @@ local function KopfBauen(inhalt)
     do
         local reihe = werkzeug[1]:GetParent()
         local kasten = F.roh.Ohne("Frame", reihe)
-        kasten:SetPoint("TOPLEFT", reihe, "TOPLEFT", -D.Tafel.RAUS, 4)
-        kasten:SetPoint("BOTTOMRIGHT", reihe, "BOTTOMRIGHT", D.Tafel.RAUS, -4)
+        -- INNERHALB des Unitframe-Kastens (0.129.1): zwei Einheiten
+        -- Abstand zu dessen Rand, wo er vorher selbst bis an die
+        -- Kante reichte.
+        kasten:SetPoint("TOPLEFT", reihe, "TOPLEFT", -D.Tafel.RAUS + 3, 4)
+        kasten:SetPoint("BOTTOMRIGHT", reihe, "BOTTOMRIGHT",
+            D.Tafel.RAUS - 3, -4)
         W.Gelingt(kasten.SetFrameLevel, kasten,
             W.Zahl(W.Ruf(reihe.GetFrameLevel, reihe)) or 1)
         W.Gelingt(kasten.EnableMouse, kasten, false)
@@ -4242,6 +4270,24 @@ local function KopfBauen(inhalt)
         wort:SetPoint("BOTTOMLEFT", werkzeug[3], "BOTTOMLEFT", 0, 4)
         wort:SetText("Werkzeuge zum Anordnen")
         D.Tafel.werkzeug = kasten
+
+        -- DER KASTEN UM DEN GANZEN UNITFRAME-BEREICH (0.129.1): von der
+        -- Titelzeile bis unter die Werkzeuge, gebaut wie die Tafel des
+        -- Indikators -- dieselbe Flaeche, derselbe Rand, dieselbe
+        -- Rundung, derselbe Ueberstand.
+        local um = F.roh.Ohne("Frame", inhalt)
+        P.Punkt(um, "TOPLEFT", D.Tafel.kopf, "TOPLEFT", -D.Tafel.RAUS, 5)
+        P.Punkt(um, "BOTTOMRIGHT", reihe, "BOTTOMRIGHT", D.Tafel.RAUS,
+            -D.Tafel.UNTEN)
+        W.Gelingt(um.SetFrameLevel, um,
+            W.Zahl(W.Ruf(inhalt.GetFrameLevel, inhalt)) or 1)
+        W.Gelingt(um.EnableMouse, um, false)
+        St.Flaeche(um, {radius = 6, flaeche = St.FARBE.tafel,
+            rand = St.AkzentFarbe(0.4)})
+        St.BeiWechsel(function()
+            St.RandFarbe(um, St.AkzentFarbe(0.4))
+        end)
+        D.Tafel.kopfKasten = um
     end
 
     -- Die Reihe selbst, damit der Hauptteil darunter hängen kann --

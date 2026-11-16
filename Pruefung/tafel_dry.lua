@@ -158,6 +158,56 @@ do
 end
 
 -------------------------------------------------
+-- 3b. DER UNITFRAME-BEREICH IST EIN KASTEN WIE DER INDIKATOR (0.129.1)
+-------------------------------------------------
+do
+    local um, tafel = T.kopfKasten, D.tafel
+    wahr("3b kein Kasten um den Unitframe-Bereich", type(um) == "table")
+    if um then
+        pruefe("3b der Kasten hängt nicht an der Seite", um._eltern, inhalt)
+        pruefe("3b der Kasten fängt die Maus", um._maus == true, false)
+        -- Unter dem Band, und das Band unter nichts, was es verdeckt.
+        wahr("3b der Kasten liegt nicht unter dem Band",
+            (um:GetFrameLevel() or 99) < (T.kopfBand:GetFrameLevel() or 0))
+        local oben, unten
+        for _, p in ipairs(um._punkte or {}) do
+            if p[1] == "TOPLEFT" then oben = p end
+            if p[1] == "BOTTOMRIGHT" then unten = p end
+        end
+        wahr("3b der Kasten hat keine zwei Anker", oben and unten)
+        if oben and unten then
+            pruefe("3b oben an der Überschrift", oben[2], T.kopf)
+            nah("3b links derselbe Überstand wie die Tafel", oben[4], -T.RAUS, 0.6)
+            local reihe = D.rasterHalter._eltern._eltern
+            pruefe("3b unten an der Werkzeugreihe", unten[2], reihe)
+            nah("3b rechts derselbe Überstand", unten[4], T.RAUS, 0.6)
+            nah("3b unten", unten[5], -T.UNTEN, 0.6)
+            -- ZWISCHEN DEN BEIDEN KÄSTEN BLEIBT LUFT: die Tafel beginnt
+            -- KOPF + 4 über dem Hauptteil, und der hängt
+            -- 8 + KOPF + 4 + ABSTAND unter der Werkzeugreihe.
+            local luft = (8 + T.KOPF + 4 + T.ABSTAND) - (T.KOPF + 4) - T.UNTEN
+            wahr("3b die Kästen stoßen aneinander (" .. luft .. ")", luft >= 8)
+        end
+        -- Der Werkzeugkasten liegt INNEN.
+        local wl
+        for _, p in ipairs(T.werkzeug._punkte or {}) do
+            if p[1] == "TOPLEFT" then wl = p end
+        end
+        wahr("3b der Werkzeugkasten reicht bis an den Rand",
+            wl and wl[4] > -T.RAUS + 1)
+        -- Die Titelzeile: am Band, dieselbe Schrift wie "Indikator".
+        local titel = T.kopfTitel
+        wahr("3b kein Titel am Band", type(titel) == "table")
+        if titel then
+            pruefe("3b der Titel hängt nicht am Band", titel._eltern, T.kopfBand)
+            pruefe("3b Titeltext", titel:GetText(), "Unitframe")
+        end
+        pruefe("3b die alte Überschrift steht noch da",
+            T.kopf.text:IsShown() and true or false, false)
+    end
+end
+
+-------------------------------------------------
 -- 4. Der Werkzeugkasten
 -------------------------------------------------
 do
