@@ -15209,3 +15209,25 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
   -- `SetColorTexture` nimmt auf Forever den geheimen Wert der Kurve an.
 - Im Spiel ungeprüft; geprüft per Trockenlauf. Neue Datei: das Spiel
   einmal neu starten.
+
+## 0.124.1 -- Designer: der Rand einer Fläche steht beisammen
+
+- Gemeldet: „die Einstellungen für die Kopfleiste sind etwas unlogisch,
+  der Akzentrahmen scheint vererbt und die Schatteneinstellung ist zu
+  weit weg vom Akzentrahmen“.
+- Bisher stand an einer Fläche die Auswahl „Akzentrahmen“ allein unter
+  „Aussehen“, ihr Haken „Rand“ aber vier Reihen tiefer unter „Fläche“
+  neben dem Eckradius; Dicke und Farbe der Linie blieben stehen, auch
+  wenn ein Band gewählt war; der Schatten kam ganz unten.
+- Jetzt unter „Fläche“ in der Reihenfolge, in der man es einstellt:
+  **Rand | Art des Randes** (Linie oder ein Band), **Randdicke | Farbe
+  des Randes** (nur bei der Linie), **Schatten | Stärke des Schattens**,
+  **Eckradius**. Mit einem Band folgt der Schatten direkt auf die Art
+  des Randes.
+- Die Auswahl heißt an der Fläche „Art des Randes“; an den Leisten
+  bleibt „Akzentrahmen“, wo er war.
+- Mit einem Band wird die Linie darunter nicht mehr gezeichnet -- ihre
+  Einstellungen stehen dann nicht mehr da, also wirken sie auch nicht.
+- Gespeichert bleibt alles in denselben Feldern; an Vorlagen ändert
+  sich nichts außer der Linie unter einem Band.
+- Im Spiel ungeprüft; geprüft per Trockenlauf mit drei Gegenproben.

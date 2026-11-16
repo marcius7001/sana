@@ -5435,8 +5435,13 @@ local function RechtsBauen()
             IstLebensbalken),
         rechts = Auswahl(rechtsFach, "Akzentrahmen", "randZier",
             {[""] = "Linie"}, Halb),
-        rechtsGilt = Oder(Oder(Oder(IstRessourcenart, IstFaehigkeiten),
-            IstLebensbalken), IstKasten)})
+        -- OHNE DIE FLAECHE (0.124.1): dort stand die Auswahl allein
+        -- unter "Aussehen", ihr Haken "Rand" aber vier Reihen tiefer
+        -- unter "Fläche" -- "etwas unlogisch, der Akzentrahmen scheint
+        -- vererbt". Die Fläche hat sie jetzt neben ihrem Haken (Reihe
+        -- flaecheArt).
+        rechtsGilt = Oder(Oder(IstRessourcenart, IstFaehigkeiten),
+            IstLebensbalken)})
 
     Reihe("akzentLinie", {hoehe = 46,
         links = ZahlRegler(rechtsFach, "Dicke des Akzentrands",
@@ -5694,12 +5699,25 @@ local function RechtsBauen()
         links = F.Ueberschrift(rechtsFach, "Fläche"),
         linksGilt = IstKasten})
 
-    -- RADIUS UND RANDHAKEN IN EINER REIHE: der Regler ist 46 hoch,
-    -- der Haken 24, und die Reihe nimmt die 46 -- wie "lebenGlanz".
-    Reihe("flaecheRadius", {hoehe = 46,
-        links = ZahlRegler(rechtsFach, "Eckradius", "kastenRadius", Halb),
+    -- DER RAND DER FLAECHE, BEISAMMEN (0.124.1). Gemeldet: "die
+    -- Einstellungen für die Kopfleiste sind etwas unlogisch, der
+    -- Akzentrahmen scheint vererbt und die Schatteneinstellung ist zu
+    -- weit weg vom Akzentrahmen". Bis dahin: die Auswahl des Bands
+    -- unter "Aussehen", ihr Haken neben dem Eckradius, Dicke und Farbe
+    -- der Linie auch dann, wenn ein Band gewählt war, und der Schatten
+    -- ganz unten. Jetzt in der Reihenfolge, in der man es einstellt:
+    --     Rand an  |  Art des Randes (Linie oder ein Band)
+    --     Randdicke | Farbe des Randes      -- nur bei der Linie
+    --     Schatten  | Stärke des Schattens
+    --     Eckradius
+    -- "Art des Randes" und nicht "Akzentrahmen": so heißt schon die
+    -- Auswahl an den Leisten, und zwei Reihen mit demselben Text
+    -- verdecken einander in der Prüfung.
+    Reihe("flaecheArt", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Rand", "randAn", Halb),
         linksGilt = IstKasten,
-        rechts = HakenFeld(rechtsFach, "Rand", "randAn", Halb),
+        rechts = Auswahl(rechtsFach, "Art des Randes", "randZier",
+            {[""] = "Linie"}, Halb),
         rechtsGilt = IstKasten})
 
     -- "Farbe des Randes" UND NICHT "Randfarbe": diese Beschriftung
@@ -5710,10 +5728,10 @@ local function RechtsBauen()
     -- 0.54.1 eine Hilfsbeschriftung nötig machte.
     Reihe("flaecheRand", {hoehe = 46,
         links = ZahlRegler(rechtsFach, "Randdicke", "randDicke", Halb),
-        linksGilt = IstKasten,
+        linksGilt = Und(IstKasten, function() return Lesen("randZier", "") == "" end),
         rechts = FarbFeld(rechtsFach, "Farbe des Randes", "randFarbe",
             Halb),
-        rechtsGilt = IstKasten})
+        rechtsGilt = Und(IstKasten, function() return Lesen("randZier", "") == "" end)})
 
     Reihe("flaecheSchatten", {hoehe = 46,
         links = HakenFeld(rechtsFach, "Schatten", "schatten", Halb),
@@ -5721,6 +5739,12 @@ local function RechtsBauen()
         rechts = ZahlRegler(rechtsFach, "Stärke des Schattens",
             "schattenStaerke", Halb),
         rechtsGilt = IstKasten})
+
+    -- Der Eckradius zuletzt und allein: er gilt für Fläche, Rand und
+    -- Schatten zugleich.
+    Reihe("flaecheRadius", {hoehe = 46,
+        links = ZahlRegler(rechtsFach, "Eckradius", "kastenRadius", Halb),
+        linksGilt = IstKasten})
 
     -------------------------------------------------
     -- DIE REIHEN DER SIEBTEN ART

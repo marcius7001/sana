@@ -2160,7 +2160,11 @@ function I.Stellen(teil, eintrag, bezug)
         if form then
             W.Gelingt(form.Radius, form, W.Zahl(eintrag.kastenRadius) or 0)
             W.Gelingt(form.Hintergrund, form, f[1], f[2], f[3], f[4])
-            if eintrag.randAn == true then
+            -- MIT EINEM BAND KEINE LINIE DARUNTER (0.124.1): Dicke und
+            -- Farbe der Linie stehen im Designer dann nicht mehr da,
+            -- also dürfen sie auch nicht mehr wirken.
+            local band = type(eintrag.randZier) == "string" and eintrag.randZier ~= ""
+            if eintrag.randAn == true and not band then
                 local rf = Farbe(eintrag.randFarbe)
                 W.Gelingt(form.Dicke, form, W.Zahl(eintrag.randDicke) or 1)
                 W.Gelingt(form.Rand, form, rf[1], rf[2], rf[3], rf[4])

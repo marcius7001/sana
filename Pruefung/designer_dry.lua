@@ -1101,7 +1101,8 @@ local NAMEN = {
     -- "Staerke": Sichtbar() legt eine FLACHE Karte nach Beschriftung,
     -- zwei Reihen mit demselben Text verdeckten einander.
     ["flaecheKopf"]     = {"Überschrift Fläche", nil},
-    ["flaecheRadius"]   = {"Eckradius", "Rand"},
+    ["flaecheArt"]      = {"Rand", "Art des Randes"},
+    ["flaecheRadius"]   = {"Eckradius", nil},
     ["flaecheRand"]     = {"Randdicke", "Farbe des Randes"},
     ["flaecheSchatten"] = {"Schatten", "Stärke des Schattens"},
     ["balkenKopf"] = {"Überschrift Balken", nil},
@@ -1161,7 +1162,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 87)  -- 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 88)  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -1335,6 +1336,69 @@ do
         Stand("text", "erholt"), false)
     pruefe("5z DER ZZZ-HAKEN FEHLT BEI ERHOLT ALS SYMBOL",
         Stand("symbol", "erholt"), true)
+end
+
+-- 5f DER RAND DER FLAECHE STEHT BEISAMMEN (0.124.1)
+--
+-- Gemeldet: "die Einstellungen für die Kopfleiste sind etwas unlogisch,
+-- der Akzentrahmen scheint vererbt und die Schatteneinstellung ist zu
+-- weit weg vom Akzentrahmen".
+do
+    local kennung = D.Gewaehlt()
+    local function Stand(zier)
+        V.Setzen("spieler", kennung, "quelle", "fest")
+        pruefe("5f Art nicht auf kasten zu setzen",
+            V.Setzen("spieler", kennung, "art", "kasten"), true)
+        pruefe("5f randZier nicht zu setzen",
+            V.Setzen("spieler", kennung, "randZier", zier), true)
+        D.Auffrischen()
+        D.Waehlen(kennung)
+        return Sichtbar()
+    end
+    local linie = Stand("")
+    pruefe("5f Rand", linie["Rand"], true)
+    pruefe("5f Art des Randes", linie["Art des Randes"], true)
+    pruefe("5f DER AKZENTRAHMEN STEHT NOCH UNTER AUSSEHEN", linie["Akzentrahmen"], false)
+    pruefe("5f Linie: Randdicke", linie["Randdicke"], true)
+    pruefe("5f Linie: Farbe des Randes", linie["Farbe des Randes"], true)
+    pruefe("5f Schatten", linie["Schatten"], true)
+    pruefe("5f Stärke des Schattens", linie["Stärke des Schattens"], true)
+    pruefe("5f Eckradius", linie["Eckradius"], true)
+    local band = Stand("Eisen")
+    pruefe("5f Band: Art des Randes", band["Art des Randes"], true)
+    pruefe("5f Band: die Randdicke steht noch da", band["Randdicke"], false)
+    pruefe("5f Band: die Farbe des Randes steht noch da", band["Farbe des Randes"], false)
+    pruefe("5f Band: Schatten", band["Schatten"], true)
+    -- Die Reihenfolge: Art, Linie, Schatten, Radius -- und der Schatten
+    -- folgt beim Band DIREKT auf die Art des Randes.
+    local platz, yv = {}, {}
+    for i, r in ipairs(D.reihen) do platz[r.name] = i end
+    wahr("5f Reihenfolge der Flächenreihen",
+        platz["flaecheKopf"] < platz["flaecheArt"]
+        and platz["flaecheArt"] < platz["flaecheRand"]
+        and platz["flaecheRand"] < platz["flaecheSchatten"]
+        and platz["flaecheSchatten"] < platz["flaecheRadius"])
+    local zwischen = 0
+    for i = platz["flaecheArt"] + 1, platz["flaecheSchatten"] - 1 do
+        local r = D.reihen[i]
+        if (r.links and r.links:IsShown()) or (r.rechts and r.rechts:IsShown()) then
+            zwischen = zwischen + 1
+        end
+    end
+    pruefe("5f sichtbare Reihen zwischen Art des Randes und Schatten", zwischen, 0)
+    -- An einer Leiste bleibt der Akzentrahmen, wo er war.
+    V.Setzen("spieler", kennung, "randZier", "")
+    V.Setzen("spieler", kennung, "art", "lebensbalken")
+    D.Auffrischen()
+    D.Waehlen(kennung)
+    local leiste = Sichtbar()
+    pruefe("5f Leiste: Akzentrahmen", leiste["Akzentrahmen"], true)
+    pruefe("5f Leiste: Art des Randes", leiste["Art des Randes"], false)
+    -- Mit einem Band keine Linie darunter.
+    local f = assert(io.open(WURZEL .. "/Rahmen/Indikator.lua", "rb"))
+    local d = f:read("*a"); f:close()
+    wahr("5f die Linie wird unter einem Band weiter gezeichnet",
+        d:find("if eintrag.randAn == true and not band then", 1, true) ~= nil)
 end
 
 -- 5a DIE AGGROANIMATION GILT NUR BEI DER QUELLE "aggro" (0.66.0)

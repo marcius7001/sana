@@ -132,6 +132,8 @@ H["designer"] = {
         "Zieht eine Linie um die Fläche. Dicke und Farbe stehen darunter.",
     ["Randdicke"] =
         "Die Stärke des Randes in Bildpunkten.",
+    ["Art des Randes"] =
+        "Wie der Rand der Fläche aussieht: eine einfache Linie in eigener Dicke und Farbe oder ein fein gezeichnetes Band. Braucht den Haken „Rand“.",
     ["Farbe des Randes"] =
         "Die Farbe der Linie um die Fläche.",
     ["Schatten"] =
