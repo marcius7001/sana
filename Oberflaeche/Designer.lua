@@ -1570,6 +1570,7 @@ local function Schreiben(name, wert)
     end
 
     VorschauBauen()
+    if D.Vg then D.Vg.Marken() end
     if name == "art" or name == "quelle" or name == "an" then
         ListeFuellen()
     end
@@ -4619,11 +4620,13 @@ local function Auswahl(eltern, beschriftung, name, namen, breite, eintraege)
         return nil
     end
     local ersatz = feld.werte and feld.werte[1] or nil
-    return F.Liste(eltern, beschriftung,
+    local halter = F.Liste(eltern, beschriftung,
         eintraege or WerteListe(name, namen),
         function() return Lesen(name, ersatz) end,
         function(wert) Schreiben(name, wert) end,
         breite)
+    -- D.Vg entsteht weiter unten; gerufen wird Auswahl erst beim Bau.
+    return D.Vg.Anbringen(halter, name)
 end
 
 -- Ein SCHIEBEREGLER für ein Zahlenfeld. Die Grenzen kommen aus
@@ -4766,7 +4769,7 @@ local function ZahlRegler(eltern, beschriftung, name, breite, ersatz, danach)
     -- "(Vorgabe)" an) und kann F.Info darum keinen Schlüssel reichen.
     -- Der Schlüssel ist die blanke Beschriftung.
     if type(beschriftung) == "string" then F.Info(halter, beschriftung) end
-    return halter
+    return D.Vg.Anbringen(halter, name, danach)
 end
 
 -- EIN REGLER FUER BEIDE ACHSEN (0.48.0). Ein Symbol ist quadratisch
@@ -4819,6 +4822,104 @@ local function Vorgabe(name)
     return feldVorgabe[name]
 end
 
+-------------------------------------------------
+-- AUF VORGABE ZURUECK, JE EINSTELLUNG (0.127.0)
+--
+-- WAS "DIE VORGABE" EINES FELDES IST, in dieser Reihenfolge:
+--
+--   1. der Wert aus dem KATALOGEINTRAG, aus dem der Indikator stammt
+--      -- ein Statustext faengt rot und mittig an, nicht weiss und
+--      links oben. Der Katalogeintrag steht nicht im Indikator; er
+--      wird ueber die Kennung gefunden (V.Hinzufuegen haengt bei
+--      Doppelten nur eine Zahl an) und muss in Art und Quelle
+--      uebereinstimmen, sonst gilt er nicht.
+--   2. sonst der Wert aus V.NeuerEintrag.
+--   3. sonst gibt es keine -- dann gibt es auch keinen Punkt.
+--
+-- ART UND QUELLE sind ausgenommen: sie sagen, WAS der Indikator ist,
+-- und nicht, wie er aussieht.
+-------------------------------------------------
+D.Vg = {knoepfe = {}, OHNE = {art = true, quelle = true, kennung = true}}
+
+function D.Vg.Katalog(e)
+    if type(e) ~= "table" or type(e.kennung) ~= "string" then return nil end
+    local stamm = e.kennung:gsub("%d+$", "")
+    for _, k in ipairs(KATALOG) do
+        local v = k.vorgabe
+        if type(v) == "table" and (v.kennung == e.kennung or v.kennung == stamm)
+            and v.art == e.art
+            and (v.quelle or "fest") == (e.quelle or "fest") then
+            return v
+        end
+    end
+    return nil
+end
+
+function D.Vg.Von(name)
+    if type(name) ~= "string" or D.Vg.OHNE[name] then return nil end
+    local e = Eintrag()
+    if not e then return nil end
+    local k = D.Vg.Katalog(e)
+    if k and k[name] ~= nil then return k[name] end
+    return Vorgabe(name)
+end
+
+function D.Vg.Gleich(a, b)
+    if type(a) == "table" and type(b) == "table" then
+        for i = 1, 4 do
+            local x = Zahl(a[i], 1)
+            local y = Zahl(b[i], 1)
+            if math.abs(x - y) > 0.004 then return false end
+        end
+        return true
+    end
+    return a == b
+end
+
+function D.Vg.Geaendert(name)
+    local e = Eintrag()
+    if not e or e[name] == nil then return false end
+    local v = D.Vg.Von(name)
+    if v == nil then return false end
+    return not D.Vg.Gleich(e[name], v)
+end
+
+function D.Vg.Zurueck(name, danach)
+    local v = D.Vg.Von(name)
+    if v == nil then return false end
+    -- Keine Kopie noetig: V.Setzen kopiert eine Farbe selbst.
+    local ok = Schreiben(name, v)
+    if type(danach) == "function" then danach() end
+    -- Der Baustein selbst zeigt noch den alten Wert, und ein Feld kann
+    -- entscheiden, welche Reihen es ueberhaupt gibt.
+    F.Alles(rechtsFach)
+    Umlegen()
+    return ok
+end
+
+function D.Vg.Anbringen(halter, name, danach)
+    if type(halter) ~= "table" or D.Vg.OHNE[name] then return halter end
+    local k = F.Geaendert(halter,
+        function() return D.Vg.Geaendert(name) end,
+        function() D.Vg.Zurueck(name, danach) end)
+    if k then
+        k.sanaFeld = name
+        D.Vg.knoepfe[#D.Vg.knoepfe + 1] = k
+    end
+    return halter
+end
+
+-- Fuer den Trockenlauf: der Weg, den jedes Bedienelement schreibt.
+D.Vg.Schreiben = function(name, wert) return Schreiben(name, wert) end
+
+function D.Vg.Marken()
+    local n = 0
+    for _, k in ipairs(D.Vg.knoepfe) do
+        if k.Stellen() then n = n + 1 end
+    end
+    return n
+end
+
 -- EIN HAKEN auf einem Wahrheitsfeld. F.Haken gibt seinem Rückruf
 -- immer einen Wahrheitswert (Fenster.lua), Regel 9 hält also an einer
 -- Stelle -- hier wird sie nicht wiederholt.
@@ -4839,7 +4940,7 @@ local function FarbFeld(eltern, beschriftung, name, breite)
         fehlende[#fehlende + 1] = name
         return nil
     end
-    return F.Farbe(eltern, beschriftung,
+    return D.Vg.Anbringen(F.Farbe(eltern, beschriftung,
         function()
             local f = Lesen(name, nil)
             if type(f) ~= "table" then f = Vorgabe(name) end
@@ -4847,7 +4948,7 @@ local function FarbFeld(eltern, beschriftung, name, breite)
             return Zahl(f[1], 1), Zahl(f[2], 1), Zahl(f[3], 1), Zahl(f[4], 1)
         end,
         function(r, g, b, a) Schreiben(name, {r, g, b, a}) end,
-        breite)
+        breite), name)
 end
 
 local function HakenFeld(eltern, beschriftung, name, breite, danach)
@@ -4856,13 +4957,13 @@ local function HakenFeld(eltern, beschriftung, name, breite, danach)
         fehlende[#fehlende + 1] = name
         return nil
     end
-    return F.Haken(eltern, beschriftung,
+    return D.Vg.Anbringen(F.Haken(eltern, beschriftung,
         function() return Lesen(name, Vorgabe(name)) == true end,
         function(an)
             Schreiben(name, an and true or false)
             if type(danach) == "function" then danach() end
         end,
-        breite)
+        breite), name, danach)
 end
 
 -------------------------------------------------
@@ -5309,6 +5410,7 @@ local function RechtsBauen()
         end,
         function(an) Schreiben("klassenfarbe", an and true or false) end,
         Halb)
+    D.Vg.Anbringen(klassenhaken, "klassenfarbe")
 
     -- DIE FARBE BLEIBT, DER HAKEN NICHT (0.49.1). eintrag.farbe liest
     -- auch ein Eintrag mit eigenem Modul -- Module/Zustand.lua:216,

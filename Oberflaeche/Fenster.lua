@@ -1969,6 +1969,105 @@ function F.Info(halter, schluessel, marke, titel)
     return k
 end
 
+-------------------------------------------------
+-- F.Geaendert: "dieser Wert weicht von der Vorgabe ab" (0.127.0)
+--
+-- Ein kleiner Punkt in der Akzentfarbe hinter der Beschriftung (und
+-- hinter dem Info-Symbol, wenn es eines gibt). Er steht NUR da, wenn
+-- pruefen() wahr sagt; ein Klick ruft zurueck().
+--
+-- ZWEI AUFGABEN IN EINEM ZEICHEN, mit Absicht: er zeigt, WAS vom
+-- Werkszustand abweicht, und er ist zugleich der Weg dorthin zurueck.
+-- Ein eigener Knopf je Zeile, der immer dasteht, waere bei neunzig
+-- Zeilen neunzigmal Laerm.
+--
+-- Wann neu gefragt wird: bei jedem Auffrischen des Bausteins (F.Alles)
+-- und wenn die Seite k.Stellen() ruft -- nach dem EIGENEN Schreiben
+-- frischt sich ein Baustein nicht auf, das muss die Seite tun.
+-------------------------------------------------
+F.GEAENDERT_TITEL = "Geändert"
+F.GEAENDERT_TEXT = "Dieser Wert weicht von der Vorgabe ab. Ein Klick"
+    .. " auf den Punkt stellt die Vorgabe wieder her."
+
+function F.Geaendert(halter, pruefen, zurueck)
+    if type(halter) ~= "table" or type(pruefen) ~= "function"
+        or type(zurueck) ~= "function" then return nil end
+    local marke = halter.marke or halter.text or halter.sanaMarke
+    if type(marke) ~= "table" then return nil end
+
+    local k = Ohne("Button", halter)
+    P.Groesse(k, INFO_KANTE - 2, INFO_KANTE - 2)
+    St.Flaeche(k, {radius = (INFO_KANTE - 2) / 2, rand = false})
+    local function Faerben() St.Grund(k, St.AkzentFarbe(1)) end
+    Faerben()
+    St.BeiWechsel(Faerben)
+
+    local function Legen()
+        k:ClearAllPoints()
+        local info = halter.info
+        if type(info) == "table" and W.Ruf(info.IsShown, info) then
+            P.Punkt(k, "LEFT", info, "RIGHT", 4, 0)
+            return
+        end
+        local w = W.Zahl(W.Ruf(marke.GetStringWidth, marke))
+        if not w or w <= 0 then
+            local roh = W.Ruf(marke.GetText, marke)
+            w = (type(roh) == "string" and #roh or 8) * 6
+        end
+        P.Punkt(k, "LEFT", marke, "LEFT", w + 4, 0)
+    end
+
+    local function Stellen()
+        local ok, an = pcall(pruefen)
+        an = ok and an == true
+        if an then
+            Legen()
+            W.Gelingt(k.Show, k)
+        else
+            W.Gelingt(k.Hide, k)
+        end
+        return an
+    end
+    k.Stellen = Stellen
+    k.Legen = Legen
+
+    local unten = W.Zahl(W.Ruf(halter.GetFrameLevel, halter)) or 1
+    -- Eine Ebene UNTER dem Info-Symbol und ueber allem anderen: die
+    -- beiden liegen nebeneinander, aber das Symbol soll ueber JEDEM
+    -- Geschwister stehen (Pruefung/hilfe_dry, Abschnitt 8).
+    W.Gelingt(k.SetFrameLevel, k, unten + INFO_UEBER - 1)
+    W.Gelingt(k.SetHitRectInsets, k, -3, -3, -4, -4)
+
+    k:SetScript("OnEnter", function(selbst)
+        local t = _G and _G["GameTooltip"]
+        if type(t) ~= "table" then return end
+        if not W.Gelingt(t.SetOwner, t, selbst, "ANCHOR_RIGHT") then return end
+        W.Gelingt(t.ClearLines, t)
+        W.Gelingt(t.SetText, t, Lz(F.GEAENDERT_TITEL), 1, 1, 1)
+        W.Gelingt(t.AddLine, t, Lz(F.GEAENDERT_TEXT), 0.82, 0.82, 0.82, true)
+        W.Gelingt(t.Show, t)
+    end)
+    k:SetScript("OnLeave", InfoWeg)
+    k:SetScript("OnClick", function()
+        zurueck()
+        Stellen()
+    end)
+
+    -- Mit dem Baustein auffrischen.
+    local alt = halter.Auffrischen
+    halter.Auffrischen = function(...)
+        local a, b
+        if type(alt) == "function" then a, b = alt(...) end
+        Stellen()
+        if type(alt) ~= "function" then return true end
+        return a, b
+    end
+
+    Stellen()
+    halter.geaendert = k
+    return k
+end
+
 function F.Trenner(eltern)
     local halter = Ohne("Frame", eltern)
     Einhaengen(eltern, halter, 8)
@@ -2439,6 +2538,10 @@ function F.Farbe(eltern, beschriftung, lesen, schreiben, breite)
     marke:SetPoint("LEFT", halter, "LEFT", 28, 0)
     marke:SetJustifyH("LEFT")
     marke:SetText(beschriftung or "")
+    -- Fuer F.Geaendert (0.127.0). NICHT halter.marke: daran haengt
+    -- F.Info sein Symbol, und das Farbfeld zeigt seinen Hinweis am
+    -- Knopf.
+    halter.sanaMarke = marke
 
     -- SEIT 0.35.0 OHNE ColorSwatchTemplate. Die Vorlage war ein
     -- Frame mit goldenem Rand, und sie konnte das ALPHA nicht zeigen

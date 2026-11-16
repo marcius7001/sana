@@ -15290,3 +15290,25 @@ Bedienbarkeit.
   Symbolränder, Dispelbilder, Flut und Legende, für alle Charaktere,
   und sofort -- die Aurenanzeigen werden dafür neu aufgebaut.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit Gegenproben.
+
+## 0.127.0 -- Auf Vorgabe zurück, je Einstellung
+
+Der vierte von sechs Punkten aus der Recherche zur Bedienbarkeit.
+
+- Im Designer steht hinter jeder Einstellung, die von der Vorgabe
+  abweicht, ein kleiner Punkt in der Akzentfarbe. So ist auf einen
+  Blick zu sehen, was an einem Indikator verstellt ist.
+- Ein Klick auf den Punkt stellt die Vorgabe dieser einen Einstellung
+  wieder her; der Punkt verschwindet.
+- „Vorgabe“ heißt: so, wie der Indikator aus dem Katalog kam -- ein
+  Statustext also rot und mittig, nicht weiß und links oben. Hat der
+  Katalog für ein Feld keinen eigenen Wert, gilt die allgemeine Vorgabe
+  des Feldes. Wer die Quelle eines Indikators umgestellt hat, bekommt
+  die allgemeinen Vorgaben.
+- Gilt für Regler, Listen, Haken und Farbfelder der Indikatoren. Art
+  und Quelle haben keinen Punkt, ebenso wenig Breite und Höhe des
+  Unitframes und die Einstellungen der eigenen Zauber.
+- Ein frisch angelegter Indikator trägt keinen Punkt (geprüft für
+  jeden Katalogeintrag).
+- Im Spiel ungeprüft; neuer Trockenlauf `vorgabe_dry.lua` mit
+  Gegenproben.

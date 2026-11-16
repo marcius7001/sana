@@ -648,6 +648,9 @@ E("Was dem Fenster selbst gilt: Hilfe und Farben.", "What applies to the window 
 E("Hilfe", "Help")
 E("Info-Symbole zeigen", "Show Info Icons")
 E("Farbthema", "Color Theme")
+E("Geändert", "Changed")
+E("Dieser Wert weicht von der Vorgabe ab. Ein Klick auf den Punkt stellt die Vorgabe wieder her.",
+  "This value differs from the default. Click the dot to restore the default.")
 E("Farbenblind-Palette", "Colorblind Palette")
 E("Färbt die Debuff-Arten in sechs Farben, die auch bei Farbfehlsichtigkeit auseinanderzuhalten sind. Gilt für Symbolränder, Dispelbilder und Legende, für alle Charaktere.",
   "Colors the debuff types in six colors that stay distinguishable with color vision deficiency. Applies to icon borders, dispel images and the legend, for all characters.")
