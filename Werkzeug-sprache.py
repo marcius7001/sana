@@ -648,6 +648,8 @@ E("Was dem Fenster selbst gilt: Hilfe und Farben.", "What applies to the window 
 E("Hilfe", "Help")
 E("Info-Symbole zeigen", "Show Info Icons")
 E("Farbthema", "Color Theme")
+E("Immer sichtbar", "Always Visible")
+E("Mouseover", "Mouseover")
 E("Geändert", "Changed")
 E("Dieser Wert weicht von der Vorgabe ab. Ein Klick auf den Pfeil stellt die Vorgabe wieder her.",
   "This value differs from the default. Click the arrow to restore the default.")

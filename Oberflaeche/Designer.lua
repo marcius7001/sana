@@ -258,6 +258,9 @@ local function HalbX()
     return Halb() + HALB_LUFT
 end
 local REIHE_LUFT = 6            -- zwischen zwei Reihen rechts
+-- UEBER EINER ABSCHNITTSUEBERSCHRIFT zusaetzlich (0.129.0): "Wo" und
+-- "Aussehen" klebten an der Reihe darueber wie eine weitere Zeile.
+D.KOPF_LUFT = 10
 local LUFT = 8
 
 -- DIE VORSCHAU LIEGT NICHT MEHR IM LINKEN FACH, seit 0.21.0. Darum
@@ -433,7 +436,26 @@ local QUELLE_NAME = {
     ["meinziel"] = "Mein Ziel", ["phase"] = "Andere Phase",
     ["belebung"] = "Wiederbelebung", ["beschwoerung"] = "Beschwörung",
     ["pvp"] = "PvP", ["gruppennummer"] = "Gruppennummer",
+    -- 0.129.0: stand als rohes "warnung" in der Liste.
+    ["warnung"] = "Gesundheitswarnung",
+    -- Und diese neun ebenso (gefunden von Pruefung/guss_dry.lua): sie
+    -- sind an ihre Art gebunden und standen darum nie zur Wahl, aber
+    -- GEZEIGT wurden sie -- als "portraitKlasse" oder "faehigkeiten".
+    -- Dieselben Worte wie im Katalog und in der Liste "Art".
+    ["lebensbalken"] = "Gesundheitsleiste",
+    ["ressourcen"] = "Ressourcenleiste",
+    ["punkte"] = "Klassenressourcen",
+    ["faehigkeiten"] = "Zauberleiste",
+    ["heilvorschau"] = "Eintreffende Heilung",
+    ["portrait"] = "Porträt (Charakter)",
+    ["portraitKlasse"] = "Porträt (Klasse)",
+    ["portrait3d"] = "Porträt (3D)",
+    ["mouseover"] = "Mouseover",
 }
+D.QUELLE_NAME = QUELLE_NAME
+-- "fest" heisst nur bei einem TEXT "Fester Text". Ein Rahmen, eine
+-- Flaeche oder ein Symbol mit dieser Quelle ist einfach immer da.
+D.FEST_SONST = "Immer sichtbar"
 local ANKER_NAME = {
     ["TOPLEFT"] = "Oben links", ["TOP"] = "Oben",
     ["TOPRIGHT"] = "Oben rechts", ["LEFT"] = "Links",
@@ -1356,8 +1378,12 @@ local function QuellenListe()
                 gilt = I.QuelleTraegt(wert, art) and true or false
             end
             if gilt or (e and e.quelle == wert) then
-                liste[#liste + 1] = {wert = wert,
-                    text = Wort(QUELLE_NAME, wert)}
+                local text = Wort(QUELLE_NAME, wert)
+                if wert == "fest" and type(art) == "string"
+                    and art ~= "text" then
+                    text = D.FEST_SONST
+                end
+                liste[#liste + 1] = {wert = wert, text = text}
             end
         end
         return liste
@@ -1369,6 +1395,9 @@ D.QuellenListe = QuellenListe
 -- wird V.FELDER und nicht I.QUELLEN: V.Setzen und V.Hinzufuegen
 -- prüfen gegen V.FELDER, und was dort fehlt, liesse sich gar nicht
 -- speichern.
+-- Fuer den Trockenlauf: was die Liste "Inhalt" gerade anbietet.
+D.QuellenTexte = function() return QuellenListe()() end
+
 local function Erlaubt(name, wert)
     local feld = Beschreibung(name)
     if not (feld and type(feld.werte) == "table") then return false end
@@ -3646,6 +3675,10 @@ local reiheNachName = {}
 
 local function Reihe(name, angabe)
     angabe.name = name
+    -- Eine Abschnittsueberschrift: "wo", "aussehen" und alles, was auf
+    -- "Kopf" endet (0.129.0, fuer die Luft darueber in Umlegen).
+    angabe.kopf = (name == "wo" or name == "aussehen"
+        or name:find("Kopf$") ~= nil)
     reihen[#reihen + 1] = angabe
     reiheNachName[name] = angabe
     return angabe
@@ -3698,6 +3731,8 @@ Umlegen = function()
             P.Punkt(r.links, "TOPLEFT", rechtsFach, "TOPLEFT", HalbX(), frei.y)
             frei = nil
         elseif l or re then
+            -- Ein Abschnitt faengt an: Luft darueber, ausser ganz oben.
+            if r.kopf and y < 0 then y = y - D.KOPF_LUFT end
             if l then
                 r.links:ClearAllPoints()
                 P.Punkt(r.links, "TOPLEFT", rechtsFach, "TOPLEFT", 0, y)
@@ -5372,8 +5407,11 @@ local function RechtsBauen()
     -- 0.76.2 ohne Ueberschrift da. Nur die Auren haben keine; ihr
     -- Aussehen steht auf den Laschen.
     Reihe("aussehen", {hoehe = 20, links = F.Ueberschrift(rechtsFach, "Aussehen"),
+        -- Auch bei den Auren, auf der Lasche "Anzeige" (0.129.0): dort
+        -- folgte auf "Wo" ohne Absatz, was zum Aussehen gehoert.
         linksGilt = Oder(Oder(IstAlteArt, IstLebensbalken),
-            Oder(IstRessourcenart, Oder(IstFaehigkeiten, IstHeilvorschau)))})
+            Oder(Oder(IstRessourcenart, AurenReihe("anzeige")),
+                Oder(IstFaehigkeiten, IstHeilvorschau)))})
 
     -- Der Klassenfarbschalter hängt an einem EIGENEN Feld, nicht an
     -- der Quelle. Das war anders geplant und ist beim Zusammenführen

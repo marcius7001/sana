@@ -2133,6 +2133,8 @@ local GRIFF = 12            -- Durchmesser des Griffes
 local GRIFF_FARBE = {0.9, 0.91, 0.93, 1}
 local SCHIENE = 14          -- Höhe des Sliders, Griff plus Luft
 
+F.REGLER_KOPFMITTE = 12
+
 function F.Regler(eltern, beschriftung, min, max, schritt, lesen, schreiben, breite)
     min = type(min) == "number" and min or 0
     max = type(max) == "number" and max or 100
@@ -2176,7 +2178,13 @@ function F.Regler(eltern, beschriftung, min, max, schritt, lesen, schreiben, bre
     local STEPPER = 18          -- Kantenlaenge der beiden Knoepfe
     local STEPPER_HOCH = 18
     local marke = Text(halter, "GameFontNormal")
-    marke:SetPoint("TOPLEFT", halter, "TOPLEFT", 0, 0)
+    -- AUF DER MITTE DER KOPFZEILE (0.129.0), nicht oben buendig. Die
+    -- Zahl daneben sitzt bei -2 und ist 18 hoch -- ihre Mitte liegt
+    -- bei -11. Oben buendig stand die Beschriftung sechs Bildpunkte
+    -- hoeher als ihre Zahl UND hoeher als die Beschriftung einer Liste
+    -- oder eines Hakens in derselben Reihe (die sitzen mittig in 24).
+    -- Gemeldet mit vier Bildern: "damit alles einheitlicher wirkt".
+    marke:SetPoint("LEFT", halter, "TOPLEFT", 0, -F.REGLER_KOPFMITTE)
     marke:SetJustifyH("LEFT")
 
     -- DIE BESCHRIFTUNG DARF EINE FUNKTION SEIN (0.62.0), wie bei

@@ -963,6 +963,11 @@ local function Hoehe()
                 y = tostring(y)
                 if not gesehen[y] then
                     gesehen[y] = true
+                    -- Über einer Abschnittsüberschrift liegt Luft
+                    -- (0.129.0), außer ganz oben.
+                    if r.kopf and summe > 0 then
+                        summe = summe + D.KOPF_LUFT
+                    end
                     summe = summe + r.hoehe + REIHE_LUFT
                 end
             end
@@ -2028,6 +2033,7 @@ for _, r in ipairs(D.reihen) do
     local l = r.links and r.links:IsShown()
     local re = r.rechts and r.rechts:IsShown()
     if l or re then
+        if r.kopf and y < 0 then y = y - D.KOPF_LUFT end
         local ziel = l and r.links or r.rechts
         local punkt = ziel._punkte and ziel._punkte[#ziel._punkte]
         if not punkt then
@@ -3718,12 +3724,14 @@ do
                 pruefe("14 " .. wert .. ": Indikator an fehlt über den Laschen",
                     (kopf and kopf.rechts and kopf.rechts:IsShown())
                         and true or false, true)
-                -- Und KEINE Ueberschrift "Aussehen": das Aussehen der
-                -- Auren steht auf den Laschen, darunter kaeme nichts.
+                -- Die Ueberschrift "Aussehen" steht NUR auf "Anzeige"
+                -- (0.129.0): dort folgen Stapelrichtung, Symbolgroesse
+                -- und Darstellung. Auf "Filter" und "Zeit" kaeme
+                -- darunter nichts, was dazugehoert.
                 local aus = D.ReiheMit("aussehen")
-                pruefe("14 " .. wert .. ": Überschrift Aussehen ohne Inhalt",
+                pruefe("14 " .. wert .. ": Überschrift Aussehen",
                     (aus and aus.links and aus.links:IsShown())
-                        and true or false, false)
+                        and true or false, wert == "anzeige")
             end
 
             -- UND DIE LASCHE SIEHT GEWAEHLT AUS. Ohne diese Zeile

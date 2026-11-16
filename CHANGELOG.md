@@ -15352,3 +15352,27 @@ Der fünfte Punkt aus der Recherche zur Bedienbarkeit.
 - Der Pfeil „auf Vorgabe zurück“ steht nur noch an Reglern, Listen und
   Farbfeldern. An einem Haken ist der Klick auf den Haken selbst der
   Weg zurück.
+
+## 0.129.0 -- Designer aus einem Guss
+
+Gemeldet mit vier Bildern der rechten Designerspalte: „damit alles
+einheitlicher und übersichtlicher wirkt“.
+
+- **Beschriftungen auf einer Linie:** Die Beschriftung eines Reglers
+  sitzt jetzt auf der Höhe seiner Zahl -- und damit auf derselben Höhe
+  wie die einer Liste oder eines Hakens daneben. Bisher stand sie sechs
+  Bildpunkte höher („Zierrahmen“ neben „Rahmendicke“, „Animation“ neben
+  „Tempo“). Gilt für jeden Regler im ganzen Fenster.
+- **Abschnitte sind Absätze:** Über „Wo“, „Aussehen“ und jeder weiteren
+  Abschnittsüberschrift liegt jetzt Luft; sie klebten an der Reihe
+  darüber wie eine weitere Zeile.
+- **Auren haben „Aussehen“:** Auf der Lasche „Anzeige“ steht die
+  Überschrift jetzt zwischen der Lage und Stapelrichtung, Symbolgröße
+  und Darstellung -- wie bei jeder anderen Art.
+- **Die Liste „Inhalt“ spricht Deutsch:** Zehn Quellen standen dort mit
+  ihrem inneren Namen („warnung“, „portraitKlasse“, „faehigkeiten“ …).
+  Sie heißen jetzt wie im Katalog: Gesundheitswarnung, Porträt
+  (Klasse), Zauberleiste und so weiter.
+- **„Immer sichtbar“ statt „Fester Text“:** bei allem, was kein Text
+  ist -- ein Zierrahmen mit dem Inhalt „Fester Text“ ergab keinen Sinn.
+- Im Spiel ungeprüft; neuer Trockenlauf `guss_dry.lua` mit Gegenproben.
