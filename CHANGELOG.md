@@ -15391,3 +15391,19 @@ einheitlicher und übersichtlicher wirkt“.
 - Der Kasten um die Werkzeuge liegt jetzt innerhalb und reicht nicht
   mehr bis an die Kante.
 - Im Spiel ungeprüft; `tafel_dry.lua` erweitert.
+
+## 0.129.2 -- Beide Kästen gleich breit und mittig
+
+- Gemeldet mit Bild: „die Breite der Kästen ist nicht einheitlich“ --
+  und als Grundsatz: eine Oberfläche soll, wo machbar, symmetrisch
+  aufgebaut sein.
+- Der Kasten um den Indikator war rechts zehn Einheiten breiter als der
+  um das Unitframe, und beide standen links näher am Fensterrand als
+  rechts. Der Grund: die Kopfreihen rechneten mit der Seitenbreite, der
+  untere Teil hing am Rand des Fachs -- und das Fach ist zwölf
+  Einheiten breiter als die Seite.
+- Die Designerseite rechnet jetzt mit der ganzen Fachbreite. Beide
+  Kästen sind gleich breit und haben links und rechts denselben Abstand
+  zum Rand; die rechte Spalte gewinnt dabei zwölf Einheiten.
+- Andere Seiten bleiben, wie sie sind.
+- Im Spiel ungeprüft; `tafel_dry.lua` erweitert, drei Gegenproben.

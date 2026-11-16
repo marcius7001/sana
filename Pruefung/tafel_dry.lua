@@ -188,6 +188,41 @@ do
             local luft = (8 + T.KOPF + 4 + T.ABSTAND) - (T.KOPF + 4) - T.UNTEN
             wahr("3b die Kästen stoßen aneinander (" .. luft .. ")", luft >= 8)
         end
+        -- BEIDE KÄSTEN SIND GLEICH BREIT UND STEHEN MITTIG (0.129.2).
+        -- Gerechnet aus den Ankern, weil die Attrappe aus zwei Ankern
+        -- keine Breite bildet: links hängen beide am Einzug der Seite
+        -- (die Überschrift liegt dort, der Hauptteil an der
+        -- Kopfreihe), rechts muss derselbe Einzug stehen.
+        do
+            local EINZUG = 10
+            local hp
+            for _, p in ipairs(D.haupt._punkte or {}) do
+                if p[1] == "BOTTOMRIGHT" then hp = p end
+            end
+            wahr("3b der Hauptteil hat keinen rechten Anker", hp ~= nil)
+            if hp then
+                pruefe("3b der Hauptteil hängt rechts nicht an der Seite",
+                    hp[2], inhalt)
+                nah("3b rechts nicht derselbe Einzug wie links",
+                    hp[4], -EINZUG, 0.6)
+            end
+            -- Die Kopfreihen reichen genauso weit: Seitenbreite minus
+            -- zweimal Einzug, und die Seite ist das ganze Fach.
+            local fach = F.InhaltBreite() + F.FACH_LUFT
+            pruefe("3b die Seite rechnet nicht mit der Fachbreite",
+                inhalt._sanaBreite, fach)
+            nah("3b die Überschrift ist nicht so breit wie der Hauptteil",
+                T.kopf:GetWidth(), fach - 2 * EINZUG, 0.6)
+            -- und nach einem Zug am Fenster immer noch
+            F.BreiteGesetzt()
+            pruefe("3b nach BreiteGesetzt rechnet die Seite wieder schmal",
+                inhalt._sanaBreite, F.InhaltBreite() + F.FACH_LUFT)
+            -- eine ANDERE Seite bleibt, wie sie war
+            F.Oeffnen("optionen")
+            pruefe("3b eine andere Seite ist mitgewachsen",
+                F.seiten["optionen"].inhalt._sanaBreite, F.InhaltBreite())
+            F.Oeffnen("designer")
+        end
         -- Der Werkzeugkasten liegt INNEN.
         local wl
         for _, p in ipairs(T.werkzeug._punkte or {}) do

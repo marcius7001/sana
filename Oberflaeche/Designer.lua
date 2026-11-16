@@ -229,7 +229,8 @@ local EINZUG = 10               -- wie F.Einhaengen es links lässt
 -- anzumelden.
 local function RechtsBreite()
     return math.max(360,
-        F.InhaltBreite() - 2 * EINZUG - LINKS_BREITE - SPALTE_LUFT)
+        F.InhaltBreite() + (F.FACH_LUFT or 0) - 2 * EINZUG
+            - LINKS_BREITE - SPALTE_LUFT)
 end
 
 -- WAS IM FACH WIRKLICH PLATZ HAT (0.47.1). Beide Spalten sind
@@ -6635,7 +6636,16 @@ local function Aufbauen(inhalt)
     haupt = F.roh.Ohne("Frame", inhalt)
     P.Punkt(haupt, "TOPLEFT", kopfReihe, "BOTTOMLEFT", 0,
         -(LUFT + D.Tafel.KOPF + 4 + D.Tafel.ABSTAND))
-    P.Punkt(haupt, "BOTTOMRIGHT", inhalt, "BOTTOMRIGHT", -F.RAND, LUFT)
+    -- RECHTS DERSELBE EINZUG WIE LINKS (0.129.2). Gemeldet mit Bild:
+    -- "die Breite der Kaesten ist nicht einheitlich". Bis hierher
+    -- endete der Hauptteil bei -F.RAND und die Kopfreihen -- gerechnet
+    -- aus der Seitenbreite -- zehn Einheiten weiter links; der Kasten
+    -- um den Indikator war darum breiter als der um das Unitframe, und
+    -- beide standen links naeher am Fensterrand als rechts. Jetzt
+    -- rechnet die Seite mit der ganzen Fachbreite (seite.breiteDazu
+    -- unten), und beide Kaesten haben links und rechts denselben
+    -- Abstand.
+    P.Punkt(haupt, "BOTTOMRIGHT", inhalt, "BOTTOMRIGHT", -EINZUG, LUFT)
 
     linksFach = F.roh.Ohne("Frame", haupt)
     -- Auch die linke Spalte setzt ihre Knoepfe selbst (von unten nach
@@ -6791,13 +6801,20 @@ end
 -- gefragt ist die Richtung gerade dann, wenn einer gewählt ist und man
 -- "Hoch"/"Runter" drückt. Seit 0.56.0 schichtet die Liste: oben liegt
 -- vorn, und ohne diesen Satz muss man es ausprobieren.
-F.Seite(SCHLUESSEL, "Designer",
+D.seite = F.Seite(SCHLUESSEL, "Designer",
     "Jedes Unitframe hat sein eigenes Template. Links die Indikatoren,"
     .. " rechts deren Eigenschaften; in der schwebenden Vorschau"
     .. " lässt sich jeder mit der Maus an seinen Platz ziehen."
     .. " Oben in der Liste liegt vorn -- \"Runter\" schiebt einen"
     .. " Indikator hinter die anderen, etwa die Gesundheitsleiste.",
     Aufbauen)
+-- Die Seite nutzt die ganze Fachbreite (siehe Aufbauen, 0.129.2).
+if type(D.seite) == "table" then
+    D.seite.breiteDazu = F.FACH_LUFT or 0
+    if type(D.seite.inhalt) == "table" then
+        D.seite.inhalt._sanaBreite = F.InhaltBreite() + D.seite.breiteDazu
+    end
+end
 
 -------------------------------------------------
 -- Hörer auf Vorlagenänderungen

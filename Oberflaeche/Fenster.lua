@@ -297,6 +297,12 @@ local INHALT_BREITE = 880
 local INHALT_MIN = 596
 local inhaltBreite = INHALT_BREITE
 local INHALT_FACH = INHALT_BREITE + 12
+-- Die 12 daneben: um so viel ist das Fach breiter als die Breite, mit
+-- der eine Seite rechnet. Rechts bleibt damit mehr Rand als links. Eine
+-- Seite, die Kaesten ueber ihre ganze Breite legt, darf sie mitnehmen
+-- (seite.breiteDazu, 0.129.2) -- sonst steht der Kasten schief im
+-- Fenster.
+F.FACH_LUFT = 12
 -- DIE HÖHE IST DIE VORGABE, NICHT MEHR DAS MASS (0.50.0). Das
 -- Fenster lässt sich unten am Griff ziehen; was dabei herauskommt,
 -- steht in inhaltHoehe und in SanaDB. Die Breite bleibt fest --
@@ -5073,7 +5079,7 @@ SeiteAnlegen = function(seite)
         local inhalt = Ohne("Frame", inhaltsFach)
         inhalt:SetAllPoints(inhaltsFach)
         inhalt:Hide()
-        inhalt._sanaBreite = inhaltBreite
+        inhalt._sanaBreite = inhaltBreite + (seite.breiteDazu or 0)
         inhalt._sanaY = -EINZUG
         seite.inhalt = inhalt
     end
@@ -5369,7 +5375,9 @@ function F.BreiteGesetzt()
             + 12 + RAND))
     end
     for _, seite in pairs(seiten) do
-        if seite.inhalt then seite.inhalt._sanaBreite = inhaltBreite end
+        if seite.inhalt then
+            seite.inhalt._sanaBreite = inhaltBreite + (seite.breiteDazu or 0)
+        end
     end
     F.BreitenNachziehen()
     KopfNachmessen()

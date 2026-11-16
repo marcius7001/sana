@@ -106,7 +106,7 @@ wahr("2 nichts gewählt", D.Gewaehlt() ~= nil)
 -------------------------------------------------
 do
     local EINZUG, LUFT = 10, 10
-    local nutzbar = F.INHALT_BREITE - 2 * EINZUG
+    local nutzbar = F.INHALT_BREITE + F.FACH_LUFT - 2 * EINZUG  -- 0.129.2: die ganze Fachbreite
     local links = D.linksFach and D.linksFach:GetWidth() or 0
     -- Der HALTER des Rollfachs, nicht sein Inhalt: der Inhalt ist um
     -- den Rollbalken schmaler, und der Balken steht auf der Seite.
@@ -191,7 +191,7 @@ do
         F.rahmen:SetWidth(F.BREITE - F.INHALT_BREITE + F.INHALT_MIN)
         F.BreiteGesetzt()
         D.Auffrischen()
-        local nutzbarMin = F.INHALT_MIN - 2 * EINZUG
+        local nutzbarMin = F.INHALT_MIN + F.FACH_LUFT - 2 * EINZUG
         local zusammenMin = D.linksFach:GetWidth() + LUFT
             + D.rechtsHalter:GetWidth()
         if zusammenMin > nutzbarMin + 2 then
