@@ -561,7 +561,7 @@ end
 function Sk.Bericht()
     local pixel = P.Faktor()
     local z = {}
-    z[#z + 1] = "Skala: " .. string.format("%.2f", Sk.Jetzt())
+    z[#z + 1] = "Skalierung: " .. string.format("%.2f", Sk.Jetzt())
         .. "  (Grenzen " .. Sk.MIN .. " bis " .. Sk.MAX
         .. ", Schritt " .. string.format("%.2f", Sk.SCHRITT) .. ")"
     z[#z + 1] = "Vorschlag: " .. string.format("%.2f", Sk.Vorschlag())
@@ -591,7 +591,7 @@ function Sk.Bericht()
         local w = Sk.Eigen(name)
         if w ~= 1 then eigene[#eigene + 1] = name .. " " .. string.format("%.2f", w) end
     end
-    z[#z + 1] = "eigene Skala: " .. (#eigene > 0 and table.concat(eigene, ", ") or "überall 1.00")
+    z[#z + 1] = "eigene Skalierung: " .. (#eigene > 0 and table.concat(eigene, ", ") or "überall 1.00")
         .. " (das Ziel des Mitglieds hängt am Gruppenknopf und erbt)"
     z[#z + 1] = "Anker nicht lesbar gewesen: " .. Sk.ungelesen
     local offen = 0

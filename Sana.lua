@@ -334,17 +334,17 @@ SlashCmdList["SANA"] = function(eingabe)
         -- nicht zu sagen, welche davon daneben liegt.
         local Sk = S.kern.skala
         if not Sk then
-            print("|cff66ccff" .. S.NAME .. "|r Skala nicht geladen")
+            print("|cff66ccff" .. S.NAME .. "|r Skalierung nicht geladen")
         elseif rest == "empfohlen" then
             local w = Sk.Empfohlen()
-            print("|cff66ccff" .. S.NAME .. "|r Skala "
+            print("|cff66ccff" .. S.NAME .. "|r Skalierung "
                 .. string.format("%.2f", w))
         elseif rest == "neu" then
             local n = Sk.Alle()
-            print("|cff66ccff" .. S.NAME .. "|r Skala auf " .. n
+            print("|cff66ccff" .. S.NAME .. "|r Skalierung auf " .. n
                 .. " Unitframes neu gesetzt")
         else
-            Zeilen("Skala", Sk.Bericht)
+            Zeilen("Skalierung", Sk.Bericht)
         end
 
     elseif befehl == "blizz" then

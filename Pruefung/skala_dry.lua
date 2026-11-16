@@ -178,12 +178,12 @@ pruefe("1 untere Grenze klemmt nicht", Sk.Vorschlag(), Sk.MIN)
 -- Division käme bei 1440p dieselbe Zahl heraus wie mit Eltern-Skala 1.
 welt.schirmPhysisch = {2560, 1440}
 u.UIParent._skala = 0.5
-pruefe("1 Eltern-Skala geht nicht in den Vorschlag ein",
+pruefe("1 Eltern-Skalierung geht nicht in den Vorschlag ein",
     Sk.Vorschlag(), 1.28)
-wahr("1 der Vorschlag ist derselbe wie mit Eltern-Skala 1",
+wahr("1 der Vorschlag ist derselbe wie mit Eltern-Skalierung 1",
     Sk.Vorschlag() ~= 0.64)
 u.UIParent._skala = nil
-pruefe("1 Vorschlag wieder bei Eltern-Skala 1", Sk.Vorschlag(), 0.64)
+pruefe("1 Vorschlag wieder bei Eltern-Skalierung 1", Sk.Vorschlag(), 0.64)
 
 -- 1d. Das Gitter des Reglers und das des Vorschlags sind DASSELBE.
 pruefe("1 Klemmen rastet nicht auf Hundertstel", Sk.Klemmen(0.7123), 0.71)
@@ -254,12 +254,12 @@ local function Halter()
     return t
 end
 
-pruefe("3 Skala vor dem Stellen", Sk.Jetzt(), 1)
+pruefe("3 Skalierung vor dem Stellen", Sk.Jetzt(), 1)
 pruefe("3 Stellen gibt den geklemmten Wert nicht", Sk.Stellen(1.5), 1.5)
-pruefe("3 Skala nach dem Stellen", Sk.Jetzt(), 1.5)
+pruefe("3 Skalierung nach dem Stellen", Sk.Jetzt(), 1.5)
 
 for _, h in ipairs(Halter()) do
-    pruefe("3 Skala nicht an " .. tostring(h:GetName()), h:GetScale(), 1.5)
+    pruefe("3 Skalierung nicht an " .. tostring(h:GetName()), h:GetScale(), 1.5)
 end
 
 -- DER SIEBTE RAHMEN. Der Gruppenknopf ist Kind des Halters, der
@@ -270,9 +270,9 @@ local Zg = S.rahmen.gruppenziel
 local knopf = G.knoepfe and G.knoepfe[1]
 wahr("3 kein Gruppenknopf zum Messen", knopf ~= nil)
 if knopf then
-    pruefe("3 der Gruppenknopf hat eine EIGENE Skala bekommen",
+    pruefe("3 der Gruppenknopf hat eine EIGENE Skalierung bekommen",
         knopf:GetScale(), 1)
-    nah("3 die Skala kommt nicht am Gruppenknopf an",
+    nah("3 die Skalierung kommt nicht am Gruppenknopf an",
         knopf:GetEffectiveScale(), 1.5)
 end
 
@@ -282,9 +282,9 @@ if type(Zg) == "table" and type(Zg.Stellen) == "function" then
     local zk = knopf and Zg.knoepfe and Zg.knoepfe[knopf]
     wahr("3 kein Zielknopf zum Messen", zk ~= nil)
     if zk then
-        pruefe("3 der Zielknopf hat eine EIGENE Skala bekommen",
+        pruefe("3 der Zielknopf hat eine EIGENE Skalierung bekommen",
             zk:GetScale(), 1)
-        nah("3 die Skala kommt nicht am Ziel des Mitglieds an",
+        nah("3 die Skalierung kommt nicht am Ziel des Mitglieds an",
             zk:GetEffectiveScale(), 1.5)
     end
 end
@@ -318,7 +318,7 @@ do
             melde("3 kein Rahmen zum Messen für " .. schluessel)
         else
             gemessen[#gemessen + 1] = schluessel
-            nah("3 die Skala kommt nicht bei " .. schluessel .. " an",
+            nah("3 die Skalierung kommt nicht bei " .. schluessel .. " an",
                 ziel:GetEffectiveScale(), 1.5)
         end
     end
@@ -337,7 +337,7 @@ do
     probe:SetPoint("CENTER", u.UIParent, "CENTER", 10, -10)
     V.Griff(probe, "Probe", {})
     pruefe("3 der spaete Griff ist nicht angemeldet", #V.griffe, vorher + 1)
-    pruefe("3 ein spaet angelegter Rahmen bekommt die Skala nicht",
+    pruefe("3 ein spaet angelegter Rahmen bekommt die Skalierung nicht",
         probe:GetScale(), 1.5)
     -- und wieder aus der Liste nehmen, damit die folgenden
     -- Abschnitte weiter mit sechs rechnen.
@@ -354,7 +354,7 @@ do
     local vorher = Sk.ungelesen
     local ok = pcall(Sk.Anwenden, ohne, 1)
     wahr("3 Anwenden wirft auf einem Rahmen ohne Anker", ok)
-    pruefe("3 die Skala kommt nicht an einem Rahmen ohne Anker an",
+    pruefe("3 die Skalierung kommt nicht an einem Rahmen ohne Anker an",
         ohne:GetScale(), 1.5)
     pruefe("3 ein unlesbarer Anker wird nicht gezählt",
         Sk.ungelesen, vorher + 1)
@@ -405,7 +405,7 @@ do
     b:SetScale(3)
     pruefe("3 die Attrappe rechnet die Elternkette nicht",
         b:GetEffectiveScale(), 6)
-    pruefe("3 die Attrappe gibt die eigene Skala falsch", b:GetScale(), 3)
+    pruefe("3 die Attrappe gibt die eigene Skalierung falsch", b:GetScale(), 3)
 end
 
 -------------------------------------------------
@@ -421,7 +421,7 @@ welt.kampf = true
 pruefe("4 Stellen schreibt im Kampf nicht in SanaDB", Sk.Stellen(1.8), 1.8)
 pruefe("4 der gestellte Wert ist im Kampf nicht zu lesen", Sk.Jetzt(), 1.8)
 for _, h in ipairs(Halter()) do
-    pruefe("4 die Skala kam im Kampf doch an " .. tostring(h:GetName()),
+    pruefe("4 die Skalierung kam im Kampf doch an " .. tostring(h:GetName()),
         h:GetScale(), 1.5)
 end
 do
@@ -445,7 +445,7 @@ end
 welt.kampf = false
 Kampf.Nachholen()
 for _, h in ipairs(Halter()) do
-    pruefe("4 die Skala wurde nach dem Kampf nicht nachgeholt an "
+    pruefe("4 die Skalierung wurde nach dem Kampf nicht nachgeholt an "
         .. tostring(h:GetName()), h:GetScale(), 1.8)
 end
 
@@ -605,7 +605,7 @@ do
         for _, eintrag in ipairs(S6.kern.verschieben.griffe) do
             if eintrag.ziel:GetScale() == 1.3 then n = n + 1 end
         end
-        pruefe("6 die Skala kommt ohne Schirmmass nicht an", n, 6)
+        pruefe("6 die Skalierung kommt ohne Schirmmass nicht an", n, 6)
     end
 end
 
@@ -652,7 +652,7 @@ do
         -- GEGENPROBE: die alte Rechnung (Skala weggelassen) liegt
         -- gerade NICHT darauf. Ohne diese Zeile wäre die Behauptung
         -- oben auch wahr, wenn die Skala gar nicht ankäme.
-        wahr("7 die Rechnung OHNE Skala liegt bei " .. n
+        wahr("7 die Rechnung OHNE Skalierung liegt bei " .. n
             .. " auch schon auf einem ganzen Bildpunkt -- dann prueft"
             .. " die Zeile darüber nichts",
             not Ganz(Bildpunkte(P.Runde(n), 1.5)))
@@ -683,7 +683,7 @@ do
     end
     -- Und die beiden Rundungen dürfen auch mit Skala nicht dasselbe
     -- tun: das Mindestmass gehört nicht auf die Versätze.
-    wahr("7 Runde und RundeGroesse verhalten sich unter Skala gleich",
+    wahr("7 Runde und RundeGroesse verhalten sich unter Skalierung gleich",
         P.Runde(-60, 1.5) ~= P.RundeGroesse(-60, 1.5))
 
     -- UND DER RUECKFALLWEG VON P.Punkt GIBT DIE SKALA WIRKLICH MIT.
@@ -697,21 +697,21 @@ do
         eltern:SetScale(1.5)
         P.Punkt(kind, "CENTER", eltern, "CENTER", 10, -10)
         local _, _, _, x, y = kind:GetPoint(1)
-        pruefe("7 P.Punkt rechnet ohne die wirksame Skala (x)",
+        pruefe("7 P.Punkt rechnet ohne die wirksame Skalierung (x)",
             x, P.Runde(10, 1.5))
-        pruefe("7 P.Punkt rechnet ohne die wirksame Skala (y)",
+        pruefe("7 P.Punkt rechnet ohne die wirksame Skalierung (y)",
             y, P.Runde(-10, 1.5))
-        wahr("7 P.Punkt rechnet wie mit Skala 1 -- dann kommt die"
-            .. " Skala nicht an", x ~= P.Runde(10, 1))
+        wahr("7 P.Punkt rechnet wie mit Skalierung 1 -- dann kommt die"
+            .. " Skalierung nicht an", x ~= P.Runde(10, 1))
         P.Groesse(kind, 10, 10)
-        pruefe("7 P.Groesse rechnet ohne die wirksame Skala",
+        pruefe("7 P.Groesse rechnet ohne die wirksame Skalierung",
             kind:GetWidth(), P.RundeGroesse(10, 1.5))
     end
 
     -- Eine unbrauchbare Skala fällt auf 1 zurück, statt durch null
     -- zu teilen.
-    pruefe("7 Skala 0 teilt durch null", P.Runde(60, 0), P.Runde(60, 1))
-    pruefe("7 Skala als Geheimwert", P.Runde(60, "GEHEIM"), P.Runde(60, 1))
+    pruefe("7 Skalierung 0 teilt durch null", P.Runde(60, 0), P.Runde(60, 1))
+    pruefe("7 Skalierung als Geheimwert", P.Runde(60, "GEHEIM"), P.Runde(60, 1))
 end
 
 -------------------------------------------------
@@ -741,10 +741,10 @@ if seite and seite.inhalt then
     -- oder den Rückfall -- geprüft wird der, der da ist.
     if #regler >= 1 then
         regler[1].regler:SetValue(1.5)
-        pruefe("8 der Regler schreibt die Skala nicht", Sk.Jetzt(), 1.5)
+        pruefe("8 der Regler schreibt die Skalierung nicht", Sk.Jetzt(), 1.5)
     elseif #anzeigen >= 1 then
         anzeigen[1].plus._skripte.OnClick()
-        wahr("8 der Rueckfallregler schreibt die Skala nicht",
+        wahr("8 der Rueckfallregler schreibt die Skalierung nicht",
             Sk.Jetzt() > 1)
     else
         melde("8 kein Skalenregler auf der Seite")
@@ -806,7 +806,7 @@ do
     local z = Sk.Bericht()
     wahr("9 kein Bericht", type(z) == "table" and #z > 0)
     local ganz = table.concat(z or {}, "\n")
-    for _, wort in ipairs({"Skala", "Vorschlag", "768/vRes", "Aufschlag",
+    for _, wort in ipairs({"Skalierung", "Vorschlag", "768/vRes", "Aufschlag",
                            "UIParent", "skalierte Rahmen",
                            "Schirmmass abfragbar",
                            "Anker nicht lesbar gewesen",
@@ -869,7 +869,7 @@ do
     pruefe("10 EigenStellen gibt den Wert nicht", Sk.EigenStellen("Gruppe", 1.5), 1.5)
     pruefe("10 Eigen der Gruppe", Sk.Eigen("Gruppe"), 1.5)
     pruefe("10 gespeichert", t["je"]["Gruppe"], 1.5)
-    pruefe("10 die Gruppe hat die Skala nicht", halter:GetScale(), 1.5)
+    pruefe("10 die Gruppe hat die Skalierung nicht", halter:GetScale(), 1.5)
     for _, g in ipairs(V.griffe) do
         if g.name ~= "Gruppe" then
             pruefe("10 " .. g.name .. " WURDE MITSKALIERT", g.ziel:GetScale(), 1)
@@ -890,12 +890,12 @@ do
 
     -- Die gemeinsame Skala nimmt mal: Verhältnisse bleiben.
     Sk.Stellen(1.2)
-    nah("10 Gruppe unter gemeinsamer Skala 1,2", halter:GetScale(), 1.8, 1e-9)
-    nah("10 Spieler unter gemeinsamer Skala 1,2", spieler.ziel:GetScale(), 1.2, 1e-9)
+    nah("10 Gruppe unter gemeinsamer Skalierung 1,2", halter:GetScale(), 1.8, 1e-9)
+    nah("10 Spieler unter gemeinsamer Skalierung 1,2", spieler.ziel:GetScale(), 1.2, 1e-9)
     nah("10 Wirksam der Gruppe", Sk.Wirksam("Gruppe"), 1.8, 1e-9)
     nah("10 der gespeicherte Versatz nach dem gemeinsamen Wechsel",
         e["position"][3], 120 / 1.8, 1e-9)
-    pruefe("10 die eigene Skala wurde vom gemeinsamen Regler verändert",
+    pruefe("10 die eigene Skalierung wurde vom gemeinsamen Regler verändert",
         Sk.Eigen("Gruppe"), 1.5)
     Sk.Stellen(1)
 
@@ -918,7 +918,7 @@ do
     pruefe("10 Spieler nicht zurück", spieler.ziel:GetScale(), 1)
     -- Unsinn in der Datenbank wirft nicht und gilt als 1.
     t["je"]["Ziel"] = "gross"
-    pruefe("10 Unsinn als eigene Skala", Sk.Eigen("Ziel"), 1)
+    pruefe("10 Unsinn als eigene Skalierung", Sk.Eigen("Ziel"), 1)
     t["je"]["Ziel"] = nil
     t["je"] = nil
     pruefe("10 ohne Tabelle", Sk.Eigen("Ziel"), 1)
@@ -928,7 +928,7 @@ do
     -- Der Regler steht bei jedem Unitframe.
     local function Regler(inhalt, treffer)
         for _, b in ipairs(inhalt._sanaBausteine or {}) do
-            if b.infoSchluessel == "Eigene Skala" or (b.beschriftung == "Eigene Skala") then
+            if b.infoSchluessel == "Eigene Skalierung" or (b.beschriftung == "Eigene Skalierung") then
                 treffer[#treffer + 1] = b
             end
             for _, f2 in ipairs(b._sanaFaecher or {}) do Regler(f2, treffer) end
@@ -974,7 +974,7 @@ do
     local fokus
     for _, g in ipairs(V.griffe) do if g.name == "Fokus" then fokus = g end end
     Sk.EigenStellen("Fokus", 1.3)
-    nah("10 der Fokus hat die Skala nicht", fokus.ziel:GetScale(), 1.3, 1e-9)
+    nah("10 der Fokus hat die Skalierung nicht", fokus.ziel:GetScale(), 1.3, 1e-9)
     Sk.EigenStellen("Fokus", 1)
 end
 

@@ -200,13 +200,13 @@ for _, w in ipairs({2, 0.71, 1}) do
         local teil = TeilVon(name)
         wahr("1 " .. name .. ": kein Teil am Knopf", teil ~= nil)
         if teil then
-            nah("1 " .. name .. ": die Skala kommt bei " .. w
+            nah("1 " .. name .. ": die Skalierung kommt bei " .. w
                 .. " nicht an der Textur an",
                 teil.region:GetEffectiveScale(), w)
             -- UND DIE GEGENRICHTUNG: das Teil trägt KEINE eigene
             -- Skala. Saesse sie dort, multiplizierte sie sich mit der
             -- des Halters.
-            pruefe("1 " .. name .. ": das Teil trägt eine eigene Skala",
+            pruefe("1 " .. name .. ": das Teil trägt eine eigene Skalierung",
                 teil.region:GetScale(), 1)
         end
     end
@@ -223,10 +223,10 @@ do
     wahr("2 UNIT_PORTRAIT_UPDATE erreicht niemanden",
         Feuern("UNIT_PORTRAIT_UPDATE", "player") > 0)
     local teil2 = TeilVon(P.EINHEIT)
-    wahr("2 unter einer Skala kommt kein Bild an",
+    wahr("2 unter einer Skalierung kommt kein Bild an",
         teil2.region._portrait ~= nil)
     if teil2.region._portrait then
-        pruefe("2 disableMasking ist unter einer Skala nicht wahr",
+        pruefe("2 disableMasking ist unter einer Skalierung nicht wahr",
             teil2.region._portrait[2], true)
     end
 end
@@ -248,8 +248,8 @@ for _, w in ipairs({2, 0.71, 0.5, 1}) do
     Feuern("UNIT_PORTRAIT_UPDATE", "player")
     local c = TeilVon(P.KLASSE).region._coord or {}
     for i = 1, 4 do
-        pruefe("3 der Ausschnitt " .. i .. " hängt bei Skala " .. w
-            .. " an der Skala", c[i], PRIEST[i])
+        pruefe("3 der Ausschnitt " .. i .. " hängt bei Skalierung " .. w
+            .. " an der Skalierung", c[i], PRIEST[i])
     end
 end
 
@@ -268,12 +268,12 @@ for _, w in ipairs({1, 2, 0.71, 0.64, 0.6, 0.5, 1.37}) do
         local teil = TeilVon(name)
         local breite = teil.region:GetWidth()
         local bp = Bildpunkte(breite, Sk.Jetzt())
-        wahr("4 " .. name .. ": unter Skala " .. w .. " liegt die Breite "
+        wahr("4 " .. name .. ": unter Skalierung " .. w .. " liegt die Breite "
             .. tostring(breite) .. " nicht auf einem ganzen Bildpunkt ("
             .. string.format("%.4f", bp) .. ")", Ganz(bp))
         -- UND SIE IST NICHT NULL: eine Breite 0 laege auch auf einem
         -- ganzen Bildpunkt.
-        wahr("4 " .. name .. ": Breite 0 unter Skala " .. w, breite > 0)
+        wahr("4 " .. name .. ": Breite 0 unter Skalierung " .. w, breite > 0)
         -- UND SIE IST DAS, WAS Kern/Pixel UNTER DIESER Skala rechnet --
         -- nicht das, was es unter 1 rechnen würde.
         nah("4 " .. name .. ": nicht P.RundeGroesse(" .. MASS .. ", " .. w
@@ -302,7 +302,7 @@ do
     local teilVorher = TeilVon(P.EINHEIT)
     local regionVorher = teilVorher.region
     local vorher = regionVorher:GetWidth()
-    nah("5 die Ausgangsbreite ist nicht die von Skala 1", vorher,
+    nah("5 die Ausgangsbreite ist nicht die von Skalierung 1", vorher,
         Px.RundeGroesse(MASS, 1))
 
     -- NUR DIES. Kein Auffrischen von Hand.
@@ -344,7 +344,7 @@ do
         pruefe("5 Alle hat nicht alle sechs Rahmen gesehen",
             Sk.Alle(), #Halter)
         nah("5 Alle stellt die Teile nicht auf das Gitter der"
-            .. " gespeicherten Skala",
+            .. " gespeicherten Skalierung",
             TeilVon(P.EINHEIT).region:GetWidth(),
             Px.RundeGroesse(MASS, 0.71))
     end
@@ -382,7 +382,7 @@ do
     -- Die Skala ist noch nicht da, das Teil also auch noch auf dem
     -- alten Gitter -- im Kampf ist Geometrie gesperrt.
     for _, h in ipairs(Halter) do
-        pruefe("6 die Skala kam im Kampf doch an "
+        pruefe("6 die Skalierung kam im Kampf doch an "
             .. tostring(h:GetName()), h:GetScale(), 1)
     end
     nah("6 das Teil wurde im Kampf schon gestellt",
@@ -408,7 +408,7 @@ do
     Kampf.Nachholen()
 
     for _, h in ipairs(Halter) do
-        nah("6 die Skala wurde nach dem Kampf nicht nachgeholt an "
+        nah("6 die Skalierung wurde nach dem Kampf nicht nachgeholt an "
             .. tostring(h:GetName()), h:GetScale(), 0.64)
     end
     for _, name in ipairs({P.EINHEIT, P.KLASSE}) do

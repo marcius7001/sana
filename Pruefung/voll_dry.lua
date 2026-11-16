@@ -3299,7 +3299,7 @@ do
     if type(eLA) == "table" and type(eLB) == "table" then
         pruefe("5 zwei Rahmen teilen einen Lebensbalkeneintrag",
             eLA == eLB, false)
-        pruefe("5 die Spielervorlage trägt nicht ihre eigene Skala",
+        pruefe("5 die Spielervorlage trägt nicht ihre eigene Skalierung",
             eLA.prozentSkala, 1)
         pruefe("5 die Zielzielvorlage wurde mitgezogen",
             eLB.prozentSkala, 100)
@@ -3317,10 +3317,10 @@ do
     local xB = MaxX((welt.prozentKurven or {})[#(welt.prozentKurven or {})])
 
     if xS == nil or xB == nil then
-        melde("5 keine Kurve an UnitHealthPercent -- Skala nicht gemessen")
+        melde("5 keine Kurve an UnitHealthPercent -- Skalierung nicht gemessen")
     else
-        pruefe("5 Spielerkurve nicht auf Skala 1", xS, 1)
-        pruefe("5 Zielzielkurve nicht auf Skala 100", xB, 100)
+        pruefe("5 Spielerkurve nicht auf Skalierung 1", xS, 1)
+        pruefe("5 Zielzielkurve nicht auf Skalierung 100", xB, 100)
     end
     -- Und VerlaufNeu muss den Satz WIRKLICH leeren. Wer die Skala auf
     -- der Seite "Aussehen" ändert, bekäme sonst die alte Kurve --
@@ -3362,7 +3362,7 @@ do
     for _, r in ipairs({"spieler", "zielziel"}) do
         wahr("5 Verlauf (" .. r .. ") zurückstellen misslingt",
             V.Setzen(r, KLEB, "verlauf", false))
-        wahr("5 Skala (" .. r .. ") zurückstellen misslingt",
+        wahr("5 Skalierung (" .. r .. ") zurückstellen misslingt",
             V.Setzen(r, KLEB, "prozentSkala", 1))
     end
     laeuft("5 Kurven zurück", S.module.leben.VerlaufNeu, 1)

@@ -205,7 +205,7 @@ do
     pruefe("4 Schwelle begrenzt oben", Wa.Schwelle({warnSchwelle = 400}), 95)
     pruefe("4 Schwelle ohne Angabe", Wa.Schwelle({}), 35)
     -- Die Einstellung am Lebensbalken wird nicht mehr gefragt.
-    pruefe("4 es gibt noch eine Skala", Wa.Skala, nil)
+    pruefe("4 es gibt noch eine Skalierung", Wa.Skala, nil)
 end
 
 -------------------------------------------------

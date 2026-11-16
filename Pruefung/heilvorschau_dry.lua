@@ -302,7 +302,7 @@ if eigener then
     -- Ohne sie rechnet die C-Seite gegen 0..1 und jeder Balken steht
     -- voll.
     for _, lage in ipairs(M.LAGEN) do
-        pruefe("3 " .. lage .. ": die Skala ist nicht die"
+        pruefe("3 " .. lage .. ": die Skalierung ist nicht die"
             .. " Hoechstgesundheit", Max(lage), WERTE.hoechstes)
     end
 

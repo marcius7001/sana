@@ -261,12 +261,12 @@ for _, w in ipairs({1, 2, 4, 2.25, 1}) do
     if teil then
         nah("4 die Lupe kommt bei " .. w .. " nicht am Teil an",
             teil.region:GetEffectiveScale(), w)
-        pruefe("4 das Teil trägt bei " .. w .. " eine eigene Skala",
+        pruefe("4 das Teil trägt bei " .. w .. " eine eigene Skalierung",
             teil.region:GetScale(), 1)
     end
     -- UND DIE VORSCHAU SELBST trägt keine eigene: seit 0.21.0 steht
     -- der Knopf in Originalgroesse, die Lupe sitzt EINE Ebene darüber.
-    pruefe("4 die Vorschau trägt bei " .. w .. " eine eigene Skala",
+    pruefe("4 die Vorschau trägt bei " .. w .. " eine eigene Skalierung",
         D.vorschau and D.vorschau:GetScale(), 1)
 end
 

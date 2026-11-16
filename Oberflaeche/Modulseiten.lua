@@ -1063,7 +1063,7 @@ F.Lasche("start", "einstieg", "Einstieg", function(inhalt)
         "Auf der Seite „Bearbeitungsmodus“ bei „Gruppe zur Probe“ eine Größe wählen: es erscheinen so viele Platzhalter. „Probegruppe beleben“ lässt Gesundheit, Buffs und Debuffs laufen, damit die Indikatoren etwas zeigen.")
     F.Ueberschrift(inhalt, "Größe ändern")
     F.Hinweis(inhalt,
-        "„Skala“ auf der Seite „Bearbeitungsmodus“ vergrößert alle Unitframes gemeinsam. Breite und Höhe eines einzelnen Unitframes stehen im Designer in der linken Spalte.")
+        "„Skalierung“ auf der Seite „Bearbeitungsmodus“ vergrößert alle Unitframes gemeinsam. Breite und Höhe eines einzelnen Unitframes stehen im Designer in der linken Spalte.")
     F.Ueberschrift(inhalt, "Blizzards Unitframes ausblenden")
     F.Hinweis(inhalt,
         "Auf der Seite „Unitframes“ steht neben jedem Unitframe von Sana der Haken „Blizzards Unitframe aus“.")

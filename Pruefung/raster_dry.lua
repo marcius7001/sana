@@ -212,7 +212,7 @@ do
     D.Auffrischen()
     local nachher = D.Ra.linien[1]:GetWidth()
     nah("5 DIE LINIE WIRD MIT DER LUPE DICKER", nachher, Px.Faktor() / Px.Skala(ra))
-    wahr("5 INSTRUMENT: die Lupe ändert die Skala nicht", nachher < vorher)
+    wahr("5 INSTRUMENT: die Lupe ändert die Skalierung nicht", nachher < vorher)
     D.LupeSetzen(1)
     D.Auffrischen()
 end

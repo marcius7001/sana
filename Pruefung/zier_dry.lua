@@ -242,7 +242,7 @@ if t then
     wahr("3 die Kette hat keine eigene Textur", kette ~= nil and kette == t.zierFein
         and kette ~= gold)
     wahr("3 kein Unterrahmen", t.zierHalter ~= nil)
-    pruefe("3 Skala des Unterrahmens", t.zierHalter and t.zierHalter._skala, 0.5)
+    pruefe("3 Skalierung des Unterrahmens", t.zierHalter and t.zierHalter._skala, 0.5)
     pruefe("3 Schnittrand der Kette in Texeln", (kette._slice or {})[1], 2 * I.ZIER_RAND)
     wahr("3 die Kette ist nicht zu sehen", kette:IsShown())
     -- Verankert am UNTERRAHMEN: am Indikator selbst wäre sie mit
@@ -259,7 +259,7 @@ if t then
     K.AlleAuffrischen("indikatoren")
     t = TeilZu("zierprobe")
     pruefe("3 die Datei der Blattkette", t.zier and t.zier._textur, A.ZierPfad("Blattkette"))
-    pruefe("3 Skala für die Blattkette", t.zierHalter and t.zierHalter._skala, 0.25)
+    pruefe("3 Skalierung für die Blattkette", t.zierHalter and t.zierHalter._skala, 0.25)
     pruefe("3 Schnittrand der Blattkette in Texeln", (t.zier._slice or {})[1], 4 * I.ZIER_RAND)
     pruefe("3 die Blattkette wird gestreckt", t.zier._sliceModus, 1)
     -- Die drei von 0.122.0. Holzleisten: gestreckt und mit Überstand
@@ -270,7 +270,7 @@ if t then
         K.AlleAuffrischen("indikatoren")
         t = TeilZu("zierprobe")
         pruefe("3 " .. name .. ": Datei", t.zier and t.zier._textur, A.ZierPfad(name))
-        pruefe("3 " .. name .. ": Skala", t.zierHalter and t.zierHalter._skala, 0.25)
+        pruefe("3 " .. name .. ": Skalierung", t.zierHalter and t.zierHalter._skala, 0.25)
         pruefe("3 " .. name .. ": Schnittrand", (t.zier._slice or {})[1], 4 * I.ZIER_RAND)
         pruefe("3 " .. name .. ": gekachelt oder gestreckt", t.zier._sliceModus,
             name == "Bronzefries" and 1 or 0)
@@ -292,7 +292,7 @@ if t then
     V.Setzen("gruppe", "zierprobe", "zierrahmen", "Goldkette")
     K.AlleAuffrischen("indikatoren")
     t = TeilZu("zierprobe")
-    pruefe("3 zurück auf die Goldkette: Skala", t.zierHalter._skala, 0.5)
+    pruefe("3 zurück auf die Goldkette: Skalierung", t.zierHalter._skala, 0.5)
     pruefe("3 zurück auf die Goldkette: Schnittrand", (t.zier._slice or {})[1], 2 * I.ZIER_RAND)
     V.Setzen("gruppe", "zierprobe", "zierrahmen", "Gold")
     K.AlleAuffrischen("indikatoren")

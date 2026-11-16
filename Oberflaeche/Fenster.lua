@@ -4287,7 +4287,7 @@ F.SKALA_NAME = {}
 function F.EigeneSkala(fach, name)
     local Sk = S.kern.skala
     if type(Sk) ~= "table" or type(Sk.EigenStellen) ~= "function" then return nil end
-    return F.Regler(fach, "Eigene Skala", Sk.MIN, Sk.MAX, Sk.SCHRITT,
+    return F.Regler(fach, "Eigene Skalierung", Sk.MIN, Sk.MAX, Sk.SCHRITT,
         function() return Sk.Eigen(name) end,
         function(wert) Sk.EigenStellen(name, wert) end)
 end
@@ -7404,7 +7404,7 @@ F.Seite("anordnen", W.Clienttext("HUD_EDIT_MODE_MENU", "Bearbeitungsmodus"),
         -- eigene Zeile für den Deckkraftregler machte die Seite 466
         -- hoch bei 440 nutzbaren.
         local s = F.Spalten(inhalt, 3)
-        F.Regler(s[1], "Skala", Sk.MIN, Sk.MAX, Sk.SCHRITT,
+        F.Regler(s[1], "Skalierung", Sk.MIN, Sk.MAX, Sk.SCHRITT,
             function() return Sk.Jetzt() end,
             function(wert) Sk.Stellen(wert) end)
         -- 0.86.0: "einen generellen Opacity-Regler für die
@@ -7434,7 +7434,7 @@ F.Seite("anordnen", W.Clienttext("HUD_EDIT_MODE_MENU", "Bearbeitungsmodus"),
         -- Mit vier Sätzen stand die Seite bei 404 von 440.
         F.Hinweis(inhalt, "Gilt für alle Sana-Unitframes, nicht für dieses"
             .. " Fenster. Gelegte Unitframes bleiben liegen; im Kampf"
-            .. " wirkt die Skala erst danach.")
+            .. " wirkt die Skalierung erst danach.")
     end
 
     -------------------------------------------------

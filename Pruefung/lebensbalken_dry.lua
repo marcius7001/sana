@@ -1044,7 +1044,7 @@ do
     welt.prozentKurven = nil
     V.Setzen("gruppe", KEN, "prozentSkala", 1)
     Frisch()
-    pruefe("5e die Kurve bei Skala 1 reicht nicht bis 1",
+    pruefe("5e die Kurve bei Skalierung 1 reicht nicht bis 1",
         MaxX(LetzteKurve()), 1)
     welt.prozentKurven = nil
     pruefe("5e prozentSkala lässt sich nicht auf 100 setzen",

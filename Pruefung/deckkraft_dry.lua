@@ -817,7 +817,7 @@ do
             nahe("12g der Regler zieht die Knoepfe nicht nach", einer._alpha, 0.7)
             -- Und die Skala daneben ist noch die Skala.
             local skalaVorher = S12.kern.skala.Jetzt()
-            pruefe("12g der Deckkraftregler verstellt die Skala",
+            pruefe("12g der Deckkraftregler verstellt die Skalierung",
                 S12.kern.skala.Jetzt(), skalaVorher)
         elseif #anzeigen >= 2 then
             D12.GrundStellen(0.5)

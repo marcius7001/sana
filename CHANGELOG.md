@@ -15254,3 +15254,14 @@ Trockenlauf mit sechzehn Gegenproben; eine fand einen echten Fehler
 - Vorgabe überall 1,00 -- an bestehenden Aufstellungen ändert sich
   nichts.
 - Im Spiel ungeprüft; geprüft per Trockenlauf mit sieben Gegenproben.
+
+## 0.125.1 -- „Skalierung“ statt „Skala“
+
+- Verlangt: „mach aus dem Wort Skala bitte Skalierung“.
+- Überall, wo man es liest: der Regler „Skalierung“ im
+  Bearbeitungsmodus, „Eigene Skalierung“ bei jedem Unitframe, die
+  Hilfetexte dazu, der Abschnitt in „Erste Schritte“ und die Ausgabe
+  von `/sana skala`.
+- Der Befehl selbst heißt weiter `/sana skala` (englisch `/sana scale`),
+  und an den gespeicherten Einstellungen ändert sich nichts. Englisch
+  bleibt „Scale“.

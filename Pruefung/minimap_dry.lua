@@ -544,16 +544,16 @@ if k then
         -- hier ausdrücklich eine andere.
         welt.minimapSkala = 0.8
         welt.zeiger = {(MITTE_X + 40) * 0.8, (MITTE_Y + 40) * 0.8}
-        laeuft("6 OnUpdate mit Skala 0.8", k._skripte.OnUpdate, k)
-        nahe("6 Skala nicht herausgerechnet",
+        laeuft("6 OnUpdate mit Skalierung 0.8", k._skripte.OnUpdate, k)
+        nahe("6 Skalierung nicht herausgerechnet",
             Sp.db["minimap"]["winkel"], 45, 0.001)
 
         -- Eine Skala von 0 wäre eine Division durch null. Dann bleibt
         -- der Knopf, wo er ist.
         M.WinkelSetzen(200)
         welt.minimapSkala = 0
-        laeuft("6 OnUpdate mit Skala 0", k._skripte.OnUpdate, k)
-        nahe("6 Skala 0 nicht abgefangen",
+        laeuft("6 OnUpdate mit Skalierung 0", k._skripte.OnUpdate, k)
+        nahe("6 Skalierung 0 nicht abgefangen",
             Sp.db["minimap"]["winkel"], 200, 0.001)
         welt.minimapSkala = 1
         M.WinkelSetzen(135)
