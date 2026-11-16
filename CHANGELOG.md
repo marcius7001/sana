@@ -15544,3 +15544,21 @@ wie überall, beliebig viele.
     die Überschrift ist der Absatz.
 - Im Spiel ungeprüft; `allgemein_dry.lua` prüft die Markierung auf
   allen drei Wegen, mit Gegenprobe.
+
+## 0.133.0 -- „Erste Schritte“ als Tabelle
+
+- Gemeldet mit Bild: „die Texte sind schlecht zu lesen, die
+  Zeilenabstände etwas eng, ich schlage einen tabellarischen Aufbau
+  vor“.
+- Jede Aufgabe ist jetzt eine Tabellenzeile mit drei Spalten: links der
+  Titel, in der Mitte die Erklärung, rechts ein schmaler Knopf
+  „Dorthin“ -- in jeder Zeile an derselben Stelle. Bisher stand der
+  Titel als Überschrift neben einem Knopf über die halbe Breite, und
+  der Text lief darunter über das ganze Fenster.
+- Jede zweite Zeile ist leicht hinterlegt.
+- Mehr Zeilenabstand in Titel und Erklärung; die Erklärung läuft in
+  einer schmaleren Spalte und damit in kürzeren Zeilen.
+- Jede Zeile misst ihre Höhe aus dem eigenen Text -- die ungleiche
+  Lücke vor einzelnen Aufgaben ist damit weg.
+- Im Spiel ungeprüft; `v120_dry.lua` prüft Lage, Höhe, Hinterlegung und
+  Knopf jeder der 21 Zeilen, drei Gegenproben.

@@ -1233,16 +1233,16 @@ F.Seite("start", "Erste Schritte",
     F.Laschenseite(inhalt, "start")
 end)
 
--- EINE AUFGABE (0.126.0): Überschrift, daneben der Knopf "Dorthin", der
--- die Seite öffnet, von der der Text spricht -- und darunter der Text.
--- Aus der Recherche zu Einführungen: der Nutzer soll die Sache TUN
--- können, nicht nur davon lesen. Der Knopf steht NEBEN der Überschrift
--- und nicht darunter: fünf eigene Zeilen machten die Lasche zu hoch.
+-- EINE AUFGABE IST EINE TABELLENZEILE (0.133.0): links der Titel, in
+-- der Mitte der Text, rechts der Knopf "Dorthin" (0.126.0), der die
+-- Seite öffnet, von der der Text spricht. Aus der Recherche zu
+-- Einführungen: der Nutzer soll die Sache TUN können, nicht nur davon
+-- lesen. Jede zweite Zeile ist hinterlegt -- gezählt wird je Lasche.
 local function Aufgabe(inhalt, titel, ziel, text)
-    local z = F.Spalten(inhalt, 2)
-    F.Ueberschrift(z[1], titel)
-    F.Knopf(z[2], "Dorthin", function() F.Oeffnen(ziel) end)
-    F.Hinweis(inhalt, text)
+    local n = (inhalt._sanaAufgaben or 0) + 1
+    inhalt._sanaAufgaben = n
+    return F.Tabellenzeile(inhalt, titel, text, "Dorthin",
+        function() F.Oeffnen(ziel) end, n % 2 == 1)
 end
 M.Aufgabe = Aufgabe
 

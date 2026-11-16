@@ -1761,6 +1761,86 @@ end
 -- Ein mehrzeiliger Hinweis. Kein Teil des Vertrags, aber die
 -- Anordnen-Seite braucht ihn und eine eigene Fassung dort wäre eine
 -- Kopie von F.Ueberschrift.
+-------------------------------------------------
+-- F.Tabellenzeile: Titel | Erklaerung | Knopf (0.133.0)
+--
+-- Gemeldet mit Bild der Seite "Erste Schritte": "die Texte sind
+-- schlecht zu lesen, die Zeilenabstaende etwas eng, ich schlage einen
+-- tabellarischen Aufbau vor". Bis hierher stand der Titel als
+-- Ueberschrift neben einem Knopf ueber die halbe Breite, und der Text
+-- lief darunter ueber das ganze Fenster.
+--
+-- DREI SPALTEN: links der Titel (TITEL_ANTEIL der Breite), in der Mitte
+-- die Erklaerung, rechts ein schmaler Knopf -- in jeder Zeile an
+-- derselben Stelle. Jede zweite Zeile ist leicht hinterlegt ("hell"),
+-- damit das Auge in der Zeile bleibt.
+--
+-- DER DURCHSCHUSS kommt aus FontString:SetSpacing
+-- (SimpleFontStringAPIDocumentation). Die Mittelspalte ist zudem
+-- schmaler als das Fenster: kuerzere Zeilen lesen sich leichter.
+--
+-- DIE HOEHE WIRD GEMESSEN, wie bei F.Hinweis: die hoehere der beiden
+-- Textspalten, mindestens der Knopf, dazu der Rand oben und unten.
+-------------------------------------------------
+F.TABELLE = {TITEL_ANTEIL = 0.27, KNOPF = 92, LUFT = 14, RAND = 7,
+    DURCHSCHUSS = 3}
+
+function F.Tabellenzeile(eltern, titel, text, knopfText, tun, hell)
+    local T = F.TABELLE
+    local halter = Ohne("Frame", eltern)
+
+    local grund = halter:CreateTexture(nil, "BACKGROUND")
+    grund:SetAllPoints(halter)
+    W.Gelingt(grund.SetColorTexture, grund, 1, 1, 1, hell and 0.045 or 0.015)
+    halter.grund = grund
+    halter.hell = hell and true or false
+
+    local kopf = Text(halter, "GameFontNormal")
+    kopf:SetPoint("TOPLEFT", halter, "TOPLEFT", T.RAND, -T.RAND)
+    kopf:SetJustifyH("LEFT")
+    W.Gelingt(kopf.SetJustifyV, kopf, "TOP")
+    W.Gelingt(kopf.SetSpacing, kopf, T.DURCHSCHUSS)
+    kopf:SetText(type(titel) == "string" and titel or "")
+
+    local t = Text(halter, "GameFontHighlight")
+    t:SetJustifyH("LEFT")
+    W.Gelingt(t.SetJustifyV, t, "TOP")
+    W.Gelingt(t.SetSpacing, t, T.DURCHSCHUSS)
+    t:SetText(type(text) == "string" and text or "")
+
+    local knopf = nil
+    if type(tun) == "function" then
+        knopf = KnopfRoh(halter, knopfText, tun, T.KNOPF, ZEILE)
+        P.Punkt(knopf, "TOPRIGHT", halter, "TOPRIGHT", -T.RAND, -T.RAND + 3)
+    end
+
+    local hoehe = 40
+    Bemessung(halter, eltern, nil, function(b)
+        local kopfBreite = math.floor(b * T.TITEL_ANTEIL)
+        local rechts = knopf and (T.KNOPF + T.LUFT) or 0
+        local textBreite = math.max(80,
+            b - 2 * T.RAND - kopfBreite - T.LUFT - rechts)
+        kopf:SetWidth(kopfBreite)
+        t:ClearAllPoints()
+        t:SetPoint("TOPLEFT", halter, "TOPLEFT",
+            T.RAND + kopfBreite + T.LUFT, -T.RAND)
+        t:SetWidth(textBreite)
+        local h1 = W.Zahl(W.Ruf(kopf.GetStringHeight, kopf)) or 12
+        local h2 = W.Zahl(W.Ruf(t.GetStringHeight, t)) or 12
+        local h = math.max(h1, h2, knopf and (ZEILE - 6) or 0)
+        hoehe = math.ceil(h) + 2 * T.RAND
+        P.Groesse(halter, b, hoehe)
+    end)
+    Einhaengen(eltern, halter, hoehe)
+    halter._sanaSlot.hoeheJetzt = function() return hoehe end
+    Anmelden(eltern, halter)
+
+    halter.kopf, halter.text, halter.knopf = kopf, t, knopf
+    halter.tabellenzeile = true
+    halter.Auffrischen = function() return true end
+    return halter
+end
+
 function F.Hinweis(eltern, text, breite)
     local halter = Ohne("Frame", eltern)
 

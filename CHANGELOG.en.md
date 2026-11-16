@@ -243,3 +243,4 @@ Newest version at the bottom.
 | 0.131.2 | Spacing sliders of all four group windows now go up to 60 instead of 20 |
 | 0.132.0 | Window titles can be shown as a small tab above the top left corner: for each custom window, the tanks window and the group pets window |
 | 0.132.1 | Fix: the highlighted tab lagged one step behind the tab actually shown (on every tabbed page); General › Group tidied into a consistent three-column grid with a new "Visibility and Size" section |
+| 0.133.0 | "Getting Started" is now a table: title, explanation and a narrow "Go There" button in three columns, alternating row shading, more line spacing |

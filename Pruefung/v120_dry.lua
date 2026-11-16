@@ -344,9 +344,43 @@ do
             and F.LascheWaehlen("start", l.schluessel) ~= false, true)
         local fach = F.LascheInhalt("start", l.schluessel)
         local n = type(fach) == "table" and #(fach._sanaBausteine or {}) or 0
-        wahr("5 " .. l.schluessel .. " ist leer", n >= 4)
-        wahr("5 " .. l.schluessel .. ": Überschrift und Text nicht paarig", n % 2 == 0)
-        aufgaben = aufgaben + n / 2
+        -- EINE ZEILE JE AUFGABE seit 0.133.0 (vorher zwei Bausteine).
+        wahr("5 " .. l.schluessel .. " ist leer", n >= 2)
+        local zeilen, vorher = 0, nil
+        for _, b in ipairs(type(fach) == "table" and fach._sanaBausteine or {}) do
+            wahr("5 " .. l.schluessel .. ": ein Baustein ist keine Tabellenzeile",
+                b.tabellenzeile == true)
+            if b.tabellenzeile then
+                zeilen = zeilen + 1
+                -- Titel, Text und Knopf sind da und nicht leer.
+                wahr("5 Zeile ohne Titel", type(b.kopf:GetText()) == "string"
+                    and #b.kopf:GetText() > 3)
+                wahr("5 Zeile ohne Text", type(b.text:GetText()) == "string"
+                    and #b.text:GetText() > 20)
+                wahr("5 Zeile ohne Knopf", type(b.knopf) == "table")
+                -- ABWECHSELND hinterlegt, die erste hell.
+                pruefe("5 " .. l.schluessel .. " Zeile " .. zeilen
+                    .. ": Hinterlegung", b.hell, zeilen % 2 == 1)
+                -- Der Text steht RECHTS vom Titel, nicht darunter.
+                local pk, pt = {b.kopf:GetPoint(1)}, {b.text:GetPoint(1)}
+                wahr("5 der Text beginnt nicht rechts vom Titel",
+                    pt[4] > pk[4] + 100 and pt[5] == pk[5])
+                -- Der Knopf sitzt rechts oben, in jeder Zeile gleich.
+                local pn = {b.knopf:GetPoint(1)}
+                pruefe("5 Knopf nicht rechts oben", pn[1], "TOPRIGHT")
+                if vorher then
+                    pruefe("5 die Knöpfe stehen nicht untereinander", pn[4], vorher)
+                end
+                vorher = pn[4]
+                -- Die Zeile ist so hoch wie ihr höchster Text plus Rand.
+                local h = math.max(b.kopf:GetStringHeight(),
+                    b.text:GetStringHeight(), 18) + 2 * F.TABELLE.RAND
+                wahr("5 die Zeile ist niedriger als ihr Text ("
+                    .. tostring(b:GetHeight()) .. " < " .. tostring(h) .. ")",
+                    b:GetHeight() + 0.6 >= h)
+            end
+        end
+        aufgaben = aufgaben + zeilen
     end
     pruefe("5 Zahl der Aufgaben", aufgaben, 21)
     local kaputt = {}
@@ -394,8 +428,9 @@ do
     end
     pruefe("5 Aufgaben mit Knopf", n, 21)
     wahr("5 alle Aufgaben führen auf dieselbe Seite", next(ziele, next(ziele)) ~= nil)
-    wahr("5 der Helfer baut keinen Knopf",
-        block:find('F.Knopf(z[2], "Dorthin", function() F.Oeffnen(ziel) end)', 1, true) ~= nil)
+    wahr("5 der Helfer baut keine Tabellenzeile mit Knopf",
+        block:find('F.Tabellenzeile(inhalt, titel, text, "Dorthin",', 1, true) ~= nil
+        and block:find('function() F.Oeffnen(ziel) end', 1, true) ~= nil)
     -- Der Helfer selbst: Überschrift und Knopf in einer Zeile, Text darunter.
     local M = S.oberflaeche.modulseiten
     local probe = u.CreateFrame("Frame")
@@ -403,6 +438,21 @@ do
     local vorher = #(probe._sanaBausteine or {})
     local ok, err = pcall(M.Aufgabe, probe, "Probe", "profile", "Text")
     wahr("5 der Helfer wirft: " .. tostring(err), ok)
+    -- Der Knopf der Zeile öffnet das Ziel.
+    if ok and type(err) == "table" and err.knopf then
+        F.Oeffnen("optionen")
+        err.knopf._skripte.OnClick(err.knopf)
+        pruefe("5 der Knopf öffnet sein Ziel nicht", F.Jetzt(), "profile")
+        -- Der Durchschuss ist gesetzt -- am Text selbst, nicht nur als Zahl.
+        wahr("5 kein Durchschuss", (F.TABELLE.DURCHSCHUSS or 0) >= 2)
+        local gesetzt = nil
+        for _, ruf in ipairs(err.text._rufe or {}) do
+            if ruf.name == "SetSpacing" then gesetzt = ruf[1] end
+        end
+        pruefe("5 SetSpacing am Text", gesetzt, F.TABELLE.DURCHSCHUSS)
+    else
+        melde("5 der Helfer gibt keine Zeile mit Knopf zurück")
+    end
     F.Oeffnen("start")
 end
 
