@@ -458,6 +458,116 @@ function E.Neu(name, wie)
     return k
 end
 
+-------------------------------------------------
+-- DIE BIBLIOTHEK: eigene Fenster aus anderen Profilen (0.136.0)
+--
+-- Gemeldet: "auf einem anderen Charakter sehe ich mein custom window
+-- nicht mehr" -- jeder Charakter hat sein eigenes Profil, und ein
+-- eigenes Fenster gehoert zum Profil. Gewaehlt: die Trennung bleibt,
+-- aber ein Fenster laesst sich aus einem anderen Profil HOLEN.
+--
+-- DIE BIBLIOTHEK IST KEINE EIGENE ABLAGE. Sie ist der Blick in die
+-- anderen Profile dieses Kontos: was dort an eigenen Fenstern steht,
+-- steht zur Auswahl. Geholt wird eine KOPIE -- danach haengen die
+-- beiden nicht mehr zusammen; wer das Fenster im einen Profil aendert
+-- oder loescht, aendert das andere nicht.
+--
+-- KOPIERT WIRD ALLES, WAS DAS FENSTER AUSMACHT: seine Einstellungen
+-- samt Lage, sein Template, sein Rahmenabschnitt (Aussehen, Erbe der
+-- Klickbelegung) und seine Skalierung. Es bekommt eine NEUE Kennung
+-- aus dem Zaehler DIESES Profils -- "eigen3" dort kann hier schon
+-- etwas anderes sein.
+-------------------------------------------------
+function E.Bibliothek()
+    local liste = {}
+    local Pr = S.kern.profil
+    if type(Pr) ~= "table" or type(Pr.Namen) ~= "function"
+        or type(Pr.Roh) ~= "function" then
+        return liste
+    end
+    local aktiv = Pr.Aktiv()
+    for _, profil in ipairs(Pr.Namen()) do
+        if profil ~= aktiv then
+            local roh = Pr.Roh(profil)
+            local eigen = type(roh) == "table" and roh["eigen"]
+            local fenster = type(eigen) == "table" and eigen["liste"]
+            if type(fenster) == "table" then
+                for _, e in ipairs(fenster) do
+                    if type(e) == "table" and type(e["kennung"]) == "string"
+                        and type(e["name"]) == "string" then
+                        liste[#liste + 1] = {profil = profil,
+                            kennung = e["kennung"], name = e["name"],
+                            wert = profil .. "\30" .. e["kennung"]}
+                    end
+                end
+            end
+        end
+    end
+    return liste
+end
+
+function E.Holen(profil, kennung)
+    if not Kampf.Frei() then return false, "im Kampf nicht möglich" end
+    local Pr = S.kern.profil
+    if type(Pr) ~= "table" or type(Pr.Roh) ~= "function" then
+        return false, "die Profile sind nicht geladen"
+    end
+    if profil == Pr.Aktiv() then
+        return false, "das Fenster steht schon in diesem Profil"
+    end
+    local roh = Pr.Roh(profil)
+    local quelle = nil
+    local eigen = type(roh) == "table" and roh["eigen"]
+    for _, e in ipairs(type(eigen) == "table"
+        and type(eigen["liste"]) == "table" and eigen["liste"] or {}) do
+        if type(e) == "table" and e["kennung"] == kennung then quelle = e end
+    end
+    if not quelle then return false, "das Fenster gibt es dort nicht" end
+    local ok, sauber = E.NameGueltig(quelle["name"])
+    if not ok then return false, sauber end
+
+    local t = Abschnitt()
+    local db = Sp.db
+    if not t or type(db) ~= "table" then
+        return false, "die Datenbank ist nicht geladen"
+    end
+    t["zaehler"] = t["zaehler"] + 1
+    local k = VORSATZ .. t["zaehler"]
+
+    local e = Tief(quelle)
+    e["kennung"] = k
+    e["name"] = sauber
+    t["liste"][#t["liste"] + 1] = e
+
+    -- ERST die Abschnitte hinlegen, DANN anmelden: das Anmelden fuellt
+    -- auf, was fehlt, und laesst stehen, was da ist.
+    if type(roh["rahmen"]) == "table" and type(roh["rahmen"][kennung]) == "table" then
+        if type(db["rahmen"]) ~= "table" then db["rahmen"] = {} end
+        db["rahmen"][k] = Tief(roh["rahmen"][kennung])
+    end
+    if type(roh["vorlagen"]) == "table"
+        and type(roh["vorlagen"][kennung]) == "table" then
+        if type(db["vorlagen"]) ~= "table" then db["vorlagen"] = {} end
+        db["vorlagen"][k] = Tief(roh["vorlagen"][kennung])
+    end
+    EinenAnmelden(e)
+
+    -- Die Skalierung liegt nicht beim Fenster, sondern in Kern/Skala.
+    local Sk = S.kern.skala
+    local je = type(roh["skala"]) == "table" and roh["skala"]["je"]
+    local faktor = type(je) == "table" and W.Zahl(je[kennung]) or nil
+    if faktor and type(Sk) == "table" and type(Sk.EigenStellen) == "function" then
+        W.Gelingt(Sk.EigenStellen, k, faktor)
+    end
+
+    local Vorl = Vorlage()
+    if type(Vorl) == "table" and type(Vorl.Geaendert) == "function" then
+        W.Gelingt(Vorl.Geaendert, k)
+    end
+    Aufbauen()
+    return k
+end
+
 function E.Loeschen(kennung)
     if not Kampf.Frei() then return false, "im Kampf nicht möglich" end
     local e, i = E.Finden(kennung)

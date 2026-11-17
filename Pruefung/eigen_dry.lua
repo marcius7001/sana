@@ -516,6 +516,129 @@ do
     wahr("8 der Bericht wirft", pcall(E.Bericht))
 end
 
+-------------------------------------------------
+-- 15. DIE BIBLIOTHEK: ein Fenster aus einem anderen Profil holen
+-- (0.136.0)
+-------------------------------------------------
+do
+    local Pr = S.kern.profil
+    local Sk = S.kern.skala
+    wahr("15 P.Roh fehlt", type(Pr.Roh) == "function")
+    pruefe("15 ohne andere Profile ist die Bibliothek nicht leer",
+        #E.Bibliothek(), 0)
+    -- Ein Fenster mit Template, Lage und Skalierung anlegen ...
+    local q = E.Neu("Quelle", "gruppe"); Kampf.Nachholen()
+    E.Stellen(q, "wer", "tanks"); E.Stellen(q, "jeBlock", 4)
+    E.Finden(q)["position"] = {"CENTER", "CENTER", 111, -22}
+    V.MassSetzen(q, "breite", 66)
+    Sk.EigenStellen(q, 1.3)
+    wahr("15 INSTRUMENT: die Quelle hat keine Marke", V.Finden(q, "marke") ~= nil)
+    -- ... das Profil kopieren (ein zweiter Charakter) und hier löschen.
+    local ok = Pr.Neu("Krieger", Pr.Aktiv())
+    pruefe("15 INSTRUMENT: Profil lässt sich nicht kopieren", ok, true)
+    -- Im eigenen Profil steht es noch: die Bibliothek zeigt das fremde.
+    local bib = E.Bibliothek()
+    pruefe("15 Zahl der Einträge", #bib, 1)
+    pruefe("15 Profil des Eintrags", bib[1] and bib[1].profil, "Krieger")
+    pruefe("15 Name des Eintrags", bib[1] and bib[1].name, "Quelle")
+    pruefe("15 Kennung des Eintrags", bib[1] and bib[1].kennung, q)
+    pruefe("15 aus dem eigenen Profil holen", (E.Holen(Pr.Aktiv(), q)), false)
+    pruefe("15 unbekanntes Fenster", (E.Holen("Krieger", "eigen99")), false)
+    pruefe("15 unbekanntes Profil", (E.Holen("Niemand", q)), false)
+    E.Loeschen(q)
+    pruefe("15 INSTRUMENT: hier nicht gelöscht", #E.Liste(), 0)
+    pruefe("15 nach dem Löschen hier fehlt es in der Bibliothek",
+        #E.Bibliothek(), 1)
+
+    welt.kampf = true
+    pruefe("15 holen im Kampf", (E.Holen("Krieger", q)), false)
+    welt.kampf = false
+
+    local roh = Pr.Roh("Krieger")
+    local zaehlerVor = Sp.Teil("eigen")["zaehler"]
+    local neu = E.Holen("Krieger", q); Kampf.Nachholen()
+    wahr("15 holen gelingt nicht: " .. tostring(neu), type(neu) == "string")
+    if type(neu) == "string" then
+        -- EINE NEUE KENNUNG aus dem Zähler DIESES Profils.
+        pruefe("15 Kennung", neu, "eigen" .. (zaehlerVor + 1))
+        wahr("15 die Kennung der Quelle ist übernommen", neu ~= q)
+        local e = E.Finden(neu)
+        pruefe("15 Name", e["name"], "Quelle")
+        pruefe("15 Filter", e["wer"], "tanks")
+        pruefe("15 je Reihe", e["jeBlock"], 4)
+        -- Die Lage ist in den Einheiten der Skalierung gespeichert (111
+        -- bei 1 sind 111/1,3 bei 1,3): sie kommt UNVERAENDERT herueber,
+        -- und die Skalierung rechnet sie beim Holen nicht ein zweites Mal um.
+        local lageDort = roh["eigen"]["liste"][1]["position"][3]
+        wahr("15 INSTRUMENT: die Lage dort ist nicht umgerechnet",
+            math.abs(lageDort - 111 / 1.3) < 0.001)
+        pruefe("15 Lage x", e["position"] and e["position"][3], lageDort)
+        wahr("15 kein Rahmen", Sp.IstRahmen(neu))
+        pruefe("15 Name des Rahmens", F.RAHMEN_NAME[neu], "Quelle")
+        -- Template, Maße, Erbe der Klickbelegung, Skalierung.
+        wahr("15 das Template fehlt", V.Finden(neu, "marke") ~= nil)
+        pruefe("15 die Breite des Templates fehlt", (E.Masse(neu)), 66)
+        pruefe("15 Klick erbt nicht von der Gruppe", Sp.ErbtVon(neu, "klick"),
+            "gruppe")
+        pruefe("15 die Skalierung fehlt", Sk.Eigen(neu), 1.3)
+        -- EINE KOPIE: keine geteilten Tabellen, die Quelle bleibt.
+        wahr("15 der Eintrag ist dieselbe Tabelle wie im anderen Profil",
+            e ~= roh["eigen"]["liste"][1]
+            and e["position"] ~= roh["eigen"]["liste"][1]["position"])
+        wahr("15 das Template ist dieselbe Tabelle",
+            Sp.db["vorlagen"][neu] ~= roh["vorlagen"][q])
+        wahr("15 der Rahmenabschnitt ist dieselbe Tabelle",
+            Sp.db["rahmen"][neu] ~= roh["rahmen"][q])
+        V.MassSetzen(neu, "breite", 90)
+        E.Stellen(neu, "name", "Geholt")
+        pruefe("15 eine Änderung hier ändert das andere Profil (Breite)",
+            roh["vorlagen"][q]["breite"], 66)
+        pruefe("15 eine Änderung hier ändert das andere Profil (Name)",
+            roh["eigen"]["liste"][1]["name"], "Quelle")
+        pruefe("15 die Quelle hat ihre Kennung verloren",
+            roh["eigen"]["liste"][1]["kennung"], q)
+        -- Zweimal holen gibt zwei Fenster.
+        local nochmal = E.Holen("Krieger", q); Kampf.Nachholen()
+        wahr("15 zweimal holen gibt dieselbe Kennung",
+            type(nochmal) == "string" and nochmal ~= neu)
+        E.Loeschen(nochmal)
+        E.Loeschen(neu)
+        pruefe("15 nach dem Löschen bleibt die Skalierung", Sk.Eigen(neu), 1)
+    end
+    -- DER KNOPF auf der Lasche holt das gewählte (hier: das einzige).
+    do
+        local MS = S.oberflaeche.modulseiten
+        local function Suche(eltern, text, tiefe)
+            if type(eltern) ~= "table" or (tiefe or 0) > 12 then return nil end
+            for _, kind in ipairs(eltern._kinder or {}) do
+                if type(kind) == "table" then
+                    local t = kind.GetText and kind:GetText()
+                    if t == text and kind._skripte and kind._skripte.OnClick then
+                        return kind
+                    end
+                    local tiefer = Suche(kind, text, (tiefe or 0) + 1)
+                    if tiefer then return tiefer end
+                end
+            end
+            return nil
+        end
+        local holen = Suche(F.seiten["allgemein"].inhalt, "Fenster holen")
+        wahr("15 kein Knopf zum Holen", holen ~= nil)
+        if holen then
+            holen._skripte.OnClick(holen); Kampf.Nachholen()
+            pruefe("15 der Knopf holt nichts", #E.Liste(), 1)
+            local e = E.Liste()[1]
+            pruefe("15 der Knopf holt das falsche", e and e["name"], "Quelle")
+            pruefe("15 die Wahl springt nicht auf das geholte",
+                MS.eigen.Wahl(), e and e["kennung"])
+            if e then E.Loeschen(e["kennung"]) end
+        end
+    end
+    pruefe("15 am Ende ist die Liste nicht leer", #E.Liste(), 0)
+    pruefe("15 am Ende sind es nicht die festen Rahmen", #Sp.RAHMEN, FEST)
+    pruefe("15 die Bibliothek ist am Ende leer geworden", #E.Bibliothek(), 1)
+end
+
 print("---- eigen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)

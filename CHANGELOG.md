@@ -15613,3 +15613,26 @@ wie überall, beliebig viele.
 - Gespeicherte Skalierungen bleiben, wie sie sind.
 - Im Spiel ungeprüft; `skala_dry.lua` prüft jeden Regler der Lasche
   gegen sein Unitframe, vier Gegenproben.
+
+## 0.136.0 -- Eigene Fenster aus einem anderen Profil holen
+
+- Gefragt: „sind custom windows charakterbezogen? Auf einem anderen
+  Charakter sehe ich mein custom window nicht mehr“ -- ja, sie liegen
+  im Profil, und jeder Charakter hat seines. Gewählt: die Trennung
+  bleibt, dazu eine **kontoweite Bibliothek**.
+- Lasche „Eigene Fenster“, neue Reihe **„Aus einem anderen Profil“**:
+  eine Liste aller eigenen Fenster aus den anderen Profilen dieses
+  Kontos („Name (Profil)“) und der Knopf **„Fenster holen“**.
+- Geholt wird eine **Kopie** in das aktuelle Profil: Filter, Anordnung,
+  Sichtbarkeit, Lage, das Template des Fensters und seine Skalierung.
+  Die Klickbelegung ist wie bei jedem eigenen Fenster die der Gruppe.
+  Danach sind beide unabhängig -- eine Änderung hier ändert das Fenster
+  im anderen Profil nicht, und umgekehrt.
+- Die Kopie bekommt eine neue Kennung; dasselbe Fenster lässt sich
+  mehrfach holen. Im Kampf wird nichts geholt.
+- Ohne anderes Profil mit eigenen Fenstern sind Liste und Knopf
+  gesperrt.
+- Zu sehen ist der Stand, den das andere Profil beim letzten Abmelden
+  oder `/reload` jenes Charakters hatte.
+- Im Spiel ungeprüft; `eigen_dry.lua` Abschnitt 15 prüft Bibliothek,
+  Kopie, Unabhängigkeit, Skalierung und den Knopf, sechs Gegenproben.

@@ -1005,6 +1005,45 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
         F.Alles(inhalt)
     end)
 
+    -- DIE BIBLIOTHEK (0.136.0): eigene Fenster aus den anderen Profilen
+    -- dieses Kontos, zum Holen als Kopie.
+    local holWahl = nil
+    local function Vorrat() return Eg.Bibliothek() end
+    local function HolJetzt()
+        local liste = Vorrat()
+        for _, b in ipairs(liste) do
+            if b.wert == holWahl then return b end
+        end
+        holWahl = liste[1] and liste[1].wert or nil
+        return liste[1]
+    end
+    local h = F.Spalten(inhalt, 3)
+    local holListe = F.Liste(h[1], "Aus einem anderen Profil",
+        function()
+            local liste = {}
+            for _, b in ipairs(Vorrat()) do
+                liste[#liste + 1] = {wert = b.wert,
+                    text = b.name .. " (" .. b.profil .. ")"}
+            end
+            return liste
+        end,
+        function() local b = HolJetzt() return b and b.wert or nil end,
+        function(wert) holWahl = wert F.Alles(inhalt) end)
+    local holKnopf = F.Knopf(h[3], "Fenster holen", function()
+        local b = HolJetzt()
+        if not b then return end
+        local k, grund = Eg.Holen(b.profil, b.kennung)
+        if not k then
+            print(kopf .. tostring(grund))
+            return
+        end
+        wahl = k
+        F.Alles(inhalt)
+    end)
+    local function NichtsZuHolen() return HolJetzt() == nil end
+    F.Sperren(holListe, NichtsZuHolen)
+    F.Sperren(holKnopf, NichtsZuHolen)
+
     F.Ueberschrift(inhalt, "Vorhandene Fenster")
     local a = F.Spalten(inhalt, 3)
     F.Liste(a[1], "Fenster",

@@ -287,6 +287,21 @@ local function Vorhanden(name)
 end
 P.Vorhanden = Vorhanden
 
+-- DIE ROHE DATENBANK EINES PROFILS, ZUM LESEN (0.136.0). Das aktive
+-- liegt in SanaDB, jedes andere in SanaProfile.profile. Gebraucht von
+-- Rahmen/Eigen.lua: ein eigenes Fenster aus einem ANDEREN Profil holen.
+-- Wer hier schreibt, schreibt in ein Profil, das gerade nicht geladen
+-- ist -- das tut niemand.
+function P.Roh(name)
+    if type(name) ~= "string" then return nil end
+    local db = DB()
+    if name == db.inDB then
+        return type(_G.SanaDB) == "table" and _G.SanaDB or nil
+    end
+    local t = db.profile[name]
+    return type(t) == "table" and t or nil
+end
+
 -- Zweiter Rückgabewert: WARUM nicht. Ein Fenster, das nur "geht
 -- nicht" sagt, lässt den Nutzer raten.
 function P.NameGueltig(name)
