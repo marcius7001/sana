@@ -303,6 +303,39 @@ do
         wahr("10 die Lasche ist höher als 440: " .. tostring(hoch),
             type(hoch) == "number" and hoch <= 440)
     end
+    -- DIE SPERREN FOLGEN DEM HAKEN SOFORT (0.138.1): gemeldet war,
+    -- dass nach "Bosse zeigen" die drei anderen grau blieben.
+    if type(fach) == "table" then
+        local function Einer(feld, text)
+            local t = Stube.Bausteine(fach.inhalt, feld, text)
+            wahr("10 nicht genau ein Baustein: " .. text, #t == 1)
+            return t[1]
+        end
+        local zeigen = Einer("haken", "Bosse zeigen")
+        local abhaengig = {Einer("haken", "Blizzards Bossrahmen aus"),
+            Einer("haken", "Bosse senkrecht anordnen"),
+            Einer("regler", "Abstand der Bosse")}
+        pruefe("10 INSTRUMENT: die Bosse sind an", B.An(), false)
+        for i, b in ipairs(abhaengig) do
+            pruefe("10 aus: nicht gesperrt (" .. i .. ")", b and b._gesperrt, true)
+        end
+        if zeigen then
+            zeigen.haken:SetChecked(true)
+            zeigen.haken._skripte.OnClick(zeigen.haken)
+            Kampf.Nachholen()
+            pruefe("10 der Haken schaltet nicht ein", B.An(), true)
+            for i, b in ipairs(abhaengig) do
+                pruefe("10 an: noch gesperrt (" .. i .. ")", b and b._gesperrt, false)
+            end
+            zeigen.haken:SetChecked(false)
+            zeigen.haken._skripte.OnClick(zeigen.haken)
+            Kampf.Nachholen()
+            for i, b in ipairs(abhaengig) do
+                pruefe("10 wieder aus: nicht gesperrt (" .. i .. ")",
+                    b and b._gesperrt, true)
+            end
+        end
+    end
     -- Der Befehl.
     gedruckt = {}
     u.SlashCmdList["SANA"]("boss an"); Kampf.Nachholen()

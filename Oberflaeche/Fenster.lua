@@ -6453,7 +6453,16 @@ F.Lasche("rahmen", "boss", "Bosse", function(inhalt)
     local a = F.Spalten(inhalt, 2)
     F.Haken(a[1], "Bosse zeigen",
         function() return Lesen("an", false) end,
-        function(wert) Bo.Stellen("an", wert and true or false) end)
+        function(wert)
+            Bo.Stellen("an", wert and true or false)
+            -- DIE SPERREN DARUNTER HAENGEN AN DIESEM HAKEN (0.138.1).
+            -- Gemeldet mit Bild: "Bosse zeigen" angehakt, die drei
+            -- anderen blieben grau. Eine Sperre wird beim Auffrischen
+            -- bewertet (F.Sperren), und das loeste hier niemand aus --
+            -- erst der Wechsel auf eine andere SEITE und zurueck (ein
+            -- Laschenwechsel frischt nicht auf).
+            F.Alles(inhalt)
+        end)
     local blizz = F.Haken(a[2], "Blizzards Bossrahmen aus",
         function() return Lesen("blizzAus", true) end,
         function(wert) Bo.Stellen("blizzAus", wert and true or false) end)

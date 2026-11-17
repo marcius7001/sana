@@ -15746,3 +15746,19 @@ wie überall, beliebig viele.
   wie im Spiel.
 - Zwei neue Dateien: der Client muss neu gestartet werden.
 - Im Spiel ungeprüft; `neu_dry.lua` mit sechs Gegenproben.
+
+## 0.138.1 -- Fehler: Lasche „Bosse“ blieb nach dem Einschalten grau
+
+- Gemeldet mit Bild: „Show Bosses“ angehakt, aber „Hide Blizzard Boss
+  Frames“, „Stack Bosses Vertically“ und „Boss Spacing“ ausgegraut und
+  nicht benutzbar.
+- **Ursache:** die drei sind gesperrt, solange die Bossrahmen aus sind.
+  Eine Sperre wird beim Auffrischen der Seite bewertet -- und der Haken
+  „Bosse zeigen“ löste keines aus. Die drei wurden erst frei, wenn man auf
+  eine andere SEITE und zurück wechselte; ein Laschenwechsel frischt
+  nicht auf (nachgestellt im Trockenlauf).
+- **Behoben:** der Haken frischt die Lasche auf; die drei folgen ihm
+  sofort, in beide Richtungen.
+- Die übrigen Sperren im Fenster durchgesehen: dieselbe Lücke gibt es
+  sonst nirgends.
+- `boss_dry.lua` drückt den Haken und prüft die drei; eine Gegenprobe.
