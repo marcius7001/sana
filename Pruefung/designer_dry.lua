@@ -1075,6 +1075,8 @@ local NAMEN = {
     ["aggroEffekt"] = {"Animation", "Tempo (%)"},
     ["aggroGleichtakt"] = {"Im Gleichtakt"},
     ["warnSchwelle"] = {"Warnt unter (%)"},
+    ["ampelGruen"] = {"Grün ab (% Mana)"},
+    ["ampelGelb"] = {"Gelb ab (% Mana)"},
     -- 0.75.1: das Zzz der Quelle "erholt", bewegt oder stehend.
     ["erholtBewegt"] = {"Zzz animiert"},
     -- 0.67.0: die Bedrohungsstufe je Eintrag statt je Rahmen.
@@ -1167,7 +1169,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 88)  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 90)  -- 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --

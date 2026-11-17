@@ -5783,6 +5783,22 @@ local function RechtsBauen()
             return e ~= nil and e.quelle == "warnung"
         end})
 
+    -- DIE GRENZEN DER MANAAMPEL (0.143.1).
+    Reihe("ampelGruen", {hoehe = 46,
+        links = ZahlRegler(rechtsFach, "Grün ab (% Mana)", "ampelGruen",
+            Halb, 80),
+        linksGilt = function()
+            local e = Eintrag()
+            return e ~= nil and e.quelle == "manaampel"
+        end})
+    Reihe("ampelGelb", {hoehe = 46,
+        links = ZahlRegler(rechtsFach, "Gelb ab (% Mana)", "ampelGelb",
+            Halb, 30),
+        linksGilt = function()
+            local e = Eintrag()
+            return e ~= nil and e.quelle == "manaampel"
+        end})
+
     -- DIE BEDROHUNGSSTUFE (0.67.0)
     --
     -- Gefragt war: "werden auch einzelnen Stufen der Aggroübernahme

@@ -100,6 +100,10 @@ H["designer"] = {
         "Schneidet zu langen Text am Rand des Unitframes ab und setzt drei Punkte. Eine eingetragene Breite geht vor.",
     ["Animation"] =
         "Wie sich der Indikator bewegt (Bedrohung, Gesundheitswarnung): blinken, pulsieren oder als Lauflicht. „Aus“ lässt ihn stillstehen.",
+    ["Grün ab (% Mana)"] =
+        "Ab diesem Manaanteil ist die Ampel grün.",
+    ["Gelb ab (% Mana)"] =
+        "Ab diesem Manaanteil ist die Ampel gelb, darunter rot. Liegt immer unter der Grenze für Grün.",
     ["Warnt unter (%)"] =
         "Der Indikator erscheint, solange die Gesundheit unter diesem Anteil liegt. Tote und Abwesende warnen nicht.",
     ["Rahmendicke"] =

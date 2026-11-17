@@ -381,6 +381,11 @@ V.FELDER = {
     -- Quelle "warnung" (0.123.0): unter wie viel Prozent Gesundheit der
     -- Indikator erscheint. Animation: die drei aggro-Felder, mitbenutzt.
     {name = "warnSchwelle", art = "zahl", min = 5, max = 95},
+    -- Quelle "manaampel" (0.143.1): ab wie viel Prozent Mana gruen,
+    -- ab wie viel gelb. Dass gelb unter gruen liegt, stellt
+    -- Module/Manaampel sicher (Grenzen).
+    {name = "ampelGruen", art = "zahl", min = 2, max = 99},
+    {name = "ampelGelb", art = "zahl", min = 1, max = 98},
     {name = "aggroAbStufe", art = "zahl", min = 1, max = 3},
     {name = "aggroStatusFarbe", art = "auswahl", werte = {true, false}},
 
@@ -743,6 +748,7 @@ local function NeuerEintrag(kennung)
         zustandDauer = false,
         aggroAbStufe = 2, aggroStatusFarbe = false,
         warnSchwelle = 35,
+        ampelGruen = 80, ampelGelb = 30,
         -- Die Felder der sechsten Art, seit 0.43.0. "laufzeit" steht
         -- schon oben und wird mitbenutzt: bei den Auren heißt es
         -- "Laufzeit anzeigen" und hier genauso. Zwei Felder mit

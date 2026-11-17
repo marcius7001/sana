@@ -672,6 +672,22 @@ E("Fenster in der 5er-Gruppe", "Window in 5-Player Groups")
 E("Fenster auch allein", "Window When Solo")
 E("Aus einem anderen Profil", "From Another Profile")
 E("Fenster holen", "Fetch Window")
+E("Grün ab (% Mana)", "Green From (% Mana)",
+  fr='Vert à partir de (% mana)', es='Verde desde (% maná)', ru='Зеленый от (% маны)')
+E("Gelb ab (% Mana)", "Yellow From (% Mana)",
+  fr='Jaune à partir de (% mana)', es='Amarillo desde (% maná)', ru='Желтый от (% маны)')
+E("Ab diesem Manaanteil ist die Ampel grün.", "From this share of mana the light is green.",
+  fr='À partir de cette part de mana, le voyant est vert.', es='A partir de esta proporción de maná, el semáforo está en verde.', ru='Начиная с этой доли маны индикатор зеленый.')
+E("Ab diesem Manaanteil ist die Ampel gelb, darunter rot. Liegt immer unter der Grenze für Grün.",
+  "From this share of mana the light is yellow, below it red. Always lies below the limit for green.",
+  fr='À partir de cette part de mana, le voyant est jaune, rouge en dessous. Toujours inférieur au seuil du vert.',
+  es='A partir de esta proporción de maná, el semáforo está en amarillo; por debajo, en rojo. Siempre queda por debajo del límite del verde.',
+  ru='Начиная с этой доли маны индикатор желтый, ниже – красный. Всегда ниже порога зеленого.')
+E("Die Grenzen der Manaampel sind einstellbar: im Designer „Grün ab“ und „Gelb ab“.",
+  "The limits of the mana light are adjustable: \"Green From\" and \"Yellow From\" in the designer.",
+  fr='Les seuils du voyant de mana sont réglables\xa0: «\xa0Vert à partir de\xa0» et «\xa0Jaune à partir de\xa0» dans le Concepteur.',
+  es='Los límites del semáforo de maná son ajustables: "Verde desde" y "Amarillo desde" en el Diseñador.',
+  ru='Пороги индикатора маны настраиваются: «Зеленый от» и «Желтый от» в Конструкторе.')
 E("Manaampel (Heiler)", "Mana Light (Healers)",
   fr='Voyant de mana (soigneurs)', es='Semáforo de maná (sanadores)', ru='Индикатор маны (лекари)')
 E("Heilermana", "Healer Mana",

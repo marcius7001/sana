@@ -15950,3 +15950,20 @@ wie überall, beliebig viele.
 - Neue Datei: der Client muss neu gestartet werden.
 - **Im Spiel zu messen:** ob es im Kampf trägt und ob Forever Rollen
   liefert. `manaampel_dry.lua` mit sieben Gegenproben.
+
+## 0.143.1 -- Die Grenzen der Manaampel sind einstellbar
+
+- Verlangt: „wir sollten die Stufen variabel machen in der Manaampel“.
+- Im Designer hat der Indikator „Manaampel (Heiler)“ zwei Regler:
+  **„Grün ab (% Mana)“** (2 bis 99, Vorgabe 80) und **„Gelb ab
+  (% Mana)“** (1 bis 98, Vorgabe 30). Darunter ist die Ampel rot.
+- Die Grenzen stehen am Indikator, nicht am Addon: zwei Ampeln auf
+  verschiedenen Templates können verschiedene Grenzen haben.
+- Gelb liegt immer unter Grün. Wer die beiden verkehrt stellt, bekommt
+  Gelb ein Prozent unter Grün.
+- Je Grenzpaar baut Sana eine Farbkurve und merkt sie sich; beim
+  Auffrischen entsteht keine neue.
+- Wer nichts einstellt, behält 80 und 30.
+- Regler und Hilfetexte in allen fünf Sprachen.
+- Im Spiel ungeprüft; `manaampel_dry.lua` Abschnitt 9, vier
+  Gegenproben.

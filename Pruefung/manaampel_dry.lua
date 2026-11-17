@@ -295,6 +295,78 @@ do
         Dp.FarbenblindSetzen(false)
     end
 end
+-------------------------------------------------
+-- 9. DIE GRENZEN SIND EINSTELLBAR (0.143.1)
+--    "wir sollten die Stufen variabel machen in der Manaampel"
+-------------------------------------------------
+do
+    local function G(e) local g, y = M.Grenzen(e) return g .. "/" .. y end
+    pruefe("9 ohne Angabe", G({}), "80/30")
+    pruefe("9 ohne Eintrag", G(nil), "80/30")
+    pruefe("9 eigene", G({ampelGruen = 60, ampelGelb = 20}), "60/20")
+    -- Gelb liegt immer UNTER grün.
+    pruefe("9 verkehrt gestellt", G({ampelGruen = 30, ampelGelb = 50}), "30/29")
+    pruefe("9 gleich gestellt", G({ampelGruen = 40, ampelGelb = 40}), "40/39")
+    pruefe("9 außerhalb", G({ampelGruen = 150, ampelGelb = -5}), "99/1")
+    pruefe("9 Unsinn", G({ampelGruen = "viel", ampelGelb = {}}), "80/30")
+    pruefe("9 gebrochen", G({ampelGruen = 66.6, ampelGelb = 12.4}), "67/12")
+
+    local P = M.FARBEN
+    local teil, f = Teil()
+    local eigen = {farbe = {1, 1, 1, 1}, ampelGruen = 60, ampelGelb = 20}
+    local vorgabe = {farbe = {1, 1, 1, 1}}
+    -- Dieselben Werte, andere Grenzen, andere Farbe.
+    for _, fall in ipairs({{0.65, "gruen", "gelb"}, {0.25, "gelb", "rot"},
+        {0.10, "rot", "rot"}, {0.90, "gruen", "gruen"}}) do
+        mana["party1"] = fall[1]
+        M.Fuellen(teil, eigen, "party1")
+        local r, g, b = Letzte(f)
+        wahr("9 eigene Grenzen bei " .. fall[1] .. ": nicht " .. fall[2],
+            IstFarbe(r, g, b, P[fall[2]]))
+        M.Fuellen(teil, vorgabe, "party1")
+        r, g, b = Letzte(f)
+        wahr("9 Vorgabe bei " .. fall[1] .. ": nicht " .. fall[3],
+            IstFarbe(r, g, b, P[fall[3]]))
+    end
+    -- Je Grenzpaar EINE Kurve, und die wird wiederverwendet.
+    local k1, k2 = M.Kurve(60, 20), M.Kurve(60, 20)
+    wahr("9 dieselben Grenzen bauen zweimal", k1 ~= nil and k1 == k2)
+    wahr("9 andere Grenzen teilen die Kurve", M.Kurve(60, 20) ~= M.Kurve(80, 30))
+    local vorher = M.kurvenGebaut
+    for _ = 1, 50 do M.Fuellen(teil, eigen, "party1") end
+    pruefe("9 beim Füllen werden Kurven neu gebaut", M.kurvenGebaut, vorher)
+    -- Die Kurve der eigenen Grenzen sagt, was die Stufen sagen.
+    local falsch = 0
+    for i = 0, 200 do
+        local x = i / 200 + 0.0021
+        if x < 1 then
+            local c = Auswerten(k1, x)
+            if not IstFarbe(c.r, c.g, c.b, P[M.Stufe(x, 60, 20)]) then
+                falsch = falsch + 1
+            end
+        end
+    end
+    for i = 3, 199 do
+        local x = i / 2 + 0.2
+        local c = Auswerten(k1, x)
+        if not IstFarbe(c.r, c.g, c.b, P[M.Stufe(x, 60, 20)]) then
+            falsch = falsch + 1
+        end
+    end
+    pruefe("9 die Kurve der eigenen Grenzen weicht ab", falsch, 0)
+    -- Die Felder stehen in der Vorlage (sonst speichert sie niemand).
+    local felder = {}
+    for _, feld in ipairs(S.kern.vorlage.FELDER or {}) do felder[feld.name] = feld end
+    if next(felder) then
+        wahr("9 das Feld ampelGruen fehlt", felder["ampelGruen"] ~= nil)
+        wahr("9 das Feld ampelGelb fehlt", felder["ampelGelb"] ~= nil)
+    end
+    wahr("9 kein Hilfetext zu Grün",
+        type(S.oberflaeche.hilfe["designer"]["Grün ab (% Mana)"]) == "string")
+    wahr("9 kein Hilfetext zu Gelb",
+        type(S.oberflaeche.hilfe["designer"]["Gelb ab (% Mana)"]) == "string")
+end
+
 -- 6. Eine eigene Welt, in der es keine Farbkurve gibt.
 do
     local welt2 = {}

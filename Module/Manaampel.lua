@@ -43,8 +43,13 @@ NUR HEILER. Gezeigt wird, wessen Rolle HEALER ist
 statt versteckt -- eine Ampel zu viel ist besser als eine, die im
 Kampf verschwindet. Tote und Abwesende zeigen nichts.
 
-DIE GRENZEN SIND FEST (80 und 30), wie verlangt. Die Farben folgen der
-Farbenblind-Palette (Module/Dispelbilder), wenn sie an ist.
+DIE GRENZEN STEHEN AM EINTRAG (0.143.1): "wir sollten die Stufen
+variabel machen in der Manaampel". ampelGruen und ampelGelb, in
+Prozent; ohne Angabe 80 und 30. Gelb liegt immer UNTER grün -- wer
+sie verkehrt stellt, bekommt gelb eins unter grün. Je Paar von
+Grenzen (und je Palette) wird EINE Kurve gebaut und gemerkt.
+Die Farben folgen der Farbenblind-Palette (Module/Dispelbilder), wenn
+sie an ist.
 
 WAS NICHT GEHT: ein Ton, eine Meldung, "der Heiler mit dem wenigsten
 Mana". Dafür müsste das Addon den Wert lesen.
@@ -95,20 +100,35 @@ local function Palette()
 end
 M.Palette = Palette
 
+-- Die Grenzen eines Eintrags, ganze Prozent: grün 2..99, gelb 1..98
+-- und immer unter grün.
+local function Grenzen(eintrag)
+    local g = W.Zahl(type(eintrag) == "table" and eintrag.ampelGruen or nil)
+    local y = W.Zahl(type(eintrag) == "table" and eintrag.ampelGelb or nil)
+    g = math.floor((g or M.GRUEN) + 0.5)
+    y = math.floor((y or M.GELB) + 0.5)
+    if g < 2 then g = 2 elseif g > 99 then g = 99 end
+    if y < 1 then y = 1 end
+    if y >= g then y = g - 1 end
+    return g, y
+end
+M.Grenzen = Grenzen
+
 -- Welche Stufe ein LESBARER Anteil hat -- derselbe Schnitt wie die
 -- Kurve, für beide Bereiche. Für den Vergleichsweg und für die Tests.
-local function Stufe(p)
+local function Stufe(p, gruen, gelb)
+    gruen, gelb = gruen or M.GRUEN, gelb or M.GELB
     if p > 1 then p = p / 100 end
-    if p >= M.GRUEN / 100 then return "gruen" end
-    if p >= M.GELB / 100 then return "gelb" end
+    if p >= gruen / 100 then return "gruen" end
+    if p >= gelb / 100 then return "gelb" end
     return "rot"
 end
 M.Stufe = Stufe
 
 -- Die Punkte der Kurve: {x, Stufe}. Offen, damit die Tests sie gegen
 -- Stufe() halten können.
-local function Punkte()
-    local g, y = M.GRUEN / 100, M.GELB / 100
+local function Punkte(gruen, gelb)
+    local g, y = (gruen or M.GRUEN) / 100, (gelb or M.GELB) / 100
     local e = 0.0005
     return {
         {0, "rot"}, {y - e, "rot"}, {y, "gelb"}, {g - e, "gelb"},
@@ -119,14 +139,18 @@ local function Punkte()
 end
 M.Punkte = Punkte
 
--- Eine Kurve je Palette; false heißt "versucht und gescheitert".
+-- Eine Kurve je Palette und Grenzpaar; false heißt "versucht und
+-- gescheitert".
 local kurven = {}
-local function Kurve()
+M.kurvenGebaut = 0
+local function Kurve(gruen, gelb)
+    gruen, gelb = gruen or M.GRUEN, gelb or M.GELB
     local blind = Blind()
-    local k = kurven[blind]
+    local schluessel = (blind and "b" or "n") .. gruen .. ":" .. gelb
+    local k = kurven[schluessel]
     if k == false then return nil end
     if k ~= nil then return k end
-    kurven[blind] = false
+    kurven[schluessel] = false
     if type(C_CurveUtil) ~= "table"
         or type(C_CurveUtil.CreateColorCurve) ~= "function" then
         grund = "C_CurveUtil.CreateColorCurve fehlt"
@@ -154,7 +178,7 @@ local function Kurve()
         return nil
     end
     local palette = blind and FARBEN_BLIND or FARBEN
-    for _, p in ipairs(Punkte()) do
+    for _, p in ipairs(Punkte(gruen, gelb)) do
         local f = palette[p[2]]
         local c = W.Ruf(CreateColor, f[1], f[2], f[3], 1)
         if not c or not W.Gelingt(k.AddPoint, k, p[1], c) then
@@ -168,7 +192,8 @@ local function Kurve()
         return nil
     end
     grund = "traegt"
-    kurven[blind] = k
+    kurven[schluessel] = k
+    M.kurvenGebaut = M.kurvenGebaut + 1
     return k
 end
 M.Kurve = Kurve
@@ -237,7 +262,8 @@ local function Fuellen(teil, eintrag, charakter)
         return Aus(teil)
     end
 
-    local kurve = Kurve()
+    local gruen, gelb = Grenzen(eintrag)
+    local kurve = Kurve(gruen, gelb)
     if kurve then
         local gut, farbe = pcall(UnitPowerPercent, charakter, MANA, false, kurve)
         if gut and type(farbe) == "table" and type(farbe.GetRGBA) == "function" then
@@ -263,7 +289,7 @@ local function Fuellen(teil, eintrag, charakter)
         M.letzter[charakter] = "unlesbar, nichts gezeigt"
         return Aus(teil)
     end
-    local f = Palette()[Stufe(W.Zahl(p))]
+    local f = Palette()[Stufe(W.Zahl(p), gruen, gelb)]
     Setzen(teil, f[1], f[2], f[3], voll)
     M.perVergleich = M.perVergleich + 1
     M.letzter[charakter] = "Vergleich"
@@ -306,7 +332,8 @@ function M.Bericht()
     local z = {}
     z[#z + 1] = "Quelle \"" .. NAME .. "\": "
         .. (angemeldet and "angemeldet" or "NICHT angemeldet")
-        .. "   Grenzen: grün ab " .. M.GRUEN .. " %, gelb ab " .. M.GELB .. " %"
+        .. "   Vorgabe: grün ab " .. M.GRUEN .. " %, gelb ab " .. M.GELB
+        .. " %   Kurven gebaut: " .. M.kurvenGebaut
         .. (Blind() and "   Farbenblind-Palette" or "")
     z[#z + 1] = "Kurvenweg: " .. grund
     z[#z + 1] = "gefüllt: " .. M.gefuellt .. "   über die Kurve: " .. M.perKurve

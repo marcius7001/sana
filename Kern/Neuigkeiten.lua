@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.143.1", zeilen = {
+        "Die Grenzen der Manaampel sind einstellbar: im Designer „Grün ab“ und „Gelb ab“.",
+    }},
     {version = "0.143.0", zeilen = {
         "Neu: der Indikator „Manaampel (Heiler)“ im Designer -- grün ab 80 %, gelb ab 30 %, darunter rot. Für Tanks, die das Mana ihrer Heiler im Blick behalten wollen.",
     }},
