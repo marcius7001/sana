@@ -15917,3 +15917,36 @@ wie überall, beliebig viele.
   ist dieselbe, die im Klickprofil hängt.
 - Text und Knopf in allen fünf Sprachen.
 - Im Spiel ungeprüft; `uebernehmen_dry.lua` mit sechs Gegenproben.
+
+## 0.143.0 -- Manaampel für Heiler
+
+- Verlangt: „wir brauchen noch eine Tank-Ampel, mit der das Heilermana
+  überwacht werden kann: 100-80 % grün, 80-30 % gelb, 30-0 % rot“ --
+  und auf Nachfrage: „Role Healer, Mana überwachen, als Indikator“.
+- **Neuer Indikator „Manaampel (Heiler)“** im Katalog des Designers
+  (`Module/Manaampel.lua`, Quelle „Heilermana“): ein runder Punkt, grün
+  ab 80 %, gelb ab 30 %, darunter rot. Er lässt sich wie jeder
+  Indikator legen, bemessen und auch als Rand statt als Fläche führen.
+- **Nur bei Heilern:** gezeigt wird, wessen Rolle Heiler ist. Tote und
+  Abwesende zeigen nichts. Ist die Rolle nicht lesbar, wird gezeigt
+  statt versteckt.
+- **Das Mana anderer ist im Kampf geheim.** Sana liest den Wert darum
+  nicht, sondern lässt den Client eine Farbkurve damit auswerten
+  (`UnitPowerPercent` mit `C_CurveUtil.CreateColorCurve`) und reicht
+  die Farbe ungelesen weiter -- derselbe Weg wie bei der
+  Gesundheitswarnung.
+- **Die Grenzen sind fest** (80 und 30), wie verlangt. Die Farben
+  folgen der Farbenblind-Palette, wenn sie an ist.
+- **Was so nicht geht:** eine einzige Ampel für „den Heiler mit dem
+  wenigsten Mana“, ein Ton oder eine Meldung -- dafür müsste das Addon
+  den Wert lesen. Es ist eine Ampel je Heiler.
+- **Eine bekannte Unschärfe:** ob der Client den Anteil als 0 bis 1 oder
+  0 bis 100 liefert, ist nicht messbar; die Kurve deckt beide Bereiche.
+  Liefert er 0 bis 100, zeigte die Ampel zwischen 0,3 und 1 Prozent Mana
+  gelb oder grün statt rot. Blizzards eigene Kurvenkonstanten sprechen
+  für 0 bis 1.
+- `/sana mana` druckt, welcher Weg gilt und was die Ampel je Einheit
+  zuletzt getan hat.
+- Neue Datei: der Client muss neu gestartet werden.
+- **Im Spiel zu messen:** ob es im Kampf trägt und ob Forever Rollen
+  liefert. `manaampel_dry.lua` mit sieben Gegenproben.

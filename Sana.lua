@@ -149,6 +149,7 @@ local function HilfeEnglisch()
     print("    characters (also: page, new, reset), grouptarget (also: new)")
     print("    grouppets (also: on, off, new)")
     print("    grouptanks (also: on, off, new)")
+    print("    mana  -- healer mana light: which path is in use")
     print("    bosses (also: on, off, new)")
     print("    whatsnew, welcome  -- the two notice windows (whatsnew report)")
     print("    windows (also: page, new)")
@@ -248,6 +249,7 @@ local function Hilfe(sprache)
     print("  /" .. S.BEFEHL .. " neuigkeiten  -- das Fenster \"Was ist neu\";"
         .. " dazu: bericht")
     print("  /" .. S.BEFEHL .. " willkommen  -- das Begrüßungsfenster")
+    print("  /" .. S.BEFEHL .. " mana  -- Manaampel der Heiler: welcher Weg gilt")
     print("  /" .. S.BEFEHL .. " boss  -- Bossrahmen;"
         .. " dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " eigen  -- eigene Fenster;"
@@ -733,6 +735,16 @@ SlashCmdList["SANA"] = function(eingabe)
             print("|cff66ccff" .. S.NAME .. "|r Gruppenbegleiter neu aufgebaut")
         else
             Zeilen("Gruppenbegleiter", Bg.Bericht)
+        end
+
+    elseif befehl == "mana" then
+        -- Die Manaampel (0.143.0): welcher Weg gilt, und was sie je
+        -- Einheit zuletzt getan hat.
+        local Ma = S.module.manaampel
+        if not Ma then
+            print("|cff66ccff" .. S.NAME .. "|r Manaampel nicht geladen")
+        else
+            Zeilen("Manaampel", Ma.Bericht)
         end
 
     elseif befehl == "warnung" then

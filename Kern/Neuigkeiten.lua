@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.143.0", zeilen = {
+        "Neu: der Indikator „Manaampel (Heiler)“ im Designer -- grün ab 80 %, gelb ab 30 %, darunter rot. Für Tanks, die das Mana ihrer Heiler im Blick behalten wollen.",
+    }},
     {version = "0.142.0", zeilen = {
         "Neu auf der Seite „Vererbung“: „Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte -- eine Grundeinstellung einrichten, dann einzelne Unitframes anpassen.",
     }},

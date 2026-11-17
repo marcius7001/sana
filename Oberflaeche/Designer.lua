@@ -439,6 +439,8 @@ local QUELLE_NAME = {
     ["pvp"] = "PvP", ["gruppennummer"] = "Gruppennummer",
     -- 0.129.0: stand als rohes "warnung" in der Liste.
     ["warnung"] = "Gesundheitswarnung",
+    -- 0.143.0, Module/Manaampel.lua.
+    ["manaampel"] = "Heilermana",
     -- Und diese neun ebenso (gefunden von Pruefung/guss_dry.lua): sie
     -- sind an ihre Art gebunden und standen darum nie zur Wahl, aber
     -- GEZEIGT wurden sie -- als "portraitKlasse" oder "faehigkeiten".
@@ -718,6 +720,13 @@ local KATALOG = {
         art = "rahmen", quelle = "warnung", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0, farbe = {1, 0.1, 0.1, 1},
         warnSchwelle = 35, aggroEffekt = "pulsieren"}},
+    -- DIE MANAAMPEL (0.143.0, Module/Manaampel): ein runder Punkt am
+    -- rechten Rand, gruen, gelb oder rot nach dem Mana eines Heilers.
+    -- Nur im Katalog, keine Werksvorgabe.
+    {name = "Manaampel (Heiler)", vorgabe = {kennung = "manaampel",
+        art = "kasten", quelle = "manaampel", anker = "RIGHT",
+        x = -4, y = 0, breite = 10, hoehe = 10, kastenRadius = 5,
+        ebene = "ueber", farbe = {1, 1, 1, 1}}},
     {name = "Bedrohung (Leiste)", vorgabe = {kennung = "aggroleiste",
         art = "kasten", quelle = "aggro", anker = "TOP",
         x = 0, y = 0, breite = 0, hoehe = 3, farbe = {1, 0.1, 0.1, 1}}},

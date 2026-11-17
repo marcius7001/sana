@@ -672,6 +672,15 @@ E("Fenster in der 5er-Gruppe", "Window in 5-Player Groups")
 E("Fenster auch allein", "Window When Solo")
 E("Aus einem anderen Profil", "From Another Profile")
 E("Fenster holen", "Fetch Window")
+E("Manaampel (Heiler)", "Mana Light (Healers)",
+  fr='Voyant de mana (soigneurs)', es='Semáforo de maná (sanadores)', ru='Индикатор маны (лекари)')
+E("Heilermana", "Healer Mana",
+  fr='Mana des soigneurs', es='Maná de sanadores', ru='Мана лекарей')
+E('Neu: der Indikator „Manaampel (Heiler)“ im Designer -- grün ab 80 %, gelb ab 30 %, darunter rot. Für Tanks, die das Mana ihrer Heiler im Blick behalten wollen.',
+  'New: the "Mana Light (Healers)" indicator in the designer – green from 80 %, yellow from 30 %, red below. For tanks who want to keep an eye on their healers\' mana.',
+  fr='Nouveau\xa0: l’indicateur «\xa0Voyant de mana (soigneurs)\xa0» dans le Concepteur – vert à partir de 80\xa0%, jaune à partir de 30\xa0%, rouge en dessous. Pour les tanks qui veulent garder un œil sur le mana de leurs soigneurs.',
+  es='Novedad: el indicador "Semáforo de maná (sanadores)" en el Diseñador: verde desde el 80 %, amarillo desde el 30 %, rojo por debajo. Para tanques que quieren vigilar el maná de sus sanadores.',
+  ru='Новое: индикатор «Индикатор маны (лекари)» в Конструкторе – зеленый от 80 %, желтый от 30 %, ниже красный. Для танков, которые хотят следить за маной своих лекарей.')
 E('Als eigen übernehmen', "Keep as Own",
   fr='Rendre indépendant', es='Conservar como propio', ru='Сохранить как свое')
 E('„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur.',
