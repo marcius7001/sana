@@ -15794,3 +15794,22 @@ wie überall, beliebig viele.
 - Im Spiel ungeprüft; `bedienteile_dry.lua` Abschnitt 9, sieben
   Gegenproben (fünf fallen auf, zwei treffen Zeilen ohne eigene
   Wirkung -- eine davon ist entfernt).
+
+## 0.139.1 -- Die Seite „Klickzauber“ ist kompakt
+
+- Gemeldet mit Bild: „das Click-Casting-Fenster verschwendet viel
+  Platz, kann man das nicht kompakter gestalten?“ Acht Belegungen
+  füllten das ganze Fenster.
+- **Ursache, zwei Dinge:** unter jeder Belegung stand eine eigene Zeile
+  mit dem Namen des Zaubers -- demselben, den die Liste darüber schon
+  zeigt. Und diese Zeile war im Spiel 44 hoch statt 18: `F.Hinweis`
+  nimmt 40 an, solange der Text noch nicht gemessen ist. Zusammen 84 je
+  Belegung.
+- **Jetzt 32 je Belegung.** Die Zeile darunter steht nur noch, wo sie
+  etwas sagt, das die Belegung nicht schon zeigt: eine Warnung, eine
+  ungültige Angabe, der Text eines Makros, der Name zu einer getippten
+  Kennung, ein Ersatzzauber. Dann einzeilig, 16 hoch.
+- Ändert sich eine Belegung, rücken die darunter mit.
+- Acht Belegungen brauchen damit rund 260 statt 670 Einheiten.
+- Im Spiel ungeprüft; `klickkompakt_dry.lua` misst die Abstände, vier
+  Gegenproben.

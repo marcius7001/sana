@@ -228,6 +228,7 @@ L.Lade("en", {
     ["Die Punkte bekommen die Farbe daneben. Ohne Haken färbt der Ressourcentyp."] = "The points use the color next to this. Without the tick the resource type decides.",
     ["Die Schriftart des Textes. „Wählen“ öffnet eine Liste mit Vorschau; ohne Auswahl gilt die Schrift des Spiels."] = "The font of the text. \"Choose\" opens a list with preview; without a selection the game's font applies.",
     ["Die Seite „Erste Schritte“ führt durch die häufigsten Handgriffe."] = "The \"First Steps\" page walks you through the most common tasks.",
+    ["Die Seite „Klickzauber“ ist kompakter: deutlich mehr Belegungen passen ohne Rollen ins Fenster."] = "The \"Click Casting\" page is more compact: many more bindings fit into the window without scrolling.",
     ["Die Sprache dieses Fensters und der Meldungen, für alle Charaktere. Ein Wechsel gilt nach /reload."] = "The language of this window and of the messages, for all characters. A change applies after /reload.",
     ["Die Sprache wechselt nach /reload."] = "The language changes after /reload.",
     ["Die Stelle des Unitframes, an der der Indikator hängt, zum Beispiel oben links oder Mitte. Versatz waagerecht und senkrecht verschieben ihn von dort aus."] = "The spot on the unit frame the indicator is attached to, for example top left or center. Horizontal and vertical offset move it from there.",

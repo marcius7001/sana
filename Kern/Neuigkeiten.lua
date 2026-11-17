@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.139.1", zeilen = {
+        "Die Seite „Klickzauber“ ist kompakter: deutlich mehr Belegungen passen ohne Rollen ins Fenster.",
+    }},
     {version = "0.139.0", zeilen = {
         "Komfort: + und - an den Reglern laufen weiter, solange die Maustaste gedrückt bleibt.",
         "Eingabefelder übernehmen den Text auch beim Verlassen des Feldes, nicht nur mit Enter. Escape verwirft weiterhin.",

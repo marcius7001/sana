@@ -7181,6 +7181,7 @@ end)
 -- in das Rollfach sichtbar hineinpassen -- wer weniger Zeilen hat,
 -- sieht keinen Rollbalken und merkt vom Rollfach nichts.
 local KLICK_ZEILEN = 8
+local KLICK_HINWEIS = 16    -- Hoehe der Zeile unter einer Belegung, wenn sie steht
 
 -- Die Gewichte der sechs Spalten: Taste, Zusatz, Art, Wert, Tote,
 -- Entfernen. Der WERT bekommt mehr als das Doppelte -- dort steht
@@ -7324,6 +7325,23 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
         s = s:gsub("\n", " | ")
         if #s > 70 then s = s:sub(1, 67) .. "..." end
         return s
+    end
+
+    -- Sagt die Zeile unter einer Belegung etwas, das die Belegung
+    -- selbst nicht schon zeigt? Eine Warnung, eine ungueltige Angabe,
+    -- der Text eines Makros, der Name zu einer getippten Kennung, ein
+    -- Ersatzzauber. NICHT: der Name eines Zaubers, der in der Liste
+    -- darueber gewaehlt ist.
+    local function HinweisNoetig(i)
+        local z = Zeile(i)
+        if not z then return false end
+        if Z.Zeilenwarnung and Z.Zeilenwarnung(z) then return true end
+        if not Z.WERTFELD[z["art"]] then return false end
+        if z["art"] ~= "zauber" then return true end
+        if tippen[z] then return true end
+        if not Z.Deuten(z) then return true end
+        if Z.Ersatz(z["zauber"]) then return true end
+        return false
     end
 
     local function WertText(i)
@@ -7584,6 +7602,30 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
         end)
 
         local hinweisB = F.Hinweis(fach, function() return WertText(i) end)
+        -- KOMPAKT (0.139.1). Gemeldet mit Bild: "das Click-Casting-
+        -- Fenster verschwendet viel Platz". Unter JEDER Zeile stand der
+        -- Name des Zaubers noch einmal -- derselbe, den die Liste
+        -- darueber schon zeigt --, und die Zeile dafuer war im Spiel
+        -- 44 hoch statt 18 (F.Hinweis nimmt 40 an, solange der Text
+        -- noch nicht gemessen ist). Zusammen 84 je Belegung.
+        --
+        -- Die Zeile steht jetzt nur noch, wo sie etwas SAGT
+        -- (HinweisNoetig), und dann einzeilig. Sonst nimmt sie keinen
+        -- Platz: -STUFE hebt die Luft auf, die der Stapel nach jedem
+        -- Element laesst. 32 je Belegung statt 84.
+        hinweisB._sanaSlot.hoeheJetzt = function()
+            return HinweisNoetig(i) and KLICK_HINWEIS or -STUFE
+        end
+        W.Gelingt(hinweisB.text.SetWordWrap, hinweisB.text, false)
+        -- DER NAECHSTE HAENGT DARUNTER, wie hoch die Zeile JETZT ist:
+        -- F.Hinweis hat den Stapel um seine gemessene Hoehe
+        -- weitergerueckt. Ohne diese Zeile haengt die naechste Belegung
+        -- nicht "nach" dieser (die Pruefung in Einhaengen rechnet mit
+        -- hoeheJetzt) und rueckt beim Neustapeln nie mit.
+        do
+            local slot = hinweisB._sanaSlot
+            fach._sanaY = slot.y - slot.hoeheJetzt() - STUFE
+        end
 
         -- Ein eigener Baustein nur fürs Ein- und Ausblenden. Er muss
         -- in F.Alles mitlaufen: die Art einer Zeile kann sich ändern,
@@ -7605,7 +7647,7 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
             zauberH:SetShown(mitListe)
             wertH:SetShown((mitWert and not mitListe) and true or false)
             local warnung = da and Z.Zeilenwarnung and Z.Zeilenwarnung(z) or nil
-            hinweisB:SetShown((mitWert or warnung ~= nil) and true or false)
+            hinweisB:SetShown(HinweisNoetig(i))
             toteH:SetShown(da and z["art"] == "zauber")
             -- NUR, WO ES RAENGE GIBT: gefragt wird der Untertitel des
             -- gewaehlten Zaubers ("Rang 4"). Ein Zauber ohne Rang --
@@ -7649,6 +7691,15 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
         return soll
     end
     PlaetzeFuer(#Liste())
+    -- NACH DEN ZEILEN NEU STAPELN (0.139.1): ob unter einer Belegung
+    -- eine Hinweiszeile steht, haengt an der Belegung -- aendert sie
+    -- sich, ruecken die Zeilen darunter. Dieser Eintrag steht in der
+    -- Liste HINTER dem Rollfach, laeuft beim Auffrischen also nach
+    -- dessen Zeilen; F.HoehenNachziehen stapelt und misst das Fach.
+    F.roh.Anmelden(inhalt, {Auffrischen = function()
+        F.HoehenNachziehen()
+        return true
+    end})
 
     -- Der Seitenhinweis. Bis 0.34.0 stand hier, welcher Ausschnitt
     -- gerade zu sehen ist ("Zeile 6 bis 10 von 12, ... und 2 weitere")
