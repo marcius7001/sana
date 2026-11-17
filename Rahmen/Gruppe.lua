@@ -393,6 +393,11 @@ function G.VorschauStellen(n)
     if type(Tk) == "table" and type(Tk.Aufbauen) == "function" then
         Tk.Aufbauen()
     end
+    -- Und die Bossrahmen (0.137.0): fuenf Plaetze zum Einrichten.
+    local Bo = S.rahmen.boss
+    if type(Bo) == "table" and type(Bo.Aufbauen) == "function" then
+        Bo.Aufbauen()
+    end
     -- Und die eigenen Fenster (0.130.0).
     local Eg = S.rahmen.eigen
     if type(Eg) == "table" and type(Eg.Aufbauen) == "function" then

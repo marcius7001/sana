@@ -122,6 +122,7 @@ local function HilfeEnglisch()
     print("    characters (also: page, new, reset), grouptarget (also: new)")
     print("    grouppets (also: on, off, new)")
     print("    grouptanks (also: on, off, new)")
+    print("    bosses (also: on, off, new)")
     print("    windows (also: page, new)")
     print("    update (also: on, off)")
     print("  After threat, health, resources, auras, click, round: \"page\" or a")
@@ -214,6 +215,8 @@ local function Hilfe(sprache)
         .. " im eigenen Fenster; dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " gruppentanks  -- Tanks der Gruppe"
         .. " im eigenen Fenster; dazu: an, aus, neu")
+    print("  /" .. S.BEFEHL .. " boss  -- Bossrahmen;"
+        .. " dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " eigen  -- eigene Fenster;"
         .. " dazu: seite, neu")
     print("  /" .. S.BEFEHL .. " update  -- Hinweis auf eine neuere"
@@ -248,7 +251,7 @@ local BEFEHL_EN = {
     auras = "auren", abilities = "faehigkeiten",
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     grouppets = "gruppenbegleiter", grouptanks = "gruppentanks",
-    windows = "eigen",
+    windows = "eigen", bosses = "boss",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
     buffs = "bufftracker", simulate = "gruppenprobe",
@@ -262,7 +265,7 @@ local WORT_EN = {
     player = "spieler", target = "ziel", targettarget = "zielziel",
     focus = "fokus", pet = "begleiter", group = "gruppe",
     grouptarget = "gruppenziel", grouppets = "gruppenbegleiter",
-    grouptanks = "gruppentanks",
+    grouptanks = "gruppentanks", bosses = "boss",
     -- die Seiten (für "/sana page <name>")
     unitframes = "rahmen", clickcasting = "klick", inheritance = "vererbung",
     editmode = "anordnen", range = "reichweite", profiles = "profile",
@@ -735,6 +738,23 @@ SlashCmdList["SANA"] = function(eingabe)
             print("|cff66ccff" .. S.NAME .. "|r Tankfenster neu aufgebaut")
         else
             Zeilen("Tankfenster", Tk.Bericht)
+        end
+
+    elseif befehl == "boss" then
+        -- Der Bericht nennt je Platz, ob der Client dort einen Boss
+        -- fuehrt: das ist nur im Spiel zu sehen.
+        local Bo = S.rahmen.boss
+        if not Bo then
+            print("|cff66ccff" .. S.NAME .. "|r Bossrahmen nicht geladen")
+        elseif rest == "an" or rest == "aus" then
+            Bo.Stellen("an", rest == "an")
+            print("|cff66ccff" .. S.NAME .. "|r Bossrahmen "
+                .. (rest == "an" and "an" or "aus"))
+        elseif rest == "neu" then
+            Bo.Aufbauen()
+            print("|cff66ccff" .. S.NAME .. "|r Bossrahmen neu aufgebaut")
+        else
+            Zeilen("Bossrahmen", Bo.Bericht)
         end
 
     elseif befehl == "eigen" then

@@ -3,7 +3,7 @@
 ## Notes: Healer unit frames with a designer, click casting and per-character profiles.
 ## Notes-deDE: Heiler-Unitframes mit Designer, Klickzauber und Profilen je Charakter.
 ## Author: Marcius
-## Version: 0.136.0
+## Version: 0.137.0
 ## IconTexture: Interface\AddOns\Sana\Media\Logo\Sana
 ## SavedVariables: SanaDB, SanaProfile
 ## X-License: GPL-3.0-or-later
@@ -34,6 +34,7 @@ Rahmen\Gruppenbegleiter.lua
 Rahmen\Gruppentanks.lua
 Rahmen\Eigen.lua
 Rahmen\Charakter.lua
+Rahmen\Boss.lua
 Module\Grund.lua
 Module\Lebensbalken.lua
 Module\Indikatoren.lua

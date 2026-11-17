@@ -649,6 +649,17 @@ E("Fenster in der 5er-Gruppe", "Window in 5-Player Groups")
 E("Fenster auch allein", "Window When Solo")
 E("Aus einem anderen Profil", "From Another Profile")
 E("Fenster holen", "Fetch Window")
+E("Bosse", "Bosses")
+E("Bossrahmen", "Boss Frames")
+E("Bosse zeigen", "Show Bosses")
+E("Blizzards Bossrahmen aus", "Hide Blizzard Boss Frames")
+E("Bosse senkrecht anordnen", "Stack Bosses Vertically")
+E("Abstand der Bosse", "Boss Spacing")
+E("Zeigt Sanas Unitframes für die Bosse eines Kampfes, bis zu fünf. Sie erscheinen, sobald das Spiel einen Boss führt.", "Shows Sana's unit frames for the bosses of an encounter, up to five. They appear as soon as the game tracks a boss.")
+E("Blendet die Bossrahmen des Spiels aus, damit sie nicht doppelt dastehen. Gilt nur, solange Sanas Bossrahmen gezeigt werden.", "Hides the game's boss frames so they are not shown twice. Applies only while Sana's boss frames are shown.")
+E("Stapelt die Bosse untereinander. Ohne Haken stehen sie nebeneinander.", "Stacks the bosses vertically. Unchecked, they stand side by side.")
+E("Der Abstand zwischen zwei Bossen.", "The gap between two bosses.")
+E("|cffff4040Die Bossrahmen sind auf diesem Stand nicht zu haben.|r", "|cffff4040Boss frames are not available in this build.|r")
 E("Eigene Fenster aus den anderen Profilen dieses Kontos, also von deinen anderen Charakteren. \"Fenster holen\" legt eine Kopie samt Template, Lage und Skalierung in dieses Profil; danach sind beide unabhängig.", "Custom windows from the other profiles of this account, i.e. from your other characters. \"Fetch Window\" puts a copy including template, position and scale into this profile; afterwards the two are independent.")
 E("Anzeigen", "Show")
 E("Alle Unitframes gemeinsam", "All Unit Frames Together")
@@ -1042,6 +1053,10 @@ L.Muster("en", {
         "The shipped starter profile (as of %1). It is created as a new profile."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "The shipped starter profile. It is created as a new profile."},
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+        function(a)
+            return "Up to five bosses, each in its fixed slot. Appearance, size, indicators and click bindings are under the unit frame \""
+                .. T(a) .. "\"; initially it inherits everything from the target. The group test shows all five slots for setup and moving." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Appearance, size, indicators and click bindings are under the unit frame \""

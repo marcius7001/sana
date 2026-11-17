@@ -58,7 +58,7 @@ local W = S.kern.werte
 -- still Sp.RAHMEN verändert.
 local ARTEN_RUECKFALL =
     {"spieler", "ziel", "zielziel", "fokus", "begleiter", "gruppe",
-     "gruppenziel", "gruppenbegleiter", "gruppentanks"}
+     "gruppenziel", "gruppenbegleiter", "gruppentanks", "boss"}
 
 V.ARTEN = {}
 for i, rahmen in ipairs((Sp and Sp.RAHMEN) or ARTEN_RUECKFALL) do
@@ -560,6 +560,10 @@ local MASSE = {
     -- Gruppenknopf. Solange der Rahmen die Vorlage der Gruppe erbt
     -- (das tut er beim ersten Einschalten), gilt ohnehin deren Mass.
     ["gruppentanks"] = {["breite"] = 100, ["hoehe"] = 40},
+    -- Ein Boss (0.137.0): so breit wie das Ziel, flacher -- es stehen
+    -- bis zu fuenf untereinander. Solange der Rahmen die Vorlage des
+    -- Ziels erbt (das tut er beim ersten Einschalten), gilt deren Mass.
+    ["boss"] = {["breite"] = 140, ["hoehe"] = 36},
 }
 
 -------------------------------------------------

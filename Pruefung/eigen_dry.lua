@@ -108,7 +108,7 @@ do
     pruefe("1 englisches Befehlswort", S.BEFEHL_EN["windows"], "eigen")
     pruefe("1 die Lasche gehört nicht zu Allgemein", F.LascheVon("eigen"),
         "allgemein")
-    pruefe("1 neun feste Rahmen", FEST, 9)
+    pruefe("1 zehn feste Rahmen", FEST, 10)  -- 10 seit 0.137.0: boss
 end
 
 -------------------------------------------------

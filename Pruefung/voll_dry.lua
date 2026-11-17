@@ -82,7 +82,7 @@ end
 -- 42 seit 0.81.0: Kern/Preset.lua, das mitgelieferte Anfangsprofil.
 -- 44 seit 0.83.0: Kern/Sprache.lua und Sprache/Englisch.lua.
 -- 45 seit 0.87.0: Module/Portrait3D.lua.
-pruefe("0 Dateizahl aus der TOC", #DATEIEN, 53)  -- 53 seit 0.130.0: Rahmen/Eigen.lua;  -- 52 seit 0.123.0: Module/Warnung.lua;  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
+pruefe("0 Dateizahl aus der TOC", #DATEIEN, 54)  -- 54 seit 0.137.0: Rahmen/Boss.lua;  -- 53 seit 0.130.0: Rahmen/Eigen.lua;  -- 52 seit 0.123.0: Module/Warnung.lua;  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
 wahr("0 S.kern.aussehen fehlt", S.kern.aussehen ~= nil)
 wahr("0 S.oberflaeche.stil fehlt", S.oberflaeche.stil ~= nil)
 wahr("0 S.module.leben fehlt", S.module.leben ~= nil)
@@ -3098,6 +3098,9 @@ do
     inSp["gruppentanks"] = nil
     wahr("5 kein Rahmenmodul für gruppentanks",
         type(S.rahmen.gruppentanks) == "table")
+    wahr("5 \"boss\" fehlt in Sp.RAHMEN", inSp["boss"] == true)
+    inSp["boss"] = nil
+    wahr("5 kein Rahmenmodul für boss", type(S.rahmen.boss) == "table")
     for r in pairs(inSp) do
         melde("5 Sp.RAHMEN kennt \"" .. r .. "\", aber kein Rahmenmodul")
     end
@@ -3917,7 +3920,7 @@ if Zk then
     pruefe("7b3a die Aufteilung kennt nicht genau sieben Rahmen",
         (function() local n = 0
             for _ in pairs(Zk.ZAUBERLISTE) do n = n + 1 end
-            return n end)(), 9)  -- 9 seit 0.118.0: gruppentanks
+            return n end)(), 10)  -- 10 seit 0.137.0: boss;  -- 9 seit 0.118.0: gruppentanks
     for _, r in ipairs(S.kern.speicher.RAHMEN) do
         wahr("7b3a die Aufteilung kennt den Rahmen " .. r .. " nicht",
             Zk.ZAUBERLISTE[r] ~= nil)
@@ -7565,7 +7568,8 @@ do
             -- ZEHN: fünf Rahmen mal zwei Haken. Die feste Zahl fängt
             -- einen sechsten Rahmen ohne Haken genauso wie einen Haken,
             -- der versehentlich zweimal angemeldet wird.
-            pruefe("13c Zahl der Haken auf der Seite", #haken13, 10)
+            -- DREIZEHN seit 0.137.0: dazu die drei der Lasche "Bosse".
+            pruefe("13c Zahl der Haken auf der Seite", #haken13, 13)
 
             -- EINEN WIRKLICH DRUECKEN, und zwar den ersten: das ist
             -- "Spieler zeigen". Ein Haken, der nur gezählt wird, ist

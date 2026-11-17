@@ -305,6 +305,9 @@ do
         elseif schluessel == "gruppentanks" then
             ziel = S.rahmen.gruppentanks
                 and S.rahmen.gruppentanks.Halter()
+        elseif schluessel == "boss" then
+            -- Die Bossrahmen (0.137.0): ein Halter mit Griff "Bosse".
+            ziel = S.rahmen.boss and S.rahmen.boss.Halter()
         elseif schluessel == "gruppenbegleiter" then
             -- Der Halter des Begleiterfensters (0.111.0): er meldet
             -- sich über V.Griff an wie der der Gruppe.
@@ -436,7 +439,7 @@ do
     end
     -- JE RAHMEN EIN EIGENER SCHLUESSEL: mit einem gemeinsamen bliebe
     -- genau EIN Rahmen übrig, und fünf behielten ihre alte Skala.
-    pruefe("4 nicht sieben eigene Rahmenschluessel vorgemerkt", n, 8)  -- 8 seit 0.118.0: der Halter des Tankfensters
+    pruefe("4 nicht sieben eigene Rahmenschluessel vorgemerkt", n, 9)  -- 9 seit 0.137.0: der Halter der Bosse;  -- 8 seit 0.118.0: der Halter des Tankfensters
     -- DAZU GENAU EINER für das Auffrischen der Teile am Knopf, und
     -- EINER und nicht sechs: es geht an ALLE Knöpfe, nicht an einen
     -- Halter. Die Folge selbst misst Pruefung/naht_dry.lua.
@@ -1000,7 +1003,7 @@ do
         -- Jeder Griff, den es gibt, hat hier seinen Regler -- und
         -- keiner zwei.
         pruefe("10 die Regler der Lasche", table.concat(namen, ","),
-            "Begleiter,Fokus,Gruppe,Gruppenbegleiter,Spieler,Tanks,Ziel,ZielDesZiels")
+            "Begleiter,Bosse,Fokus,Gruppe,Gruppenbegleiter,Spieler,Tanks,Ziel,ZielDesZiels")
         for _, name in ipairs(namen) do
             local griff
             for _, g in ipairs(V.griffe) do if g.name == name then griff = g end end

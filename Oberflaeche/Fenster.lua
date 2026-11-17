@@ -4555,10 +4555,12 @@ F.RAHMEN_NAME = {
     gruppenziel = "Ziel des Mitglieds",
     gruppenbegleiter = "Gruppenbegleiter",
     gruppentanks = "Tanks",
+    boss = "Bosse",
 }
 for griff, schluessel in pairs({Spieler = "spieler", Ziel = "ziel",
     ZielDesZiels = "zielziel", Fokus = "fokus", Begleiter = "begleiter",
-    Tanks = "gruppentanks", Gruppenbegleiter = "gruppenbegleiter"}) do
+    Tanks = "gruppentanks", Gruppenbegleiter = "gruppenbegleiter",
+    Bosse = "boss"}) do
     F.SKALA_NAME[griff] = F.RAHMEN_NAME[schluessel]
 end
 F.SKALA_NAME["Gruppe"] = F.RAHMEN_NAME["gruppe"]
@@ -6370,7 +6372,7 @@ end)
 -- stand bei 404 von 440), und Gruppe, Tanks und die eigenen Fenster
 -- haben hier keine Zeile. Darum eine eigene Lasche, auf der JEDE
 -- Skalierung steht -- und an den alten Stellen keine mehr.
-F.LASCHENFOLGE.rahmen = {"zeigen", "skalierung"}
+F.LASCHENFOLGE.rahmen = {"zeigen", "boss", "skalierung"}
 F.Seite("rahmen", "Unitframes", "Welche Unitframes Sana zeigt, ob Blizzards"
     .. " eigene dabei verschwinden, und wie groß jedes ist.", function(inhalt)
     F.Laschenseite(inhalt, "rahmen")
@@ -6428,6 +6430,50 @@ end)
 --
 -- WIRKSAM ist das Produkt: gemeinsam mal eigen.
 -------------------------------------------------
+-- DIE BOSSRAHMEN (0.137.0, Rahmen/Boss.lua).
+F.Lasche("rahmen", "boss", "Bosse", function(inhalt)
+    local Bo = S.rahmen and S.rahmen.boss
+    if type(Bo) ~= "table" or type(Bo.Stellen) ~= "function" then
+        F.Hinweis(inhalt, "|cffff4040Die Bossrahmen sind auf diesem"
+            .. " Stand nicht zu haben.|r")
+        return
+    end
+    local function Lesen(schluessel, sonst)
+        local wert = Bo.Einstellung()[schluessel]
+        if wert == nil then return sonst end
+        return wert
+    end
+
+    F.Ueberschrift(inhalt, "Bossrahmen")
+    local a = F.Spalten(inhalt, 2)
+    F.Haken(a[1], "Bosse zeigen",
+        function() return Lesen("an", false) end,
+        function(wert) Bo.Stellen("an", wert and true or false) end)
+    local blizz = F.Haken(a[2], "Blizzards Bossrahmen aus",
+        function() return Lesen("blizzAus", true) end,
+        function(wert) Bo.Stellen("blizzAus", wert and true or false) end)
+    local function Aus() return not Lesen("an", false) end
+    F.Sperren(blizz, Aus)
+
+    F.Ueberschrift(inhalt, "Anordnung")
+    local b = F.Spalten(inhalt, 2)
+    local senkrecht = F.Haken(b[1], "Bosse senkrecht anordnen",
+        function() return Lesen("senkrecht", true) end,
+        function(wert) Bo.Stellen("senkrecht", wert and true or false) end)
+    local abstand = F.Regler(b[2], "Abstand der Bosse",
+        Bo.GRENZEN["abstand"][1], Bo.GRENZEN["abstand"][2], 1,
+        function() return Lesen("abstand", 6) end,
+        function(wert) Bo.Stellen("abstand", wert) end)
+    F.Sperren(senkrecht, Aus)
+    F.Sperren(abstand, Aus)
+
+    F.Hinweis(inhalt, "Bis zu fünf Bosse, jeder an seinem festen Platz."
+        .. " Aussehen, Maße, Indikatoren und Klickbelegung stehen unter"
+        .. " dem Unitframe \"" .. (F.RAHMEN_NAME["boss"] or "boss")
+        .. "\"; anfangs erbt es alles vom Ziel. Die Gruppenprobe zeigt"
+        .. " alle fünf Plätze zum Einrichten und Verschieben.")
+end)
+
 F.Lasche("rahmen", "skalierung", "Skalierung", function(inhalt)
     local Sk = S.kern.skala
     if type(Sk) ~= "table" or type(Sk.EigenStellen) ~= "function"
@@ -6473,6 +6519,12 @@ F.Lasche("rahmen", "skalierung", "Skalierung", function(inhalt)
         Eigen(zeile[spalte],
             F.RAHMEN_NAME[eintrag.schluessel] or eintrag.schluessel,
             eintrag.name)
+    end
+    -- Die Bosse (0.137.0) auf dem naechsten freien Platz des Rasters.
+    if type(S.rahmen and S.rahmen.boss) == "table" then
+        local spalte = #einzel % 3 + 1
+        if spalte == 1 or not zeile then zeile = F.Spalten(inhalt, 3) end
+        Eigen(zeile[spalte], F.RAHMEN_NAME["boss"], "Bosse")
     end
 
     F.Ueberschrift(inhalt, "Gruppenfenster")

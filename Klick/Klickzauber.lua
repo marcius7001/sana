@@ -449,6 +449,8 @@ local ZAUBERLISTE = {
     -- Begleiter der Gruppe (0.111.0): Verbündete wie die Gruppe.
     ["gruppenbegleiter"] = "freundlich",
     ["gruppentanks"] = "freundlich",
+    -- Ein Boss ist ein Gegner: die ganze Liste, wie beim Ziel.
+    ["boss"] = "alle",
 }
 Z.ZAUBERLISTE = ZAUBERLISTE
 

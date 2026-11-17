@@ -90,7 +90,8 @@ local W = S.kern.werte
 -- Lückenlose Liste: ipairs bricht am ersten nil ab.
 -------------------------------------------------
 local RAHMEN = {"spieler", "ziel", "zielziel", "fokus", "begleiter",
-                "gruppe", "gruppenziel", "gruppenbegleiter", "gruppentanks"}
+                "gruppe", "gruppenziel", "gruppenbegleiter", "gruppentanks",
+                "boss"}
 Sp.RAHMEN = RAHMEN
 
 -- Welcher Rahmen gemeint ist, wenn keiner genannt wurde. Der
@@ -142,7 +143,9 @@ end
 -- Vergleichen: ein achter Rahmen trägt sich hier mit einer Zeile
 -- ein, und die Frage bleibt eine.
 local MEHRFACH = {["gruppe"] = true, ["gruppenziel"] = true,
-    ["gruppenbegleiter"] = true, ["gruppentanks"] = true}
+    ["gruppenbegleiter"] = true, ["gruppentanks"] = true,
+    -- Die Bossrahmen (0.137.0): fuenf Knoepfe, ein Template.
+    ["boss"] = true}
 Sp.MEHRFACH = MEHRFACH
 
 -------------------------------------------------
@@ -375,7 +378,7 @@ end
 -- eine ECHTE Kette kann also nicht länger als fünf Schritte sein --
 -- die 8 ist Luft für einen siebten Rahmen und zugleich die Bremse
 -- für eine Datenbank, in der nach einem Absturz etwas anderes steht.
-local KETTE_MAX = 9
+local KETTE_MAX = 10
 Sp.KETTE_MAX = KETTE_MAX
 
 -- Die Erbtabelle EINES Rahmens. anlegen = false für jedes Lesen:
@@ -797,6 +800,14 @@ local VORGABEN = {
     ["eigen"] = {
         ["zaehler"] = 0,
         ["liste"] = {},
+    },
+    -- Die Bossrahmen (0.137.0, Rahmen/Boss.lua). Aus, bis es jemand
+    -- einschaltet; Blizzards eigene gehen dann weg.
+    ["boss"] = {
+        ["an"] = false,
+        ["blizzAus"] = true,
+        ["abstand"] = 6,
+        ["senkrecht"] = true,
     },
     ["gruppentanks"] = {
         ["an"] = false,

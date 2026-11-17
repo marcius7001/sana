@@ -459,6 +459,17 @@ H["rahmen.skalierung"] = {
         "Die Größe nur des gewählten eigenen Fensters, malgenommen mit der Skalierung aller Unitframes.",
 }
 
+H["rahmen.boss"] = {
+    ["Bosse zeigen"] =
+        "Zeigt Sanas Unitframes für die Bosse eines Kampfes, bis zu fünf. Sie erscheinen, sobald das Spiel einen Boss führt.",
+    ["Blizzards Bossrahmen aus"] =
+        "Blendet die Bossrahmen des Spiels aus, damit sie nicht doppelt dastehen. Gilt nur, solange Sanas Bossrahmen gezeigt werden.",
+    ["Bosse senkrecht anordnen"] =
+        "Stapelt die Bosse untereinander. Ohne Haken stehen sie nebeneinander.",
+    ["Abstand der Bosse"] =
+        "Der Abstand zwischen zwei Bossen.",
+}
+
 H["rahmen.zeigen"] = {
     ["Unitframe zeigen"] =
         "Zeigt Sanas Unitframe für diese Einheit. Ohne Haken gibt es dort keines von Sana.",

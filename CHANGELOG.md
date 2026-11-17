@@ -15636,3 +15636,39 @@ wie überall, beliebig viele.
   oder `/reload` jenes Charakters hatte.
 - Im Spiel ungeprüft; `eigen_dry.lua` Abschnitt 15 prüft Bibliothek,
   Kopie, Unabhängigkeit, Skalierung und den Knopf, sechs Gegenproben.
+
+## 0.137.0 -- Bossrahmen
+
+- Verlangt: „dann jetzt erstmal die BossRahmen“.
+- **Neu: der zehnte Rahmen „Bosse“** (`Rahmen/Boss.lua`). Bis zu fünf
+  Unitframes für `boss1` bis `boss5`, jeder an seinem festen Platz.
+  Sichtbar ist nur, wen das Spiel gerade als Boss führt.
+- **Feste Plätze, keine Umordnung:** ein Boss erscheint im Kampf, und
+  dort darf niemand einen geschützten Knopf anlegen oder verschieben.
+  Alle fünf entstehen darum vorher. Fehlt der zweite und der dritte ist
+  da, bleibt der zweite Platz leer.
+- **Eigenes Template „Bosse“** im Designer, mit eigener Vererbung und
+  Klickbelegung. Beim ersten Einschalten erbt es Aussehen, Template und
+  Klickbelegung vom Ziel -- einmal; wer ein Erbe löst, behält das.
+- Seite „Unitframes“, neue Lasche **„Bosse“**: „Bosse zeigen“,
+  „Blizzards Bossrahmen aus“, „Bosse senkrecht anordnen“, „Abstand der
+  Bosse“ (0 bis 60). Vorgabe: aus.
+- Blizzards Bossrahmen gehen nur weg, solange Sanas gezeigt werden --
+  auf demselben Weg wie bei Spieler und Ziel.
+- Eigene Skalierung auf der Lasche „Skalierung“; verschieben im
+  Bearbeitungsmodus über den Griff „Bosse“, der alle fünf Plätze
+  umschließt.
+- Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten.
+- `/sana boss` (englisch `bosses`) druckt je Platz, ob das Spiel dort
+  einen Boss führt; dazu `an`, `aus`, `neu`.
+- **Nachgelesen, nicht gemessen:** die Einheiten `boss1..5`, die
+  Ereignisse `INSTANCE_ENCOUNTER_ENGAGE_UNIT` und
+  `UNIT_TARGETABLE_CHANGED` und der Rahmen `BossTargetFrameContainer`
+  stehen in Blizzards Forever-Quelltext
+  (`Blizzard_UnitFrame/Mainline/TargetFrame.lua` und `.xml`). Ob
+  Forever die Plätze im Spiel wirklich besetzt, zeigt erst ein Bosskampf.
+- Neue Datei: der Client muss neu gestartet werden.
+- `boss_dry.lua` mit sieben Gegenproben; sechs fallen wie erwartet auf.
+  Die siebte (Aufschieben im Kampf) bleibt grün, weil `K.Charakter`
+  selbst aufschiebt -- das Anlegen der Knöpfe im Kampf ist damit nicht
+  eigens belegt.

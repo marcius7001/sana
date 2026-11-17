@@ -187,6 +187,10 @@ local function BlizzSchalten(name, aus)
     end)
 end
 
+-- Auch fuer Rahmen/Boss.lua (0.137.0): derselbe Weg fuer Blizzards
+-- Bossrahmen, statt eines zweiten.
+E.BlizzSchalten = BlizzSchalten
+
 -------------------------------------------------
 -- Halter und Knopf
 -------------------------------------------------
