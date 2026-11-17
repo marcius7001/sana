@@ -1218,6 +1218,17 @@ F.Seite("optionen", "Einstellungen",
         end)
     end
 
+    -- Das Fenster "Was ist neu" (0.138.0, Oberflaeche/Willkommen).
+    local Ng = S.kern.neuigkeiten
+    local Wk = S.oberflaeche and S.oberflaeche.willkommen
+    if type(Ng) == "table" and type(Wk) == "table" then
+        local n = F.Spalten(inhalt, 2)
+        F.Haken(n[1], "Nach einem Update zeigen, was neu ist",
+            function() return Ng.An() end,
+            function(wert) Ng.Setzen(wert and true or false) end)
+        F.Knopf(n[2], "Was ist neu", function() Wk.NeuZeigen() end)
+    end
+
     F.Ueberschrift(inhalt, "Aussehen")
     local b = F.Spalten(inhalt, 2)
     F.Liste(b[1], "Farbthema",

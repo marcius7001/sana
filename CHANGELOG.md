@@ -15713,3 +15713,36 @@ wie überall, beliebig viele.
   Maße baut die Auren nicht neu.
 - Im Spiel ungeprüft; `aurenziel_dry.lua` prüft es außerhalb und im
   Kampf, zwei Gegenproben.
+
+## 0.138.0 -- Begrüßungsfenster und „Was ist neu“
+
+- Verlangt: „Was wir noch brauchen ist ein Begrüßungsfenster für den
+  Start und bei Updates ein Hinweisfenster das kurz beschreibt was
+  geändert wurde.“
+- **Begrüßungsfenster** beim allerersten Start (es gab noch keine
+  gespeicherten Daten): ein Satz und vier Handgriffe -- Einstellungen
+  öffnen, Unitframes verschieben, Designer, „Erste Schritte“.
+- **Fenster „Was ist neu“** nach einem Update: je Version ein, zwei
+  kurze Zeilen, die neuesten zuerst, höchstens fünf Versionen. Gezeigt
+  wird, was seit der zuletzt gesehenen Version dazukam.
+- Beide einmal je Konto und Version, **nie im Kampf** (dann danach),
+  mittig, mit Logo. Zwei Knöpfe: „Erste Schritte“ und „Schließen“;
+  Escape schließt auch.
+- Wer von einer Version vor 0.138.0 kommt, sieht einmal „Was ist neu“
+  mit den letzten fünf Einträgen.
+- **Abschaltbar** auf der Seite „Einstellungen“: „Nach einem Update
+  zeigen, was neu ist“; daneben der Knopf „Was ist neu“, der das
+  Fenster jederzeit zeigt. Die Begrüßung kommt genau einmal.
+- `/sana neuigkeiten` (englisch `whatsnew`) und `/sana willkommen`
+  (`welcome`) zeigen die Fenster; `/sana neuigkeiten bericht` sagt, was
+  beim Start fällig wäre.
+- Die Texte stehen in `Kern/Neuigkeiten.lua`, von Hand gepflegt und für
+  den Spieler geschrieben, deutsch und englisch. Ein Test hält fest,
+  dass jede Zeile übersetzt ist und kein Eintrag der Version vorauseilt.
+- Der Hinweis auf eine neuere Version im Chat (0.120.0) bleibt, wie er
+  ist: der sagt, dass es ein Update GIBT; das neue Fenster, was es
+  gebracht hat.
+- In `CHANGELOG.en.md` heißt die Seite bei 0.133.0 jetzt „First Steps“
+  wie im Spiel.
+- Zwei neue Dateien: der Client muss neu gestartet werden.
+- Im Spiel ungeprüft; `neu_dry.lua` mit sechs Gegenproben.

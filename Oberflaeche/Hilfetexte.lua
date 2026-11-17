@@ -267,6 +267,8 @@ H["designer"] = {
 }
 
 H["optionen"] = {
+    ["Nach einem Update zeigen, was neu ist"] =
+        "Zeigt nach einem Update einmal ein Fenster mit den wichtigsten Änderungen. Der Knopf daneben zeigt es jederzeit.",
     ["Auf neuere Version hinweisen"] =
         "Meldet beim Anmelden im Chat, wenn ein anderer Spieler in Gilde oder Gruppe eine neuere Version hat. Wer allein spielt, erfährt auf diesem Weg nichts.",
     ["Info-Symbole zeigen"] =

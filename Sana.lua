@@ -123,6 +123,7 @@ local function HilfeEnglisch()
     print("    grouppets (also: on, off, new)")
     print("    grouptanks (also: on, off, new)")
     print("    bosses (also: on, off, new)")
+    print("    whatsnew, welcome  -- the two notice windows (whatsnew report)")
     print("    windows (also: page, new)")
     print("    update (also: on, off)")
     print("  After threat, health, resources, auras, click, round: \"page\" or a")
@@ -215,6 +216,9 @@ local function Hilfe(sprache)
         .. " im eigenen Fenster; dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " gruppentanks  -- Tanks der Gruppe"
         .. " im eigenen Fenster; dazu: an, aus, neu")
+    print("  /" .. S.BEFEHL .. " neuigkeiten  -- das Fenster \"Was ist neu\";"
+        .. " dazu: bericht")
+    print("  /" .. S.BEFEHL .. " willkommen  -- das Begrüßungsfenster")
     print("  /" .. S.BEFEHL .. " boss  -- Bossrahmen;"
         .. " dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " eigen  -- eigene Fenster;"
@@ -252,6 +256,7 @@ local BEFEHL_EN = {
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     grouppets = "gruppenbegleiter", grouptanks = "gruppentanks",
     windows = "eigen", bosses = "boss",
+    whatsnew = "neuigkeiten", welcome = "willkommen",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
     buffs = "bufftracker", simulate = "gruppenprobe",
@@ -709,6 +714,23 @@ SlashCmdList["SANA"] = function(eingabe)
             Wa.Probe()
         else
             Zeilen("Gesundheitswarnung", Wa.Bericht)
+        end
+
+    elseif befehl == "neuigkeiten" or befehl == "willkommen" then
+        -- Die beiden Fenster jederzeit (0.138.0); "bericht" sagt, was
+        -- beim Start faellig waere.
+        local Wk = S.oberflaeche and S.oberflaeche.willkommen
+        local Ng = S.kern.neuigkeiten
+        if not Wk or not Ng then
+            print("|cff66ccff" .. S.NAME .. "|r Neuigkeiten nicht geladen")
+        elseif rest == "bericht" then
+            Zeilen("Neuigkeiten", Ng.Bericht)
+        elseif befehl == "willkommen" then
+            Wk.WillkommenZeigen()
+            print("|cff66ccff" .. S.NAME .. "|r Begrüßungsfenster gezeigt")
+        else
+            Wk.NeuZeigen()
+            print("|cff66ccff" .. S.NAME .. "|r Fenster \"Was ist neu\" gezeigt")
         end
 
     elseif befehl == "update" then

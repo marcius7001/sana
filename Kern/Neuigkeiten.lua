@@ -1,0 +1,172 @@
+--[[
+Was sich geändert hat -- in den Worten für den Spieler (0.138.0).
+
+Verlangt: "Was wir noch brauchen ist ein Begrüßungsfenster für den
+Start und bei Updates ein Hinweisfenster das kurz beschreibt was
+geändert wurde."
+
+HIER STEHEN NUR DIE DATEN und die Frage "was ist neu seit Version X".
+Das Fenster selbst baut Oberflaeche/Willkommen.lua.
+
+DIE LISTE: neueste Version zuerst, je Version wenige kurze Zeilen. Sie
+wird VON HAND gepflegt, mit jeder Version eine Zeile oder ein Eintrag
+-- der Changelog ist dafür zu lang und spricht zum Entwickler. Nicht
+jede Version braucht einen Eintrag: was der Spieler nicht merkt, steht
+nicht hier. Die Zeilen sind deutsch und werden beim Zeigen übersetzt
+(Kern/Sprache, Werkzeug-sprache.py) -- ohne Namen des Addons im Text.
+
+ERSTER START ODER UPDATE? Gemerkt wird KONTOWEIT die Version, deren
+Fenster zuletzt gezeigt wurde (SanaProfile.neuGesehen):
+  * Es gab beim Laden weder SanaDB noch SanaProfile -> erster Start,
+    das Begrüßungsfenster.
+  * Es gab Daten, aber keinen Vermerk -> ein Konto von vor 0.138.0:
+    ein Update.
+  * Der Vermerk ist älter als die eigene Version -> ein Update.
+Ob es Daten gab, steht nur bei ADDON_LOADED fest: danach legt der
+erste, der fragt, die Tabellen an (Kern/Profil, Kern/Speicher), und
+PLAYER_LOGIN hören viele.
+]]
+local addonName, S = ...
+
+local N = {}
+S.kern.neuigkeiten = N
+
+-- Höchstens so viele Versionen zeigt das Fenster; sind es mehr, sagt
+-- es das in einer Zeile.
+N.HOECHSTENS = 5
+
+N.LISTE = {
+    {version = "0.138.0", zeilen = {
+        "Neu: dieses Fenster. Nach einem Update zeigt es kurz, was sich geändert hat; abschalten lässt es sich auf der Seite „Einstellungen“.",
+    }},
+    {version = "0.137.2", zeilen = {
+        "Behoben: nach einem Zielwechsel im Kampf zeigte das Ziel noch die Buffs und Debuffs des vorigen Ziels.",
+    }},
+    {version = "0.137.0", zeilen = {
+        "Neu: Bossrahmen für bis zu fünf Bosse, mit eigenem Template. Einschalten auf der Seite „Unitframes“, Lasche „Bosse“.",
+    }},
+    {version = "0.136.0", zeilen = {
+        "Eigene Fenster lassen sich aus einem anderen Profil holen -- etwa von einem anderen Charakter.",
+    }},
+    {version = "0.135.0", zeilen = {
+        "Alle Skalierungen stehen jetzt an einem Ort: Seite „Unitframes“, Lasche „Skalierung“.",
+    }},
+    {version = "0.134.0", zeilen = {
+        "Schriften und Balkentexturen anderer Addons stehen zur Auswahl, wenn eines davon LibSharedMedia lädt.",
+    }},
+    {version = "0.132.0", zeilen = {
+        "Gruppenfenster können ihren Titel als Reiter zeigen.",
+    }},
+    {version = "0.131.0", zeilen = {
+        "Jedes Gruppenfenster lässt sich für allein, 5er-Gruppe und Schlachtzug ein- und ausschalten.",
+    }},
+    {version = "0.130.0", zeilen = {
+        "Neu: eigene Fenster -- beliebig viele, jedes mit eigenem Template, etwa ein zweites Fenster nur zum Entfluchen.",
+    }},
+}
+
+-- "0.119.1" -> 0, 119, 1. Alles andere: nil.
+function N.Zahlen(text)
+    if type(text) ~= "string" then return nil end
+    local a, b, c = text:match("^(%d+)%.(%d+)%.(%d+)$")
+    if not a then return nil end
+    return tonumber(a), tonumber(b), tonumber(c)
+end
+
+-- Ist "neu" höher als "alt"? Unlesbares ist nie höher.
+function N.Neuer(neu, alt)
+    local a1, b1, c1 = N.Zahlen(neu)
+    local a2, b2, c2 = N.Zahlen(alt)
+    if not a1 or not a2 then return false end
+    if a1 ~= a2 then return a1 > a2 end
+    if b1 ~= b2 then return b1 > b2 end
+    return c1 > c2
+end
+
+-- Die Einträge NACH "seit" (nil: alle) und nicht über der eigenen
+-- Version -- eine Liste, die der Version vorauseilt, verspricht nichts.
+-- Zweite Rückgabe: wie viele es über N.HOECHSTENS hinaus gäbe.
+function N.Seit(seit, eigene)
+    local treffer, mehr = {}, 0
+    for _, e in ipairs(N.LISTE) do
+        local neu = seit == nil or N.Neuer(e.version, seit)
+        local gilt = eigene == nil or not N.Neuer(e.version, eigene)
+        if neu and gilt then
+            if #treffer < N.HOECHSTENS then
+                treffer[#treffer + 1] = e
+            else
+                mehr = mehr + 1
+            end
+        end
+    end
+    return treffer, mehr
+end
+
+-------------------------------------------------
+-- Der Vermerk
+-------------------------------------------------
+local function Profil()
+    local p = _G.SanaProfile
+    return type(p) == "table" and p or nil
+end
+
+function N.Gesehen()
+    local p = Profil()
+    local v = p and p["neuGesehen"]
+    return (type(v) == "string" and N.Zahlen(v)) and v or nil
+end
+
+function N.Merken()
+    local p = Profil()
+    if p then p["neuGesehen"] = S.VERSION end
+end
+
+-- Das Fenster nach einem Update: Vorgabe AN.
+function N.An()
+    local p = Profil()
+    return not (p and p["neuAus"] == true)
+end
+
+function N.Setzen(an)
+    local p = Profil()
+    if not p then return false end
+    p["neuAus"] = (an == false) and true or nil
+    return true
+end
+
+-- nil: beim Laden nicht festgestellt (ADDON_LOADED kam nicht).
+N.frisch = nil
+
+-- Was beim Start zu zeigen ist: "willkommen", "neu" (mit den Einträgen)
+-- oder nil. ENTSCHEIDET NUR -- gemerkt wird beim Zeigen.
+function N.Faellig()
+    if N.frisch == true then return "willkommen" end
+    local gesehen = N.Gesehen()
+    if gesehen and not N.Neuer(S.VERSION, gesehen) then return nil end
+    if not N.An() then return nil end
+    local liste, mehr = N.Seit(gesehen, S.VERSION)
+    if #liste == 0 then return nil end
+    return "neu", liste, mehr
+end
+
+local lauscher = CreateFrame("Frame")
+N.lauscher = lauscher
+lauscher:RegisterEvent("ADDON_LOADED")
+lauscher:SetScript("OnEvent", function(_, _, name)
+    if name ~= addonName then return end
+    N.frisch = (_G.SanaDB == nil and _G.SanaProfile == nil)
+    lauscher:UnregisterEvent("ADDON_LOADED")
+end)
+
+function N.Bericht()
+    local z = {}
+    z[#z + 1] = "eigene Version: " .. tostring(S.VERSION)
+        .. "   zuletzt gezeigt: " .. tostring(N.Gesehen())
+        .. "   erster Start: " .. tostring(N.frisch)
+        .. "   nach Updates zeigen: " .. tostring(N.An())
+    local art, liste, mehr = N.Faellig()
+    z[#z + 1] = "fällig: " .. tostring(art)
+        .. (liste and ("   Einträge: " .. #liste .. " (+" .. tostring(mehr) .. ")") or "")
+    z[#z + 1] = "Einträge in der Liste: " .. #N.LISTE
+    return z
+end

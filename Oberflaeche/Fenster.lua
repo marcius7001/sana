@@ -747,6 +747,10 @@ end
 local KNOPF_ROT = {0.6, 0.1, 0.1, 0.6}
 local KNOPF_ROT_HOVER = {0.6, 0.1, 0.1, 1}
 
+-- Auch fuer Oberflaeche/Willkommen.lua (0.138.0): dieselbe Schrift mit
+-- Uebersetzung und derselbe Knopf, statt eines zweiten Stils.
+F.Text = Text
+
 local function KnopfFarben(farbe)
     if farbe == "rot" then return KNOPF_ROT, KNOPF_ROT_HOVER end
     if farbe == "akzent" then
@@ -797,6 +801,7 @@ local function KnopfRoh(eltern, beschriftung, tun, breite, hoehe, farbe)
     end
     return k
 end
+F.KnopfRoh = KnopfRoh
 
 -- Die Farbe eines fertigen Knopfes ändern -- für die Laschenleiste,
 -- die ihre offene Lasche hervorhebt.
