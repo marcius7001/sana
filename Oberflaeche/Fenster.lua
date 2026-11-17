@@ -803,6 +803,121 @@ local function KnopfRoh(eltern, beschriftung, tun, breite, hoehe, farbe)
 end
 F.KnopfRoh = KnopfRoh
 
+-------------------------------------------------
+-- GEDRUECKT HALTEN LAEUFT WEITER (0.139.0)
+--
+-- Verlangt: "wenn man + oder minus bei den Slidern drueckt moechte ich
+-- bei gedrueckter Maustaste ein automatisches Weiterlaufen der Werte".
+--
+-- EIN KURZER KLICK BLEIBT EIN SCHRITT, ueber OnClick wie bisher. Wer
+-- haelt, bekommt nach F.DAUER.VERZUG den ersten Schritt und dann alle
+-- F.DAUER.TAKT einen -- und beim Loslassen KEINEN weiteren: OnClick
+-- feuert auch dann, und ohne den Merker "gelaufen" spraenge der Wert
+-- noch einmal.
+--
+-- Die Reihenfolge des Clients ist OnMouseDown, OnMouseUp, OnClick. Ein
+-- gesperrter Knopf bekommt kein OnClick; darum wird der Merker bei
+-- JEDEM Druecken neu angelegt und nicht erst im OnClick geloescht.
+--
+-- Am Anschlag sperrt der Regler den Knopf (SteppernStellen): dann
+-- haelt der Lauf an.
+-------------------------------------------------
+F.DAUER = {VERZUG = 0.4, TAKT = 0.07}
+
+-------------------------------------------------
+-- EIN KLICK DANEBEN VERLAESST DAS FELD (0.139.0)
+--
+-- Ein Eingabefeld behaelt im Client den Fokus, bis ein anderes Feld
+-- ihn nimmt oder jemand ClearFocus ruft -- ein Klick auf einen Knopf
+-- oder in die Welt nimmt ihn NICHT. "Verlassen uebernimmt" braucht
+-- darum jemanden, der das Verlassen feststellt.
+--
+-- GLOBAL_MOUSE_DOWN feuert bei jedem Mausdruck, gleich worauf (im
+-- Forever-Quelltext benutzt von Blizzard_SharedTalentSelectionTemplates
+-- und Blizzard_ItemUpgradeUI, genau dafuer). Angemeldet NUR, solange
+-- ein Feld von Sana den Fokus hat; liegt die Maus dann nicht ueber
+-- dem Feld, gibt es den Fokus ab -- und OnEditFocusLost uebernimmt.
+-- Der Mausdruck kommt VOR dem OnClick des getroffenen Knopfes: wer
+-- einen Namen tippt und gleich "Fenster anlegen" drueckt, hat den
+-- Namen schon uebernommen.
+--
+-- Kennt der Client das Ereignis nicht, bleibt es bei Enter, Tab und
+-- dem Wechsel in ein anderes Feld.
+-------------------------------------------------
+local fokusLauscher = CreateFrame("Frame")
+F.fokusLauscher = fokusLauscher
+local fokusFeld = nil
+local FOKUS_EREIGNIS = "GLOBAL_MOUSE_DOWN"
+local function FokusEreignisGilt()
+    local Kann = S.kern.kann
+    if type(Kann) == "table" and type(Kann.EreignisGilt) == "function" then
+        return Kann.EreignisGilt(FOKUS_EREIGNIS) and true or false
+    end
+    return false
+end
+
+function F.FokusFeld(kasten, hat)
+    if hat then
+        fokusFeld = kasten
+        if FokusEreignisGilt() then
+            fokusLauscher:RegisterEvent(FOKUS_EREIGNIS)
+        end
+    elseif fokusFeld == kasten then
+        fokusFeld = nil
+        W.Gelingt(fokusLauscher.UnregisterEvent, fokusLauscher, FOKUS_EREIGNIS)
+    end
+    return fokusFeld
+end
+
+fokusLauscher:SetScript("OnEvent", function()
+    local k = fokusFeld
+    if not k then return end
+    local ok, drueber = pcall(k.IsMouseOver, k)
+    -- Nicht feststellbar heisst: nichts tun. Ein Feld, das bei jedem
+    -- Klick HINEIN den Fokus verliert, waere schlimmer als eines, das
+    -- ihn behaelt.
+    if ok and drueber == false then W.Gelingt(k.ClearFocus, k) end
+end)
+
+function F.Dauerdruck(k, tun)
+    if type(k) ~= "table" or type(tun) ~= "function" then return nil end
+    local lauf = nil
+    local function Halt()
+        k:SetScript("OnUpdate", nil)
+    end
+    local function Frei()
+        local ok, an = pcall(k.IsEnabled, k)
+        return not ok or an ~= false
+    end
+    k:SetScript("OnMouseDown", function(_, taste)
+        if taste ~= nil and taste ~= "LeftButton" then return end
+        if not Frei() then return end
+        lauf = {seit = 0, naechst = F.DAUER.VERZUG, gelaufen = false}
+        k:SetScript("OnUpdate", function(_, vergangen)
+            if not lauf then return Halt() end
+            lauf.seit = lauf.seit + (tonumber(vergangen) or 0)
+            -- Ein langer Bildwechsel holt nicht alles nach: hoechstens
+            -- ein Schritt je Bild, sonst spraenge der Wert nach einem
+            -- Ruckler um zehn.
+            if lauf.seit >= lauf.naechst then
+                lauf.naechst = lauf.seit + F.DAUER.TAKT
+                lauf.gelaufen = true
+                tun()
+                if not Frei() then Halt() end
+            end
+        end)
+    end)
+    k:SetScript("OnMouseUp", Halt)
+    k:SetScript("OnHide", Halt)
+    k:SetScript("OnClick", function()
+        local war = lauf and lauf.gelaufen
+        lauf = nil
+        Halt()
+        if not war then tun() end
+    end)
+    return k
+end
+
 -- Die Farbe eines fertigen Knopfes ändern -- für die Laschenleiste,
 -- die ihre offene Lasche hervorhebt.
 local function KnopfFaerben(k, farbe)
@@ -2343,6 +2458,9 @@ function F.Regler(eltern, beschriftung, min, max, schritt, lesen, schreiben, bre
         STEPPER, STEPPER_HOCH)
     local plus = KnopfRoh(halter, "+", function() Schritt(1) end,
         STEPPER, STEPPER_HOCH)
+    -- GEDRUECKT HALTEN LAEUFT WEITER (0.139.0, F.Dauerdruck).
+    F.Dauerdruck(minus, function() Schritt(-1) end)
+    F.Dauerdruck(plus, function() Schritt(1) end)
 
     -- DAS ZAHLFELD. F.Feld baut dasselbe (FeldBauen) -- Fokusrand,
     -- Escape verwirft, kein AutoFocus. Ein eigenes Feld hier waere
@@ -3607,20 +3725,44 @@ FeldBauen = function(halter, breite, Lesen, Schreiben, vorschlaege)
     kasten:SetText(Jetzt())
 
     local function Zeigen() kasten:SetText(Jetzt()) end
+    -- VERLASSEN UEBERNIMMT (0.139.0). Verlangt: "bei Eingabefenstern
+    -- wie zum Beispiel Custom-Windows-Titel sollte auch ein leave box
+    -- ausreichen um den Text zu uebernehmen und nicht unbedingt Enter
+    -- notwendig sein". Bis 0.138.1 verwarf der Fokusverlust.
+    --
+    -- ESCAPE VERWIRFT WEITER. Enter und Escape nehmen dem Feld selbst
+    -- den Fokus (ClearFocus) -- das loest OnEditFocusLost aus. Der
+    -- Merker "entschieden" sagt dem bei Enter, dass schon entschieden
+    -- ist: sonst wuerde eine abgelehnte Eingabe zweimal vorgelegt (und
+    -- zweimal im Chat gemeldet).
+    --
+    -- NUR WAS SICH GEAENDERT HAT: ein Feld, in das man nur hineingeklickt
+    -- hat, schreibt beim Verlassen nichts.
+    local entschieden = false
     kasten:SetScript("OnEnterPressed", function(self)
+        entschieden = true
         Schreiben(self:GetText() or "")
         self:ClearFocus()
+        entschieden = false
         Zeigen()
     end)
-    -- Escape und Fokusverlust verwerfen: was nicht mit Enter
-    -- bestätigt wurde, war kein Wunsch. Ohne das OnEscapePressed
-    -- schluckt das Feld die Taste und das Fenster bleibt offen.
+    -- Ohne das OnEscapePressed schluckt das Feld die Taste und das
+    -- Fenster bleibt offen.
+    -- ERST ZURUECKSTELLEN, DANN DEN FOKUS ABGEBEN: so steht beim
+    -- Fokusverlust wieder der alte Text im Feld, und der schreibt
+    -- nichts. Ein Merker waere hier eine Zeile, die nichts tut (die
+    -- Gegenprobe dazu blieb gruen).
     kasten:SetScript("OnEscapePressed", function(self)
         Zeigen()
         self:ClearFocus()
     end)
     kasten:SetScript("OnEditFocusLost", function(self)
         St.RandFarbe(self, St.FARBE.rand)
+        F.FokusFeld(self, false)
+        if not entschieden then
+            local text = self:GetText() or ""
+            if text ~= Jetzt() then Schreiben(text) end
+        end
         Zeigen()
     end)
     -- DER RAND LEUCHTET, SOLANGE DAS FELD DEN FOKUS HAT. Ohne das
@@ -3628,6 +3770,7 @@ FeldBauen = function(halter, breite, Lesen, Schreiben, vorschlaege)
     -- hineinschreibt -- bei der Vorlage tat das der goldene Rahmen.
     kasten:SetScript("OnEditFocusGained", function(self)
         St.RandFarbe(self, St.AkzentFarbe(1))
+        F.FokusFeld(self, true)
     end)
     return kasten, Zeigen, true
 end

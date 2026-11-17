@@ -36,6 +36,10 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.139.0", zeilen = {
+        "Komfort: + und - an den Reglern laufen weiter, solange die Maustaste gedrückt bleibt.",
+        "Eingabefelder übernehmen den Text auch beim Verlassen des Feldes, nicht nur mit Enter. Escape verwirft weiterhin.",
+    }},
     {version = "0.138.0", zeilen = {
         "Neu: dieses Fenster. Nach einem Update zeigt es kurz, was sich geändert hat; abschalten lässt es sich auf der Seite „Einstellungen“.",
     }},

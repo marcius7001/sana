@@ -480,9 +480,8 @@ do
         h.minus._skripte.OnClick(h.minus)
         pruefe("3b - geht nicht einen Schritt zurueck", wert, 7)
 
-        -- GETIPPT WIRD GELESEN, und zwar erst bei Enter -- was nicht
-        -- bestaetigt wurde, war kein Wunsch (so haelt es F.Feld seit
-        -- 0.32.0).
+        -- GETIPPT WIRD GELESEN, bei Enter -- und seit 0.139.0 auch
+        -- beim Verlassen des Feldes (Abschnitt 9).
         h.feld:SetText("3")
         h.feld._skripte.OnEnterPressed(h.feld)
         pruefe("3b die getippte Zahl kommt nicht an", wert, 3)
@@ -871,6 +870,170 @@ do
         function() return 1 end, function() end)
     wahr("8 DIE SEITE HAT IHREN RAND VERLOREN",
         hs:GetWidth() < F.INHALT_BREITE - 15)
+end
+
+-------------------------------------------------
+-- 9. KOMFORT (0.139.0)
+--
+-- a) Verlassen uebernimmt; Escape verwirft; Enter schreibt EINMAL.
+-- b) Ein Klick neben das Feld gibt den Fokus ab (GLOBAL_MOUSE_DOWN),
+--    einer hinein nicht.
+-- c) + und - laufen bei gehaltener Taste weiter, ein kurzer Klick
+--    bleibt ein Schritt, und das Loslassen gibt keinen dazu.
+-------------------------------------------------
+do
+    local e = Fach()
+    local wert, geschrieben = "Hallo", 0
+    local h = F.Feld(e, "Name", function() return wert end,
+        function(w) geschrieben = geschrieben + 1; wert = w end)
+    local k = h.kasten
+    -- Die Attrappe fuehrt keinen Fokus: hier nachgebaut, wie der Client
+    -- ihn fuehrt -- ClearFocus loest OnEditFocusLost aus.
+    local imFokus, drueber = false, true
+    k.ClearFocus = function(self)
+        if imFokus then
+            imFokus = false
+            Feuern(self, "OnEditFocusLost")
+        end
+    end
+    k.IsMouseOver = function() return drueber end
+    local function Hinein() imFokus = true; Feuern(k, "OnEditFocusGained") end
+    local function Maus()
+        local l = F.fokusLauscher
+        if l._ereignisse and l._ereignisse["GLOBAL_MOUSE_DOWN"] then
+            l._skripte.OnEvent(l, "GLOBAL_MOUSE_DOWN", "LeftButton")
+            return true
+        end
+        return false
+    end
+
+    -- a) Verlassen uebernimmt.
+    Hinein(); k:SetText("Neu"); k:ClearFocus()
+    pruefe("9a Verlassen übernimmt nicht", wert, "Neu")
+    pruefe("9a Verlassen schreibt nicht genau einmal", geschrieben, 1)
+    -- Nur hineingeklickt: nichts.
+    Hinein(); k:ClearFocus()
+    pruefe("9a ein unverändertes Feld schreibt beim Verlassen", geschrieben, 1)
+    -- Escape verwirft.
+    Hinein(); k:SetText("Quatsch"); Feuern(k, "OnEscapePressed")
+    pruefe("9a Escape übernimmt", wert, "Neu")
+    pruefe("9a Escape schreibt", geschrieben, 1)
+    pruefe("9a nach Escape steht nicht der alte Text", k._text, "Neu")
+    -- Enter schreibt einmal, nicht zweimal.
+    Hinein(); k:SetText("Drei"); Feuern(k, "OnEnterPressed")
+    pruefe("9a Enter", wert, "Drei")
+    pruefe("9a Enter schreibt nicht genau einmal", geschrieben, 2)
+    -- Eine abgelehnte Eingabe wird nicht zweimal vorgelegt.
+    do
+        local e2 = Fach()
+        local versuche = 0
+        local h2 = F.Feld(e2, "Zahl", function() return "1" end,
+            function() versuche = versuche + 1 end)   -- nimmt nichts an
+        local k2 = h2.kasten
+        local f2 = true
+        k2.ClearFocus = function(self)
+            if f2 then f2 = false; Feuern(self, "OnEditFocusLost") end
+        end
+        Feuern(k2, "OnEditFocusGained"); k2:SetText("x")
+        Feuern(k2, "OnEnterPressed")
+        pruefe("9a eine abgelehnte Eingabe wird zweimal vorgelegt", versuche, 1)
+        pruefe("9a nach der Ablehnung steht nicht der alte Wert", k2._text, "1")
+    end
+
+    -- b) Der Klick daneben.
+    pruefe("9b ohne Fokus hört der Lauscher auf die Maus", Maus(), false)
+    Hinein(); k:SetText("Vier")
+    drueber = true
+    wahr("9b mit Fokus hört der Lauscher nicht auf die Maus", Maus())
+    pruefe("9b ein Klick INS Feld nimmt den Fokus", imFokus, true)
+    pruefe("9b ein Klick ins Feld übernimmt", wert, "Drei")
+    drueber = false
+    Maus()
+    pruefe("9b ein Klick daneben lässt den Fokus", imFokus, false)
+    pruefe("9b ein Klick daneben übernimmt nicht", wert, "Vier")
+    pruefe("9b nach dem Verlassen hört der Lauscher weiter", Maus(), false)
+    -- Nicht feststellbar: nichts tun.
+    Hinein(); k:SetText("Fünf")
+    k.IsMouseOver = function() error("geht nicht") end
+    Maus()
+    pruefe("9b unfeststellbar nimmt den Fokus", imFokus, true)
+    k.IsMouseOver = function() return false end
+    Maus()
+end
+do
+    local e = Fach()
+    local wert = 5
+    local h = F.Regler(e, "Zahl", 0, 10, 1, function() return wert end,
+        function(w) wert = w end)
+    local plus, minus = h.plus, h.minus
+    -- Die Attrappe schreibt SetEnabled nur mit; IsEnabled hier
+    -- daraus nachgebaut, wie der Client es fuehrt.
+    for _, k in ipairs({plus, minus}) do
+        k.IsEnabled = function(self)
+            local letzte = nil
+            for _, ruf in ipairs(self._rufe or {}) do
+                if ruf.name == "SetEnabled" then letzte = ruf[1] end
+            end
+            return letzte ~= false
+        end
+    end
+    wahr("9c kein OnMouseDown am Stepper",
+        plus._skripte.OnMouseDown ~= nil and minus._skripte.OnMouseDown ~= nil)
+    local function Bild(k, s)
+        local fn = k._skripte.OnUpdate
+        if fn then fn(k, s) return true end
+        return false
+    end
+    -- Kurzer Klick: ein Schritt.
+    Feuern(plus, "OnMouseDown", "LeftButton")
+    Bild(plus, 0.1)
+    pruefe("9c vor dem Verzug läuft es schon", wert, 5)
+    Feuern(plus, "OnMouseUp", "LeftButton")
+    Feuern(plus, "OnClick")
+    pruefe("9c ein kurzer Klick ist nicht ein Schritt", wert, 6)
+    pruefe("9c nach dem Loslassen läuft es weiter", Bild(plus, 1), false)
+    -- Halten: nach dem Verzug der erste, dann je Takt einer.
+    Feuern(plus, "OnMouseDown", "LeftButton")
+    Bild(plus, F.DAUER.VERZUG + 0.01)
+    pruefe("9c nach dem Verzug kein Schritt", wert, 7)
+    Bild(plus, F.DAUER.TAKT / 2)
+    pruefe("9c vor dem Takt schon der nächste", wert, 7)
+    Bild(plus, F.DAUER.TAKT / 2 + 0.01)
+    pruefe("9c nach dem Takt kein Schritt", wert, 8)
+    -- Ein Ruckler holt nicht alles nach.
+    Bild(plus, 2)
+    pruefe("9c ein langes Bild gibt mehr als einen Schritt", wert, 9)
+    -- Loslassen: KEIN Schritt dazu.
+    Feuern(plus, "OnMouseUp", "LeftButton")
+    Feuern(plus, "OnClick")
+    pruefe("9c das Loslassen gibt einen Schritt dazu", wert, 9)
+    -- Und der naechste kurze Klick zaehlt wieder.
+    Feuern(plus, "OnMouseDown", "LeftButton")
+    Feuern(plus, "OnMouseUp", "LeftButton")
+    Feuern(plus, "OnClick")
+    pruefe("9c der Klick nach dem Halten zählt nicht", wert, 10)
+    -- Am Anschlag haelt der Lauf an.
+    wert = 8; h.Auffrischen()
+    Feuern(plus, "OnMouseDown", "LeftButton")
+    Bild(plus, F.DAUER.VERZUG + 0.01)
+    Bild(plus, F.DAUER.TAKT + 0.01)
+    pruefe("9c bis zum Anschlag", wert, 10)
+    pruefe("9c am Anschlag läuft es weiter", Bild(plus, 1), false)
+    pruefe("9c über den Anschlag hinaus", wert, 10)
+    -- OHNE OnClick nach dem Anschlag (ein gesperrter Knopf bekommt
+    -- keines): der Merker darf den naechsten Klick nicht schlucken.
+    Feuern(plus, "OnMouseUp", "LeftButton")
+    Feuern(minus, "OnMouseDown", "LeftButton")
+    Feuern(minus, "OnMouseUp", "LeftButton")
+    Feuern(minus, "OnClick")
+    pruefe("9c minus nach dem Anschlag", wert, 9)
+    -- Die rechte Taste laeuft nicht.
+    Feuern(minus, "OnMouseDown", "RightButton")
+    pruefe("9c die rechte Taste läuft", Bild(minus, 1), false)
+    -- Verstecken haelt an.
+    Feuern(minus, "OnMouseDown", "LeftButton")
+    Feuern(minus, "OnHide")
+    pruefe("9c nach dem Verstecken läuft es weiter", Bild(minus, 1), false)
 end
 
 print(fehler == 0 and "bedienteile_dry: alles gut"

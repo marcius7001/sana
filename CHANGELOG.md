@@ -15762,3 +15762,35 @@ wie überall, beliebig viele.
 - Die übrigen Sperren im Fenster durchgesehen: dieselbe Lücke gibt es
   sonst nirgends.
 - `boss_dry.lua` drückt den Haken und prüft die drei; eine Gegenprobe.
+
+## 0.139.0 -- Komfort: Regler laufen weiter, Felder übernehmen beim Verlassen
+
+- Verlangt: „wenn man + oder minus bei den Slidern drückt, möchte ich
+  bei gedrückter Maustaste ein automatisches Weiterlaufen der Werte, und
+  bei Eingabefenstern wie zum Beispiel Custom-Windows-Titel sollte auch
+  ein leave box ausreichen, um den Text zu übernehmen, und nicht
+  unbedingt Enter notwendig sein“.
+- **+ und − laufen weiter:** ein kurzer Klick bleibt ein Schritt. Wer
+  die Taste hält, bekommt nach 0,4 Sekunden den ersten Schritt und dann
+  etwa vierzehn je Sekunde, bis zum Anschlag. Das Loslassen gibt keinen
+  Schritt dazu. Gilt für jeden Regler im Fenster und im Designer.
+- **Eingabefelder übernehmen beim Verlassen:** bisher verwarf ein Feld,
+  was nicht mit Enter bestätigt war. Jetzt übernimmt es auch, wenn man
+  woandershin klickt oder in ein anderes Feld wechselt. Escape verwirft
+  weiterhin. Ein Feld, in das man nur hineingeklickt hat, schreibt
+  nichts.
+- **Dazu nötig:** ein Eingabefeld behält im Client den Fokus, auch wenn
+  man daneben klickt. Sana hört deshalb, solange eines seiner Felder
+  den Fokus hat, auf `GLOBAL_MOUSE_DOWN` und gibt den Fokus ab, wenn die
+  Maus nicht über dem Feld liegt. Der Mausdruck kommt vor dem Klick des
+  getroffenen Knopfes: wer einen Namen tippt und gleich „Fenster
+  anlegen“ drückt, hat den Namen schon übernommen.
+- Das gilt auch für das Zahlfeld der Regler. Nicht für die großen
+  Felder für Import und Export.
+- **Nachgelesen, nicht gemessen:** `GLOBAL_MOUSE_DOWN` steht im
+  Forever-Quelltext (Blizzard nutzt es in der Talentauswahl für
+  denselben Zweck). Kennt der Client es nicht, bleibt es bei Enter und
+  dem Wechsel in ein anderes Feld.
+- Im Spiel ungeprüft; `bedienteile_dry.lua` Abschnitt 9, sieben
+  Gegenproben (fünf fallen auf, zwei treffen Zeilen ohne eigene
+  Wirkung -- eine davon ist entfernt).
