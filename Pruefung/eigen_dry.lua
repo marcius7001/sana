@@ -639,6 +639,69 @@ do
     pruefe("15 die Bibliothek ist am Ende leer geworden", #E.Bibliothek(), 1)
 end
 
+-------------------------------------------------
+-- 16. NACH ROLLEN SORTIEREN (0.144.0)
+--     "für custom windows brauch ich auch die Heiler-Tank-DD-
+--     Sortieroption"
+-------------------------------------------------
+do
+    local G = S.rahmen.gruppe
+    welt.schlachtzug = false; welt.gruppe = 5
+    welt.vorhanden = {player = true, party1 = true, party2 = true,
+        party3 = true, party4 = true}
+    welt.rollen = {player = "DAMAGER", party1 = "HEALER", party2 = "TANK",
+        party3 = "DAMAGER", party4 = "TANK"}
+    local k = E.Neu("Sortiert", "leer"); Kampf.Nachholen()
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+    pruefe("16 Vorgabe: unsortiert", E.Finden(k)["rollen"], nil)
+    pruefe("16 ohne Haken", Belegt(k), "player,party1,party2,party3,party4")
+    -- Die Gruppe selbst sortiert NICHT -- das eigene Fenster hat
+    -- seinen eigenen Haken.
+    G.RollenStellen(false)
+    G.FolgeStellen({"TANK", "HEALER", "DAMAGER"})
+    pruefe("16 Haken setzen", E.Stellen(k, "rollen", true), true)
+    Kampf.Nachholen()
+    pruefe("16 Tank, Heiler, Schaden", Belegt(k),
+        "party2,party4,party1,player,party3")
+    -- Die Reihenfolge der Rollen ist die der Gruppe.
+    G.FolgeStellen({"HEALER", "DAMAGER", "TANK"})
+    E.Aufbauen(); Kampf.Nachholen()
+    pruefe("16 Heiler, Schaden, Tank", Belegt(k),
+        "party1,player,party3,party2,party4")
+    G.FolgeStellen({"TANK", "HEALER", "DAMAGER"})
+    -- Mit dem Filter zusammen: nur Heiler und Tanks gibt es so nicht,
+    -- aber "alle" sortiert und "tanks" bleibt, was es war.
+    E.Stellen(k, "wer", "tanks"); Kampf.Nachholen()
+    pruefe("16 Filter Tanks, sortiert", Belegt(k), "party2,party4")
+    E.Stellen(k, "wer", "alle"); Kampf.Nachholen()
+    -- EINE Rolle unlesbar: die Liste bleibt, wie sie kam.
+    welt.rollenGeheim = {party3 = true}
+    E.Aufbauen(); Kampf.Nachholen()
+    pruefe("16 eine unlesbare Rolle sortiert trotzdem", Belegt(k),
+        "player,party1,party2,party3,party4")
+    welt.rollenGeheim = nil
+    -- Ein Rollenwechsel ordnet um.
+    welt.rollen["player"] = "TANK"
+    Feuern("PLAYER_ROLES_ASSIGNED"); Kampf.Nachholen()
+    pruefe("16 nach dem Rollenwechsel", Belegt(k),
+        "player,party2,party4,party1,party3")
+    -- Haken wieder weg.
+    E.Stellen(k, "rollen", false); Kampf.Nachholen()
+    pruefe("16 Haken weg", Belegt(k), "player,party1,party2,party3,party4")
+    pruefe("16 falsche Art", E.Stellen(k, "rollen", "ja"), false)
+    -- Die Lasche hat den Haken.
+    F.Oeffnen("eigen")
+    local fach = F.seiten["allgemein"].inhalt._sanaLaschenFaecher["eigen"]
+    local haken = fach and Stube.Bausteine(fach.inhalt, "haken", "Nach Rollen sortieren") or {}
+    pruefe("16 Haken auf der Lasche", #haken, 1)
+    local hoch = fach and fach.inhalt:GetHeight()
+    wahr("16 die Lasche ist höher als 440: " .. tostring(hoch),
+        type(hoch) == "number" and hoch <= 440)
+    E.Loeschen(k)
+    welt.gruppe = 0; welt.vorhanden = {player = true}; welt.rollen = nil
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+end
+
 print("---- eigen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)

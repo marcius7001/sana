@@ -672,6 +672,16 @@ E("Fenster in der 5er-Gruppe", "Window in 5-Player Groups")
 E("Fenster auch allein", "Window When Solo")
 E("Aus einem anderen Profil", "From Another Profile")
 E("Fenster holen", "Fetch Window")
+E('Ordnet die Mitglieder des Fensters nach Rolle. Die Reihenfolge der Rollen ist die der Gruppe (Lasche „Gruppe“). Umgeordnet wird nur außerhalb des Kampfes.',
+  'Sorts the members of the window by role. The order of the roles is that of the group ("Group" tab). Reordering happens only out of combat.',
+  fr="Trie les membres de la fenêtre par rôle. L’ordre des rôles est celui du groupe (onglet « Groupe »). Le tri n’a lieu qu’hors combat.",
+  es="Ordena a los miembros de la ventana por función. El orden de las funciones es el del grupo (pestaña \"Grupo\"). Solo se reordena fuera de combate.",
+  ru="Сортирует участников окна по роли. Порядок ролей тот же, что у группы (вкладка «Группа»). Перестановка происходит только вне боя.")
+E('Eigene Fenster lassen sich nach Rollen sortieren -- Haken „Nach Rollen sortieren“ auf der Lasche „Eigene Fenster“.',
+  'Custom windows can be sorted by role – check "Sort by Role" on the "Custom Windows" tab.',
+  fr="Les fenêtres personnalisées peuvent être triées par rôle – cochez « Trier par rôle » dans l’onglet « Mes fenêtres ».",
+  es="Las ventanas propias se pueden ordenar por función: marca \"Ordenar por función\" en la pestaña \"Ventanas propias\".",
+  ru="Свои окна можно сортировать по роли – флажок «Сортировать по роли» на вкладке «Свои окна».")
 E("Grün ab (% Mana)", "Green From (% Mana)",
   fr='Vert à partir de (% mana)', es='Verde desde (% maná)', ru='Зеленый от (% маны)')
 E("Gelb ab (% Mana)", "Yellow From (% Mana)",

@@ -294,9 +294,10 @@ end
 -- Liefert gar nichts eine Rolle, ist das Ergebnis Zeichen für
 -- Zeichen die Eingangsliste; es braucht dafür keinen eigenen Zweig.
 -------------------------------------------------
-local function NachRollen(liste)
-    if not G.RollenAn() then return liste end
-
+-- OHNE DEN SCHALTER DER GRUPPE (0.144.0): die eigenen Fenster haben
+-- ihren eigenen Haken und sortieren in DERSELBEN Reihenfolge der
+-- Rollen (G.Rollenfolge, eingestellt auf der Lasche "Gruppe").
+local function RollenSortiert(liste)
     local folge = G.Rollenfolge()
     local eimer, platz = {}, {}
     for i = 1, #folge do
@@ -323,6 +324,12 @@ local function NachRollen(liste)
     end
     for j = 1, #ohne do neu[#neu + 1] = ohne[j] end
     return neu
+end
+G.RollenSortiert = RollenSortiert
+
+local function NachRollen(liste)
+    if not G.RollenAn() then return liste end
+    return RollenSortiert(liste)
 end
 G.NachRollen = NachRollen
 

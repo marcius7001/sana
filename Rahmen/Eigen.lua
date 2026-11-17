@@ -223,6 +223,18 @@ function E.Einheiten(e)
     -- Die Vorschau der Gruppe fuellt auf -- auch ohne Gruppe. Dritte
     -- Rueckgabe (0.131.1): wie viele davon ECHT sind. Die Gruppenprobe
     -- belebt nur, was aufgefuellt ist.
+    -- NACH ROLLEN (0.144.0): "für custom windows brauch ich auch die
+    -- Heiler-Tank-DD-Sortieroption". Der Haken steht am Fenster, die
+    -- Reihenfolge der Rollen ist die der Gruppe. NUR DIE ECHTEN, vor
+    -- den Platzhaltern der Vorschau -- die sind alle "player". Ist
+    -- eine Rolle nicht lesbar, gibt G.RollenSortiert die Liste
+    -- unveraendert zurueck.
+    if e["rollen"] == true then
+        local G = S.rahmen.gruppe
+        if type(G) == "table" and type(G.RollenSortiert) == "function" then
+            da = G.RollenSortiert(da)
+        end
+    end
     local echte = #da
     for _ = #da + 1, VorschauZahl() do da[#da + 1] = "player" end
     return da, #da, echte
@@ -601,7 +613,7 @@ end
 
 local ERLAUBT = {
     ["an"] = "boolean", ["inGruppe"] = "boolean", ["imRaid"] = "boolean",
-    ["allein"] = "boolean", ["titel"] = "boolean",
+    ["allein"] = "boolean", ["titel"] = "boolean", ["rollen"] = "boolean",
     ["senkrecht"] = "boolean", ["wer"] = "string", ["name"] = "string",
     ["jeBlock"] = "number", ["abstandX"] = "number", ["abstandY"] = "number",
 }

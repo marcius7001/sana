@@ -284,6 +284,8 @@ H["optionen"] = {
 }
 
 H["allgemein.eigen"] = {
+    ["Nach Rollen sortieren"] =
+        "Ordnet die Mitglieder des Fensters nach Rolle. Die Reihenfolge der Rollen ist die der Gruppe (Lasche „Gruppe“). Umgeordnet wird nur außerhalb des Kampfes.",
     ["Name für ein neues Fenster"] =
         "So heißt das Fenster in den Listen und an seinem Griff im Bearbeitungsmodus. Höchstens 24 Zeichen.",
     ["Anfangen mit"] =

@@ -1101,6 +1101,10 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
     local senk = F.Haken(d[3], "Mitglieder senkrecht anordnen",
         function() return Lesen("senkrecht", true) ~= false end,
         function(wert) Stellen("senkrecht", wert and true or false) end)
+    -- Darunter, in derselben Spalte (0.144.0).
+    local rollen = F.Haken(d[3], "Nach Rollen sortieren",
+        function() return Lesen("rollen", false) == true end,
+        function(wert) Stellen("rollen", wert and true or false) end)
     local je = F.Regler(d[1], "Mitglieder je Reihe", 1, 40, 1,
         function() return Lesen("jeBlock", 5) end,
         function(w) Stellen("jeBlock", w) end)
@@ -1113,7 +1117,7 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
         end)
     -- OHNE FENSTER NICHTS ZU STELLEN: sichtbar, aber gesperrt.
     for _, halter in ipairs({nameFeld, weg, an, wer, raid, gruppe, allein,
-        senk, je, ab, reiter}) do
+        senk, je, ab, reiter, rollen}) do
         F.Sperren(halter, Keines)
     end
 

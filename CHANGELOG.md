@@ -15967,3 +15967,20 @@ wie überall, beliebig viele.
 - Regler und Hilfetexte in allen fünf Sprachen.
 - Im Spiel ungeprüft; `manaampel_dry.lua` Abschnitt 9, vier
   Gegenproben.
+
+## 0.144.0 -- Eigene Fenster nach Rollen sortieren
+
+- Verlangt: „für custom windows brauch ich auch die Heiler-Tank-DD-
+  Sortieroption“.
+- Lasche „Eigene Fenster“: neuer Haken **„Nach Rollen sortieren“** je
+  Fenster. Die Mitglieder stehen dann in der Reihenfolge der Rollen,
+  wie die Gruppe sie führt (Lasche „Gruppe“, „Reihenfolge“) -- eine
+  Reihenfolge für alle Fenster, ein Haken je Fenster.
+- Unabhängig vom Haken der Gruppe: ein eigenes Fenster kann sortieren,
+  während die Gruppe es nicht tut, und umgekehrt.
+- Mit dem Filter „Wer darin steht“ zusammen benutzbar.
+- Wie bei der Gruppe: ist die Rolle eines Mitglieds nicht lesbar, bleibt
+  die Reihenfolge, wie sie ist; umgeordnet wird nur außerhalb des
+  Kampfes. Ein Rollenwechsel ordnet neu.
+- Hilfetext und Neuigkeitenzeile in allen fünf Sprachen.
+- Im Spiel ungeprüft; `eigen_dry.lua` Abschnitt 16, eine Gegenprobe.

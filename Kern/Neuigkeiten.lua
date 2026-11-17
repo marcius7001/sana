@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.144.0", zeilen = {
+        "Eigene Fenster lassen sich nach Rollen sortieren -- Haken „Nach Rollen sortieren“ auf der Lasche „Eigene Fenster“.",
+    }},
     {version = "0.143.1", zeilen = {
         "Die Grenzen der Manaampel sind einstellbar: im Designer „Grün ab“ und „Gelb ab“.",
     }},
