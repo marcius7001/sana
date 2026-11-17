@@ -15690,3 +15690,26 @@ wie überall, beliebig viele.
   Hilfetexte, „Auf Vorgabe zurück“, Farbenblind-Palette. Die Angabe
   „zwölf Balkentexturen“ ist ohne Zahl ersetzt.
 - Keine Änderung am Verhalten der Unitframes.
+
+## 0.137.2 -- Fehler: Debuffs des alten Ziels blieben am Zielrahmen stehen
+
+- Gemeldet: „wenn ich einen Gegner anvisiere und einen Debuff auf ihn
+  lege (Schattenwort: Schmerz), sehe ich das am Targetframe; wenn ich
+  das Ziel wechsele, bleibt die Debuffanzeige bestehen, obwohl das neue
+  Target den Debuff gar nicht hat“ -- die ganze Zeit im Kampf.
+- **Ursache:** Auren zeichnet Blizzards `AuraContainer`, und der hört
+  nur auf `UNIT_AURA`. Beim Zielwechsel bleibt der Token `target`
+  derselbe: Sanas `SetUnit` tat dann nichts (Blizzard prüft „nur bei
+  anderem Token“, `Blizzard_AuraContainer.lua:40-47`), und für den
+  Wechsel selbst feuert kein `UNIT_AURA`. Der Behälter zeigte die Auren
+  des alten Ziels, bis am neuen eine kam oder ging.
+- **Behoben:** wird ein Unitframe aufgefrischt, weil hinter seinem Token
+  jemand anderes steht, ruft `Module/Auren` jetzt `UpdateAllAuras` --
+  genau dafür stellt Blizzard es bereit (`:50-54`, „e.g. target
+  changes“).
+- Das gilt für **Ziel, Ziel des Ziels, Fokus, das Ziel eines Mitglieds
+  und die Bosse** -- Buffs, Debuffs und bannbare Debuffs.
+- Nicht bei jedem Auffrischen: eine Änderung der Gesundheit oder der
+  Maße baut die Auren nicht neu.
+- Im Spiel ungeprüft; `aurenziel_dry.lua` prüft es außerhalb und im
+  Kampf, zwei Gegenproben.

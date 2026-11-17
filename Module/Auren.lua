@@ -2095,12 +2095,30 @@ local function Auffrischen(knopf, charakter, was)
     -- Ein eigener Einheitenname, von uns gesetzt, nicht von der API --
     -- vergleichen ist hier erlaubt. SetUnit verlangt eine Zeichenkette
     -- und frischt selbst auf, darum nur bei Wechsel.
+    --
+    -- DERSELBE TOKEN, EIN ANDERER DAHINTER (0.137.2). Gemeldet: "wenn
+    -- ich das Ziel wechsele bleibt die Debuffanzeige bestehen obwohl
+    -- das neue Target den Debuff gar nicht hat", im Kampf. Der Token
+    -- "target" bleibt beim Zielwechsel derselbe, SetUnit tut dann
+    -- nichts (Blizzard_AuraContainer.lua:40-47: nur bei anderem Token),
+    -- und UNIT_AURA feuert fuer den Wechsel nicht -- der Behaelter
+    -- zeigte weiter die Auren des alten Ziels, bis am neuen eine Aura
+    -- kam oder ging. Dafuer ist UpdateAllAuras da (:50-54: "Exposed to
+    -- allow external events to trigger refreshes where needed (e.g.
+    -- target changes)"). Es steht seit je in NOETIG; gerufen hat es
+    -- niemand.
+    --
+    -- NUR OHNE "was": so ruft, wer sagt "hinter dem Token steht jemand
+    -- anderes" (Ziel, Ziel des Ziels, Fokus, Ziel des Mitglieds, Boss)
+    -- -- und K.Charakter beim Zuweisen. "auren" bleibt, was es war.
     if type(charakter) ~= "string" then return end
     for _, b in pairs(satz) do
         if b.charakter ~= charakter then
             if pcall(b.rahmen.SetUnit, b.rahmen, charakter) then
                 b.charakter = charakter
             end
+        elseif was == nil then
+            pcall(b.rahmen.UpdateAllAuras, b.rahmen)
         end
     end
 end
