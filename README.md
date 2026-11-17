@@ -22,13 +22,22 @@ and played on the Forever client.
 
 ## Installation
 
-Copy the `Sana` folder to `Interface/AddOns/`. No third-party libraries.
+Copy the `Sana` folder to `Interface/AddOns/`. No third-party libraries are
+bundled or required.
 
 ## Features
 
 - **Group frames** with their own buttons, sorted by role, preview from 5 to 40
 - **Six single unit frames**: player, target, target of target, focus, pet —
   and the target of every group member
+- **Boss frames**: up to five, in fixed slots, with their own template
+- **Group windows**: tanks and group pets in windows of their own; each
+  group window can be switched on or off for solo, party and raid, and can
+  show its title as a tab
+- **Custom windows**: as many as you like, each showing everyone, tanks,
+  healers or damage dealers, with its own template — for example a second,
+  bare window just for decursing. A window can be fetched as a copy from
+  any other profile on the account
 - **Designer** with an indicator catalog: drag and drop on a floating preview,
   magnifier from 1× to 4×, adjustable grid with snapping, one-click flush
   alignment, templates per unit frame
@@ -51,7 +60,13 @@ Copy the `Sana` folder to `Interface/AddOns/`. No third-party libraries.
 - **Settings per unit frame**, with live inheritance between them
 - **Profiles per character** — settings and click bindings each have their
   own — with import and export as text, plus a bundled starter preset
-- Global scale and opacity, rounded corners, drop shadow, twelve bar textures
+- **Scale** for all unit frames together and for each one on its own;
+  global opacity, rounded corners, drop shadow, bundled bar textures
+- **LibSharedMedia** (optional): if another addon loads it, its fonts and
+  bar textures appear in Sana's pickers. The library is not embedded
+- **Settings window** with a "First Steps" page, a help text behind almost
+  every label, "back to default" per setting and a colorblind palette for
+  debuff types
 - **German and English**, chosen automatically from the client or set by hand
 
 ## Commands

@@ -23,7 +23,8 @@ gespielt wird Sana auf dem Forever-Client.
 
 ## Installation
 
-Den Ordner `Sana` nach `Interface/AddOns/` kopieren. Keine Fremdbibliotheken.
+Den Ordner `Sana` nach `Interface/AddOns/` kopieren. Fremdbibliotheken sind
+weder beigelegt noch nötig.
 
 ## Was es kann
 
@@ -31,6 +32,14 @@ Den Ordner `Sana` nach `Interface/AddOns/` kopieren. Keine Fremdbibliotheken.
   5 bis 40
 - **Sechs Einzelrahmen**: Spieler, Ziel, Ziel des Ziels, Fokus, Begleiter — und
   das Ziel jedes Gruppenmitglieds
+- **Bossrahmen**: bis zu fünf, an festen Plätzen, mit eigenem Template
+- **Gruppenfenster**: Tanks und Gruppenbegleiter in eigenen Fenstern; jedes
+  Gruppenfenster lässt sich für allein, 5er-Gruppe und Schlachtzug ein- und
+  ausschalten und kann seinen Titel als Reiter zeigen
+- **Eigene Fenster**: beliebig viele, jedes mit allen, Tanks, Heilern oder
+  Schadensklassen und eigenem Template — etwa ein zweites, schlichtes Fenster
+  nur zum Entfluchen. Ein Fenster lässt sich als Kopie aus jedem anderen
+  Profil des Kontos holen
 - **Designer** mit Indikatorenkatalog: Drag & Drop auf einer schwebenden
   Vorschau, Lupe 1× bis 4×, verstellbares Raster mit Einrasten, „Bündig
   ausrichten" per Knopfdruck, Templates je Unitframe
@@ -53,8 +62,15 @@ Den Ordner `Sana` nach `Interface/AddOns/` kopieren. Keine Fremdbibliotheken.
 - **Einstellungen je Unitframe**, mit lebendiger Vererbung zwischen ihnen
 - **Profile je Charakter** — Einstellungen und Klickbelegung haben je ein
   eigenes — mit Import und Export als Text, dazu ein mitgeliefertes Preset
-- Globale Skala und Deckkraft, runde Ecken, Schlagschatten, zwölf
+- **Skalierung** für alle Unitframes gemeinsam und für jedes einzeln;
+  globale Deckkraft, runde Ecken, Schlagschatten, mitgelieferte
   Balkentexturen
+- **LibSharedMedia** (wahlweise): lädt ein anderes Addon die Bibliothek,
+  stehen deren Schriften und Balkentexturen in Sanas Auswahl. Sie ist nicht
+  eingebettet
+- **Einstellungsfenster** mit der Seite „Erste Schritte", einem Hilfetext
+  hinter fast jeder Beschriftung, „Auf Vorgabe zurück" je Einstellung und
+  einer Farbenblind-Palette für Debuffarten
 - **Deutsch und Englisch**, automatisch nach dem Client oder von Hand gewählt
 
 ## Befehle

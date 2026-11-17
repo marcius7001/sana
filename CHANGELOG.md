@@ -15672,3 +15672,21 @@ wie überall, beliebig viele.
   Die siebte (Aufschieben im Kampf) bleibt grün, weil `K.Charakter`
   selbst aufschiebt -- das Anlegen der Knöpfe im Kampf ist damit nicht
   eigens belegt.
+
+## 0.137.1 -- „Erste Schritte“ und README nachgezogen
+
+- Verlangt: „erste Schritte und Readme aktualisieren“.
+- **„Erste Schritte“, drei neue Zeilen** (24 statt 21): „Ein eigenes
+  Fenster, etwa zum Entfluchen“ und „Bosse in eigenen Unitframes“ auf
+  der Lasche „Schlachtzug“, „Ein eigenes Fenster auf einem anderen
+  Charakter“ auf der Lasche „Profile“. Jede mit dem Knopf „Dorthin“.
+- **Berichtigt:** „Größe ändern“ nannte noch den Bearbeitungsmodus; die
+  Skalierung steht seit 0.135.0 auf der Seite „Unitframes“, Lasche
+  „Skalierung“. Der Knopf führt jetzt dorthin.
+- **README (deutsch und englisch):** Bossrahmen, Gruppenfenster mit den
+  Schaltern für allein/5er/Schlachtzug und Titelreiter, eigene Fenster
+  samt Holen aus einem anderen Profil, Skalierung je Unitframe,
+  LibSharedMedia (wahlweise, nicht eingebettet), „Erste Schritte“,
+  Hilfetexte, „Auf Vorgabe zurück“, Farbenblind-Palette. Die Angabe
+  „zwölf Balkentexturen“ ist ohne Zahl ersetzt.
+- Keine Änderung am Verhalten der Unitframes.

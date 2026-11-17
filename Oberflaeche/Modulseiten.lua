@@ -1288,8 +1288,8 @@ F.Lasche("start", "einstieg", "Einstieg", function(inhalt)
         "Seite „Bearbeitungsmodus“ öffnen und „Verschieben an“ drücken. Die blauen Flächen mit der Maus ziehen, danach „Verschieben aus“. Schneller: Rechtsklick auf den Knopf an der Minimap. Das geht nur außerhalb des Kampfes.")
     Aufgabe(inhalt, "Ohne Gruppe einrichten", "anordnen",
         "Auf der Seite „Bearbeitungsmodus“ bei „Gruppe zur Probe“ eine Größe wählen: es erscheinen so viele Platzhalter. „Probegruppe beleben“ lässt Gesundheit, Buffs und Debuffs laufen, damit die Indikatoren etwas zeigen.")
-    Aufgabe(inhalt, "Größe ändern", "anordnen",
-        "„Skalierung“ auf der Seite „Bearbeitungsmodus“ vergrößert alle Unitframes gemeinsam. Breite und Höhe eines einzelnen Unitframes stehen im Designer in der linken Spalte.")
+    Aufgabe(inhalt, "Größe ändern", "skalierung",
+        "Seite „Unitframes“, Lasche „Skalierung“: der oberste Regler vergrößert alle Unitframes gemeinsam, die übrigen je eines. Breite und Höhe eines einzelnen Unitframes stehen im Designer in der linken Spalte.")
     Aufgabe(inhalt, "Blizzards Unitframes ausblenden", "rahmen",
         "Auf der Seite „Unitframes“ steht neben jedem Unitframe von Sana der Haken „Blizzards Unitframe aus“.")
     Aufgabe(inhalt, "Was tut diese Einstellung?", "optionen",
@@ -1334,6 +1334,10 @@ F.Lasche("start", "raid", "Schlachtzug", function(inhalt)
         "Auf derselben Lasche „Eigenes Profil bis 25“ oder „bis 40“ anhaken. Danach im Designer bei „Template“ den Eintrag „Gruppe (bis 25)“ wählen und Maße und Indikatoren für diese Größe einrichten.")
     Aufgabe(inhalt, "Tanks und Begleiter in eigenen Fenstern", "gruppentanks",
         "Seite „Allgemein“, Laschen „Tanks“ und „Begleiter“: jeweils der erste Haken schaltet das Fenster ein. Verschoben werden sie wie die Gruppe.")
+    Aufgabe(inhalt, "Ein eigenes Fenster, etwa zum Entfluchen", "eigen",
+        "Seite „Allgemein“, Lasche „Eigene Fenster“: einen Namen eintragen und „Fenster anlegen“ drücken. „Wer darin steht“ wählt alle, Tanks, Heiler oder Schadensklassen; das Fenster hat ein eigenes Template im Designer und dieselbe Klickbelegung wie die Gruppe.")
+    Aufgabe(inhalt, "Bosse in eigenen Unitframes", "boss",
+        "Seite „Unitframes“, Lasche „Bosse“: „Bosse zeigen“ anhaken. Bis zu fünf Bosse stehen an festen Plätzen; ihr Template „Bosse“ erbt anfangs alles vom Ziel.")
 end)
 
 F.Lasche("start", "profile", "Profile", function(inhalt)
@@ -1341,4 +1345,6 @@ F.Lasche("start", "profile", "Profile", function(inhalt)
         "Seite „Profile“: „Exportieren“ erzeugt einen Text, den du sichern oder jemandem schicken kannst; „Importieren“ liest ihn wieder ein.")
     Aufgabe(inhalt, "Ein zweiter Charakter, andere Einstellungen", "profile",
         "Auf der Seite „Profile“ mit „Neu“ oder „Kopie des aktiven“ ein Profil anlegen und unter „Aktiv“ wählen. Die Klickbelegung hat ihre eigene Lasche und ihr eigenes Profil je Charakter.")
+    Aufgabe(inhalt, "Ein eigenes Fenster auf einem anderen Charakter", "eigen",
+        "Eigene Fenster gehören zum Profil. Auf der Lasche „Eigene Fenster“ zeigt „Aus einem anderen Profil“ die Fenster deiner anderen Charaktere; „Fenster holen“ legt eine unabhängige Kopie in dieses Profil.")
 end)

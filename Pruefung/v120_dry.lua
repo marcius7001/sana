@@ -382,7 +382,7 @@ do
         end
         aufgaben = aufgaben + zeilen
     end
-    pruefe("5 Zahl der Aufgaben", aufgaben, 21)
+    pruefe("5 Zahl der Aufgaben", aufgaben, 24)  -- 24 seit 0.137.1
     local kaputt = {}
     for k, v in pairs(F.laschenFehler or {}) do kaputt[#kaputt + 1] = k .. ": " .. v end
     pruefe("5 Laschen mit Fehler: " .. table.concat(kaputt, " | "), #kaputt, 0)
@@ -426,7 +426,7 @@ do
         ziele[ziel] = true
         pruefe("5 „" .. titel .. "“: das Ziel " .. ziel .. " öffnet nicht", F.Oeffnen(ziel), true)
     end
-    pruefe("5 Aufgaben mit Knopf", n, 21)
+    pruefe("5 Aufgaben mit Knopf", n, 24)
     wahr("5 alle Aufgaben führen auf dieselbe Seite", next(ziele, next(ziele)) ~= nil)
     wahr("5 der Helfer baut keine Tabellenzeile mit Knopf",
         block:find('F.Tabellenzeile(inhalt, titel, text, "Dorthin",', 1, true) ~= nil
