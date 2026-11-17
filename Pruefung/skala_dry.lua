@@ -730,9 +730,37 @@ local function Sammeln(inhalt, feld, treffer)
     return treffer
 end
 
+-- DIE SKALIERUNG STEHT SEIT 0.135.0 AUF DER SEITE "Unitframes",
+-- Lasche "Skalierung" -- mit allen anderen. Auf "anordnen" darf sie
+-- NICHT mehr stehen: zwei Regler für denselben Wert wären zwei
+-- Wahrheiten.
 pruefe("8 anordnen öffnet nicht", F.Oeffnen("anordnen"), true)
-local seite = F.seiten["anordnen"]
-wahr("8 anordnen nicht gebaut", seite and seite.gebaut)
+do
+    local alt = F.seiten["anordnen"]
+    for _, r in ipairs(Sammeln(alt.inhalt, "regler", {})) do
+        local text = r.marke and r.marke:GetText()
+        wahr("8 auf anordnen steht noch ein Skalenregler: " .. tostring(text),
+            not (type(text) == "string" and text:find("Skalierung", 1, true)))
+    end
+    -- Dafür ein Knopf dorthin.
+    local hin = false
+    for _, b in ipairs(Sammeln(alt.inhalt, "knopf", {})) do
+        local text = b.knopf and (b.knopf._text or b.knopf.sanaText
+            and b.knopf.sanaText._text)
+        if text == "Zur Skalierung" then
+            hin = true
+            b.knopf._skripte.OnClick(b.knopf)
+        end
+    end
+    wahr("8 kein Knopf zur Skalierung auf anordnen", hin)
+    pruefe("8 der Knopf öffnet die Seite nicht", F.Jetzt(), "rahmen")
+    pruefe("8 der Knopf öffnet die Lasche nicht", F.LascheJetzt("rahmen"),
+        "skalierung")
+end
+pruefe("8 die Lasche öffnet nicht", F.Oeffnen("skalierung"), true)
+local seite = {gebaut = F.seiten["rahmen"].gebaut,
+    inhalt = F.seiten["rahmen"].inhalt._sanaLaschenFaecher["skalierung"].inhalt}
+wahr("8 die Lasche ist nicht gebaut", seite.gebaut and seite.inhalt)
 if seite and seite.inhalt then
     Sk.Stellen(1)
     local regler = Sammeln(seite.inhalt, "regler", {})
@@ -950,14 +978,85 @@ do
             n = n + 1; ab = a2 + 1
         end
     end
-    pruefe("10 Regler an den Einzelrahmen",
-        Zahl(quelle["Oberflaeche/Fenster.lua"], "F.EigeneSkala(zeile[3], eintrag.name)"), 1)
-    pruefe("10 Regler an der Gruppe",
-        Zahl(quelle["Oberflaeche/Fenster.lua"], 'F.EigeneSkala(s[1], "Gruppe")'), 1)
-    pruefe("10 Regler an den Tanks",
-        Zahl(quelle["Oberflaeche/Modulseiten.lua"], 'F.EigeneSkala(b3[3], "Tanks")'), 1)
-    pruefe("10 Regler an den Begleitern",
-        Zahl(quelle["Oberflaeche/Modulseiten.lua"], 'F.EigeneSkala(b3[3], "Gruppenbegleiter")'), 1)
+    -- ALLE AN EINEM ORT (0.135.0): die Lasche "Skalierung". An den
+    -- alten Stellen steht keiner mehr.
+    pruefe("10 noch ein Regler an einer alten Stelle (Fenster)",
+        Zahl(quelle["Oberflaeche/Fenster.lua"], "F.EigeneSkala(zeile"), 0)
+    pruefe("10 noch ein Regler an der Gruppe",
+        Zahl(quelle["Oberflaeche/Fenster.lua"], 'F.EigeneSkala(s[1], "Gruppe")'), 0)
+    pruefe("10 noch ein Regler an Tanks oder Begleitern",
+        Zahl(quelle["Oberflaeche/Modulseiten.lua"], "F.EigeneSkala("), 0)
+    do
+        Fe.Oeffnen("skalierung")
+        local lasche = Fe.seiten["rahmen"].inhalt._sanaLaschenFaecher["skalierung"].inhalt
+        local namen, je = {}, {}
+        for _, r in ipairs(Sammeln(lasche, "regler", {})) do
+            if r.sanaSkalaName then
+                namen[#namen + 1] = r.sanaSkalaName
+                je[r.sanaSkalaName] = r
+            end
+        end
+        table.sort(namen)
+        -- Jeder Griff, den es gibt, hat hier seinen Regler -- und
+        -- keiner zwei.
+        pruefe("10 die Regler der Lasche", table.concat(namen, ","),
+            "Begleiter,Fokus,Gruppe,Gruppenbegleiter,Spieler,Tanks,Ziel,ZielDesZiels")
+        for _, name in ipairs(namen) do
+            local griff
+            for _, g in ipairs(V.griffe) do if g.name == name then griff = g end end
+            if name ~= "Tanks" and name ~= "Gruppenbegleiter" then
+                wahr("10 kein Griff namens " .. name, griff ~= nil)
+            end
+            je[name].regler:SetValue(1.2)
+            nah("10 " .. name .. ": der Regler schreibt nicht",
+                Sk.Eigen(name), 1.2, 1e-9)
+            if griff then
+                nah("10 " .. name .. ": das Unitframe folgt nicht",
+                    griff.ziel:GetScale(), Sk.Jetzt() * 1.2, 1e-9)
+            end
+            Sk.EigenStellen(name, 1)
+        end
+        -- Jeder trägt den gemeinsamen Hinweistext mit seinem Namen als Titel.
+        for _, name in ipairs(namen) do
+            wahr("10 " .. name .. ": kein Hinweistext",
+                type(je[name].infoText) == "string" and #je[name].infoText > 20)
+        end
+        -- EIGENE FENSTER: Auswahl und ein Regler; ohne Fenster gesperrt.
+        local Eg = S.rahmen.eigen
+        local fensterRegler
+        for _, r in ipairs(Sammeln(lasche, "regler", {})) do
+            if r.marke and r.marke:GetText() == "Skalierung des Fensters" then
+                fensterRegler = r
+            end
+        end
+        wahr("10 kein Regler für eigene Fenster", fensterRegler ~= nil)
+        if fensterRegler and Eg then
+            local k = Eg.Neu("Skalenprobe", "leer")
+            S.kern.kampf.Nachholen()
+            welt.gruppe = 0
+            Fe.Alles(lasche)
+            fensterRegler.regler:SetValue(1.4)
+            nah("10 eigenes Fenster: der Regler schreibt nicht unter der Kennung",
+                Sk.Eigen(k), 1.4, 1e-9)
+            -- Der Griff führt die KENNUNG, die Beschriftung den Namen.
+            local griff
+            for _, g in ipairs(V.griffe) do if g.name == k then griff = g end end
+            wahr("10 eigenes Fenster: kein Griff unter der Kennung", griff ~= nil)
+            if griff then
+                nah("10 eigenes Fenster: der Halter folgt nicht",
+                    griff.ziel:GetScale(), Sk.Jetzt() * 1.4, 1e-9)
+            end
+            -- Umbenennen ändert daran nichts.
+            Eg.Stellen(k, "name", "Anders")
+            nah("10 nach dem Umbenennen ist die Skalierung weg", Sk.Eigen(k), 1.4, 1e-9)
+            -- Löschen nimmt sie mit.
+            Eg.Loeschen(k)
+            nah("10 nach dem Löschen bleibt die Skalierung", Sk.Eigen(k), 1, 1e-9)
+            local je2 = Sp.Teil("skala")["je"]
+            pruefe("10 nach dem Löschen bleibt der Eintrag",
+                type(je2) == "table" and je2[k] or nil, nil)
+        end
+    end
     -- Die Namen in der Oberfläche sind die der Griffe.
     local Tk, Bg = "Tanks", "Gruppenbegleiter"
     for _, d in ipairs({"Rahmen/Gruppentanks.lua", "Rahmen/Gruppenbegleiter.lua"}) do

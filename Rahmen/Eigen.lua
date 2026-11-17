@@ -280,8 +280,15 @@ local function Bau(e)
         -((nummer - 1) % 6) * 50)
     V.Stellen(halter, e)
     b = {halter = halter, knoepfe = {}, vorhanden = 0}
-    b.griff = V.Griff(halter, e["name"], e)
+    -- Der Griff merkt die Skalierung unter der KENNUNG (0.135.0), und
+    -- das Fenster bekommt sie sofort: Kern/Skala stellt beim Anmelden
+    -- nur, was es da schon gibt.
+    b.griff = V.Griff(halter, e["name"], e, k)
     bau[k] = b
+    local Sk = S.kern.skala
+    if type(Sk) == "table" and type(Sk.Anwenden) == "function" then
+        W.Gelingt(Sk.Anwenden, halter, 1)
+    end
     return b
 end
 
@@ -455,6 +462,11 @@ function E.Loeschen(kennung)
     if not Kampf.Frei() then return false, "im Kampf nicht möglich" end
     local e, i = E.Finden(kennung)
     if not e then return false, "gibt es nicht" end
+    -- Seine Skalierung geht mit (0.135.0): 1 loescht den Eintrag.
+    local Sk = S.kern.skala
+    if type(Sk) == "table" and type(Sk.EigenStellen) == "function" then
+        W.Gelingt(Sk.EigenStellen, kennung, 1)
+    end
     table.remove(E.Liste(), i)
     EinenAbmelden(kennung)
     -- Der Designer darf nicht auf einem Template stehenbleiben, das es

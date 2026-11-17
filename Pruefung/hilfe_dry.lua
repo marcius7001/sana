@@ -133,12 +133,14 @@ do
     wahr("2b verdächtig wenige Tafeln: " .. tafeln, tafeln >= 14)
     wahr("2b verdächtig wenige Texte: " .. texte, texte >= 165)
     -- Die fünf Einzelrahmen: Name vom Client, Schlüssel fest.
-    local fach = F.seiten["rahmen"].inhalt
+    -- Seit 0.135.0 auf der Lasche "Anzeigen" der Seite.
+    F.Oeffnen("zeigen")
+    local fach = F.seiten["rahmen"].inhalt._sanaLaschenFaecher["zeigen"].inhalt
     local mitTitel = 0
     for _, b in ipairs(fach._sanaBausteine or {}) do
         for _, f2 in ipairs(b._sanaFaecher or {}) do
             for _, h in ipairs(f2._sanaBausteine or {}) do
-                if h.infoText == H.rahmen["Unitframe zeigen"] then
+                if h.infoText == H["rahmen.zeigen"]["Unitframe zeigen"] then
                     mitTitel = mitTitel + 1
                     wahr("2b der Titel ist der Schlüssel statt des Namens",
                         h.infoTitel ~= "Unitframe zeigen")
@@ -366,7 +368,7 @@ do
     pruefe("10 Tanks: Beschriftungen ohne Hilfetext: " .. table.concat(ohneT, " | "), #ohneT, 0)
     local zahlT = 0
     for _ in pairs(H["allgemein.gruppentanks"] or {}) do zahlT = zahlT + 1 end
-    pruefe("10 Tanks: Zahl der Texte", zahlT, 9)  -- 9 seit 0.132.0: Titel als Reiter;  -- 8 seit 0.131.0: Tanks allein;  -- 7 seit 0.125.0: Eigene Skala
+    pruefe("10 Tanks: Zahl der Texte", zahlT, 8)  -- 8 seit 0.135.0: Eigene Skalierung steht auf der Seite Unitframes;  -- 9 seit 0.132.0: Titel als Reiter;  -- 8 seit 0.131.0: Tanks allein;  -- 7 seit 0.125.0: Eigene Skala
 end
 
 if fehler == 0 then print("alles gut") else print(fehler .. " Fehler") os.exit(1) end

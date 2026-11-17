@@ -51,7 +51,12 @@ function V.BeiAnmeldung(fn)
     return true
 end
 
-function V.Griff(ziel, beschriftung, gespeichert)
+-- schluessel (0.135.0, vierter Wert, darf fehlen): unter DIESEM Namen
+-- merkt Kern/Skala die eigene Skalierung. Ohne ihn gilt die
+-- Beschriftung, wie seit 0.125.0. Ein eigenes Fenster gibt seine
+-- Kennung -- seine Beschriftung ist sein Name, und den kann man
+-- aendern.
+function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     local griff = CreateFrame("Frame", nil, ziel)
     griff:SetAllPoints(ziel)
     griff:SetFrameStrata("HIGH")
@@ -93,7 +98,8 @@ function V.Griff(ziel, beschriftung, gespeichert)
     -- Skala des Rahmens. Es ist die Beschriftung des Griffs -- ein
     -- fester Name aus dem Code, kein übersetzter Text.
     local eintrag = {griff = griff, ziel = ziel, speicher = gespeichert,
-        name = beschriftung}
+        name = (type(schluessel) == "string" and schluessel ~= "")
+            and schluessel or beschriftung}
     griffe[#griffe + 1] = eintrag
     for _, fn in ipairs(anmeldungen) do fn(eintrag) end
     return griff

@@ -811,7 +811,15 @@ do
     if seite and seite.inhalt then
         local regler = Sammeln(seite.inhalt, "regler", {})
         local anzeigen = Sammeln(seite.inhalt, "anzeige", {})
-        if #regler >= 2 then
+        -- NACH DER BESCHRIFTUNG, nicht nach dem Platz (0.135.0): die
+        -- Skalierung ist von dieser Seite weggezogen, der
+        -- Deckkraftregler ist darum nicht mehr der zweite.
+        local dk = nil
+        for _, r in ipairs(regler) do
+            if r.marke and r.marke:GetText() == "Deckkraft" then dk = r end
+        end
+        if dk then
+            regler[2] = dk
             regler[2].regler:SetValue(0.7)
             nahe("12g der Regler schreibt die Grunddeckkraft nicht", D12.Grund(), 0.7)
             nahe("12g der Regler zieht die Knoepfe nicht nach", einer._alpha, 0.7)

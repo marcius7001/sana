@@ -6277,10 +6277,10 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
         .. " Unitframes gehören zum Template und stehen auf der Seite"
         .. " \"Designer\".")
 
-    -- WANN DIE GRUPPE ZU SEHEN IST (0.131.0) UND WIE GROSS (0.125.0).
-    -- Gruppe und Schlachtzug teilen einen Halter und damit eine
-    -- Skalierung.
-    F.Ueberschrift(inhalt, "Sichtbarkeit und Größe")
+    -- WANN DIE GRUPPE ZU SEHEN IST (0.131.0). Wie GROSS sie ist, steht
+    -- seit 0.135.0 mit allen anderen Skalierungen auf der Seite
+    -- "Unitframes", Lasche "Skalierung".
+    F.Ueberschrift(inhalt, "Sichtbarkeit")
     do
         local function Zeigt(schluessel)
             local t = G.Einstellung()
@@ -6302,8 +6302,6 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
         F.Haken(z[3], "Gruppe im Schlachtzug",
             function() return Zeigt("imRaid") end,
             function(w) Stellt("imRaid", w) end)
-        local s = F.Spalten(inhalt, 3)
-        F.EigeneSkala(s[1], "Gruppe")
     end
 
     -- Das Ziel des Mitglieds (0.16.0). AUF DIESER LASCHE: ob an jedem
@@ -6366,8 +6364,19 @@ end)
 -- Haken für denselben Wert wäre genau das, was Regel 14 verbietet.
 -- Der Hinweis unten sagt, wo er zu finden ist.
 -------------------------------------------------
-F.Seite("rahmen", "Unitframes", "Welche Unitframes Sana zeigt, und ob Blizzards"
-    .. " eigene dabei verschwinden.", function(inhalt)
+-- ZWEI LASCHEN SEIT 0.135.0: "Anzeigen" und "Skalierung". Verlangt, mit
+-- Bild dieser Seite: "dann bitte alle Skalierungen hierher legen". An
+-- die fuenf Zeilen angehaengt haetten sie nicht gepasst (die Seite
+-- stand bei 404 von 440), und Gruppe, Tanks und die eigenen Fenster
+-- haben hier keine Zeile. Darum eine eigene Lasche, auf der JEDE
+-- Skalierung steht -- und an den alten Stellen keine mehr.
+F.LASCHENFOLGE.rahmen = {"zeigen", "skalierung"}
+F.Seite("rahmen", "Unitframes", "Welche Unitframes Sana zeigt, ob Blizzards"
+    .. " eigene dabei verschwinden, und wie groß jedes ist.", function(inhalt)
+    F.Laschenseite(inhalt, "rahmen")
+end)
+
+F.Lasche("rahmen", "zeigen", "Anzeigen", function(inhalt)
     local E = S.rahmen and S.rahmen.charakter
     if type(E) ~= "table" or type(E.Umschalten) ~= "function" then
         F.Hinweis(inhalt, "|cffff4040Die Einzelrahmen sind auf diesem"
@@ -6379,22 +6388,15 @@ F.Seite("rahmen", "Unitframes", "Welche Unitframes Sana zeigt, und ob Blizzards"
 
     for _, eintrag in ipairs(E.RAHMEN or {}) do
         local schluessel = eintrag.schluessel
-        -- Dritte Spalte (0.125.0): die eigene Skala dieses Unitframes.
-        local zeile = F.Spalten(inhalt, 3)
+        local zeile = F.Spalten(inhalt, 2)
         local name = F.RAHMEN_NAME[schluessel] or schluessel
         local zeigen = F.Haken(zeile[1], name,
             function() return E.An(schluessel) end,
             function(wert) E.Umschalten(schluessel, wert) end)
-        -- Der Name kommt vom Client und taugt nicht als Schlüssel für
-        -- den Hilfetext; darum ein fester, und der Name als Titel.
         F.Info(zeigen, "Unitframe zeigen", nil, name)
-        -- ZWEITER HAKEN JE ZEILE und keine zweite Reihe: fünf Reihen
-        -- kosten 150 Einheiten, zehn kosteten 300 -- die Seite steht
-        -- dann über den 440 (Regel 15, gemessen statt geschätzt).
         F.Haken(zeile[2], "Blizzards Unitframe aus",
             function() return E.BlizzAus(schluessel) end,
             function(wert) E.BlizzUmschalten(schluessel, wert) end)
-        F.EigeneSkala(zeile[3], eintrag.name)
     end
 
     F.Trenner(inhalt)
@@ -6409,11 +6411,116 @@ F.Seite("rahmen", "Unitframes", "Welche Unitframes Sana zeigt, und ob Blizzards"
         F.Alles(inhalt)
     end)
 
-    -- KURZ GEHALTEN: F.Hinweis MISST seine Höhe, jede Zeile kostet 12.
     F.Hinweis(inhalt, "Das Ziel des Mitglieds steht auf der Seite"
         .. " \"Gruppe\". Blizzards Unitframes gehen über einen"
         .. " Zustandstreiber weg, nicht per Hide -- im Kampf holt "
         .. S.NAME .. " es nach.")
+end)
+
+-------------------------------------------------
+-- Lasche "Skalierung": JEDE Skalierung an einem Ort (0.135.0)
+--
+-- Oben die gemeinsame (Kern/Skala, Sk.Stellen), darunter die eigene
+-- jedes Unitframes (Sk.EigenStellen) in einem Raster aus drei Spalten:
+-- die fuenf Einzelrahmen, die drei Gruppenfenster, und die eigenen
+-- Fenster ueber eine Auswahl -- ihre Zahl ist offen, eine Reihe je
+-- Fenster liesse sich nicht bemessen.
+--
+-- WIRKSAM ist das Produkt: gemeinsam mal eigen.
+-------------------------------------------------
+F.Lasche("rahmen", "skalierung", "Skalierung", function(inhalt)
+    local Sk = S.kern.skala
+    if type(Sk) ~= "table" or type(Sk.EigenStellen) ~= "function"
+        or type(Sk.Stellen) ~= "function" then
+        F.Hinweis(inhalt, "|cffff4040Die Skalierung ist auf diesem Stand"
+            .. " nicht zu haben.|r")
+        return
+    end
+    -- Ein Regler fuer die eigene Skalierung EINES Unitframes, mit dem
+    -- Namen des Unitframes als Beschriftung und einem Hinweistext, den
+    -- sich alle teilen.
+    local function Eigen(fach, text, name)
+        local halter = F.Regler(fach, text, Sk.MIN, Sk.MAX, Sk.SCHRITT,
+            function() return Sk.Eigen(name) end,
+            function(wert) Sk.EigenStellen(name, wert) end)
+        F.Info(halter, "Eigene Skalierung", nil, text)
+        halter.sanaSkalaName = name
+        return halter
+    end
+
+    F.Ueberschrift(inhalt, "Alle Unitframes gemeinsam")
+    local g = F.Spalten(inhalt, 3)
+    F.Regler(g[1], "Skalierung aller Unitframes", Sk.MIN, Sk.MAX, Sk.SCHRITT,
+        function() return Sk.Jetzt() end,
+        function(wert) Sk.Stellen(wert) end)
+    -- Die Beschriftung ist eine FUNKTION, damit der gerechnete
+    -- Vorschlag auf dem Knopf steht und nicht erst nach dem Klick.
+    F.Knopf(g[2], function()
+        return "Empfohlen: " .. string.format("%.2f", Sk.Vorschlag())
+    end, function()
+        Sk.Empfohlen()
+        F.Alles(inhalt)
+    end)
+
+    F.Ueberschrift(inhalt, "Einzelne Unitframes")
+    local E = S.rahmen and S.rahmen.charakter
+    local einzel = (type(E) == "table" and type(E.RAHMEN) == "table")
+        and E.RAHMEN or {}
+    local zeile = nil
+    for i, eintrag in ipairs(einzel) do
+        local spalte = (i - 1) % 3 + 1
+        if spalte == 1 then zeile = F.Spalten(inhalt, 3) end
+        Eigen(zeile[spalte],
+            F.RAHMEN_NAME[eintrag.schluessel] or eintrag.schluessel,
+            eintrag.name)
+    end
+
+    F.Ueberschrift(inhalt, "Gruppenfenster")
+    local f = F.Spalten(inhalt, 3)
+    Eigen(f[1], "Gruppe und Schlachtzug", "Gruppe")
+    Eigen(f[2], F.RAHMEN_NAME["gruppentanks"], "Tanks")
+    Eigen(f[3], F.RAHMEN_NAME["gruppenbegleiter"], "Gruppenbegleiter")
+
+    -- Die eigenen Fenster: eine Auswahl und EIN Regler.
+    local Eg = S.rahmen and S.rahmen.eigen
+    if type(Eg) == "table" and type(Eg.Liste) == "function" then
+        local wahl = nil
+        local function Jetzt()
+            local e = wahl and Eg.Finden(wahl) or nil
+            if not e then
+                e = Eg.Liste()[1]
+                wahl = e and e["kennung"] or nil
+            end
+            return e
+        end
+        F.Ueberschrift(inhalt, "Eigene Fenster")
+        local w = F.Spalten(inhalt, 3)
+        local liste = F.Liste(w[1], "Eigenes Fenster",
+            function()
+                local t = {}
+                for _, e in ipairs(Eg.Liste()) do
+                    t[#t + 1] = {wert = e["kennung"], text = tostring(e["name"])}
+                end
+                return t
+            end,
+            function() local e = Jetzt() return e and e["kennung"] or nil end,
+            function(wert) wahl = wert F.Alles(inhalt) end)
+        local regler = F.Regler(w[2], "Skalierung des Fensters",
+            Sk.MIN, Sk.MAX, Sk.SCHRITT,
+            function() local e = Jetzt() return e and Sk.Eigen(e["kennung"]) or 1 end,
+            function(wert)
+                local e = Jetzt()
+                if e then Sk.EigenStellen(e["kennung"], wert) end
+            end)
+        local function Keines() return Jetzt() == nil end
+        F.Sperren(liste, Keines)
+        F.Sperren(regler, Keines)
+    end
+
+    F.Hinweis(inhalt, "Die Größe eines Unitframes ist die gemeinsame"
+        .. " Skalierung mal seine eigene; 1.00 heißt: wie alle anderen."
+        .. " Gelegte Unitframes bleiben liegen. Im Kampf wirkt eine"
+        .. " Änderung erst danach.")
 end)
 
 -------------------------------------------------
@@ -7733,43 +7840,25 @@ F.Seite("anordnen", W.Clienttext("HUD_EDIT_MODE_MENU", "Bearbeitungsmodus"),
     local Sk = S.kern.skala
     if type(Sk) == "table" and type(Sk.Stellen) == "function" then
         F.Trenner(inhalt)
-        F.Ueberschrift(inhalt, "Größe und Deckkraft aller Unitframes")
-
-        -- DREI SPALTEN seit 0.86.0: Skala, Deckkraft, Empfohlen. Eine
-        -- eigene Zeile für den Deckkraftregler machte die Seite 466
-        -- hoch bei 440 nutzbaren.
+        -- DIE SKALIERUNG STEHT NICHT MEHR HIER (0.135.0): alle
+        -- Skalierungen sind auf die Seite "Unitframes", Lasche
+        -- "Skalierung" gezogen. Hier bleibt die Deckkraft -- und ein
+        -- Knopf dorthin, weil man beim Verschieben oft auch die Groesse
+        -- sucht.
+        F.Ueberschrift(inhalt, "Deckkraft aller Unitframes")
         local s = F.Spalten(inhalt, 3)
-        F.Regler(s[1], "Skalierung", Sk.MIN, Sk.MAX, Sk.SCHRITT,
-            function() return Sk.Jetzt() end,
-            function(wert) Sk.Stellen(wert) end)
         -- 0.86.0: "einen generellen Opacity-Regler für die
-        -- Unitframegruppen". HIER, neben der Skala: beides gilt für
-        -- alle Unitframes auf einmal. Die Rechnung steht in
-        -- Kern/Deckkraft.
+        -- Unitframegruppen". Die Rechnung steht in Kern/Deckkraft.
         local Dk = S.kern.deckkraft
         if type(Dk) == "table" and type(Dk.GrundStellen) == "function" then
-            F.Regler(s[2], "Deckkraft", Dk.GRUND_MIN, Dk.GRUND_MAX,
+            F.Regler(s[1], "Deckkraft", Dk.GRUND_MIN, Dk.GRUND_MAX,
                 Dk.GRUND_SCHRITT,
                 function() return Dk.Grund() end,
                 function(wert) Dk.GrundStellen(wert) end)
         end
-        -- Die Beschriftung ist eine FUNKTION, damit der gerechnete
-        -- Vorschlag auf dem Knopf steht und nicht erst nach dem
-        -- Klick sichtbar wird. Wer 1,00 schon hat, soll sehen, was
-        -- ihn erwartet.
-        F.Knopf(s[3], function()
-            return "Empfohlen: " .. string.format("%.2f", Sk.Vorschlag())
-        end, function()
-            Sk.Empfohlen()
-            F.Alles(inhalt)
+        F.Knopf(s[3], "Zur Skalierung", function()
+            F.Oeffnen("skalierung")
         end)
-
-        -- KURZ GEHALTEN, und das ist gemessen: F.Hinweis MISST seine
-        -- Höhe, und die Attrappe rechnet mit 60 Zeichen je Zeile.
-        -- Mit vier Sätzen stand die Seite bei 404 von 440.
-        F.Hinweis(inhalt, "Gilt für alle Sana-Unitframes, nicht für dieses"
-            .. " Fenster. Gelegte Unitframes bleiben liegen; im Kampf"
-            .. " wirkt die Skalierung erst danach.")
     end
 
     -------------------------------------------------

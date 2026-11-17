@@ -15589,3 +15589,27 @@ wie überall, beliebig viele.
   Gegenproben. Die Schnittstelle ist aus der Dokumentation der
   Bibliothek belegt (`:List`, `:Fetch`, der Rückruf
   `LibSharedMedia_Registered`).
+
+## 0.135.0 -- Alle Skalierungen an einem Ort
+
+- Verlangt, mit Bild der Seite „Unitframes“: „dann bitte alle
+  Skalierungen hierher legen“.
+- Die Seite „Unitframes“ hat jetzt zwei Laschen:
+  - **Anzeigen:** wie bisher -- je Unitframe „zeigen“ und „Blizzards
+    Unitframe aus“, dazu die beiden Knöpfe. Ohne die Regler.
+  - **Skalierung:** jede Skalierung in einem Raster aus drei Spalten --
+    oben die gemeinsame mit dem Knopf „Empfohlen“, darunter Spieler,
+    Ziel, Ziel des Ziels, Fokus, Begleiter, dann Gruppe und
+    Schlachtzug, Tanks, Gruppenbegleiter.
+- **Neu: eigene Fenster haben eine eigene Skalierung** -- auf derselben
+  Lasche, über eine Auswahl und einen Regler. Sie hängt an der Kennung
+  des Fensters, bleibt also beim Umbenennen, und geht beim Löschen mit.
+- An den alten Stellen stehen die Regler nicht mehr: Laschen Gruppe,
+  Tanks und Begleiter, und die gemeinsame Skalierung im
+  Bearbeitungsmodus. Dort bleibt die Deckkraft, daneben ein Knopf „Zur
+  Skalierung“.
+- Auf der Lasche „Gruppe“ heißt der Absatz jetzt „Sichtbarkeit“; die
+  Lasche hat wieder Luft.
+- Gespeicherte Skalierungen bleiben, wie sie sind.
+- Im Spiel ungeprüft; `skala_dry.lua` prüft jeden Regler der Lasche
+  gegen sein Unitframe, vier Gegenproben.

@@ -245,3 +245,4 @@ Newest version at the bottom.
 | 0.132.1 | Fix: the highlighted tab lagged one step behind the tab actually shown (on every tabbed page); General › Group tidied into a consistent three-column grid with a new "Visibility and Size" section |
 | 0.133.0 | "Getting Started" is now a table: title, explanation and a narrow "Go There" button in three columns, alternating row shading, more line spacing |
 | 0.134.0 | Fonts and bar textures registered by other addons through LibSharedMedia-3.0 are offered in the texture and font pickers (prefixed "SM:"); the library is not embedded – it is used only if another addon loads it |
+| 0.135.0 | All scale sliders in one place: the Unit Frames page now has two tabs, "Show" and "Scale"; the Scale tab holds the common scale and the own scale of every unit frame and group window – and, new, of each custom window. The sliders are gone from their former places |

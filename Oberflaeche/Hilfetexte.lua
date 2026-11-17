@@ -311,8 +311,6 @@ H["allgemein.gruppentanks"] = {
         "Blendet \"Tanks\" als kleinen Reiter über der linken oberen Ecke des Fensters ein.",
     ["Tanks allein"] =
         "Zeigt das Fenster auch ohne Gruppe -- mit deinem Charakter, wenn er die Rolle Tank hat.",
-    ["Eigene Skalierung"] =
-        "Die Größe nur dieses Unitframes. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Tanks in eigenem Fenster zeigen"] =
         "Führt alle Tanks der Gruppe zusätzlich in einem eigenen, verschiebbaren Fenster. In der Gruppe selbst bleiben sie stehen.",
     ["Tanks senkrecht anordnen"] =
@@ -334,8 +332,6 @@ H["allgemein.gruppe"] = {
         "Zeigt das Gruppenfenster in der 5er-Gruppe.",
     ["Gruppe im Schlachtzug"] =
         "Zeigt das Gruppenfenster im Schlachtzug.",
-    ["Eigene Skalierung"] =
-        "Die Größe von Gruppe und Schlachtzug zusammen. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen.",
     ["Unitframes je Block"] =
         "Nach so vielen Unitframes beginnt eine neue Reihe oder Spalte.",
     ["Senkrecht anordnen"] =
@@ -372,8 +368,6 @@ H["allgemein.gruppenbegleiter"] = {
         "Blendet \"Begleiter\" als kleinen Reiter über der linken oberen Ecke des Fensters ein.",
     ["Begleiter allein"] =
         "Zeigt das Fenster auch ohne Gruppe -- mit deinem eigenen Begleiter.",
-    ["Eigene Skalierung"] =
-        "Die Größe nur dieses Unitframes. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
     ["Begleiter in eigenem Fenster zeigen"] =
         "Führt die Begleiter aller Gruppenmitglieder in einem eigenen, verschiebbaren Fenster.",
     ["Begleiter senkrecht anordnen"] =
@@ -419,8 +413,6 @@ H["allgemein.reichweite"] = {
 }
 
 H["anordnen"] = {
-    ["Skalierung"] =
-        "Vergrößert oder verkleinert alle Unitframes von Sana gemeinsam.",
     ["Deckkraft"] =
         "Wie deckend alle Unitframes von Sana gezeichnet werden.",
     ["Gruppe zur Probe"] =
@@ -454,9 +446,18 @@ H["profile.klick"] = {
         "Die Klickbelegung, die dieser Charakter benutzt.",
 }
 
-H["rahmen"] = {
+H["rahmen.skalierung"] = {
+    ["Skalierung aller Unitframes"] =
+        "Vergrößert oder verkleinert alle Unitframes von Sana gemeinsam.",
     ["Eigene Skalierung"] =
         "Die Größe nur dieses Unitframes. Sie wird mit der Skalierung aller Unitframes malgenommen; 1.00 heißt: wie alle anderen. Das Unitframe bleibt dabei liegen, wo es ist.",
+    ["Eigenes Fenster"] =
+        "Für welches eigene Fenster der Regler daneben gilt.",
+    ["Skalierung des Fensters"] =
+        "Die Größe nur des gewählten eigenen Fensters, malgenommen mit der Skalierung aller Unitframes.",
+}
+
+H["rahmen.zeigen"] = {
     ["Unitframe zeigen"] =
         "Zeigt Sanas Unitframe für diese Einheit. Ohne Haken gibt es dort keines von Sana.",
     ["Blizzards Unitframe aus"] =
