@@ -672,6 +672,18 @@ E("Fenster in der 5er-Gruppe", "Window in 5-Player Groups")
 E("Fenster auch allein", "Window When Solo")
 E("Aus einem anderen Profil", "From Another Profile")
 E("Fenster holen", "Fetch Window")
+E('Als eigen übernehmen', "Keep as Own",
+  fr='Rendre indépendant', es='Conservar como propio', ru='Сохранить как свое')
+E('„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur.',
+  '"Keep as Own" ends the inheritance and keeps the inherited values as the frame\'s own: a base setup becomes a unit frame you go on editing by itself. Its previous own values are lost. "own" in the list only ends the inheritance.',
+  fr='«\xa0Rendre indépendant\xa0» met fin à l’héritage et conserve les valeurs héritées comme valeurs propres\xa0: une configuration de base devient un cadre d’unité que vous modifiez ensuite séparément. Ses anciennes valeurs propres sont perdues. «\xa0indépendant\xa0» dans la liste met seulement fin à l’héritage.',
+  es='"Conservar como propio" termina la herencia y conserva los valores heredados como propios: así una configuración base se convierte en un marco de unidad que sigues editando por separado. Sus valores propios anteriores se pierden. "propio" en la lista solo termina la herencia.',
+  ru='«Сохранить как свое» отменяет наследование и оставляет унаследованные значения как собственные: так из базовой настройки получается рамка, которую вы дальше настраиваете отдельно. Прежние собственные значения при этом теряются. «свое» в списке только отменяет наследование.')
+E('Neu auf der Seite „Vererbung“: „Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte -- eine Grundeinstellung einrichten, dann einzelne Unitframes anpassen.',
+  'New on the "Inheritance" page: "Keep as Own" ends the inheritance and keeps the inherited values – set up a base configuration, then adjust individual unit frames.',
+  fr='Nouveau sur la page «\xa0Héritage\xa0»\xa0: «\xa0Rendre indépendant\xa0» met fin à l’héritage et conserve les valeurs héritées – réglez une configuration de base, puis ajustez chaque cadre d’unité.',
+  es='Novedad en la página "Herencia": "Conservar como propio" termina la herencia y conserva los valores heredados; configura una base y luego ajusta cada marco de unidad.',
+  ru='Новое в разделе «Наследование»: «Сохранить как свое» отменяет наследование и оставляет унаследованные значения – настройте базовую конфигурацию, затем правьте отдельные рамки.')
 E("Neu: Französisch, Spanisch und Russisch. Die Sprache folgt dem Client; von Hand wählbar auf der Seite „Profile“.",
   "New: French, Spanish and Russian. The language follows the client; you can also choose by hand on the \"Profiles\" page.",
   fr="Nouveau\u00a0: français, espagnol et russe. La langue suit le client\u00a0; choix manuel possible sur la page «\u00a0Profils\u00a0».",

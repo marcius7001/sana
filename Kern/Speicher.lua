@@ -535,6 +535,89 @@ function Sp.Erben(rahmen, was, quelle)
 end
 
 -------------------------------------------------
+-- DAS GEERBTE ALS EIGENES UEBERNEHMEN (0.142.0)
+--
+-- Verlangt: "wenn ich Eigenschaften vererbe und die Vererbung auflöse,
+-- möchte ich die Möglichkeit haben, die vererbten Werte als eigen
+-- festzulegen -- damit kann ich schnell eine Basiskonfiguration
+-- einrichten und später einzelne Unitframes bearbeiten, ohne alles
+-- einstellen zu müssen."
+--
+-- Sp.Erben(rahmen, was, nil) loest nur: der Rahmen steht danach
+-- wieder auf seinen ALTEN eigenen Werten (oder auf den Vorgaben).
+-- Dies hier schreibt vorher ab, was er gerade erbt -- vom ENDE der
+-- Kette (Sp.Quelle), also das, was er wirklich zeigt -- und loest
+-- dann. Danach sind beide unabhaengig.
+--
+-- IN DIE BESTEHENDE TABELLE HINEIN, nicht als neue Tabelle: die
+-- Klickbelegung eines Rahmens ist dieselbe Tabelle, die im Klickprofil
+-- haengt (Kern/Klickprofil.lua: "durch Uebernahme der Tabellen
+-- selbst") -- eine neue Tabelle hinge nur noch hier.
+--
+-- DIE EIGENEN WERTE VON VORHER SIND DANACH WEG. Darum ist das ein
+-- eigener Schritt und nicht das Verhalten von "eigen" in der Auswahl.
+-------------------------------------------------
+local function TiefKopie(t)
+    if type(t) ~= "table" then return t end
+    local neu = {}
+    for k, v in pairs(t) do neu[k] = TiefKopie(v) end
+    return neu
+end
+
+function Sp.Uebernehmen(rahmen, was)
+    if not Sp.IstRahmen(rahmen) then
+        return false, "kein Rahmen: " .. tostring(rahmen)
+    end
+    if not Sp.IstErbbar(was) then
+        return false, "nicht vererbbar: " .. tostring(was)
+    end
+    if Sp.ErbtVon(rahmen, was) == nil then
+        return false, "erbt nichts"
+    end
+    local quelle, grund = Sp.Quelle(rahmen, was)
+    if grund then return false, grund end
+    if quelle == rahmen then return false, "erbt nichts" end
+    if not Sp.db then Sp.Laden() end
+    local db = Sp.db
+    if type(db) ~= "table" then return false, "keine Datenbank" end
+
+    local von, nach
+    if was == "vorlage" then
+        -- Die Vorlage liegt unter db["vorlagen"]; Kern/Vorlage legt
+        -- sie erst an, wenn jemand fragt.
+        local Vo = S.kern.vorlage
+        if type(Vo) == "table" and type(Vo.Holen) == "function" then
+            pcall(Vo.Holen, quelle)
+        end
+        if type(db["vorlagen"]) ~= "table" then db["vorlagen"] = {} end
+        von = db["vorlagen"][quelle]
+        if type(db["vorlagen"][rahmen]) ~= "table" then
+            db["vorlagen"][rahmen] = {}
+        end
+        nach = db["vorlagen"][rahmen]
+    else
+        if type(db["rahmen"]) ~= "table" then db["rahmen"] = {} end
+        local q = db["rahmen"][quelle]
+        von = type(q) == "table" and q[was] or nil
+        if type(db["rahmen"][rahmen]) ~= "table" then db["rahmen"][rahmen] = {} end
+        local r = db["rahmen"][rahmen]
+        if type(r[was]) ~= "table" then r[was] = {} end
+        nach = r[was]
+    end
+    if type(von) ~= "table" then
+        return false, "die Quelle \"" .. quelle .. "\" hat dort nichts"
+    end
+    if von == nach then return false, "Quelle und Ziel sind dieselbe Tabelle" end
+
+    for k in pairs(nach) do nach[k] = nil end
+    for k, v in pairs(von) do nach[k] = TiefKopie(v) end
+
+    local ok, warum = Sp.Erben(rahmen, was, nil)
+    if not ok then return false, warum end
+    return true, quelle
+end
+
+-------------------------------------------------
 -- Sp.Setzen: der Riegel im DATENMODELL
 --
 -- Eine gesperrte Oberfläche ist eine ZUSAGE, keine Garantie. Die

@@ -15892,3 +15892,28 @@ wie überall, beliebig viele.
   wählt, sieht je nach Schrift Kästchen.
 - Drei neue Dateien (`Sprache/Franzoesisch.lua`, `Spanisch.lua`,
   `Russisch.lua`): der Client muss neu gestartet werden.
+
+## 0.142.0 -- Vererbung lösen und das Geerbte behalten
+
+- Verlangt: „wenn ich Eigenschaften vererbe und die Vererbung auflöse,
+  möchte ich die Möglichkeit haben, die vererbten Werte als eigen
+  festzulegen -- damit kann ich schnell eine Basiskonfiguration
+  einrichten und später einzelne Unitframes bearbeiten, ohne alles
+  einstellen zu müssen“.
+- Seite „Vererbung“: neben jeder der drei Auswahlen (Eckradius,
+  Klickzauber, Template) steht der Knopf **„Als eigen übernehmen“**. Er
+  schreibt ab, was das Unitframe gerade erbt, und löst dann die
+  Vererbung. Danach sind beide unabhängig -- eine Änderung an der
+  Quelle kommt nicht mehr an, und umgekehrt.
+- Bei einer Kette (A erbt von B, B von C) wird übernommen, was am Ende
+  der Kette steht -- also das, was das Unitframe wirklich zeigt.
+- **„eigen“ in der Auswahl bleibt, was es war:** es löst nur, und das
+  Unitframe steht wieder auf seinen früheren eigenen Werten. Der Knopf
+  ist der zweite Weg; er überschreibt diese früheren Werte. Darum ist
+  er ein eigener Schritt und nicht das Verhalten der Auswahl.
+- Der Knopf ist gesperrt, solange das Unitframe in dem Bereich nichts
+  erbt.
+- Die Klickbelegung wird in die bestehende Tabelle hineinkopiert: sie
+  ist dieselbe, die im Klickprofil hängt.
+- Text und Knopf in allen fünf Sprachen.
+- Im Spiel ungeprüft; `uebernehmen_dry.lua` mit sechs Gegenproben.

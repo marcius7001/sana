@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.142.0", zeilen = {
+        "Neu auf der Seite „Vererbung“: „Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte -- eine Grundeinstellung einrichten, dann einzelne Unitframes anpassen.",
+    }},
     {version = "0.141.0", zeilen = {
         "Neu: Französisch, Spanisch und Russisch. Die Sprache folgt dem Client; von Hand wählbar auf der Seite „Profile“.",
     }},

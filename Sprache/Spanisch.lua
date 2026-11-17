@@ -40,6 +40,7 @@ L.Lade("es", {
     ["Alle Unitframes gemeinsam"] = "Todos los marcos a la vez",
     ["Allgemein"] = "General",
     ["Als Tank gilt, wer die Rolle Tank hat oder im Schlachtzug als Haupttank eingeteilt ist. Das Fenster lässt sich wie die Gruppe verschieben. Aussehen, Indikatoren und Klickbelegung erbt es zunächst von der Gruppe; lösen lässt sich das auf der Seite \"Vererbung\". Ein Rollenwechsel im Kampf gilt nach dem Kampf."] = "Se considera tanque a quien tiene la función de tanque o está asignado como tanque principal en la banda. La ventana se mueve igual que el grupo. Al principio hereda del grupo la apariencia, los indicadores y los atajos de clic; puedes desvincularla en la página \"Herencia\". Un cambio de función en combate se aplica al terminar el combate.",
+    ["Als eigen übernehmen"] = "Conservar como propio",
     ["Am Indikator „Buffs“ auf der Lasche „Filter“ unter „Buff ausblenden“ den Buff wählen. Die Liste zeigt, was Sana schon gesehen hat; „Buff suchen“ kürzt sie."] = "En el indicador \"Beneficios\", pestaña \"Filtro\", elige el beneficio en \"Ocultar beneficio\". La lista muestra lo que Sana ya ha visto; \"Buscar beneficio\" la acorta.",
     ["An welcher Gesundheitsleiste die Vorschau hängt; Lage und Größe folgen ihr. Leer heißt: die erste, die es gibt."] = "A qué barra de salud va unida la previsión de sanación; su posición y tamaño la siguen. Vacío significa: la primera que haya.",
     ["An welcher Seite des Unitframes das Ziel des Mitglieds hängt."] = "En qué lado del marco de unidad se coloca el objetivo del miembro.",
@@ -528,6 +529,7 @@ L.Lade("es", {
     ["Namenstext"] = "Texto de nombre",
     ["Nehmen"] = "Usar",
     ["Neu"] = "Nuevo",
+    ["Neu auf der Seite „Vererbung“: „Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte -- eine Grundeinstellung einrichten, dann einzelne Unitframes anpassen."] = "Novedad en la página \"Herencia\": \"Conservar como propio\" termina la herencia y conserva los valores heredados; configura una base y luego ajusta cada marco de unidad.",
     ["Neu herstellen"] = "Restablecer",
     ["Neu: Bossrahmen für bis zu fünf Bosse, mit eigenem Template. Einschalten auf der Seite „Unitframes“, Lasche „Bosse“."] = "Nuevo: marcos de jefe para hasta cinco jefes, con plantilla propia. Se activan en la página \"Marcos de unidad\", pestaña \"Jefes\".",
     ["Neu: Französisch, Spanisch und Russisch. Die Sprache folgt dem Client; von Hand wählbar auf der Seite „Profile“."] = "Novedad: francés, español y ruso. El idioma sigue al cliente; también puedes elegir a mano en la página \"Perfiles\".",
@@ -935,6 +937,7 @@ L.Lade("es", {
     ["Übrige Buffs zeigen"] = "Mostrar otros beneficios",
     ["übernehmen von"] = "copiar de",
     ["Русский"] = "Русский",
+    ["„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur."] = "\"Conservar como propio\" termina la herencia y conserva los valores heredados como propios: así una configuración base se convierte en un marco de unidad que sigues editando por separado. Sus valores propios anteriores se pierden. \"propio\" en la lista solo termina la herencia.",
     ["„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template."] = "Desmarcar \"Indicador activo\" lo oculta y conserva sus ajustes. \"Quitar\" en la columna izquierda lo elimina de la plantilla.",
 })
 

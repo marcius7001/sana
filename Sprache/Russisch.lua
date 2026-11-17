@@ -40,6 +40,7 @@ L.Lade("ru", {
     ["Alle Unitframes gemeinsam"] = "Все рамки вместе",
     ["Allgemein"] = "Общее",
     ["Als Tank gilt, wer die Rolle Tank hat oder im Schlachtzug als Haupttank eingeteilt ist. Das Fenster lässt sich wie die Gruppe verschieben. Aussehen, Indikatoren und Klickbelegung erbt es zunächst von der Gruppe; lösen lässt sich das auf der Seite \"Vererbung\". Ein Rollenwechsel im Kampf gilt nach dem Kampf."] = "Танком считается тот, у кого роль танка или кто назначен главным танком в рейде. Окно перемещается так же, как группа. Внешний вид, индикаторы и назначения кликов оно поначалу наследует от группы; разорвать эту связь можно в разделе «Наследование». Смена роли в бою применится после боя.",
+    ["Als eigen übernehmen"] = "Сохранить как свое",
     ["Am Indikator „Buffs“ auf der Lasche „Filter“ unter „Buff ausblenden“ den Buff wählen. Die Liste zeigt, was Sana schon gesehen hat; „Buff suchen“ kürzt sie."] = "У индикатора «Баффы» на вкладке «Фильтр» выберите бафф в списке «Скрыть бафф». В списке есть все, что Sana уже видела; «Поиск баффа» его сокращает.",
     ["An welcher Gesundheitsleiste die Vorschau hängt; Lage und Größe folgen ihr. Leer heißt: die erste, die es gibt."] = "К какой полосе здоровья крепится индикатор; положение и размер следуют за ней. Пусто означает: первая, какая есть.",
     ["An welcher Seite des Unitframes das Ziel des Mitglieds hängt."] = "С какой стороны рамки находится цель участника.",
@@ -528,6 +529,7 @@ L.Lade("ru", {
     ["Namenstext"] = "Текст имени",
     ["Nehmen"] = "Применить",
     ["Neu"] = "Создать",
+    ["Neu auf der Seite „Vererbung“: „Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte -- eine Grundeinstellung einrichten, dann einzelne Unitframes anpassen."] = "Новое в разделе «Наследование»: «Сохранить как свое» отменяет наследование и оставляет унаследованные значения – настройте базовую конфигурацию, затем правьте отдельные рамки.",
     ["Neu herstellen"] = "Сбросить",
     ["Neu: Bossrahmen für bis zu fünf Bosse, mit eigenem Template. Einschalten auf der Seite „Unitframes“, Lasche „Bosse“."] = "Новое: рамки боссов – до пяти боссов, со своим шаблоном. Включаются в разделе «Рамки», вкладка «Боссы».",
     ["Neu: Französisch, Spanisch und Russisch. Die Sprache folgt dem Client; von Hand wählbar auf der Seite „Profile“."] = "Новое: французский, испанский и русский языки. Язык выбирается по клиенту; вручную язык выбирается в разделе «Профили».",
@@ -935,6 +937,7 @@ L.Lade("ru", {
     ["Übrige Buffs zeigen"] = "Показывать остальные баффы",
     ["übernehmen von"] = "взять из",
     ["Русский"] = "Русский",
+    ["„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur."] = "«Сохранить как свое» отменяет наследование и оставляет унаследованные значения как собственные: так из базовой настройки получается рамка, которую вы дальше настраиваете отдельно. Прежние собственные значения при этом теряются. «свое» в списке только отменяет наследование.",
     ["„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template."] = "Снятый флажок «Индикатор включен» скрывает индикатор, сохраняя его настройки. «Убрать» в левом столбце удаляет его из шаблона.",
 })
 

@@ -40,6 +40,7 @@ L.Lade("fr", {
     ["Alle Unitframes gemeinsam"] = "Tous les cadres ensemble",
     ["Allgemein"] = "Général",
     ["Als Tank gilt, wer die Rolle Tank hat oder im Schlachtzug als Haupttank eingeteilt ist. Das Fenster lässt sich wie die Gruppe verschieben. Aussehen, Indikatoren und Klickbelegung erbt es zunächst von der Gruppe; lösen lässt sich das auf der Seite \"Vererbung\". Ein Rollenwechsel im Kampf gilt nach dem Kampf."] = "Est considéré comme tank quiconque a le rôle de tank ou est désigné tank principal en raid. La fenêtre se déplace comme le groupe. Elle hérite d’abord du groupe son apparence, ses indicateurs et ses raccourcis souris ; ce lien se rompt sur la page « Héritage ». Un changement de rôle en combat s’applique après le combat.",
+    ["Als eigen übernehmen"] = "Rendre indépendant",
     ["Am Indikator „Buffs“ auf der Lasche „Filter“ unter „Buff ausblenden“ den Buff wählen. Die Liste zeigt, was Sana schon gesehen hat; „Buff suchen“ kürzt sie."] = "Sur l’indicateur « Améliorations », onglet « Filtres », choisissez l’amélioration sous « Masquer une amélioration ». La liste contient ce que Sana a déjà vu ; « Rechercher » la raccourcit.",
     ["An welcher Gesundheitsleiste die Vorschau hängt; Lage und Größe folgen ihr. Leer heißt: die erste, die es gibt."] = "La barre de vie à laquelle la prévision est rattachée ; sa position et sa taille la suivent. Vide signifie : la première qui existe.",
     ["An welcher Seite des Unitframes das Ziel des Mitglieds hängt."] = "De quel côté du cadre d’unité se place la cible du membre.",
@@ -528,6 +529,7 @@ L.Lade("fr", {
     ["Namenstext"] = "Texte du nom",
     ["Nehmen"] = "Utiliser",
     ["Neu"] = "Nouveau",
+    ["Neu auf der Seite „Vererbung“: „Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte -- eine Grundeinstellung einrichten, dann einzelne Unitframes anpassen."] = "Nouveau sur la page « Héritage » : « Rendre indépendant » met fin à l’héritage et conserve les valeurs héritées – réglez une configuration de base, puis ajustez chaque cadre d’unité.",
     ["Neu herstellen"] = "Réinitialiser",
     ["Neu: Bossrahmen für bis zu fünf Bosse, mit eigenem Template. Einschalten auf der Seite „Unitframes“, Lasche „Bosse“."] = "Nouveau : des cadres de boss, pour cinq boss au plus, avec leur propre modèle. À activer sur la page « Cadres d’unité », onglet « Boss ».",
     ["Neu: Französisch, Spanisch und Russisch. Die Sprache folgt dem Client; von Hand wählbar auf der Seite „Profile“."] = "Nouveau : français, espagnol et russe. La langue suit le client ; choix manuel possible sur la page « Profils ».",
@@ -935,6 +937,7 @@ L.Lade("fr", {
     ["Übrige Buffs zeigen"] = "Afficher les autres",
     ["übernehmen von"] = "copier depuis",
     ["Русский"] = "Русский",
+    ["„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur."] = "« Rendre indépendant » met fin à l’héritage et conserve les valeurs héritées comme valeurs propres : une configuration de base devient un cadre d’unité que vous modifiez ensuite séparément. Ses anciennes valeurs propres sont perdues. « indépendant » dans la liste met seulement fin à l’héritage.",
     ["„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template."] = "Décocher « Indicateur actif » le masque en conservant ses réglages. « Retirer », dans la colonne de gauche, l’enlève du modèle.",
 })
 

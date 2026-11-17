@@ -44,6 +44,7 @@ L.Lade("en", {
     ["Alle Unitframes gemeinsam"] = "All Unit Frames Together",
     ["Allgemein"] = "General",
     ["Als Tank gilt, wer die Rolle Tank hat oder im Schlachtzug als Haupttank eingeteilt ist. Das Fenster lässt sich wie die Gruppe verschieben. Aussehen, Indikatoren und Klickbelegung erbt es zunächst von der Gruppe; lösen lässt sich das auf der Seite \"Vererbung\". Ein Rollenwechsel im Kampf gilt nach dem Kampf."] = "A tank is anyone with the tank role or assigned as main tank in a raid. The window can be moved like the group. It initially inherits look, indicators and click bindings from the group; you can detach that on the \"Inheritance\" page. A role change during combat applies after combat.",
+    ["Als eigen übernehmen"] = "Keep as Own",
     ["Am Indikator „Buffs“ auf der Lasche „Filter“ unter „Buff ausblenden“ den Buff wählen. Die Liste zeigt, was Sana schon gesehen hat; „Buff suchen“ kürzt sie."] = "On the \"Buffs\" indicator, \"Filter\" tab, choose the buff under \"Hide a Buff\". The list shows what Sana has already seen; \"Search Buffs\" shortens it.",
     ["An welcher Gesundheitsleiste die Vorschau hängt; Lage und Größe folgen ihr. Leer heißt: die erste, die es gibt."] = "Which health bar the preview is attached to; position and size follow it. Empty means the first one there is.",
     ["An welcher Seite des Unitframes das Ziel des Mitglieds hängt."] = "On which side of the unit frame the member's target is attached.",
@@ -532,6 +533,7 @@ L.Lade("en", {
     ["Namenstext"] = "Name Text",
     ["Nehmen"] = "Use",
     ["Neu"] = "New",
+    ["Neu auf der Seite „Vererbung“: „Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte -- eine Grundeinstellung einrichten, dann einzelne Unitframes anpassen."] = "New on the \"Inheritance\" page: \"Keep as Own\" ends the inheritance and keeps the inherited values – set up a base configuration, then adjust individual unit frames.",
     ["Neu herstellen"] = "Restore Defaults",
     ["Neu: Bossrahmen für bis zu fünf Bosse, mit eigenem Template. Einschalten auf der Seite „Unitframes“, Lasche „Bosse“."] = "New: boss frames for up to five bosses, with their own template. Turn them on on the \"Unit Frames\" page, \"Bosses\" tab.",
     ["Neu: Französisch, Spanisch und Russisch. Die Sprache folgt dem Client; von Hand wählbar auf der Seite „Profile“."] = "New: French, Spanish and Russian. The language follows the client; you can also choose by hand on the \"Profiles\" page.",
@@ -939,6 +941,7 @@ L.Lade("en", {
     ["Übrige Buffs zeigen"] = "Show Other Buffs",
     ["übernehmen von"] = "copy from",
     ["Русский"] = "Русский",
+    ["„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur."] = "\"Keep as Own\" ends the inheritance and keeps the inherited values as the frame's own: a base setup becomes a unit frame you go on editing by itself. Its previous own values are lost. \"own\" in the list only ends the inheritance.",
     ["„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template."] = "Unticking \"Indicator On\" hides it and keeps its settings. \"Remove\" in the left column deletes it from the template.",
 })
 

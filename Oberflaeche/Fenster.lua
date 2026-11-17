@@ -8002,7 +8002,21 @@ F.Seite("vererbung", "Vererbung", "Welche Bereiche dieses Unitframe von"
     end)
 
     for _, was in ipairs(Sp.ERBBAR) do
-        F.Liste(inhalt, F.ERB_NAME[was] or was,
+        -- ZWEI SPALTEN (0.142.0): die Auswahl, daneben der Knopf, der
+        -- das Geerbte als Eigenes uebernimmt (Sp.Uebernehmen).
+        local zeile = F.Spalten(inhalt, {3, 2})
+        local knopf = F.Knopf(zeile[2], "Als eigen übernehmen", function()
+            local ok, grund = Sp.Uebernehmen(F.Rahmen(), was)
+            if not ok then
+                print("|cff66ccff" .. S.NAME .. "|r " .. tostring(grund))
+            end
+            Anwenden(was)
+        end)
+        -- Nur, solange es etwas zu uebernehmen gibt.
+        F.Sperren(knopf, function()
+            return Sp.ErbtVon(F.Rahmen(), was) == nil
+        end)
+        F.Liste(zeile[1], F.ERB_NAME[was] or was,
             function()
                 local jetzt = F.Rahmen()
                 local e = {{wert = ERB_EIGEN, text = "eigen"}}
@@ -8034,6 +8048,11 @@ F.Seite("vererbung", "Vererbung", "Welche Bereiche dieses Unitframe von"
     end
 
     F.Trenner(inhalt)
+    F.Hinweis(inhalt, "„Als eigen übernehmen“ löst die Vererbung und"
+        .. " behält die geerbten Werte als eigene: so wird aus einer"
+        .. " Grundeinstellung ein Unitframe, das du einzeln"
+        .. " weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei"
+        .. " verloren. „eigen“ in der Auswahl löst nur.")
     F.Hinweis(inhalt, "Lebendig: der Erbe hat in dem Bereich keine"
         .. " eigenen Werte, er liest die der Quelle. Wer die Quelle"
         .. " ändert, ändert jeden Erben mit. Auf der Seite des Erben"
