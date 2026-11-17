@@ -15841,3 +15841,54 @@ wie überall, beliebig viele.
 - **Nicht eigens belegt:** das Nachziehen der Statustexte, Gruppentitel
   und des Bufftrackers -- die Prüfwelt hat dafür keine Gruppe und
   keinen Toten. Im Spiel ungeprüft.
+
+## 0.141.0 -- Französisch, Spanisch, Russisch
+
+- Gefragt: „welche Sprachen sollten noch mit rein, und kannst du sie
+  muttersprachlich so gestalten, dass sie für einen Native auch wie
+  gewohnt klingen?“ -- und dann: „mach das für den ersten Punkt fertig“
+  (Französisch, Spanisch, Russisch).
+- **Drei neue Sprachen, je 926 Texte und 37 Muster.** Sana folgt dem
+  Client: `frFR` französisch, `esES` und `esMX` spanisch (eine
+  gemeinsame Tabelle), `ruRU` russisch; alles andere wie bisher
+  englisch. Von Hand: Seite „Profile“, Auswahl „Sprache“ -- jede
+  Sprache steht dort unter ihrem eigenen Namen (Deutsch, English,
+  Français, Español, Русский).
+- **Die Spielbegriffe heißen wie im jeweiligen Client.** Nachgeschlagen
+  in Blizzards vollständigen Textlisten je Sprache (GlobalStrings,
+  rund 24 700 Einträge je Sprache): Ziel, Fokus, Begleiter,
+  Schlachtzug, Rollen, Bannarten, Bereitschaft, Bearbeitungsmodus und
+  so weiter. Anrede wie im Client: „vous“, „tú“, „вы“; Typografie wie
+  im Client (französisch mit geschütztem Leerzeichen vor „:“ und « »,
+  russisch ohne „ё“).
+- Wo der amtliche Begriff für eine Beschriftung zu lang oder im
+  Zusammenhang falsch war, steht eine kürzere, übliche Form: russisch
+  „бафф/дебафф“ statt „положительные/отрицательные эффекты“ und „Фокус“
+  statt „запомненная цель“; französisch „cadre d’unité“ statt
+  „portrait d’unité“ (Portrait ist bei Sana ein eigener Indikator).
+- **Was in einer Sprache fehlt, erscheint englisch** und nicht mehr
+  deutsch. Ein neuer Text ohne alle drei Übersetzungen lässt den
+  Erzeuger (`Werkzeug-sprache.py`) abbrechen.
+- **Behoben nebenbei:** einige Wörter kamen bisher aus den Texten des
+  Clients statt aus Sanas Tabelle (Ziel, Fokus, Begleiter, Tank,
+  Heiler, Schaden, Bereitschaft, Bearbeitungsmodus, Löschen). Im
+  französischen Client ist `TARGET` aber das Verb „Cibler“, im
+  russischen `FOCUS` die Jägerressource -- und wer die Sprache von Hand
+  umstellte, behielt diese Wörter in der Sprache des Clients. Sie
+  kommen jetzt nur noch dort vom Client, wo Sana die Sprache nicht
+  selbst spricht (etwa Italienisch oder Koreanisch).
+- **Geprüft:** ein Prüfskript je Übersetzung (Vollständigkeit,
+  Farbcodes, Platzhalter, Zahlen, Befehle, und dass ein Satz, der eine
+  Beschriftung zitiert, genau deren Übersetzung trägt);
+  `sprache_dry.lua` Abschnitt 10 öffnet auf jedem der drei Clients jede
+  Seite, jede Lasche und den Designer und verlangt, dass kein Text in
+  der Tabelle fehlt.
+- **Nicht geprüft und zu sagen:** kein Muttersprachler hat gegengelesen.
+  Ob eine längere Beschriftung im Fenster abgeschnitten wird, ist nur
+  im Spiel zu sehen (auffällig länger als Deutsch und Englisch sind 19
+  französische, 9 spanische und 3 russische Beschriftungen). Russisch
+  braucht eine Schrift mit kyrillischen Zeichen -- die hat der
+  russische Client; wer Russisch auf einem anderen Client von Hand
+  wählt, sieht je nach Schrift Kästchen.
+- Drei neue Dateien (`Sprache/Franzoesisch.lua`, `Spanisch.lua`,
+  `Russisch.lua`): der Client muss neu gestartet werden.

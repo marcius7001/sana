@@ -6893,11 +6893,14 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
             local sp = F.Spalten(inhalt, 2)
             F.Liste(sp[1], "Sprache",
                 function()
-                    return {
-                        {wert = Lg.AUTO, text = "Automatisch (Client)"},
-                        {wert = Lg.DE, text = "Deutsch"},
-                        {wert = Lg.EN, text = "English"},
-                    }
+                    -- Jede Sprache, wie sie SICH nennt (L.EIGENNAME).
+                    local liste = {{wert = Lg.AUTO,
+                        text = "Automatisch (Client)"}}
+                    for _, s in ipairs(Lg.SPRACHEN or {Lg.DE, Lg.EN}) do
+                        liste[#liste + 1] = {wert = s,
+                            text = (Lg.EIGENNAME and Lg.EIGENNAME[s]) or s}
+                    end
+                    return liste
                 end,
                 function() return Lg.Wahl() end,
                 function(wert)
@@ -6912,7 +6915,8 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
                     F.Alles(inhalt)
                 end)
             F.Hinweis(sp[2],
-                "Folgt dem Client: Deutsch im deutschen, sonst Englisch.")
+                "Folgt dem Client: Deutsch, Französisch, Spanisch oder"
+                .. " Russisch im jeweiligen Client, sonst Englisch.")
             F.Trenner(inhalt)
         end
     end

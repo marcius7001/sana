@@ -39,7 +39,24 @@ local L = {}
 S.kern.sprache = L
 
 L.AUTO, L.DE, L.EN = "auto", "de", "en"
-L.WAHLEN = {L.AUTO, L.DE, L.EN}
+-- FRANZOESISCH, SPANISCH, RUSSISCH (0.141.0). Verlangt: "welche
+-- Sprachen sollten noch mit rein" -- die drei grossen europaeischen
+-- neben Deutsch und Englisch. Jede hat ihre eigene Tabelle
+-- (Sprache/*.lua, erzeugt); was dort fehlt, erscheint ENGLISCH und
+-- nicht deutsch (L.T) -- wer franzoesisch spielt, liest eher Englisch.
+L.FR, L.ES, L.RU = "fr", "es", "ru"
+L.WAHLEN = {L.AUTO, L.DE, L.EN, L.FR, L.ES, L.RU}
+-- Die Sprachen in der Reihenfolge der Auswahl, und wie jede SICH
+-- SELBST nennt -- so steht sie in der Liste, in jeder Sprache gleich.
+L.SPRACHEN = {L.DE, L.EN, L.FR, L.ES, L.RU}
+L.EIGENNAME = {[L.DE] = "Deutsch", [L.EN] = "English",
+    [L.FR] = "Français", [L.ES] = "Español", [L.RU] = "Русский"}
+-- Welche Sprache zu welchem Client gehoert. Spanien und Lateinamerika
+-- teilen EINE Tabelle. Alles, was hier nicht steht, ist englisch.
+L.CLIENT = {deDE = L.DE, frFR = L.FR, esES = L.ES, esMX = L.ES,
+    ruRU = L.RU}
+local GUELTIG = {}
+for _, s in ipairs(L.SPRACHEN) do GUELTIG[s] = true end
 
 local tabellen = {}     -- [sprache] = {[deutsch] = uebersetzt}
 local fertig = {}       -- [uebersetzt] = true: schon uebersetzter Text
@@ -78,12 +95,15 @@ function L.Muster(sprache, liste)
     end
 end
 
--- Was der Client spricht: "de" fuer deDE, "en" fuer alles andere. Ein
+-- Was der Client spricht (L.CLIENT), "en" fuer alles Unbekannte. Ein
 -- Client, der GetLocale nicht hat, gilt als deutsch -- der Quelltext
 -- ist es.
 function L.Client()
     local loc = W.Ruf(_G.GetLocale)
-    if loc == nil or loc == "deDE" then return L.DE end
+    if loc == nil then return L.DE end
+    if W.Lesbar(loc) and type(loc) == "string" and L.CLIENT[loc] then
+        return L.CLIENT[loc]
+    end
     return L.EN
 end
 
@@ -91,12 +111,12 @@ end
 function L.Wahl()
     local p = _G.SanaProfile
     local w = type(p) == "table" and p["sprache"] or nil
-    if w == L.DE or w == L.EN then return w end
+    if GUELTIG[w] then return w end
     return L.AUTO
 end
 
 function L.Setzen(wahl)
-    if wahl ~= L.AUTO and wahl ~= L.DE and wahl ~= L.EN then return false end
+    if wahl ~= L.AUTO and not GUELTIG[wahl] then return false end
     if type(_G.SanaProfile) ~= "table" then return false end
     _G.SanaProfile["sprache"] = (wahl ~= L.AUTO) and wahl or nil
     return true
@@ -179,6 +199,23 @@ function L.T(text)
     -- Ein Text, der schon uebersetzt IST (er laeuft an manchen Stellen
     -- zweimal durch: der Knopf und seine eigene Schrift), fehlt nicht.
     if L.merken and not fertig[text] then L.fehlt[text] = true end
+    -- FEHLT ES IN DIESER SPRACHE, DANN ENGLISCH (0.141.0) -- gemerkt
+    -- ist der Mangel oben schon. Deutsch bliebe sonst stehen, und das
+    -- liest ausserhalb des deutschen Clients kaum jemand.
+    if jetzt ~= L.EN then
+        local en = tabellen[L.EN]
+        local ersatz = en and en[text]
+        if ersatz then return ersatz end
+        for _, m in ipairs(muster[L.EN] or {}) do
+            if text:find(m[1]) then
+                local ok, neu = pcall(string.gsub, text, m[1], m[2])
+                if ok and type(neu) == "string" then
+                    fertig[neu] = true
+                    return neu
+                end
+            end
+        end
+    end
     return text
 end
 
@@ -194,8 +231,13 @@ function L.Bericht()
         .. " | Wahl: " .. tostring(L.Wahl())
         .. " | Client: " .. tostring(W.Ruf(_G.GetLocale) or "?")
     z[#z + 1] = "Hörer für den Wechsel: " .. #hoerer
-    local n = 0
-    for _ in pairs(tabellen[L.EN] or {}) do n = n + 1 end
-    z[#z + 1] = "englische Texte: " .. n
+    for _, s in ipairs(L.SPRACHEN) do
+        if s ~= L.DE then
+            local n = 0
+            for _ in pairs(tabellen[s] or {}) do n = n + 1 end
+            z[#z + 1] = tostring(L.EIGENNAME[s]) .. " (" .. s .. "): " .. n
+                .. " Texte, " .. #(muster[s] or {}) .. " Muster"
+        end
+    end
     return z
 end

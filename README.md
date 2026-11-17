@@ -67,7 +67,8 @@ bundled or required.
 - **Settings window** with a "First Steps" page, a help text behind almost
   every label, "back to default" per setting and a colorblind palette for
   debuff types
-- **German and English**, chosen automatically from the client or set by hand
+- **German, English, French, Spanish and Russian**, chosen automatically from
+  the client or set by hand; the game terms follow each client's own wording
 
 ## Commands
 

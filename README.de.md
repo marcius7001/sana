@@ -71,7 +71,9 @@ weder beigelegt noch nötig.
 - **Einstellungsfenster** mit der Seite „Erste Schritte", einem Hilfetext
   hinter fast jeder Beschriftung, „Auf Vorgabe zurück" je Einstellung und
   einer Farbenblind-Palette für Debuffarten
-- **Deutsch und Englisch**, automatisch nach dem Client oder von Hand gewählt
+- **Deutsch, Englisch, Französisch, Spanisch und Russisch**, automatisch nach
+  dem Client oder von Hand gewählt; die Spielbegriffe heißen wie im jeweiligen
+  Client
 
 ## Befehle
 

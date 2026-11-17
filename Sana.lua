@@ -165,7 +165,9 @@ local function Hilfe(sprache)
         local L = S.kern.sprache
         sprache = (L and L.Jetzt and L.Jetzt()) or "de"
     end
-    if sprache == "en" then return HilfeEnglisch() end
+    -- Die Hilfe gibt es deutsch und englisch; jede andere Sprache
+    -- bekommt die englische (die Befehlswoerter sind es auch).
+    if sprache ~= "de" then return HilfeEnglisch() end
     print("|cff66ccff" .. S.NAME .. "|r " .. S.VERSION)
     print("  /" .. S.BEFEHL .. "              -- Fenster auf und zu")
     print("  /" .. S.BEFEHL .. " frei         -- Unitframes verschieben")

@@ -82,7 +82,7 @@ end
 -- 42 seit 0.81.0: Kern/Preset.lua, das mitgelieferte Anfangsprofil.
 -- 44 seit 0.83.0: Kern/Sprache.lua und Sprache/Englisch.lua.
 -- 45 seit 0.87.0: Module/Portrait3D.lua.
-pruefe("0 Dateizahl aus der TOC", #DATEIEN, 56)  -- 56 seit 0.138.0: Kern/Neuigkeiten.lua, Oberflaeche/Willkommen.lua;  -- 54 seit 0.137.0: Rahmen/Boss.lua;  -- 53 seit 0.130.0: Rahmen/Eigen.lua;  -- 52 seit 0.123.0: Module/Warnung.lua;  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
+pruefe("0 Dateizahl aus der TOC", #DATEIEN, 59)  -- 59 seit 0.141.0: Sprache/Franzoesisch.lua, Spanisch.lua, Russisch.lua;  -- 56 seit 0.138.0: Kern/Neuigkeiten.lua, Oberflaeche/Willkommen.lua;  -- 54 seit 0.137.0: Rahmen/Boss.lua;  -- 53 seit 0.130.0: Rahmen/Eigen.lua;  -- 52 seit 0.123.0: Module/Warnung.lua;  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
 wahr("0 S.kern.aussehen fehlt", S.kern.aussehen ~= nil)
 wahr("0 S.oberflaeche.stil fehlt", S.oberflaeche.stil ~= nil)
 wahr("0 S.module.leben fehlt", S.module.leben ~= nil)
@@ -7767,7 +7767,12 @@ do
         "Eckradius des Unitframes")
 
     -- b) Der Client hat Texte: genau die stehen da.
-    local S1, F1, D1 = Welt18({READY_CHECK = "Bereit-X",
+    -- AUF EINEM CLIENT, DESSEN SPRACHE SANA NICHT SELBST SPRICHT
+    -- (0.141.0): nur dort gilt das Wort des Clients. Auf einem
+    -- deutschen, englischen, französischen, spanischen oder
+    -- russischen übersetzt Sanas eigene Tabelle (Abschnitt 18f).
+    local S1, F1, D1 = Welt18({GetLocale = function() return "itIT" end,
+        READY_CHECK = "Bereit-X",
         HUD_EDIT_MODE_MENU = "Modus-X", DELETE = "Weg-X", TANK = "Tank-X",
         HEALER = "Heil-X", DAMAGER = "Schaden-X", TARGET = "Ziel-X",
         FOCUS = "Fokus-X", PET = "Tier-X"})
@@ -7800,7 +7805,31 @@ do
     end
 
     -- c) UNBRAUCHBARES: ein Zeichen, eine Zahl, leer, ein Buchstabe.
-    local S2, F2, D2 = Welt18({READY_CHECK = "●", HUD_EDIT_MODE_MENU = 42,
+    -- f) Ein französischer Client: TARGET ist dort das Verb "Cibler"
+    -- (Blizzards frFR-Liste) -- genommen wird der Ersatz, den die
+    -- Tabelle übersetzt. Ebenso ein russischer mit FOCUS.
+    do
+        local S3, F3 = Welt18({GetLocale = function() return "frFR" end,
+            TARGET = "Cibler", FOCUS = "Focalisation"})
+        pruefe("18f frFR: Ziel kommt aus dem Client", F3.RAHMEN_NAME["ziel"], "Ziel")
+        local S4, F4 = Welt18({GetLocale = function() return "ruRU" end,
+            FOCUS = "Koncentracija"})
+        pruefe("18f ruRU: Fokus kommt aus dem Client", F4.RAHMEN_NAME["fokus"], "Fokus")
+        -- Die Liste in Kern/Werte passt zu L.CLIENT (und Englisch).
+        local W3, L3 = S3.kern.werte, S3.kern.sprache
+        for loc in pairs(L3.CLIENT) do
+            wahr("18f " .. loc .. " fehlt in W.EIGENE_SPRACHE",
+                W3.EIGENE_SPRACHE[loc] == true)
+        end
+        for loc in pairs(W3.EIGENE_SPRACHE) do
+            wahr("18f " .. loc .. " steht in W.EIGENE_SPRACHE, aber Sana"
+                .. " spricht die Sprache nicht",
+                L3.CLIENT[loc] ~= nil or loc == "enUS" or loc == "enGB")
+        end
+    end
+
+    local S2, F2, D2 = Welt18({GetLocale = function() return "itIT" end,
+        READY_CHECK = "●", HUD_EDIT_MODE_MENU = 42,
         DELETE = "", TANK = "x", TARGET = false})
     pruefe("18c ein Punktzeichen wird als Name genommen",
         Name(D2, "bereit"), "Bereitschaft")
@@ -7814,7 +7843,9 @@ do
         F2.Oeffnen("profile")
         local seite = F2.seiten["profile"]
         local t = seite and seite.inhalt
-            and Stube.Bausteine(seite.inhalt, "knopf", "Löschen") or {}
+            and Stube.Bausteine(seite.inhalt, "knopf", "Delete") or {}
+        -- "Delete": diese Welt ist ein italienischer Client, und der
+        -- sieht Sana englisch -- der Ersatz "Löschen" wird übersetzt.
         wahr("18c ein leerer Clienttext löscht die Beschriftung", #t >= 1)
     end
 

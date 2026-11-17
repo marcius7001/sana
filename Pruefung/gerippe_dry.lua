@@ -349,7 +349,10 @@ local kennung = assert(Lies("Kern/Kennung.lua"))
 pruefe("5 Name in Kennung.lua", kennung:match('S%.NAME = "(%a+)"'), "Sana")
 -- Der Name darf in Kennung.lua stehen und in der XML (die kennt keine
 -- Variablen). Überall sonst wäre er ein späteres Umbenennungsproblem.
-local p3 = io.popen('grep -rl --include="*.lua" "\\"' .. "Sa" .. 'na" "' .. WURZEL .. '" '
+-- DER NAME ALS WORT (0.141.0): danach kein Buchstabe. Im Spanischen
+-- beginnen "Sanador" und "Sanación" mit denselben vier Buchstaben, und
+-- das sind Blizzards Wörter für Heiler und Heilung, nicht der Name.
+local p3 = io.popen('grep -rlE --include="*.lua" "\\"' .. "Sa" .. 'na([^a-zA-Z\\x80-\\xff]|$)" "' .. WURZEL .. '" '
     .. '| grep -v Pruefung | grep -v Kennung.lua || true')
 for pfad in p3:lines() do
     if pfad ~= "" then

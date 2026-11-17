@@ -1,0 +1,66 @@
+    {"^   |cffffd100%(geerbt von (.-)%)|r$", function(a)
+        return "   |cffffd100(унаследовано от: " .. T(a) .. ")|r" end},
+    {"^(.-) |cff808080%(Vorgabe%)|r$", function(a)
+        return T(a) .. " |cff808080(по умолчанию)|r" end},
+    {"^(.-)  (%d+ x %d+)$", function(a, b) return T(a) .. "  " .. b end},
+    {"^(%d+) Mitglieder$", "Участников: %1"},
+    {"^Version ([%d%.]+) ist verfügbar %(installiert: ([%d%.]+)%) %-%- zu holen auf CurseForge%.$",
+        "Доступна версия %1 (установлена: %2) – скачать можно на CurseForge."},
+    {"^|cffffd100Version ([%d%.]+) ist verfügbar %(installiert: ([%d%.]+)%)%.|r$",
+        "|cffffd100Доступна версия %1 (установлена: %2).|r"},
+    {"^Installiert: ([%d%.]+)%. Von einer neueren Version ist bisher nichts bekannt%.$",
+        "Установлена: %1. О более новой версии пока ничего не известно."},
+    {"^Empfohlen: (.+)$", "Рекомендуется: %1"},
+    {"^Belegung %-%- (%d+) Zeilen(.*)$", "Назначения – строк: %1%2"},
+    {"^Was (.-) übernimmt$", function(a) return "Что наследуется: " .. T(a) end},
+    {"^Zeigt: (.*)$", "Показывает: %1"},
+    {"^Gemessen wird mit %((.-)%)$", "Измеряется по (%1)"},
+    {"^Preset geladen als Profil \"(.-)\" %-%- wirkt nach /reload%. Das bisherige Profil bleibt erhalten%.$",
+        "Пресет загружен как профиль «%1» – вступит в силу после /reload. Прежний профиль сохранен."},
+    {"^Preset angelegt als \"(.-)\", aber nicht gewählt: (.*)$", function(a, b)
+        return "Пресет создан как «" .. a .. "», но не выбран: " .. T(b) end},
+    {"^Kein Preset: (.*)$", function(a) return "Пресет не загружен: " .. T(a) end},
+    {"^Geht nicht: (.*)$", function(a) return "Невозможно: " .. T(a) end},
+    {"^Angelegt: (.-) %(Auswählen und Menü wie beim Standard%)$",
+        "Создано: %1 (выбор и меню как у Standard)"},
+    {"^Angelegt: (.*)$", "Создано: %1"},
+    {"^Kopiert nach: (.*)$", "Скопировано в: %1"},
+    {"^Gelöscht: (.*)$", "Удалено: %1"},
+    {"^Kein Export: (.*)$", function(a) return "Экспорт не выполнен: " .. T(a) end},
+    {"^Kein Import: (.*)$", function(a) return "Импорт не выполнен: " .. T(a) end},
+    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen, dann /reload%.$",
+        "Импортировано как профиль «%1» – выберите его выше, затем /reload."},
+    {"^Profil \"(.-)\": (.*)$", function(a, b)
+        return "Профиль «" .. a .. "»: " .. T(b) end},
+    {"^Klickprofil \"(.-)\": (.*)$", function(a, b)
+        return "Профиль кликов «" .. a .. "»: " .. T(b) end},
+    {"^länger als (%d+) Zeichen$", "длиннее %1 символов"},
+    {"^Das eigene Preset %(Stand (.-)%)%. Wird als neues Profil angelegt%.$",
+        "Ваш собственный пресет (от %1). Создается как новый профиль."},
+    {"^Das eigene Preset%. Wird als neues Profil angelegt%.$",
+        "Ваш собственный пресет. Создается как новый профиль."},
+    {"^Das mitgelieferte Anfangsprofil %(Stand (.-)%)%. Wird als neues Profil angelegt%.$",
+        "Начальный профиль из комплекта (от %1). Создается как новый профиль."},
+    {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
+        "Начальный профиль из комплекта. Создается как новый профиль."},
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+        function(a)
+            return "До пяти боссов, каждый на своем постоянном месте. Внешний вид, размеры, индикаторы и назначения кликов настраиваются в рамке «"
+                .. T(a) .. "»; изначально она наследует все от цели. Тестовая группа показывает все пять мест для настройки и перемещения." end},
+    {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
+        function(a)
+            return "Внешний вид, размеры, индикаторы и назначения кликов настраиваются в рамке «"
+                .. T(a) .. "». Нет цели – нет рамки; в бою рамки не создаются." end},
+    {"^Das Fenster lässt sich wie die Gruppe verschieben%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; die Klickbelegung erbt zunächst von der Gruppe%. Wer im Kampf einen Begleiter ruft, rückt danach auf%.$",
+        function(a)
+            return "Окно перемещается так же, как группа. Внешний вид, размеры, индикаторы и назначения кликов настраиваются в рамке «"
+                .. T(a) .. "»; назначения кликов сначала наследуются от группы. Питомец, призванный в бою, займет свое место после боя." end},
+    {"^Außerhalb steht ein Unitframe auf ([%d%.,]+) statt 1,00%.$",
+        "Вне зоны действия рамка имеет непрозрачность %1 вместо 1,00."},
+    {"^|cffff4040Im Kampf%.|r Geschützte Unitframes lassen sich jetzt nicht verschieben %-%- was hier angestossen wird, holt (.-) nach dem Kampf nach%.$",
+        "|cffff4040В бою.|r Защищенные рамки сейчас нельзя перемещать – то, что начато здесь, %1 выполнит после боя."},
+    {"^|cffffd100%.%.%. (%d+) weitere Zeilen %-%- ganz in |r|cff66ccff(.-)|r$",
+        "|cffffd100... еще строк: %1 – полностью в |r|cff66ccff%2|r"},
+    -- ZULETZT, weil es am meisten trifft: eine Farbe um einen Text.
+    {"^(|c%x%x%x%x%x%x%x%x)([^|]+)(|r)$", function(a, b, c)
+        return a .. T(b) .. c end},

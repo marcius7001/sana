@@ -1,0 +1,66 @@
+    {"^   |cffffd100%(geerbt von (.-)%)|r$", function(a)
+        return "   |cffffd100(heredado de: " .. T(a) .. ")|r" end},
+    {"^(.-) |cff808080%(Vorgabe%)|r$", function(a)
+        return T(a) .. " |cff808080(predeterminado)|r" end},
+    {"^(.-)  (%d+ x %d+)$", function(a, b) return T(a) .. "  " .. b end},
+    {"^(%d+) Mitglieder$", "%1 miembros"},
+    {"^Version ([%d%.]+) ist verfügbar %(installiert: ([%d%.]+)%) %-%- zu holen auf CurseForge%.$",
+        "La versión %1 está disponible (instalada: %2) -- descárgala en CurseForge."},
+    {"^|cffffd100Version ([%d%.]+) ist verfügbar %(installiert: ([%d%.]+)%)%.|r$",
+        "|cffffd100La versión %1 está disponible (instalada: %2).|r"},
+    {"^Installiert: ([%d%.]+)%. Von einer neueren Version ist bisher nichts bekannt%.$",
+        "Instalada: %1. Por ahora no se conoce ninguna versión más reciente."},
+    {"^Empfohlen: (.+)$", "Recomendado: %1"},
+    {"^Belegung %-%- (%d+) Zeilen(.*)$", "Atajos -- %1 filas%2"},
+    {"^Was (.-) übernimmt$", function(a) return "Lo que se hereda: " .. T(a) end},
+    {"^Zeigt: (.*)$", "Muestra: %1"},
+    {"^Gemessen wird mit %((.-)%)$", "Se mide con (%1)"},
+    {"^Preset geladen als Profil \"(.-)\" %-%- wirkt nach /reload%. Das bisherige Profil bleibt erhalten%.$",
+        "Preajuste cargado como perfil \"%1\" -- se aplica tras /reload. Tu perfil anterior se conserva."},
+    {"^Preset angelegt als \"(.-)\", aber nicht gewählt: (.*)$", function(a, b)
+        return "Preajuste creado como \"" .. a .. "\", pero no seleccionado: " .. T(b) end},
+    {"^Kein Preset: (.*)$", function(a) return "Sin preajuste: " .. T(a) end},
+    {"^Geht nicht: (.*)$", function(a) return "No es posible: " .. T(a) end},
+    {"^Angelegt: (.-) %(Auswählen und Menü wie beim Standard%)$",
+        "Creado: %1 (selección y menú como en Standard)"},
+    {"^Angelegt: (.*)$", "Creado: %1"},
+    {"^Kopiert nach: (.*)$", "Copiado a: %1"},
+    {"^Gelöscht: (.*)$", "Eliminado: %1"},
+    {"^Kein Export: (.*)$", function(a) return "Sin exportación: " .. T(a) end},
+    {"^Kein Import: (.*)$", function(a) return "Sin importación: " .. T(a) end},
+    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen, dann /reload%.$",
+        "Importado como perfil \"%1\" -- elígelo arriba y luego /reload."},
+    {"^Profil \"(.-)\": (.*)$", function(a, b)
+        return "Perfil \"" .. a .. "\": " .. T(b) end},
+    {"^Klickprofil \"(.-)\": (.*)$", function(a, b)
+        return "Perfil de clic \"" .. a .. "\": " .. T(b) end},
+    {"^länger als (%d+) Zeichen$", "más de %1 caracteres"},
+    {"^Das eigene Preset %(Stand (.-)%)%. Wird als neues Profil angelegt%.$",
+        "Tu propio preajuste (versión del %1). Se crea como perfil nuevo."},
+    {"^Das eigene Preset%. Wird als neues Profil angelegt%.$",
+        "Tu propio preajuste. Se crea como perfil nuevo."},
+    {"^Das mitgelieferte Anfangsprofil %(Stand (.-)%)%. Wird als neues Profil angelegt%.$",
+        "El perfil inicial incluido (versión del %1). Se crea como perfil nuevo."},
+    {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
+        "El perfil inicial incluido. Se crea como perfil nuevo."},
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+        function(a)
+            return "Hasta cinco jefes, cada uno en su hueco fijo. Aspecto, tamaño, indicadores y atajos de clic están en el marco de unidad \""
+                .. T(a) .. "\"; al principio lo hereda todo del objetivo. El grupo de prueba muestra los cinco huecos para configurarlos y moverlos." end},
+    {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
+        function(a)
+            return "Aspecto, tamaño, indicadores y atajos de clic están en el marco de unidad \""
+                .. T(a) .. "\". Sin objetivo no hay marco; en combate no se crea ninguno." end},
+    {"^Das Fenster lässt sich wie die Gruppe verschieben%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; die Klickbelegung erbt zunächst von der Gruppe%. Wer im Kampf einen Begleiter ruft, rückt danach auf%.$",
+        function(a)
+            return "La ventana se mueve igual que el grupo. Aspecto, tamaño, indicadores y atajos de clic están en el marco de unidad \""
+                .. T(a) .. "\"; los atajos de clic heredan al principio del grupo. Una mascota invocada en combate ocupa su sitio después." end},
+    {"^Außerhalb steht ein Unitframe auf ([%d%.,]+) statt 1,00%.$",
+        "Fuera de alcance, un marco de unidad queda en %1 en lugar de 1,00."},
+    {"^|cffff4040Im Kampf%.|r Geschützte Unitframes lassen sich jetzt nicht verschieben %-%- was hier angestossen wird, holt (.-) nach dem Kampf nach%.$",
+        "|cffff4040En combate.|r Los marcos de unidad protegidos no se pueden mover ahora -- lo que inicies aquí, %1 lo completa tras el combate."},
+    {"^|cffffd100%.%.%. (%d+) weitere Zeilen %-%- ganz in |r|cff66ccff(.-)|r$",
+        "|cffffd100... %1 filas más -- todo en |r|cff66ccff%2|r"},
+    -- ZULETZT, weil es am meisten trifft: eine Farbe um einen Text.
+    {"^(|c%x%x%x%x%x%x%x%x)([^|]+)(|r)$", function(a, b, c)
+        return a .. T(b) .. c end},

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.141.0", zeilen = {
+        "Neu: Französisch, Spanisch und Russisch. Die Sprache folgt dem Client; von Hand wählbar auf der Seite „Profile“.",
+    }},
     {version = "0.140.0", zeilen = {
         "Die Sprache wechselt sofort, ohne /reload -- Seite „Profile“, Auswahl „Sprache“.",
     }},

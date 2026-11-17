@@ -1,0 +1,66 @@
+    {"^   |cffffd100%(geerbt von (.-)%)|r$", function(a)
+        return "   |cffffd100(hérité de : " .. T(a) .. ")|r" end},
+    {"^(.-) |cff808080%(Vorgabe%)|r$", function(a)
+        return T(a) .. " |cff808080(par défaut)|r" end},
+    {"^(.-)  (%d+ x %d+)$", function(a, b) return T(a) .. "  " .. b end},
+    {"^(%d+) Mitglieder$", "%1 membres"},
+    {"^Version ([%d%.]+) ist verfügbar %(installiert: ([%d%.]+)%) %-%- zu holen auf CurseForge%.$",
+        "La version %1 est disponible (installée : %2) – à télécharger sur CurseForge."},
+    {"^|cffffd100Version ([%d%.]+) ist verfügbar %(installiert: ([%d%.]+)%)%.|r$",
+        "|cffffd100La version %1 est disponible (installée : %2).|r"},
+    {"^Installiert: ([%d%.]+)%. Von einer neueren Version ist bisher nichts bekannt%.$",
+        "Installée : %1. Aucune version plus récente n’est connue pour l’instant."},
+    {"^Empfohlen: (.+)$", "Recommandé : %1"},
+    {"^Belegung %-%- (%d+) Zeilen(.*)$", "Raccourcis – %1 lignes%2"},
+    {"^Was (.-) übernimmt$", function(a) return "Ce qui est hérité : " .. T(a) end},
+    {"^Zeigt: (.*)$", "Affiche : %1"},
+    {"^Gemessen wird mit %((.-)%)$", "Mesuré avec (%1)"},
+    {"^Preset geladen als Profil \"(.-)\" %-%- wirkt nach /reload%. Das bisherige Profil bleibt erhalten%.$",
+        "Préréglage chargé comme profil « %1 » – prend effet après /reload. Votre profil précédent est conservé."},
+    {"^Preset angelegt als \"(.-)\", aber nicht gewählt: (.*)$", function(a, b)
+        return "Préréglage créé sous « " .. a .. " », mais non sélectionné : " .. T(b) end},
+    {"^Kein Preset: (.*)$", function(a) return "Pas de préréglage : " .. T(a) end},
+    {"^Geht nicht: (.*)$", function(a) return "Impossible : " .. T(a) end},
+    {"^Angelegt: (.-) %(Auswählen und Menü wie beim Standard%)$",
+        "Créé : %1 (sélection et menu comme pour Standard)"},
+    {"^Angelegt: (.*)$", "Créé : %1"},
+    {"^Kopiert nach: (.*)$", "Copié vers : %1"},
+    {"^Gelöscht: (.*)$", "Supprimé : %1"},
+    {"^Kein Export: (.*)$", function(a) return "Pas d’export : " .. T(a) end},
+    {"^Kein Import: (.*)$", function(a) return "Pas d’import : " .. T(a) end},
+    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen, dann /reload%.$",
+        "Importé comme profil « %1 » – choisissez-le ci-dessus, puis /reload."},
+    {"^Profil \"(.-)\": (.*)$", function(a, b)
+        return "Profil « " .. a .. " » : " .. T(b) end},
+    {"^Klickprofil \"(.-)\": (.*)$", function(a, b)
+        return "Profil de raccourcis « " .. a .. " » : " .. T(b) end},
+    {"^länger als (%d+) Zeichen$", "plus de %1 caractères"},
+    {"^Das eigene Preset %(Stand (.-)%)%. Wird als neues Profil angelegt%.$",
+        "Votre propre préréglage (version du %1). Il est créé comme nouveau profil."},
+    {"^Das eigene Preset%. Wird als neues Profil angelegt%.$",
+        "Votre propre préréglage. Il est créé comme nouveau profil."},
+    {"^Das mitgelieferte Anfangsprofil %(Stand (.-)%)%. Wird als neues Profil angelegt%.$",
+        "Le profil de départ fourni (version du %1). Il est créé comme nouveau profil."},
+    {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
+        "Le profil de départ fourni. Il est créé comme nouveau profil."},
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+        function(a)
+            return "Jusqu’à cinq boss, chacun à son emplacement fixe. Apparence, dimensions, indicateurs et raccourcis souris se règlent sous le cadre d’unité « "
+                .. T(a) .. " » ; au départ, il hérite de tout depuis la cible. Le groupe de test affiche les cinq emplacements pour les régler et les déplacer." end},
+    {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
+        function(a)
+            return "Apparence, dimensions, indicateurs et raccourcis souris se règlent sous le cadre d’unité « "
+                .. T(a) .. " ». Sans cible, pas de cadre ; aucun n’est créé en combat." end},
+    {"^Das Fenster lässt sich wie die Gruppe verschieben%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; die Klickbelegung erbt zunächst von der Gruppe%. Wer im Kampf einen Begleiter ruft, rückt danach auf%.$",
+        function(a)
+            return "La fenêtre se déplace comme le groupe. Apparence, dimensions, indicateurs et raccourcis souris se règlent sous le cadre d’unité « "
+                .. T(a) .. " » ; les raccourcis souris héritent d’abord du groupe. Un familier invoqué en combat prend sa place après le combat." end},
+    {"^Außerhalb steht ein Unitframe auf ([%d%.,]+) statt 1,00%.$",
+        "Hors de portée, un cadre d’unité est à %1 au lieu de 1,00."},
+    {"^|cffff4040Im Kampf%.|r Geschützte Unitframes lassen sich jetzt nicht verschieben %-%- was hier angestossen wird, holt (.-) nach dem Kampf nach%.$",
+        "|cffff4040En combat.|r Les cadres d’unité protégés ne peuvent pas être déplacés maintenant – ce qui est lancé ici, %1 le rattrape après le combat."},
+    {"^|cffffd100%.%.%. (%d+) weitere Zeilen %-%- ganz in |r|cff66ccff(.-)|r$",
+        "|cffffd100... %1 lignes de plus – le tout dans |r|cff66ccff%2|r"},
+    -- ZULETZT, weil es am meisten trifft: eine Farbe um einen Text.
+    {"^(|c%x%x%x%x%x%x%x%x)([^|]+)(|r)$", function(a, b, c)
+        return a .. T(b) .. c end},

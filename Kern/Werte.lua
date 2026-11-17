@@ -37,13 +37,33 @@ local issecretvalue = issecretvalue
 -- anderen Client oder in einer anderen Sprache ist das die einzige
 -- Stelle, an der man es sieht.
 -------------------------------------------------
+--
+-- NUR WO SANA DIE SPRACHE DES CLIENTS NICHT SELBST SPRICHT (0.141.0).
+-- Auf einem deutschen, englischen, franzoesischen, spanischen oder
+-- russischen Client gibt es den ERSATZ zurueck -- den deutschen Text,
+-- den Sanas eigene Tabelle beim Zeigen uebersetzt. Drei Gruende:
+--   * Der Client sagt nicht immer, was gemeint ist: TARGET ist im
+--     franzoesischen Client das Verb "Cibler", FOCUS im russischen die
+--     Jaegerressource "Концентрация" (nachgelesen in Blizzards
+--     Textlisten, frFR und ruRU).
+--   * Wer die Sprache von Hand umstellt, bekaeme sonst diese wenigen
+--     Woerter weiter in der Sprache des Clients.
+--   * Eine Sprache ohne eigene Tabelle (Italienisch, Koreanisch ...)
+--     sieht Sana englisch -- DORT ist das Wort des Clients ein Gewinn.
+-- Die Liste muss zu L.CLIENT in Kern/Sprache.lua passen (das laedt
+-- nach dieser Datei); Pruefung/sprache_dry.lua haelt beide gleich.
+W.EIGENE_SPRACHE = {deDE = true, enUS = true, enGB = true, frFR = true,
+    esES = true, esMX = true, ruRU = true}
 W.clienttexte = {}
 function W.Clienttext(schluessel, ersatz)
     local roh = nil
     if type(schluessel) == "string" then roh = _G[schluessel] end
     local text = ersatz
     local vomClient = false
-    if type(roh) == "string" and W.Lesbar(roh) and roh:find("%a%a") then
+    local loc = (type(GetLocale) == "function") and GetLocale() or nil
+    local selbst = loc == nil or W.EIGENE_SPRACHE[loc] == true
+    if not selbst and type(roh) == "string" and W.Lesbar(roh)
+        and roh:find("%a%a") then
         text, vomClient = roh, true
     end
     W.clienttexte[#W.clienttexte + 1] = {schluessel = schluessel,

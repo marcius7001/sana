@@ -20,9 +20,23 @@ import sys
 
 T = {}
 fehler = []
+# WEITERE SPRACHEN (0.141.0): Franzoesisch, Spanisch, Russisch. Ihr
+# Grundbestand steht je Sprache in Werkzeug-sprache-<xx>.json
+# ({deutsch: uebersetzt}), ihre Muster in Werkzeug-sprache-<xx>.muster
+# (Lua, der Rumpf von L.Muster). Ein NEUER Text bekommt seine
+# Uebersetzungen gleich hier mit:
+#     E("Deutsch", "English", fr="...", es="...", ru="...")
+# Was hier steht, gilt vor der JSON-Datei. Fehlt einem Text eine
+# Sprache, bricht der Lauf ab -- sonst stuende er dort englisch.
+WEITERE = [("fr", "Franzoesisch", "Französisch"),
+           ("es", "Spanisch", "Spanisch"),
+           ("ru", "Russisch", "Russisch")]
+MEHR = {kurz: {} for kurz, _, _ in WEITERE}
 
-def E(de, en):
+def E(de, en, **mehr):
     T[de] = en
+    for kurz, text in mehr.items():
+        MEHR[kurz][de] = text
 
 # ---------------------------------------------------------------- Seiten
 E("Gruppe", "Group")
@@ -119,7 +133,10 @@ E("Automatisch (Client)", "Automatic (Client)")
 E("Deutsch", "Deutsch")
 E("English", "English")
 E("Die Sprache wechselt nach /reload.", "The language changes after /reload.")
-E("Folgt dem Client: Deutsch im deutschen, sonst Englisch.", "Follows the client: German on a German client, English otherwise.")
+E("Folgt dem Client: Deutsch, Französisch, Spanisch oder Russisch im jeweiligen Client, sonst Englisch.", "Follows the client: German, French, Spanish or Russian on the matching client, English otherwise.")
+E("Français", "Français")
+E("Español", "Español")
+E("Русский", "Русский")
 # Gruende aus Kern/Profil und Kern/Klickprofil
 E("Standard bleibt", "Standard Stays")
 E("Vorlage gibt es nicht", "source does not exist")
@@ -655,6 +672,11 @@ E("Fenster in der 5er-Gruppe", "Window in 5-Player Groups")
 E("Fenster auch allein", "Window When Solo")
 E("Aus einem anderen Profil", "From Another Profile")
 E("Fenster holen", "Fetch Window")
+E("Neu: Französisch, Spanisch und Russisch. Die Sprache folgt dem Client; von Hand wählbar auf der Seite „Profile“.",
+  "New: French, Spanish and Russian. The language follows the client; you can also choose by hand on the \"Profiles\" page.",
+  fr="Nouveau\u00a0: français, espagnol et russe. La langue suit le client\u00a0; choix manuel possible sur la page «\u00a0Profils\u00a0».",
+  es="Novedad: francés, español y ruso. El idioma sigue al cliente; también puedes elegir a mano en la página \"Perfiles\".",
+  ru="Новое: французский, испанский и русский языки. Язык выбирается по клиенту; вручную язык выбирается в разделе «Профили».")
 E("Die Sprache wechselt sofort, ohne /reload -- Seite „Profile“, Auswahl „Sprache“.", "The language switches immediately, without /reload – \"Profiles\" page, \"Language\" selection.")
 E("ZielDesZiels", "Target of Target")
 E("Die Seite „Klickzauber“ ist kompakter: deutlich mehr Belegungen passen ohne Rollen ins Fenster.", "The \"Click Casting\" page is more compact: many more bindings fit into the window without scrolling.")
@@ -1110,3 +1132,50 @@ L.Muster("en", {
 """)
 open('Sprache/Englisch.lua', 'w', encoding='utf8', newline='\n').write(''.join(out))
 print("Eintraege:", len(T))
+
+# ---------------------------------------------------------------------
+# Die weiteren Sprachen
+# ---------------------------------------------------------------------
+import json, os
+unvollstaendig = False
+for kurz, datei, name in WEITERE:
+    quelle = 'Werkzeug-sprache-%s.json' % kurz
+    U = {}
+    if os.path.exists(quelle):
+        U = json.load(open(quelle, encoding='utf8'))
+    U.update(MEHR[kurz])
+    fehlt = [de for de in T if de not in U or not isinstance(U[de], str)]
+    zuviel = [de for de in U if de not in T]
+    for de in fehlt[:40]:
+        print("FEHLT (%s): %s" % (kurz, de[:150].replace('\n', '\\n')))
+    if fehlt:
+        print("%s: %d Texte ohne Uebersetzung" % (name, len(fehlt)))
+        unvollstaendig = True
+    musterdatei = 'Werkzeug-sprache-%s.muster' % kurz
+    muster = open(musterdatei, encoding='utf8').read() if os.path.exists(musterdatei) else ''
+    o = []
+    o.append("""--[[
+%s: die Uebersetzung der Oberflaeche.
+
+ERZEUGT -- die Quelle ist Werkzeug-sprache.py mit
+Werkzeug-sprache-%s.json und Werkzeug-sprache-%s.muster. Jeder
+Schluessel ist der deutsche Text, WIE ER IM CODE STEHT
+(Kern/Sprache.lua erklaert, warum). Was hier fehlt, erscheint englisch.
+]]
+local _, S = ...
+local L = S.kern.sprache
+
+L.Lade("%s", {
+""" % (name, kurz, kurz, kurz))
+    for de in sorted(T):
+        if de in U and isinstance(U[de], str):
+            o.append('    [%s] = %s,\n' % (q(de), q(U[de])))
+    o.append('})\n\nlocal T = L.T\nL.Muster("%s", {\n' % kurz)
+    o.append(muster)
+    if muster and not muster.endswith('\n'):
+        o.append('\n')
+    o.append('})\n')
+    open('Sprache/%s.lua' % datei, 'w', encoding='utf8', newline='\n').write(''.join(o))
+    print("%s: %d Eintraege, %d ueberzaehlig in der Quelle" % (name, len(T) - len(fehlt), len(zuviel)))
+if unvollstaendig:
+    sys.exit(1)

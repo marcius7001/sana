@@ -87,7 +87,11 @@ do
     local FAELLE = {
         -- Client, gespeichert, erwartet
         {"deDE", nil, "de"}, {"enUS", nil, "en"}, {"enGB", nil, "en"},
-        {"frFR", nil, "en"}, {"ruRU", nil, "en"},
+        -- Seit 0.141.0 mit eigener Tabelle; Spanien und Lateinamerika
+        -- teilen eine. Was keine hat, bleibt englisch.
+        {"frFR", nil, "fr"}, {"ruRU", nil, "ru"}, {"esES", nil, "es"},
+        {"esMX", nil, "es"}, {"itIT", nil, "en"}, {"koKR", nil, "en"},
+        {"deDE", "fr", "fr"}, {"frFR", "ru", "ru"}, {"ruRU", "de", "de"},
         -- Ein Client OHNE GetLocale gilt als deutsch: der Quelltext
         -- ist es.
         {nil, nil, "de"},
@@ -379,6 +383,10 @@ do
         pruefe("7 Eintrag auto", werte["auto"], "Automatisch (Client)")
         pruefe("7 Eintrag de", werte["de"], "Deutsch")
         pruefe("7 Eintrag en", werte["en"], "English")
+        -- Jede Sprache, wie sie SICH nennt (0.141.0).
+        pruefe("7 Eintrag fr", werte["fr"], "Français")
+        pruefe("7 Eintrag es", werte["es"], "Español")
+        pruefe("7 Eintrag ru", werte["ru"], "Русский")
         pruefe("7 der Klick wird nicht angenommen", liste:Klicken("en"), true)
         pruefe("7 der Klick hat nicht gespeichert",
             u7._G.SanaProfile.sprache, "en")
@@ -450,7 +458,11 @@ do
                 local kern = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
                 local woerter = {}
                 for w in kern:gmatch("%a[%a']*") do woerter[#woerter + 1] = w end
+                -- Ein Text mit Zeichen jenseits von ASCII zerfällt an
+                -- ihnen in "Wörter" (Français -> Fran, ais): der Name
+                -- einer Sprache ist keine englische Beschriftung.
                 if #woerter >= 2 and #woerter <= 4 and kern:match("^%u")
+                    and not kern:find("[\128-\255]")
                     and not kern:find("[%.!?:]") and not kern:find("%-%-")
                     and not kern:find(" /", 1, true) and not kern:find("\\", 1, true) then
                     kurz = kurz + 1
@@ -573,6 +585,95 @@ do
     table.sort(falsch)
     for _, text in ipairs(falsch) do
         melde("9b NACH DEM ZURUECKWECHSELN ANDERS: " .. (text:gsub("\n", "\\n")))
+    end
+end
+
+----------------------------------------------------------------------
+-- 10  FRANZOESISCH, SPANISCH, RUSSISCH (0.141.0)
+--
+--    a) Auf dem Client jeder Sprache jede Seite, jede Lasche und der
+--       Designer geoeffnet: kein Text von Sana fehlt in ihrer Tabelle.
+--    b) Stichproben: die festen Begriffe heissen, wie Blizzards Client
+--       sie nennt.
+--    c) Was in einer Sprache FEHLT, erscheint englisch, nicht deutsch.
+--    d) Die Tabellen sind vollstaendig: so viele Eintraege wie die
+--       englische.
+----------------------------------------------------------------------
+do
+    local FAELLE = {
+        {"frFR", "fr", {["Ziel"] = "Cible", ["Schließen"] = "Fermer"}},
+        {"esES", "es", {["Ziel"] = "Objetivo", ["Schließen"] = "Cerrar"}},
+        {"ruRU", "ru", {["Ziel"] = "Цель", ["Schließen"] = "Закрыть"}},
+    }
+    for _, fall in ipairs(FAELLE) do
+        local S10, u10, w10 = Welt(fall[1], nil)
+        local L10 = S10.kern.sprache
+        L10.merken = true
+        Anmelden(S10, w10)
+        local wo = "10 " .. fall[2] .. ": "
+        pruefe(wo .. "die Sprache", L10.Jetzt(), fall[2])
+        local F10, D10 = S10.oberflaeche.fenster, S10.oberflaeche.designer
+        F10.Umschalten(true)
+        for _, k in ipairs(F10.Seiten()) do
+            F10.Oeffnen(k)
+            for _, l in ipairs(F10.Laschenliste(k) or {}) do
+                F10.LascheWaehlen(k, l.schluessel)
+            end
+        end
+        F10.Oeffnen("designer")
+        for _, e in ipairs(D10.KATALOG) do
+            local neu = D10.AusKatalog(e.name)
+            if neu then
+                D10.Waehlen(neu)
+                D10.Auffrischen()
+            end
+        end
+        local function Geh(r, tiefe)
+            if type(r) ~= "table" or tiefe > 14 then return end
+            if type(r.sanaMenue) == "function" and type(r.Aufbau) == "function" then
+                pcall(r.Aufbau, r)
+            end
+            for _, c in ipairs(r._kinder or {}) do Geh(c, tiefe + 1) end
+        end
+        for _, f in ipairs(w10.rahmen or {}) do Geh(f, 0) end
+        -- a)
+        local liste = {}
+        for text in pairs(L10.fehlt) do
+            if not Daten(text) then liste[#liste + 1] = text end
+        end
+        table.sort(liste)
+        for i, text in ipairs(liste) do
+            if i <= 40 then
+                melde(wo .. "FEHLT IN DER TABELLE: " .. (text:gsub("\n", "\\n")))
+            end
+        end
+        if #liste > 40 then melde(wo .. "... und " .. (#liste - 40) .. " weitere") end
+        -- b)
+        for de, soll in pairs(fall[3]) do
+            pruefe(wo .. de, L10.T(de), soll)
+        end
+        -- Jede Sprache nennt sich selbst, in jeder Sprache gleich.
+        pruefe(wo .. "Deutsch wird uebersetzt", L10.T("Deutsch"), "Deutsch")
+        -- c) Ein Text, den nur die englische Tabelle kennt.
+        L10.Lade("en", {["Nur englisch bekannt"] = "Known in English only"})
+        pruefe(wo .. "was fehlt, erscheint nicht englisch",
+            L10.T("Nur englisch bekannt"), "Known in English only")
+        pruefe(wo .. "was ueberall fehlt, bleibt nicht, wie es ist",
+            L10.T("Gibt es nirgends 4711"), "Gibt es nirgends 4711")
+    end
+    -- d) Gleich viele Eintraege: gezaehlt in den erzeugten Dateien.
+    local function Zahl(datei)
+        local f = assert(io.open(WURZEL .. "/Sprache/" .. datei, "rb"))
+        local s = f:read("*a"); f:close()
+        local kopf = s:match("L%.Lade%(.-\n(.-)\n}%)") or ""
+        local n = 0
+        for _ in kopf:gmatch("\n?    %[\"") do n = n + 1 end
+        return n
+    end
+    local en = Zahl("Englisch.lua")
+    wahr("10d die englische Tabelle ist nicht zu zaehlen", en > 800)
+    for _, datei in ipairs({"Franzoesisch.lua", "Spanisch.lua", "Russisch.lua"}) do
+        pruefe("10d Eintraege in " .. datei, Zahl(datei), en)
     end
 end
 
