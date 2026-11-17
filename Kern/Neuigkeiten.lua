@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.140.0", zeilen = {
+        "Die Sprache wechselt sofort, ohne /reload -- Seite „Profile“, Auswahl „Sprache“.",
+    }},
     {version = "0.139.1", zeilen = {
         "Die Seite „Klickzauber“ ist kompakter: deutlich mehr Belegungen passen ohne Rollen ins Fenster.",
     }},

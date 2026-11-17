@@ -56,6 +56,37 @@ end
 -- Beschriftung, wie seit 0.125.0. Ein eigenes Fenster gibt seine
 -- Kennung -- seine Beschriftung ist sein Name, und den kann man
 -- aendern.
+-- DIE BESCHRIFTUNG EINES GRIFFS, uebersetzt beim Zeigen (0.140.0). Bis
+-- dahin stand sie auch auf einem englischen Client deutsch da. Der
+-- deutsche Text bleibt gemerkt (griff.sanaRoh): wechselt die Sprache,
+-- zeigt V.GriffeBeschriften ihn neu. Der Name eines eigenen Fensters
+-- steht in keiner Tabelle und kommt unveraendert durch.
+function V.GriffText(griff, text)
+    if type(griff) ~= "table" or type(griff.sanaText) ~= "table" then
+        return false
+    end
+    if text ~= nil then griff.sanaRoh = text end
+    local zeigen = type(griff.sanaRoh) == "string" and griff.sanaRoh or ""
+    -- Ein Name, den der Nutzer vergeben hat (griff.sanaEigenname), ist
+    -- kein Text von Sana: ein eigenes Fenster namens "Gruppe" heisst
+    -- auch englisch so.
+    local L = S.kern.sprache
+    if not griff.sanaEigenname and type(L) == "table"
+        and type(L.T) == "function" then
+        zeigen = L.T(zeigen)
+    end
+    griff.sanaText:SetText(zeigen)
+    return true
+end
+
+function V.GriffeBeschriften()
+    local n = 0
+    for _, eintrag in ipairs(V.griffe or {}) do
+        if V.GriffText(eintrag.griff) then n = n + 1 end
+    end
+    return n
+end
+
 function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     local griff = CreateFrame("Frame", nil, ziel)
     griff:SetAllPoints(ziel)
@@ -71,10 +102,10 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     local text = griff:CreateFontString(nil, "OVERLAY")
     text:SetFontObject("GameFontHighlight")
     text:SetPoint("CENTER", griff, "CENTER", 0, 0)
-    text:SetText(beschriftung or "")
     -- Rueckverweis (0.130.0): ein eigenes Fenster laesst sich
     -- umbenennen, und dann muss sein Griff den neuen Namen zeigen.
     griff.sanaText = text
+    V.GriffText(griff, beschriftung or "")
 
     ziel:SetMovable(true)
     ziel:SetClampedToScreen(true)

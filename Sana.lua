@@ -25,6 +25,33 @@ local function Zeilen(name, hol, rahmen)
     for _, zeile in ipairs(liste) do print("  " .. zeile) end
 end
 
+-- DIE SPRACHE HAT GEWECHSELT (0.140.0): was AUSSERHALB des Fensters
+-- Text zeigt, zeigt ihn neu. Das Fenster hat seinen eigenen Hoerer
+-- (F.SpracheGewechselt). Jeder Schritt einzeln abgefangen -- fehlt ein
+-- Modul, laufen die anderen.
+if S.kern.sprache and S.kern.sprache.BeiWechsel then
+    S.kern.sprache.BeiWechsel(function()
+        local function Ruf(tabelle, name, ...)
+            if type(tabelle) == "table" and type(tabelle[name]) == "function" then
+                pcall(tabelle[name], ...)
+            end
+        end
+        -- Statustexte ("Tot", "Offline") und alles, was ein Modul beim
+        -- Auffrischen schreibt.
+        Ruf(S.rahmen.knopf, "AlleAuffrischen")
+        -- Die Griffe des Bearbeitungsmodus.
+        Ruf(S.kern.verschieben, "GriffeBeschriften")
+        -- Gruppentitel und die Reiter der Fenster.
+        Ruf(S.rahmen.gruppe, "Aufbauen")
+        Ruf(S.rahmen.gruppenbegleiter, "Aufbauen")
+        Ruf(S.rahmen.gruppentanks, "Aufbauen")
+        Ruf(S.rahmen.eigen, "Aufbauen")
+        Ruf(S.rahmen.boss, "Aufbauen")
+        Ruf(S.module.bufftracker, "Auffrischen")
+        Ruf(S.oberflaeche and S.oberflaeche.designer, "Auffrischen")
+    end)
+end
+
 local start = CreateFrame("Frame")
 start:RegisterEvent("PLAYER_LOGIN")
 start:SetScript("OnEvent", function()

@@ -442,7 +442,7 @@ H["profile.einstellungen"] = {
     ["Aktiv"] =
         "Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um.",
     ["Sprache"] =
-        "Die Sprache dieses Fensters und der Meldungen, für alle Charaktere. Ein Wechsel gilt nach /reload.",
+        "Die Sprache dieses Fensters und der Meldungen, für alle Charaktere. Ein Wechsel gilt sofort.",
 }
 
 H["profile.klick"] = {

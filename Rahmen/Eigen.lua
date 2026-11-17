@@ -284,6 +284,11 @@ local function Bau(e)
     -- das Fenster bekommt sie sofort: Kern/Skala stellt beim Anmelden
     -- nur, was es da schon gibt.
     b.griff = V.Griff(halter, e["name"], e, k)
+    -- Der Name ist vom Nutzer: nicht uebersetzen (V.GriffText).
+    if type(b.griff) == "table" then
+        b.griff.sanaEigenname = true
+        if type(V.GriffText) == "function" then V.GriffText(b.griff, e["name"]) end
+    end
     bau[k] = b
     local Sk = S.kern.skala
     if type(Sk) == "table" and type(Sk.Anwenden) == "function" then
@@ -621,8 +626,9 @@ function E.Stellen(kennung, schluessel, wert)
             F.RAHMEN_NAME[kennung] = wert
         end
         local b = bau[kennung]
-        local text = b and b.griff and b.griff.sanaText
-        if type(text) == "table" then W.Gelingt(text.SetText, text, wert) end
+        if b and b.griff and type(V.GriffText) == "function" then
+            V.GriffText(b.griff, wert)
+        end
     end
     e[schluessel] = wert
     Aufbauen()

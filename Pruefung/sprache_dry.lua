@@ -382,13 +382,20 @@ do
         pruefe("7 der Klick wird nicht angenommen", liste:Klicken("en"), true)
         pruefe("7 der Klick hat nicht gespeichert",
             u7._G.SanaProfile.sprache, "en")
-        pruefe("7 die Sprache wechselt ohne /reload", L7.Jetzt(), "de")
-        -- Die Seite sagt, dass es einen /reload braucht.
-        wahr("7 die Seite sagt nicht, dass es einen /reload braucht",
-            StehtDa(inhalt, "Sprache", "/reload"))
-        -- Zurueck auf automatisch: kein Eintrag mehr.
+        -- SOFORT, seit 0.140.0 (bis dahin: nach /reload).
+        pruefe("7 die Sprache wechselt nicht sofort", L7.Jetzt(), "en")
+        wahr("7 die Seite verlangt für die Sprache noch einen /reload",
+            not StehtDa(inhalt, "Sprache", "/reload")
+            and not StehtDa(inhalt, "language", "/reload"))
+        wahr("7 der Knopf heisst noch deutsch",
+            #Stube.Bausteine(inhalt, "knopf", "Load Preset") >= 1
+            and #Stube.Bausteine(inhalt, "knopf", "Preset laden") == 0)
+        -- Zurueck auf automatisch: kein Eintrag mehr, und wieder deutsch.
         liste:Klicken("auto")
         pruefe("7 auto bleibt als Wert stehen", u7._G.SanaProfile.sprache, nil)
+        pruefe("7 auto auf deutschem Client ist nicht deutsch", L7.Jetzt(), "de")
+        wahr("7 der Knopf heisst nicht wieder deutsch",
+            #Stube.Bausteine(inhalt, "knopf", "Preset laden") >= 1)
     end
 end
 
@@ -468,6 +475,105 @@ do
     -- Ein Satz bleibt ein Satz.
     wahr("8 ein Satz steht in Title Case",
         L8.T("Die Sprache wechselt nach /reload."):find("The language changes", 1, true) ~= nil)
+end
+
+----------------------------------------------------------------------
+-- 9  WECHSELN OHNE /reload (0.140.0)
+--
+--    Verlangt: "bekommt den Sprachwechsel auch ohne reload hin".
+--
+--    JEDE Schrift und JEDER Knopf der Welt wird mitgeschrieben (die
+--    Attrappenfabrik ist umwickelt), nicht nur, was sich beim Fenster
+--    angemeldet hat -- gesucht ist ja gerade, was sich NICHT meldet.
+--
+--    a) deutsch -> englisch: kein gezeigter Text, für den es eine
+--       Uebersetzung gibt, steht noch deutsch da.
+--    b) englisch -> deutsch: jede Schrift zeigt wieder, was sie vor
+--       dem Wechsel zeigte.
+--    c) Derselbe Wert noch einmal: kein Hoerer laeuft.
+----------------------------------------------------------------------
+do
+    local alle = {}
+    local echt = Stube.Attrappe
+    Stube.Attrappe = function(art, name)
+        local o = echt(art, name)
+        alle[#alle + 1] = o
+        return o
+    end
+    local S9, u9, w9 = Welt("deDE", nil)
+    Anmelden(S9, w9)
+    local L9, F9, D9 = S9.kern.sprache, S9.oberflaeche.fenster,
+        S9.oberflaeche.designer
+    wahr("9 kein L.Wechseln", type(L9.Wechseln) == "function")
+    F9.Umschalten(true)
+    for _, k in ipairs(F9.Seiten()) do
+        F9.Oeffnen(k)
+        for _, l in ipairs(F9.Laschenliste(k) or {}) do
+            F9.LascheWaehlen(k, l.schluessel)
+        end
+    end
+    F9.Oeffnen("designer")
+    F9.Oeffnen("profile")
+    Stube.Attrappe = echt
+
+    local function Texte()
+        local t = {}
+        for _, o in ipairs(alle) do
+            if type(o._text) == "string" and o._text ~= "" then t[o] = o._text end
+        end
+        return t
+    end
+    local vor = Texte()
+    local zahl = 0
+    for _ in pairs(vor) do zahl = zahl + 1 end
+    wahr("9 nur " .. zahl .. " Texte mitgeschrieben -- der Abschnitt misst nichts",
+        zahl >= 300)
+
+    -- a)
+    local gerufen = 0
+    L9.BeiWechsel(function() gerufen = gerufen + 1 end)
+    local ok, anders = L9.Wechseln("en")
+    pruefe("9a Wechseln nimmt nicht an", ok, true)
+    pruefe("9a Wechseln meldet keinen Wechsel", anders, true)
+    pruefe("9a die Sprache", L9.Jetzt(), "en")
+    pruefe("9a der Hoerer lief nicht genau einmal", gerufen, 1)
+    local rest = {}
+    for o, text in pairs(Texte()) do
+        -- Steht der Text als deutscher Schluessel in der Tabelle, und
+        -- heisst er englisch anders, dann ist er nicht uebersetzt.
+        if L9.T(text) ~= text and not rest[text] then
+            rest[text] = true
+            rest[#rest + 1] = text
+        end
+    end
+    table.sort(rest)
+    for _, text in ipairs(rest) do
+        melde("9a NACH DEM WECHSEL NOCH DEUTSCH: " .. (text:gsub("\n", "\\n")))
+    end
+
+    -- c)
+    ok, anders = L9.Wechseln("en")
+    pruefe("9c derselbe Wert: kein Wechsel", anders, false)
+    pruefe("9c derselbe Wert: der Hoerer lief", gerufen, 1)
+    pruefe("9c Unsinn wird angenommen", (L9.Wechseln("klingonisch")), false)
+
+    -- b)
+    -- Zurueck auf "auto" -- so stand die Wahl vorher, und die Liste
+    -- zeigt die Wahl.
+    L9.Wechseln("auto")
+    pruefe("9b zurueck", L9.Jetzt(), "de")
+    local nach = Texte()
+    local falsch = {}
+    for o, text in pairs(vor) do
+        if nach[o] ~= text and not falsch[text] then
+            falsch[text] = true
+            falsch[#falsch + 1] = text .. "  ->  " .. tostring(nach[o])
+        end
+    end
+    table.sort(falsch)
+    for _, text in ipairs(falsch) do
+        melde("9b NACH DEM ZURUECKWECHSELN ANDERS: " .. (text:gsub("\n", "\\n")))
+    end
 end
 
 print("---- sprache_dry" .. (KARG and " (karg)" or "") .. ": "

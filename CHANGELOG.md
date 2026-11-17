@@ -15813,3 +15813,31 @@ wie überall, beliebig viele.
 - Acht Belegungen brauchen damit rund 260 statt 670 Einheiten.
 - Im Spiel ungeprüft; `klickkompakt_dry.lua` misst die Abstände, vier
   Gegenproben.
+
+## 0.140.0 -- Die Sprache wechselt ohne /reload
+
+- Verlangt: „bekommt den Sprachwechsel auch ohne reload hin“.
+- **Die Auswahl „Sprache“ auf der Seite „Profile“ wirkt sofort.** Bis
+  0.139.1 galt die Sprache bis zum nächsten `/reload`.
+- **Wie:** Sana übersetzt beim Zeigen. Jede Schrift und jeder Knopf des
+  Fensters merkt sich jetzt seinen deutschen Text; beim Wechsel wird er
+  neu gezeigt (`L.Wechseln` in `Kern/Sprache`, `F.SpracheGewechselt`).
+  Danach frischt jede gebaute Seite auf und das Fenster stapelt und
+  bemisst neu -- ein englischer Text ist anders lang.
+- Außerhalb des Fensters ziehen nach: die Statustexte der Unitframes
+  („Tot“, „Offline“), die Gruppentitel, die Titelreiter der Fenster, der
+  Bufftracker, der Designer und die Griffe des Bearbeitungsmodus.
+  Tooltips, Menüs und Meldungen im Chat entstehen ohnehin bei jedem
+  Zeigen neu.
+- **Nebenbei behoben:** die Griffe des Bearbeitungsmodus („Spieler“,
+  „Ziel“, „Gruppe“ …) standen auf einem englischen Client deutsch da.
+  Sie werden jetzt übersetzt. Der Name eines eigenen Fensters bleibt,
+  wie du ihn vergeben hast.
+- Der Hilfetext der Auswahl sagt jetzt „Ein Wechsel gilt sofort“.
+- **Geprüft:** `sprache_dry.lua` Abschnitt 9 schreibt jede Schrift und
+  jeden Knopf der Welt mit, wechselt deutsch → englisch → zurück und
+  verlangt, dass kein übersetzbarer Text in der alten Sprache stehen
+  bleibt. Vier Gegenproben; drei fallen auf.
+- **Nicht eigens belegt:** das Nachziehen der Statustexte, Gruppentitel
+  und des Bufftrackers -- die Prüfwelt hat dafür keine Gruppe und
+  keinen Toten. Im Spiel ungeprüft.

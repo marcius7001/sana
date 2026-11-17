@@ -541,12 +541,22 @@ end
 -- nicht beim Schreiben). Was keine Beschriftung von Sana ist -- ein
 -- Profilname, eine Zahl --, steht nicht in der Tabelle und kommt
 -- unveraendert durch.
+--
+-- UND SIE MERKT SICH DEN DEUTSCHEN TEXT (0.140.0): wechselt die
+-- Sprache, wird er neu gezeigt (F.SpracheGewechselt). Schwach
+-- gehalten -- eine Schrift, die niemand mehr haelt, soll hier nicht
+-- weiterleben.
+local texte = setmetatable({}, {__mode = "k"})
+local knopftexte = setmetatable({}, {__mode = "k"})
 local function Text(eltern, schrift)
     local t = eltern:CreateFontString(nil, "OVERLAY")
     local roh = t.SetText
     t.SetText = function(self, text, ...)
+        self._sanaRoh = text
         return roh(self, Lz(text), ...)
     end
+    t._sanaSetzen = roh
+    texte[t] = true
     -- Eine Schriftvorlage kann auf einem Client fehlen. GameFontHighlight
     -- gibt es überall; alles Größere wird darum nur versucht.
     if not W.Gelingt(t.SetFontObject, t, schrift or "GameFontHighlight") then
@@ -721,8 +731,57 @@ local function Beschriften(k, text)
     -- k ist ein Button, kein Text() -- darum hier uebersetzt. Die
     -- eigene Schrift (sanaText) uebersetzt selbst und bekommt das
     -- Deutsche; zweimal uebersetzt faende der zweite Lauf nichts.
+    k._sanaRoh = text or ""
+    knopftexte[k] = true
     k:SetText(Lz(text or ""))
     if k.sanaText then k.sanaText:SetText(text or "") end
+end
+
+-------------------------------------------------
+-- DIE SPRACHE HAT GEWECHSELT (0.140.0, Kern/Sprache: L.Wechseln)
+--
+--   1. Jede Schrift und jeder Knopf zeigt seinen gemerkten deutschen
+--      Text neu -- uebersetzt in die Sprache, die jetzt gilt.
+--   2. Jede GEBAUTE Seite frischt auf: was eine Seite beim Auffrischen
+--      selbst zusammensetzt (Listen, Hinweise mit Werten), kommt so
+--      frisch und nicht aus dem Gemerkten.
+--   3. Neu stapeln und bemessen: ein englischer Text ist anders lang
+--      als ein deutscher.
+-- Tooltips und Menues entstehen bei jedem Zeigen neu und brauchen
+-- nichts.
+-------------------------------------------------
+function F.SpracheGewechselt()
+    local n = 0
+    for t in pairs(texte) do
+        if type(t._sanaRoh) == "string" then
+            W.Gelingt(t._sanaSetzen, t, Lz(t._sanaRoh))
+            n = n + 1
+        end
+    end
+    for k in pairs(knopftexte) do
+        if type(k._sanaRoh) == "string" then
+            W.Gelingt(k.SetText, k, Lz(k._sanaRoh))
+            n = n + 1
+        end
+    end
+    for _, seite in pairs(F.seiten or {}) do
+        if type(seite) == "table" and seite.gebaut
+            and type(seite.inhalt) == "table" then
+            W.Gelingt(F.Alles, seite.inhalt)
+        end
+    end
+    if type(F.BreiteGesetzt) == "function" and F.rahmen then
+        W.Gelingt(F.BreiteGesetzt)
+    elseif type(F.HoehenNachziehen) == "function" then
+        W.Gelingt(F.HoehenNachziehen)
+    end
+    return n
+end
+do
+    local Lg = S.kern.sprache
+    if type(Lg) == "table" and type(Lg.BeiWechsel) == "function" then
+        Lg.BeiWechsel(function() F.SpracheGewechselt() end)
+    end
 end
 
 -- Ein Knopf ohne eigenen Platz; F.Knopf setzt ihn in den Stapel, die
@@ -6824,8 +6883,8 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
     --
     -- DIE WAHL GILT FUERS KONTO (SanaProfile.sprache), nicht fuers
     -- Profil -- sie steht nur HIER, weil hier der Ort fuer alles ist,
-    -- was ueber ein einzelnes Profil hinausgeht. Sie wirkt nach
-    -- /reload (Kern/Sprache.lua sagt, warum).
+    -- was ueber ein einzelnes Profil hinausgeht. Sie wirkt SOFORT
+    -- (0.140.0, L.Wechseln).
     -------------------------------------------------
     do
         local Lg = S.kern.sprache
@@ -6842,10 +6901,14 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
                 end,
                 function() return Lg.Wahl() end,
                 function(wert)
-                    if Lg.Setzen(wert) then
-                        meldung = (Lg.Gewollt() ~= Lg.Jetzt())
-                            and "Die Sprache wechselt nach /reload." or ""
+                    -- SOFORT (0.140.0): L.Wechseln legt fest und ruft
+                    -- die Hoerer, darunter F.SpracheGewechselt.
+                    if type(Lg.Wechseln) == "function" then
+                        Lg.Wechseln(wert)
+                    else
+                        Lg.Setzen(wert)
                     end
+                    meldung = ""
                     F.Alles(inhalt)
                 end)
             F.Hinweis(sp[2],

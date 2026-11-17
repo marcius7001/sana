@@ -29,9 +29,8 @@ und fehlt, ist ein Mangel -- L.fehlt sammelt es, wenn L.merken an ist
 
 DIE WAHL GILT FUERS KONTO, nicht fuers Profil (SanaProfile.sprache):
 wer ein Profil wechselt oder das Preset laedt, wechselt nicht die
-Sprache. Sie wird beim Anmelden FESTGELEGT und gilt bis zum naechsten
-/reload -- ein Fenster, das halb gebaut ist, wenn die Sprache
-wechselt, stuende sonst in zwei Sprachen da.
+Sprache. Sie wird beim Anmelden FESTGELEGT; ein Wechsel danach geht
+ueber L.Wechseln (0.140.0, weiter unten) und wirkt sofort.
 ]]
 local _, S = ...
 local W = S.kern.werte
@@ -122,6 +121,39 @@ function L.Jetzt()
     return aktiv or L.Client()
 end
 
+-------------------------------------------------
+-- WECHSELN OHNE /reload (0.140.0)
+--
+-- Verlangt: "bekommt den Sprachwechsel auch ohne reload hin".
+--
+-- Bis 0.139.1 galt die Sprache bis zum naechsten /reload, mit dem
+-- Grund oben im Kopf: ein halb gebautes Fenster stuende in zwei
+-- Sprachen da. Das loest sich anders: uebersetzt wird beim ZEIGEN, und
+-- wer zeigt, merkt sich den deutschen Text -- beim Wechsel wird er neu
+-- gezeigt. Jede Stelle, die Text sichtbar macht, meldet dafuer einen
+-- Hoerer an (L.BeiWechsel); wer nur auf Anfrage zeigt (Tooltips,
+-- Menues, Chat), braucht keinen.
+-------------------------------------------------
+local hoerer = {}
+function L.BeiWechsel(fn)
+    if type(fn) ~= "function" then return false end
+    hoerer[#hoerer + 1] = fn
+    return true
+end
+
+-- Speichert die Wahl und legt sie SOFORT fest. Rueckgabe: angenommen,
+-- und ob sich die Sprache dadurch geaendert hat (von "auto" auf die
+-- Sprache, die der Client ohnehin spricht, aendert nichts).
+function L.Wechseln(wahl)
+    if not L.Setzen(wahl) then return false, false end
+    local vorher = L.Jetzt()
+    L.Festlegen()
+    local jetzt = L.Jetzt()
+    if jetzt == vorher then return true, false end
+    for _, fn in ipairs(hoerer) do pcall(fn, jetzt) end
+    return true, true
+end
+
 -- DER KERN: ein Text, wie er im Deutschen steht -> wie er gezeigt wird.
 function L.T(text)
     if type(text) ~= "string" or text == "" then return text end
@@ -161,9 +193,7 @@ function L.Bericht()
     z[#z + 1] = "Sprache jetzt: " .. tostring(L.Jetzt())
         .. " | Wahl: " .. tostring(L.Wahl())
         .. " | Client: " .. tostring(W.Ruf(_G.GetLocale) or "?")
-    if L.Gewollt() ~= L.Jetzt() then
-        z[#z + 1] = "nach /reload: " .. tostring(L.Gewollt())
-    end
+    z[#z + 1] = "Hörer für den Wechsel: " .. #hoerer
     local n = 0
     for _ in pairs(tabellen[L.EN] or {}) do n = n + 1 end
     z[#z + 1] = "englische Texte: " .. n

@@ -254,3 +254,4 @@ Newest version at the bottom.
 | 0.138.1 | Fixed: on the Bosses tab, "Hide Blizzard Boss Frames", "Stack Bosses Vertically" and "Boss Spacing" stayed greyed out after checking "Show Bosses" until you switched to another page and back |
 | 0.139.0 | Comfort: the + and − buttons of every slider keep stepping while the mouse button is held; input fields now apply their text when you leave the field (click elsewhere or switch fields), not only on Enter – Escape still discards |
 | 0.139.1 | The Click Casting page is compact: a binding takes one row (32 instead of 84 units). The line below a binding now appears only where it adds something – a warning, an invalid entry, a macro text, a typed spell ID, a replacement spell |
+| 0.140.0 | The language now switches immediately, without /reload (Profiles page, "Language"). Also fixed: the edit-mode handles ("Player", "Target", "Group" …) were shown in German on an English client |
