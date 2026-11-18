@@ -260,7 +260,9 @@ end
 -- DIE UEBERSCHRIFT DER SPRACHWAHL BLEIBT ZWEISPRACHIG, auch im
 -- Englischen -- und die Sprachen heissen, wie sie sich selbst nennen.
 do
-    local inhalt = F.seiten["profile"].inhalt
+    -- Seit 0.154.0 auf der Seite "Einstellungen".
+    F.Oeffnen("optionen")
+    local inhalt = F.seiten["optionen"].inhalt
     wahr("4 die Ueberschrift der Sprachwahl ist uebersetzt worden",
         StehtDa(inhalt, "Sprache / Language"))
     pruefe("4 Deutsch wird uebersetzt", L.T("Deutsch"), "Deutsch")
@@ -365,9 +367,16 @@ do
     Anmelden(S7, w7)
     local F7, L7 = S7.oberflaeche.fenster, S7.kern.sprache
     F7.Umschalten(true)
+    -- SEIT 0.154.0 AUF DER SEITE "EINSTELLUNGEN", ganz oben. Gemeldet:
+    -- "die Sprachauswahl gehört ja eher in die Einstellungen als zu
+    -- Profile".
     F7.Oeffnen("profile")
-    local inhalt = F7.seiten["profile"].inhalt
+    pruefe("7 die Sprachwahl steht noch auf der Seite Profile",
+        #Stube.Bausteine(F7.seiten["profile"].inhalt, "liste", "Sprache"), 0)
+    F7.Oeffnen("optionen")
+    local inhalt = F7.seiten["optionen"].inhalt
     local t = Stube.Bausteine(inhalt, "liste", "Sprache")
+    pruefe("7 genau eine Sprachwahl auf der Seite Einstellungen", #t, 1)
     wahr("7 keine Auswahl \"Sprache\" auf der Seite", t[1] ~= nil)
     -- DIE UEBERSCHRIFT STEHT IN BEIDEN SPRACHEN DA: wer das Fenster in
     -- der falschen Sprache vor sich hat, muss sie finden.
@@ -397,15 +406,18 @@ do
         wahr("7 die Seite verlangt für die Sprache noch einen /reload",
             not StehtDa(inhalt, "Sprache", "/reload")
             and not StehtDa(inhalt, "language", "/reload"))
+        -- Der Knopf steht auf der Seite "Profile" -- die Sprachwahl
+        -- wechselt ALLE gebauten Seiten, nicht nur die eigene.
+        local profilseite = F7.seiten["profile"].inhalt
         wahr("7 der Knopf heisst noch deutsch",
-            #Stube.Bausteine(inhalt, "knopf", "Load Preset") >= 1
-            and #Stube.Bausteine(inhalt, "knopf", "Preset laden") == 0)
+            #Stube.Bausteine(profilseite, "knopf", "Load Preset") >= 1
+            and #Stube.Bausteine(profilseite, "knopf", "Preset laden") == 0)
         -- Zurueck auf automatisch: kein Eintrag mehr, und wieder deutsch.
         liste:Klicken("auto")
         pruefe("7 auto bleibt als Wert stehen", u7._G.SanaProfile.sprache, nil)
         pruefe("7 auto auf deutschem Client ist nicht deutsch", L7.Jetzt(), "de")
         wahr("7 der Knopf heisst nicht wieder deutsch",
-            #Stube.Bausteine(inhalt, "knopf", "Preset laden") >= 1)
+            #Stube.Bausteine(profilseite, "knopf", "Preset laden") >= 1)
     end
 end
 

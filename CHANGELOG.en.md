@@ -272,3 +272,4 @@ Newest version at the bottom.
 | 0.151.0 | Windows with a title tab (tanks, pets, custom windows) can be dragged by that tab – outside combat, without Edit Mode |
 | 0.152.0 | Click casts with "Max Rank" now pick, per group member, the highest spell rank that member's level can receive (fixes "target level too low" on low-level players); toggle on the Click Casting page, report via `/sana rank` |
 | 0.153.0 | The group window can have a title tab too ("Group with Title Tab" on the Group tab) and be dragged by it outside combat |
+| 0.154.0 | New, opt-in action log: a small movable window logs each of your own spells with time, icon, spell and rank, target and outcome (casting, success, failed, interrupted) – "Action Log" tab on General or `/sana actions on`; no healing amounts, the combat log is closed to addons. The language choice moved from Profiles to Settings |

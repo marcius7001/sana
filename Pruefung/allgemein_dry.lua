@@ -66,7 +66,7 @@ end
 pruefe("2 Allgemein öffnet", F.Oeffnen("allgemein"), true)
 do
     local liste = F.Laschenliste("allgemein")
-    pruefe("2 Zahl der Laschen", #liste, 7)
+    pruefe("2 Zahl der Laschen", #liste, 8)  -- acht seit 0.154.0: "Aktionsliste"
     for i, k in ipairs(SECHS) do
         pruefe("2 Lasche " .. i, liste[i] and liste[i].schluessel, k)
         pruefe("2 Name " .. i, liste[i] and liste[i].text, NAMEN[i])

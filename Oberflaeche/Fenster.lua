@@ -7076,56 +7076,9 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
         F.Trenner(inhalt)
     end
 
-    -------------------------------------------------
-    -- DIE SPRACHE (0.83.0). Verlangt: "die Sprache soll automatisch
-    -- über den Client oder manuell über den Profilbereich umgestellt
-    -- werden".
-    --
-    -- DIE UEBERSCHRIFT STEHT IN BEIDEN SPRACHEN DA und wird nicht
-    -- uebersetzt: wer das Fenster in der falschen Sprache vor sich
-    -- hat, muss diese Zeile finden koennen. Ebenso "Deutsch" und
-    -- "English" -- jede Sprache heisst in der Liste, wie sie sich
-    -- selbst nennt.
-    --
-    -- DIE WAHL GILT FUERS KONTO (SanaProfile.sprache), nicht fuers
-    -- Profil -- sie steht nur HIER, weil hier der Ort fuer alles ist,
-    -- was ueber ein einzelnes Profil hinausgeht. Sie wirkt SOFORT
-    -- (0.140.0, L.Wechseln).
-    -------------------------------------------------
-    do
-        local Lg = S.kern.sprache
-        if type(Lg) == "table" and type(Lg.Wahl) == "function" then
-            F.Ueberschrift(inhalt, "Sprache / Language")
-            local sp = F.Spalten(inhalt, 2)
-            F.Liste(sp[1], "Sprache",
-                function()
-                    -- Jede Sprache, wie sie SICH nennt (L.EIGENNAME).
-                    local liste = {{wert = Lg.AUTO,
-                        text = "Automatisch (Client)"}}
-                    for _, s in ipairs(Lg.SPRACHEN or {Lg.DE, Lg.EN}) do
-                        liste[#liste + 1] = {wert = s,
-                            text = (Lg.EIGENNAME and Lg.EIGENNAME[s]) or s}
-                    end
-                    return liste
-                end,
-                function() return Lg.Wahl() end,
-                function(wert)
-                    -- SOFORT (0.140.0): L.Wechseln legt fest und ruft
-                    -- die Hoerer, darunter F.SpracheGewechselt.
-                    if type(Lg.Wechseln) == "function" then
-                        Lg.Wechseln(wert)
-                    else
-                        Lg.Setzen(wert)
-                    end
-                    meldung = ""
-                    F.Alles(inhalt)
-                end)
-            F.Hinweis(sp[2],
-                "Folgt dem Client: Deutsch, Französisch, Spanisch oder"
-                .. " Russisch im jeweiligen Client, sonst Englisch.")
-            F.Trenner(inhalt)
-        end
-    end
+    -- DIE SPRACHE STAND BIS 0.153 HIER. Sie gilt fürs Konto und nicht
+    -- für ein Profil und steht seit 0.154.0 auf der Seite
+    -- "Einstellungen" (Oberflaeche/Modulseiten.lua).
 
     F.Ueberschrift(inhalt, "Profil wählen")
 

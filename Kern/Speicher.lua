@@ -986,6 +986,16 @@ local VORGABEN = {
         -- 0.99.0: je Buff, für welche Klassen und Rollen er gilt.
         ["fuer"] = {},
     },
+    -- Die Aktionsliste (0.154.0): eine mitlaufende Liste der eigenen
+    -- Zauber. AUS als Vorgabe -- ein Werkzeug zur Kontrolle, das nur
+    -- sieht, wer es einschaltet. Lage gegen die Bildmitte.
+    ["aktionen"] = {
+        ["an"] = false,
+        ["x"] = 320,
+        ["y"] = -120,
+        ["groesse"] = 1,
+        ["zeilen"] = 8,
+    },
     ["reichweite"] = {
         ["an"] = true,
         ["alpha"] = 0.45,

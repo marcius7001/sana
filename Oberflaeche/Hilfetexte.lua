@@ -271,6 +271,8 @@ H["designer"] = {
 }
 
 H["optionen"] = {
+    ["Sprache"] =
+        "Die Sprache dieses Fensters und der Meldungen, für alle Charaktere. Ein Wechsel gilt sofort.",
     ["Nach einem Update zeigen, was neu ist"] =
         "Zeigt nach einem Update einmal ein Fenster mit den wichtigsten Änderungen. Der Knopf daneben zeigt es jederzeit.",
     ["Auf neuere Version hinweisen"] =
@@ -411,6 +413,15 @@ H["allgemein.bufftracker"] = {
         "Wie groß das Fenster des Bufftrackers zeichnet.",
 }
 
+H["allgemein.aktionen"] = {
+    ["Aktionsliste anzeigen"] =
+        "Zeigt ein kleines Fenster, das jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang mitschreibt. Aus kostet es nichts.",
+    ["Zeilen der Aktionsliste"] =
+        "Wie viele Zauber das Fenster zugleich zeigt.",
+    ["Größe der Aktionsliste"] =
+        "Wie groß das Fenster der Aktionsliste zeichnet.",
+}
+
 H["allgemein.reichweite"] = {
     ["Unitframes außerhalb der Reichweite abblenden"] =
         "Macht Unitframes durchsichtiger, deren Einheit außerhalb der Reichweite deines Messzaubers steht.",
@@ -455,8 +466,6 @@ H["profile.einstellungen"] = {
         "Welches Profil „Löschen“ und „Exportieren“ meinen. Die Auswahl wechselt das aktive Profil nicht. Das aktive Profil und „Standard“ lassen sich nicht löschen.",
     ["Aktiv"] =
         "Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um.",
-    ["Sprache"] =
-        "Die Sprache dieses Fensters und der Meldungen, für alle Charaktere. Ein Wechsel gilt sofort.",
 }
 
 H["profile.klick"] = {

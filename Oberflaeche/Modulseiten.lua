@@ -813,6 +813,49 @@ F.Lasche("allgemein", "bufftracker", "Bufftracker",
 end)
 
 -------------------------------------------------
+-- Die Lasche "Aktionsliste" (0.154.0)
+--
+-- Vier Bausteine für Module/Aktionsliste.lua. Die Lasche schreibt
+-- nichts selbst; sie ruft das Modul.
+-------------------------------------------------
+F.Lasche("allgemein", "aktionen", "Aktionsliste",
+    function(inhalt)
+    local A = S.module.aktionen
+    if type(A) ~= "table" then
+        Fehlt(inhalt, "Module/Aktionsliste.lua")
+        return
+    end
+
+    F.Ueberschrift(inhalt, "Eigene Zauber mitlesen")
+
+    F.Haken(inhalt, "Aktionsliste anzeigen",
+        function() return A.An() end,
+        function(wert)
+            W.Ruf(A.Umschalten, wert and true or false)
+            F.Alles(inhalt)
+        end)
+
+    F.Regler(inhalt, "Zeilen der Aktionsliste",
+        A.ZEILEN_MIN, A.ZEILEN_MAX, 1,
+        function() return A.Zeilen() end,
+        function(wert) W.Ruf(A.ZeilenStellen, wert) end)
+
+    F.Regler(inhalt, "Größe der Aktionsliste",
+        A.GROESSE_MIN, A.GROESSE_MAX, A.GROESSE_SCHRITT,
+        function() return A.Groesse() end,
+        function(wert) W.Ruf(A.GroesseStellen, wert) end)
+
+    F.Knopf(inhalt, "Aktionsliste leeren",
+        function() W.Ruf(A.Leeren) end)
+
+    F.Hinweis(inhalt, "Die Liste zeigt jeden eigenen Zauber mit Uhrzeit,"
+        .. " Ziel und Ausgang: läuft, Erfolg, Fehlschlag oder Abbruch."
+        .. " Das Neueste steht oben. Heilmengen zeigt sie nicht:"
+        .. " das Kampflog ist auf diesem Client für Addons gesperrt."
+        .. " Das Fenster lässt sich mit der Maus verschieben.")
+end)
+
+-------------------------------------------------
 -- Die Seite "Gruppenbegleiter" (0.111.0)
 --
 -- Verlangt: "ein eigenes Begleiterfenster ... einschaltbar für 5er und
@@ -1197,9 +1240,61 @@ end)
 -- (F.UNTEN), ueber "Profile".
 -------------------------------------------------
 F.Seite("optionen", "Einstellungen",
-    "Was dem Fenster selbst gilt: Hilfe und Farben.",
+    "Was dem Fenster selbst gilt: Sprache, Hilfe und Farben.",
     function(inhalt)
     local St = S.oberflaeche.stil
+
+    -------------------------------------------------
+    -- DIE SPRACHE (0.83.0). Verlangt: "die Sprache soll automatisch
+    -- über den Client oder manuell über den Profilbereich umgestellt
+    -- werden".
+    --
+    -- DIE UEBERSCHRIFT STEHT IN BEIDEN SPRACHEN DA und wird nicht
+    -- uebersetzt: wer das Fenster in der falschen Sprache vor sich
+    -- hat, muss diese Zeile finden koennen. Ebenso "Deutsch" und
+    -- "English" -- jede Sprache heisst in der Liste, wie sie sich
+    -- selbst nennt.
+    --
+    -- DIE WAHL GILT FUERS KONTO (SanaProfile.sprache), nicht fuers
+    -- Profil. Sie stand bis 0.153 auf der Seite "Profile"; gemeldet:
+    -- "die Sprachauswahl gehört ja eher in die Einstellungen als zu
+    -- Profile". GANZ OBEN auf dieser Seite: wer das Fenster in der
+    -- falschen Sprache vor sich hat, findet sie als Erstes. Sie wirkt
+    -- SOFORT (0.140.0, L.Wechseln).
+    -------------------------------------------------
+    do
+        local Lg = S.kern.sprache
+        if type(Lg) == "table" and type(Lg.Wahl) == "function" then
+            F.Ueberschrift(inhalt, "Sprache / Language")
+            local sp = F.Spalten(inhalt, 2)
+            F.Liste(sp[1], "Sprache",
+                function()
+                    -- Jede Sprache, wie sie SICH nennt (L.EIGENNAME).
+                    local liste = {{wert = Lg.AUTO,
+                        text = "Automatisch (Client)"}}
+                    for _, s in ipairs(Lg.SPRACHEN or {Lg.DE, Lg.EN}) do
+                        liste[#liste + 1] = {wert = s,
+                            text = (Lg.EIGENNAME and Lg.EIGENNAME[s]) or s}
+                    end
+                    return liste
+                end,
+                function() return Lg.Wahl() end,
+                function(wert)
+                    -- SOFORT (0.140.0): L.Wechseln legt fest und ruft
+                    -- die Hoerer, darunter F.SpracheGewechselt.
+                    if type(Lg.Wechseln) == "function" then
+                        Lg.Wechseln(wert)
+                    else
+                        Lg.Setzen(wert)
+                    end
+                    F.Alles(inhalt)
+                end)
+            F.Hinweis(sp[2],
+                "Folgt dem Client: Deutsch, Französisch, Spanisch oder"
+                .. " Russisch im jeweiligen Client, sonst Englisch.")
+            F.Trenner(inhalt)
+        end
+    end
 
     F.Ueberschrift(inhalt, "Hilfe")
     F.Haken(inhalt, "Info-Symbole zeigen",

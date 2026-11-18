@@ -16347,3 +16347,49 @@ wie überall, beliebig viele.
 - Der Reiter steht nur über einer besetzten Gruppe. Vorgabe aus.
 - Fünf Sprachen, Hilfetext, Neuigkeit. `zeigen_dry.lua` Abschnitt 9,
   drei Gegenproben, zwei schlagen an. Im Spiel ungeprüft.
+
+## 0.154.0 -- Aktionsliste; die Sprache steht bei den Einstellungen
+
+- Verlangt: „ist es möglich ein eigenes Log zu führen also wen habe ich
+  wann mit was um wieviel geheilt?“, dann: „sollte im Spiel lesbar sein,
+  ist aber eher zu Kontrollzwecken gedacht, kennst du das Streaming-Addon
+  von Details, sowas in der Art“ und „bitte optional einschaltbar“.
+- **Neu: die Aktionsliste** (`Module/Aktionsliste.lua`, in beiden
+  Ladelisten). Ein kleines, verschiebbares Fenster schreibt jeden
+  eigenen Zauber mit: Uhrzeit, Symbol, Zauber mit Rang, Ziel und Ausgang
+  -- läuft, Erfolg, Fehlschlag, Abbruch. Das Neueste steht oben.
+- **Aus als Vorgabe.** Eingeschaltet auf „Allgemein“, neue Lasche
+  „Aktionsliste“: Haken, Zeilenzahl (3 bis 15), Größe, „Aktionsliste
+  leeren“. Oder `/sana aktionen an|aus|leeren|seite` (englisch
+  `actions`); ohne Zusatz druckt der Befehl, was die Liste hält. Solange
+  die Liste aus ist, ist kein einziges Zauberereignis angemeldet.
+- Quelle sind die Zauberereignisse der eigenen Einheit
+  (UnitDocumentation.lua): `UNIT_SPELLCAST_SENT` nennt als einziges das
+  Ziel und öffnet die Zeile; `SUCCEEDED`, `FAILED`, `FAILED_QUIET` und
+  `INTERRUPTED` schließen sie über die castGUID. Der erste Ausgang gilt.
+- Nicht in die Liste kommt, was niemand gewirkt hat (`SUCCEEDED` ohne
+  `SENT` -- ausgelöste Effekte). Ein `FAILED` ohne `SENT` (kein Mana,
+  außer Reichweite) gibt eine Zeile ohne Ziel; derselbe Zauber mehrfach
+  zählt in einer Zeile hoch („Fehlschlag x3“).
+- **Keine Heilmenge.** Das Kampflog ist für Addons gesperrt (im Spiel
+  gemessen: `C_CombatLog.IsCombatLogRestricted()` = true). Zahlen gäbe
+  nur der Schadensmesser des Clients (`C_DamageMeter`, verfügbar
+  gemessen), und der zählt je Kampf, nicht je Zauber. Was er liefert,
+  ist noch nicht gemessen; bis dahin steht keine Zahl da.
+- Geheimwerte: alle fünf Ereignisse tragen
+  `SecretWhenUnitSpellCastRestricted`. Eine geheime castGUID wird nicht
+  verglichen (der Ausgang geht an die jüngste offene Zeile), ein
+  geheimer Name oder ein geheimes Ziel wird nur an `SetText`
+  durchgereicht, nie verkettet.
+- Die Liste hält 50 Einträge und lebt nur im Speicher. Im Profil stehen
+  an/aus, Lage, Größe und Zeilenzahl; ein Profilwechsel zieht sie nach.
+- **Die Sprachauswahl** steht jetzt auf „Einstellungen“ ganz oben statt
+  auf „Profile“. Gefragt: „die Sprachauswahl gehört ja eher in die
+  Einstellungen als zu Profile oder?“ -- ja: die Sprache gilt
+  kontoweit, nicht je Profil.
+- Fünf Sprachen, Hilfetexte, Neuigkeit. Neuer Trockenlauf
+  `aktionen_dry.lua`, acht Gegenproben, alle schlagen an.
+- UNGEMESSEN im Spiel: ob `SENT` auf Forever das Ziel als Namen nennt,
+  ob eine der Angaben für eigene Zauber je geheim ist, und wie viel ein
+  abgelehnter Tastendruck an `FAILED` erzeugt.
+- NEUE DATEI: der Client muss einmal ganz neu gestartet werden.

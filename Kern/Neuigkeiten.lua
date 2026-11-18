@@ -36,6 +36,10 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.154.0", zeilen = {
+        "Neu und zum Einschalten: die Aktionsliste. Ein kleines Fenster schreibt jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang mit -- Lasche „Aktionsliste“ auf „Allgemein“.",
+        "Die Sprachauswahl steht jetzt auf „Einstellungen“ statt bei den Profilen.",
+    }},
     {version = "0.153.0", zeilen = {
         "Auch die Gruppe hat einen Reiter zum Ziehen: Haken „Gruppe mit Reiter“ auf der Lasche „Gruppe“.",
     }},

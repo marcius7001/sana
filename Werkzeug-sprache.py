@@ -116,6 +116,47 @@ E("Name", "Name")
 E("Kopie des aktiven", "Copy of Active")
 E("Löschen", "Delete")
 E("Export und Import", "Export and Import")
+E("Aktionsliste", "Action Log", fr="Journal d’actions", es="Registro de acciones", ru="Журнал действий")
+E("Eigene Zauber mitlesen", "Follow Your Own Spells",
+  fr="Suivre vos propres sorts", es="Seguir tus propios hechizos", ru="Следить за своими заклинаниями")
+E("Aktionsliste anzeigen", "Show Action Log",
+  fr="Afficher le journal d’actions", es="Mostrar el registro de acciones", ru="Показывать журнал действий")
+E("Zeilen der Aktionsliste", "Action Log Rows",
+  fr="Lignes du journal d’actions", es="Filas del registro de acciones", ru="Строки журнала действий")
+E("Größe der Aktionsliste", "Action Log Size",
+  fr="Taille du journal d’actions", es="Tamaño del registro de acciones", ru="Размер журнала действий")
+E("Aktionsliste leeren", "Clear Action Log",
+  fr="Vider le journal d’actions", es="Vaciar el registro de acciones", ru="Очистить журнал действий")
+E("läuft", "casting", fr="en cours", es="en curso", ru="идёт")
+E("Erfolg", "Success", fr="Réussi", es="Éxito", ru="Успех")
+E("Fehlschlag", "Failed", fr="Échec", es="Fallo", ru="Неудача")
+E("Abbruch", "Interrupted", fr="Interrompu", es="Interrumpido", ru="Прервано")
+E("Die Liste zeigt jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang: läuft, Erfolg, Fehlschlag oder Abbruch. Das Neueste steht oben. Heilmengen zeigt sie nicht: das Kampflog ist auf diesem Client für Addons gesperrt. Das Fenster lässt sich mit der Maus verschieben.",
+  "The log shows each of your spells with time, target and outcome: casting, success, failed or interrupted. The newest is at the top. It does not show healing amounts: the combat log is closed to addons on this client. The window can be moved with the mouse.",
+  fr="Le journal affiche chacun de vos sorts avec l’heure, la cible et le résultat\xa0: en cours, réussi, échec ou interrompu. Le plus récent est en haut. Il n’affiche pas les montants de soins\xa0: le journal de combat est fermé aux addons sur ce client. La fenêtre se déplace à la souris.",
+  es="El registro muestra cada uno de tus hechizos con hora, objetivo y resultado: en curso, éxito, fallo o interrumpido. Lo más reciente está arriba. No muestra cantidades de sanación: el registro de combate está cerrado a los addons en este cliente. La ventana se puede mover con el ratón.",
+  ru="Журнал показывает каждое ваше заклинание со временем, целью и исходом: идёт, успех, неудача или прервано. Новое — сверху. Объём исцеления он не показывает: журнал боя на этом клиенте закрыт для аддонов. Окно можно перетаскивать мышью.")
+E("Zeigt ein kleines Fenster, das jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang mitschreibt. Aus kostet es nichts.",
+  "Shows a small window that logs each of your spells with time, target and outcome. Turned off, it costs nothing.",
+  fr="Affiche une petite fenêtre qui consigne chacun de vos sorts avec l’heure, la cible et le résultat. Désactivée, elle ne coûte rien.",
+  es="Muestra una pequeña ventana que anota cada uno de tus hechizos con hora, objetivo y resultado. Desactivada, no cuesta nada.",
+  ru="Показывает небольшое окно, которое записывает каждое ваше заклинание со временем, целью и исходом. В выключенном виде ничего не стоит.")
+E("Wie viele Zauber das Fenster zugleich zeigt.", "How many spells the window shows at once.",
+  fr="Combien de sorts la fenêtre affiche à la fois.", es="Cuántos hechizos muestra la ventana a la vez.",
+  ru="Сколько заклинаний окно показывает одновременно.")
+E("Wie groß das Fenster der Aktionsliste zeichnet.", "How large the action log window is drawn.",
+  fr="La taille d’affichage de la fenêtre du journal d’actions.", es="El tamaño con que se dibuja la ventana del registro de acciones.",
+  ru="Насколько крупно рисуется окно журнала действий.")
+E("Neu und zum Einschalten: die Aktionsliste. Ein kleines Fenster schreibt jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang mit -- Lasche „Aktionsliste“ auf „Allgemein“.",
+  'New and opt-in: the action log. A small window logs each of your spells with time, target and outcome -- "Action Log" tab on "General".',
+  fr="Nouveau, à activer\xa0: le journal d’actions. Une petite fenêtre consigne chacun de vos sorts avec l’heure, la cible et le résultat -- onglet «\xa0Journal d’actions\xa0» sous «\xa0Général\xa0».",
+  es="Nuevo y opcional: el registro de acciones. Una pequeña ventana anota cada uno de tus hechizos con hora, objetivo y resultado -- pestaña \"Registro de acciones\" en \"General\".",
+  ru="Новое, по желанию: журнал действий. Небольшое окно записывает каждое ваше заклинание со временем, целью и исходом -- вкладка «Журнал действий» в разделе «Общее».")
+E("Die Sprachauswahl steht jetzt auf „Einstellungen“ statt bei den Profilen.",
+  'The language choice now lives on "Settings" instead of the profiles.',
+  fr="Le choix de la langue se trouve désormais dans «\xa0Paramètres\xa0» et non plus dans les profils.",
+  es="La elección de idioma está ahora en \"Ajustes\" en lugar de en los perfiles.",
+  ru="Выбор языка теперь находится в «Настройках», а не в профилях.")
 E("Gruppe mit Reiter", "Group with Title Tab",
   fr="Groupe avec onglet de titre", es="Grupo con pestaña de título", ru="Группа с ярлычком")
 E("Blendet „Gruppe“ als kleinen Reiter über der linken oberen Ecke des Gruppenfensters ein. Am Reiter lässt sich das Fenster außerhalb des Kampfes ziehen.",
@@ -1101,7 +1142,7 @@ E("Zeigt das Fenster auch in der 5er-Gruppe, in der es meist nur einen Tank gibt
 E("Nach so vielen Tanks beginnt eine neue Reihe oder Spalte.", "After this many tanks a new row or column begins.")
 E("Der Zwischenraum zwischen zwei Tanks, in Bildpunkten.", "The gap between two tanks, in pixels.")
 # ---------------------------------------------------------------- Einstellungen (0.117.1)
-E("Was dem Fenster selbst gilt: Hilfe und Farben.", "What applies to the window itself: help and colors.")
+E("Was dem Fenster selbst gilt: Sprache, Hilfe und Farben.", "What applies to the window itself: language, help and colors.")
 E("Hilfe", "Help")
 E("Info-Symbole zeigen", "Show Info Icons")
 E("Farbthema", "Color Theme")

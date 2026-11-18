@@ -102,6 +102,7 @@ if S.kern.profil and S.kern.profil.BeiWechsel then
         Ruf("dispelprobe", S.module.dispelprobe, "Nachziehen")
         Ruf("deckkraft", S.kern.deckkraft, "AlleStellen", true)
         Ruf("bufftracker", S.module.bufftracker, "Auffrischen")
+        Ruf("aktionen", S.module.aktionen, "Anwenden")
         Ruf("minimap", S.oberflaeche and S.oberflaeche.minimapknopf, "Anwenden")
         -- 6. Klickbelegung und alles, was ein Modul beim Auffrischen malt.
         Ruf("klick", S.klick, "AlleAnwenden")
@@ -234,6 +235,7 @@ local function HilfeEnglisch()
     print("    bosses (also: on, off, new)")
     print("    place (also: page, new)  -- profile by place, hidden windows")
     print("    rank (also: on, off)  -- which spell rank each group member gets")
+    print("    actions (also: on, off, clear, page)  -- running log of your own spells")
     print("    whatsnew, welcome  -- the two notice windows (whatsnew report)")
     print("    windows (also: page, new)")
     print("    update (also: on, off)")
@@ -285,6 +287,8 @@ local function Hilfe(sprache)
         .. " und Klassensymbol")
     print("  /" .. S.BEFEHL .. " bufftracker  -- wem ein Dauerbuff fehlt;"
         .. " auch: an, aus, seite")
+    print("  /" .. S.BEFEHL .. " aktionen     -- mitlaufende Liste der eigenen"
+        .. " Zauber; auch: an, aus, leeren, seite")
     print("  /" .. S.BEFEHL .. " gruppenprobe -- lebendige Gruppenvorschau:"
         .. " Leben, Buffs, Fluch, Gift, Tod; auch: an, aus, eine Zahl")
     print("  /" .. S.BEFEHL .. " reichweite   -- welcher Zauber je Art"
@@ -376,12 +380,14 @@ local BEFEHL_EN = {
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
     buffs = "bufftracker", simulate = "gruppenprobe",
+    actions = "aktionen",
 }
 local WORT_EN = {
     -- Zusatzwörter
     on = "an", off = "aus", report = "bericht", recommended = "empfohlen",
     new = "neu", test = "probe", repair = "richten", write = "schreiben",
     page = "seite", style = "stil", discard = "verwerfen", reset = "zurueck",
+    clear = "leeren",
     -- die sieben Unitframes
     player = "spieler", target = "ziel", targettarget = "zielziel",
     focus = "fokus", pet = "begleiter", group = "gruppe",
@@ -391,6 +397,7 @@ local WORT_EN = {
     unitframes = "rahmen", clickcasting = "klick", inheritance = "vererbung",
     editmode = "anordnen", range = "reichweite", profiles = "profile",
     bufftracker = "bufftracker", raid = "schlachtzug",
+    actions = "aktionen",
     settings = "optionen", general = "allgemein", tanks = "gruppentanks",
     firststeps = "start",
     pets = "gruppenbegleiter",
@@ -566,6 +573,24 @@ SlashCmdList["SANA"] = function(eingabe)
             if f then f.Oeffnen("bufftracker") end
         else
             Zeilen("Bufftracker", B.Bericht)
+        end
+
+    elseif befehl == "aktionen" then
+        local A = S.module.aktionen
+        if type(A) ~= "table" then
+            print("|cff66ccff" .. S.NAME .. "|r Aktionsliste nicht geladen")
+        elseif rest == "an" or rest == "aus" then
+            local an = A.Umschalten(rest == "an")
+            print("|cff66ccff" .. S.NAME .. "|r Aktionsliste "
+                .. (an and "an" or "aus"))
+        elseif rest == "leeren" then
+            A.Leeren()
+            print("|cff66ccff" .. S.NAME .. "|r Aktionsliste geleert")
+        elseif rest == "seite" then
+            local f = S.oberflaeche and S.oberflaeche.fenster
+            if f then f.Oeffnen("aktionen") end
+        else
+            Zeilen("Aktionsliste", A.Bericht)
         end
 
     elseif befehl == "gruppenprobe" then
