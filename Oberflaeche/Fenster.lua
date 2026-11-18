@@ -7070,7 +7070,7 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
     namensfeld = F.Kette(inhalt, "Name", function() return name end,
         function(wert) name = tostring(wert or "") end)
 
-    local reihe = F.Spalten(inhalt, 3)
+    local reihe = F.Spalten(inhalt, 2)
     -- DEN NAMEN AUS DEM FELD HOLEN, nicht aus der Merkvariablen: wer
     -- tippt und dann gleich den Knopf drueckt, hat kein Enter
     -- gedrückt -- und ohne Enter hat die Variable den alten Wert.
@@ -7100,61 +7100,64 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
         if ok then NamenLeeren() end
         F.Alles(inhalt)
     end)
-    F.Knopf(reihe[3], W.Clienttext("DELETE", "Löschen"), function()
-        -- GELOESCHT WIRD, WAS IM NAMENSFELD STEHT, und nicht das
-        -- Gewaehlte: die Liste zeigt das AKTIVE Profil, und das lässt
-        -- sich ohnehin nicht löschen. Einen Knopf, der das Gewaehlte
-        -- löscht, könnte man versehentlich treffen.
-        --
-        -- OHNE NAMEN SAGT DER KNOPF, WAS ER BRAUCHT (0.147.1). Gemeldet
-        -- mit Bild: "das Löschen von Profilen scheint nicht zu
-        -- funktionieren" -- das Feld war leer, und die Meldung hieß
-        -- "Geht nicht: gibt es nicht". Richtig, aber keine Auskunft.
-        local wunsch = Name()
-        wunsch = type(wunsch) == "string" and (wunsch:match("^%s*(.-)%s*$") or "") or ""
-        if wunsch == "" then
-            local frei = {}
-            for _, n in ipairs(P.Namen()) do
-                if n ~= P.STANDARD and n ~= P.Aktiv() then frei[#frei + 1] = n end
+    F.Trenner(inhalt)
+    -- LÖSCHEN, EXPORT UND IMPORT MIT EINER AUSWAHL (0.148.0). Verlangt:
+    -- "dann bitte diese Liste auch als Auswahlliste für die Auswahl der
+    -- zu löschenden oder exportierenden Profile". Bis dahin löschte der
+    -- Knopf, was im Namensfeld stand, und exportiert wurde immer das
+    -- aktive. Das Namensfeld gehört jetzt nur noch "Neu" und "Kopie".
+    --
+    -- DIE AUSWAHL IST NICHT DAS AKTIVE PROFIL: sie wechselt nichts. Sie
+    -- steht am Anfang auf dem aktiven (das ist, was man am ehesten
+    -- exportiert) und fällt dorthin zurück, wenn es das Gewählte nicht
+    -- mehr gibt.
+    F.Ueberschrift(inhalt, "Löschen, Export und Import")
+
+    -- Die Meldungszeile ganz unten, vorwärts genannt: der Export
+    -- frischt NUR sie auf -- ein F.Alles nähme der Kette die Markierung.
+    local meldezeile
+    local auswahl = nil
+    local function Auswahl()
+        if type(auswahl) == "string" and P.Vorhanden(auswahl) then return auswahl end
+        auswahl = nil
+        return P.Aktiv()
+    end
+    F.Liste(inhalt, "Profil für Löschen und Export",
+        function()
+            local e = {}
+            for i, n in ipairs(P.Namen()) do
+                local nutzer = P.Nutzer(n)
+                e[i] = {wert = n, text = n
+                    .. (#nutzer > 0 and (" (" .. #nutzer .. ")") or "")}
             end
-            if #frei > 0 then
-                meldung = "Zum Löschen den Namen des Profils in das Feld"
-                    .. " \"Name\" eintragen. Löschbar: " .. table.concat(frei, ", ")
-            else
-                meldung = "Es gibt kein Profil zum Löschen: das aktive und"
-                    .. " \"Standard\" bleiben."
-            end
+            return e
+        end,
+        function() return Auswahl() end,
+        function(wert)
+            auswahl = wert
+            meldung = ""
             F.Alles(inhalt)
-            return
-        end
-        -- Die Liste zeigt hinter dem Namen die Zahl der Charaktere --
-        -- wer "Raid (2)" abtippt, meint "Raid".
-        if not P.Vorhanden(wunsch) then
-            local ohne = wunsch:match("^(.-) %(%d+%)$")
-            if ohne and P.Vorhanden(ohne) then wunsch = ohne end
-        end
+        end)
+
+    local reihe2 = F.Spalten(inhalt, 3)
+    F.Knopf(reihe2[1], W.Clienttext("DELETE", "Löschen"), function()
+        local wunsch = Auswahl()
         local ok, grund = P.Loeschen(wunsch)
         if not ok and grund == "das aktive Profil bleibt" then
             grund = "das aktive Profil bleibt -- erst oben ein anderes wählen"
         end
         meldung = ok and ("Gelöscht: " .. tostring(grund))
             or ("Geht nicht: " .. tostring(grund))
-        if ok then NamenLeeren() end
+        if ok then auswahl = nil end
         F.Alles(inhalt)
     end)
-
-    F.Trenner(inhalt)
-    -- EXPORT UND IMPORT, und nicht "Weitergeben"/"Aktives ausgeben":
-    -- die alten Namen beschrieben, was der Knopf TUT, gesucht hat der
-    -- Nutzer aber das Wort, das er aus jedem anderen Programm kennt.
-    F.Ueberschrift(inhalt, "Export und Import")
-
-    local reihe2 = F.Spalten(inhalt, 2)
-    F.Knopf(reihe2[1], "Exportieren", function()
-        local k, grund = P.Exportieren()
+    F.Knopf(reihe2[2], "Exportieren", function()
+        local wunsch = Auswahl()
+        local k, grund = P.Exportieren(wunsch)
         if type(k) == "string" then
             kette = k
-            meldung = "Kette steht unten -- Strg+C kopiert sie."
+            meldung = "Profil \"" .. tostring(wunsch)
+                .. "\": Kette steht unten -- Strg+C kopiert sie."
             if kettenfeld then
                 kettenfeld.Setzen(kette)
                 kettenfeld.Markieren()
@@ -7164,8 +7167,11 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
             meldung = "Kein Export: " .. tostring(grund)
             if kettenfeld then kettenfeld.Setzen("") end
         end
+        if type(meldezeile) == "table" and type(meldezeile.Auffrischen) == "function" then
+            W.Gelingt(meldezeile.Auffrischen)
+        end
     end)
-    F.Knopf(reihe2[2], "Importieren", function()
+    F.Knopf(reihe2[3], "Importieren", function()
         local roh = kettenfeld and kettenfeld.Text() or kette
         local neu, grund = P.Einfuegen(roh)
         if neu then
@@ -7183,7 +7189,7 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
         function() return kette end,
         function(wert) kette = tostring(wert or "") end)
 
-    F.Hinweis(inhalt, function()
+    meldezeile = F.Hinweis(inhalt, function()
         if meldung ~= "" then return "|cff66ff66" .. meldung .. "|r" end
         if not P.Kann() then
             return "|cffff4040Dieser Client kann Import und Export nicht"

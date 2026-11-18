@@ -447,6 +447,8 @@ H["klick"] = {
 }
 
 H["profile.einstellungen"] = {
+    ["Profil für Löschen und Export"] =
+        "Welches Profil „Löschen“ und „Exportieren“ meinen. Die Auswahl wechselt das aktive Profil nicht. Das aktive Profil und „Standard“ lassen sich nicht löschen.",
     ["Aktiv"] =
         "Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um.",
     ["Sprache"] =

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.148.0", zeilen = {
+        "Die Seite „Profile“ hat eine Auswahlliste für Löschen und Export -- gelöscht und exportiert wird das dort gewählte Profil.",
+    }},
     {version = "0.147.0", zeilen = {
         "Profile wechseln ohne /reload: die Auswahl auf der Seite „Profile“ wirkt sofort, im Kampf nach dem Kampf.",
     }},

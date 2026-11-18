@@ -16143,3 +16143,30 @@ wie überall, beliebig viele.
   standen gewöhnliche statt geschützter Leerzeichen vor Doppelpunkt und
   in den Anführungszeichen; vereinheitlicht.
 - `profil_dry.lua` Abschnitt 16, zwei Gegenproben.
+
+## 0.148.0 -- Auswahlliste für Löschen und Export von Profilen
+
+- Verlangt: „dann bitte diese Liste auch als Auswahlliste für die
+  Auswahl der zu löschenden oder exportierenden Profile“.
+- Seite „Profile“, neu gegliedert:
+  * „Profil wählen“: die Liste „Aktiv“, das Feld „Name“, darunter
+    „Neu“ und „Kopie des aktiven“ (zu zweit).
+  * „Löschen, Export und Import“: die neue Liste „Profil für Löschen
+    und Export“, darunter „Löschen“, „Exportieren“, „Importieren“ (zu
+    dritt), darunter die Kette.
+- **Gelöscht und exportiert wird das Gewählte.** Bis dahin löschte der
+  Knopf, was im Namensfeld stand, und exportiert wurde immer das aktive
+  Profil. Das Namensfeld gehört jetzt nur noch „Neu“ und „Kopie“.
+- Die Auswahl WECHSELT NICHTS. Sie steht am Anfang auf dem aktiven
+  Profil und fällt dorthin zurück, wenn es das Gewählte nicht mehr gibt
+  -- ein zweiter Druck auf „Löschen“ löscht also nicht das nächste.
+- Das aktive Profil und „Standard“ bleiben wie bisher; die Meldung sagt
+  beim aktiven, was zu tun ist.
+- Nach dem Export nennt die Meldung das Profil und erscheint sofort
+  (bisher erst beim nächsten Auffrischen der Seite) -- aufgefrischt wird
+  nur die Meldungszeile, damit die Kette markiert bleibt.
+- Die zwei Auskunftsmeldungen aus 0.147.1 („Zum Löschen den Namen ...“,
+  „Es gibt kein Profil ...“) sind damit weg, samt Übersetzungen.
+- Alle fünf Sprachen, mit Hilfetext an der neuen Liste.
+  `profil_dry.lua` Abschnitte 12 und 16, zwei Gegenproben. Im Spiel
+  ungeprüft.

@@ -116,6 +116,22 @@ E("Name", "Name")
 E("Kopie des aktiven", "Copy of Active")
 E("Löschen", "Delete")
 E("Export und Import", "Export and Import")
+E("Löschen, Export und Import", "Delete, Export and Import",
+  fr="Suppression, export et import", es="Eliminar, exportar e importar",
+  ru="Удаление, экспорт и импорт")
+E("Welches Profil „Löschen“ und „Exportieren“ meinen. Die Auswahl wechselt das aktive Profil nicht. Das aktive Profil und „Standard“ lassen sich nicht löschen.",
+  'Which profile "Delete" and "Export" refer to. The selection does not change the active profile. The active profile and "Standard" cannot be deleted.',
+  fr="Le profil visé par «\xa0Supprimer\xa0» et «\xa0Exporter\xa0». La sélection ne change pas le profil actif. Le profil actif et «\xa0Standard\xa0» ne peuvent pas être supprimés.",
+  es="A qué perfil se refieren \"Eliminar\" y \"Exportar\". La selección no cambia el perfil activo. El perfil activo y \"Standard\" no se pueden eliminar.",
+  ru="К какому профилю относятся «Удалить» и «Экспорт». Выбор не меняет активный профиль. Активный профиль и «Standard» удалить нельзя.")
+E("Profil für Löschen und Export", "Profile to Delete or Export",
+  fr="Profil à supprimer ou exporter", es="Perfil para eliminar o exportar",
+  ru="Профиль для удаления и экспорта")
+E("Die Seite „Profile“ hat eine Auswahlliste für Löschen und Export -- gelöscht und exportiert wird das dort gewählte Profil.",
+  'The "Profiles" page has a selection list for delete and export – the profile chosen there is deleted or exported.',
+  fr="La page «\xa0Profils\xa0» propose une liste de sélection pour la suppression et l’export\xa0: c’est le profil choisi là qui est supprimé ou exporté.",
+  es="La página \"Perfiles\" tiene una lista de selección para eliminar y exportar: se elimina o exporta el perfil elegido ahí.",
+  ru="На странице «Профили» есть список выбора для удаления и экспорта: удаляется или экспортируется выбранный там профиль.")
 E("Exportieren", "Export")
 E("Importieren", "Import")
 E("Kette", "String")
@@ -157,11 +173,6 @@ E("das aktive Profil bleibt -- erst oben ein anderes wählen",
   fr="le profil actif est conservé – choisissez-en d’abord un autre ci-dessus",
   es="se mantiene el perfil activo: elige antes otro arriba",
   ru="активный профиль остается – сначала выберите выше другой")
-E('Es gibt kein Profil zum Löschen: das aktive und "Standard" bleiben.',
-  'There is no profile to delete: the active one and "Standard" stay.',
-  fr="Aucun profil à supprimer : le profil actif et « Standard » sont conservés.",
-  es='No hay ningún perfil que eliminar: el activo y "Standard" se mantienen.',
-  ru="Нет профиля для удаления: активный и «Standard» остаются.")
 E("der Speicher ist nicht zu haben", "storage is not available")
 E("der eigene Name ist nicht lesbar", "your own name cannot be read")
 E("dieser Client kann es nicht", "this client cannot do it")
@@ -1185,8 +1196,6 @@ L.Muster("en", {
     {"^Angelegt: (.*)$", "Created: %1"},
     {"^Kopiert nach: (.*)$", "Copied to: %1"},
     {"^Gelöscht: (.*)$", "Deleted: %1"},
-    {"^Zum Löschen den Namen des Profils in das Feld \"Name\" eintragen%. Löschbar: (.*)$",
-        "To delete, enter the profile name in the \"Name\" field. Can be deleted: %1"},
     {"^Kein Export: (.*)$", function(a) return "No export: " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "No import: " .. T(a) end},
     {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",

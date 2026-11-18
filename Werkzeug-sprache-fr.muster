@@ -26,8 +26,6 @@
     {"^Angelegt: (.*)$", "Créé : %1"},
     {"^Kopiert nach: (.*)$", "Copié vers : %1"},
     {"^Gelöscht: (.*)$", "Supprimé : %1"},
-    {"^Zum Löschen den Namen des Profils in das Feld \"Name\" eintragen%. Löschbar: (.*)$",
-        "Pour supprimer, saisissez le nom du profil dans le champ « Nom ». Supprimables : %1"},
     {"^Kein Export: (.*)$", function(a) return "Pas d’export : " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "Pas d’import : " .. T(a) end},
     {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",

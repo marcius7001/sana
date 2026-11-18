@@ -721,7 +721,15 @@ do
             wahr("12 die Kopie der Seite ist leer",
                 type(abzug) == "table" and type(abzug.rahmen) == "table")
 
-            wahr("12 der Name liess sich nicht tippen", NamenTippen("Raid"))
+            -- GELÖSCHT WIRD, WAS DIE AUSWAHLLISTE ZEIGT (0.148.0), nicht
+            -- mehr, was im Namensfeld steht.
+            local wahl = Stube.Bausteine(seite.inhalt, "liste",
+                "Profil für Löschen und Export")
+            local wahlListe = wahl[1] and wahl[1].liste
+            wahr("12 keine Auswahlliste auf der Seite", type(wahlListe) == "table")
+            if type(wahlListe) == "table" and wahlListe.Klicken then
+                wahr("12 Raid ist nicht zu wählen", wahlListe:Klicken("Raid"))
+            end
             Druecken("Löschen")
             pruefe("12 der Knopf \"Loeschen\" hat nichts geloescht",
                 u12._G.SanaProfile.profile["Raid"], nil)
@@ -1327,10 +1335,12 @@ do
 end
 
 -------------------------------------------------
--- 16. DER LÖSCHEN-KNOPF SAGT, WAS ER BRAUCHT (0.147.1)
---     Gemeldet mit Bild: "das Löschen von Profilen scheint nicht zu
---     funktionieren" -- das Namensfeld war leer, die Meldung hieß
---     "Geht nicht: gibt es nicht".
+-- 16. DIE AUSWAHLLISTE FÜR LÖSCHEN UND EXPORT (0.148.0)
+--     Gemeldet mit Bild (0.147.1): "das Löschen von Profilen scheint
+--     nicht zu funktionieren" -- der Knopf löschte, was im Namensfeld
+--     stand, und das war leer. Dann verlangt: "dann bitte diese Liste
+--     auch als Auswahlliste für die Auswahl der zu löschenden oder
+--     exportierenden Profile".
 -------------------------------------------------
 do
     local S16, w16, u16 = NeueWelt()
@@ -1361,42 +1371,74 @@ do
             Lauf(inhalt)
             return table.concat(z, "\n")
         end
-        local weg = Knopf("Löschen")
+        local weg, aus = Knopf("Löschen"), Knopf("Exportieren")
+        local wahl = Stube.Bausteine(inhalt, "liste", "Profil für Löschen und Export")
+        local liste = wahl[1] and wahl[1].liste
         wahr("16 kein Knopf Löschen", type(weg) == "table")
-        if type(weg) == "table" then
-            -- a) Leeres Feld, kein weiteres Profil.
+        wahr("16 kein Knopf Exportieren", type(aus) == "table")
+        wahr("16 keine Auswahlliste", type(liste) == "table")
+        pruefe("16 genau eine Auswahlliste", #wahl, 1)
+        -- Löschen, Exportieren und Importieren stehen in EINER Reihe zu dritt.
+        pruefe("16 Neu und Kopie stehen noch da",
+            (Knopf("Neu") and Knopf("Kopie des aktiven")) and true or false, true)
+        if type(weg) == "table" and type(liste) == "table" and liste.Klicken then
+            -- a) Am Anfang steht die Auswahl auf dem aktiven: Löschen
+            --    sagt, was zu tun ist -- und löscht nichts.
             weg._skripte.OnClick(weg)
-            wahr("16a ohne Namen und ohne Profil: keine Auskunft",
-                Text():find("Es gibt kein Profil zum Löschen", 1, true) ~= nil)
-            wahr("16a die alte Meldung steht noch da",
+            pruefe("16a das aktive wurde gelöscht", P16.Aktiv(), "Standard")
+            wahr("16a die alte Meldung \"gibt es nicht\" steht da",
                 Text():find("gibt es nicht", 1, true) == nil)
-            -- b) Leeres Feld, zwei löschbare: sie werden genannt.
-            P16.Neu("Raid"); P16.Neu("Alt")
+            -- b) Wählen und löschen. Das Namensfeld spielt keine Rolle.
+            P16.Neu("Raid"); P16.Neu("Alt"); P16.Neu("Preset (2)")
+            F16.Alles(inhalt)
+            wahr("16b Raid ist nicht zu wählen", liste:Klicken("Raid"))
+            pruefe("16b das Wählen hat gewechselt", P16.Aktiv(), "Standard")
             weg._skripte.OnClick(weg)
-            wahr("16b die löschbaren werden nicht genannt",
-                Text():find("Löschbar: Alt, Raid", 1, true) ~= nil)
-            pruefe("16b ohne Namen wurde gelöscht", P16.Vorhanden("Raid"), true)
-            -- c) Der Name, wie die Liste ihn zeigt: mit der Zahl dahinter.
-            local feld = Stube.Bausteine(inhalt, "kasten", "Name")
-            local kasten = feld[1] and feld[1].kasten
-            wahr("16c kein Namensfeld", type(kasten) == "table")
-            if type(kasten) == "table" then
-                kasten:SetText("Raid (1)")
-                weg._skripte.OnClick(weg)
-                pruefe("16c \"Raid (1)\" löscht Raid nicht", P16.Vorhanden("Raid"), false)
-                wahr("16c keine Meldung", Text():find("Gelöscht: Raid", 1, true) ~= nil)
-                -- d) Das aktive: mit dem Hinweis, was zu tun ist.
-                P16.Wechseln("Alt")
-                kasten:SetText("Alt")
-                weg._skripte.OnClick(weg)
-                pruefe("16d das aktive wurde gelöscht", P16.Aktiv(), "Alt")
-                wahr("16d kein Hinweis beim aktiven",
-                    Text():find("erst oben ein anderes wählen", 1, true) ~= nil)
-                -- e) Ein Profil, das wirklich "X (2)" heißt, bleibt treffbar.
-                P16.Neu("Preset (2)")
-                kasten:SetText("Preset (2)")
-                weg._skripte.OnClick(weg)
-                pruefe("16e \"Preset (2)\" nicht gelöscht", P16.Vorhanden("Preset (2)"), false)
+            pruefe("16b Raid nicht gelöscht", P16.Vorhanden("Raid"), false)
+            wahr("16b keine Meldung", Text():find("Gelöscht: Raid", 1, true) ~= nil)
+            pruefe("16b Alt wurde mitgelöscht", P16.Vorhanden("Alt"), true)
+            -- c) Danach steht die Auswahl wieder auf dem aktiven: ein
+            --    zweiter Druck löscht NICHT das nächste Profil.
+            weg._skripte.OnClick(weg)
+            pruefe("16c ein zweiter Druck hat weitergelöscht",
+                P16.Vorhanden("Alt") and P16.Vorhanden("Preset (2)"), true)
+            -- d) Ein Name mit Klammer ist wählbar.
+            wahr("16d \"Preset (2)\" ist nicht zu wählen", liste:Klicken("Preset (2)"))
+            weg._skripte.OnClick(weg)
+            pruefe("16d \"Preset (2)\" nicht gelöscht", P16.Vorhanden("Preset (2)"), false)
+            -- e) Das aktive, ausdrücklich gewählt: mit dem Hinweis.
+            P16.Wechseln("Alt")
+            liste:Klicken("Alt")
+            weg._skripte.OnClick(weg)
+            pruefe("16e das aktive wurde gelöscht", P16.Aktiv(), "Alt")
+            wahr("16e kein Hinweis beim aktiven",
+                Text():find("erst oben ein anderes wählen", 1, true) ~= nil)
+            -- f) Standard bleibt.
+            liste:Klicken("Standard")
+            weg._skripte.OnClick(weg)
+            wahr("16f Standard wurde gelöscht", P16.Vorhanden("Standard"))
+            wahr("16f keine Meldung zu Standard",
+                Text():find("Standard bleibt", 1, true) ~= nil)
+            -- g) EXPORTIERT WIRD DAS GEWÄHLTE, nicht das aktive.
+            if P16.Kann() and type(aus) == "table" then
+                u16._G.SanaProfile.profile["Standard"]._marke = "ausStandard"
+                u16._G.SanaDB._marke = "ausAlt"
+                liste:Klicken("Standard")
+                aus._skripte.OnClick(aus)
+                local feld
+                for _, b in ipairs(Stube.Bausteine(inhalt, "kasten")) do
+                    if b.Markieren and not b.marke then feld = feld or b end
+                end
+                local kette = feld and feld.Text() or ""
+                wahr("16g keine Kette", type(kette) == "string" and #kette > 50)
+                local neu = P16.Einfuegen(kette)
+                wahr("16g die Kette ist nicht einzufügen", type(neu) == "string")
+                if type(neu) == "string" then
+                    pruefe("16g exportiert wurde nicht das Gewählte",
+                        P16.Roh(neu)._marke, "ausStandard")
+                end
+                wahr("16g die Meldung nennt das Profil nicht",
+                    Text():find("Profil \"Standard\": Kette steht unten", 1, true) ~= nil)
             end
         end
     end
