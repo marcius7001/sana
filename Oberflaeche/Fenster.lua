@@ -6192,6 +6192,12 @@ Bauen = function()
         St.Grund(self, self.sanaGrund)
         InfoWeg()
     end)
+    -- UEBER DEN GRIFF (0.146.1). Gemeldet: "der Zurückknopf reagiert
+    -- nicht". Der Griff ist KOPF hoch -- Titelband UND Kopfzeile der
+    -- Seite -- und liegt ueber allem, was die Vorlage mitbringt; der
+    -- Knopf lag darunter und bekam keinen Klick. Derselbe Fall wie beim
+    -- Schliessknopf, dieselbe Ebene.
+    W.Gelingt(zurueck.SetFrameLevel, zurueck, ebene + 10)
     f.sanaZurueck = zurueck
 
     beschreibungText = Text(kopfSeite, "GameFontDisable")

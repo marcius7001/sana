@@ -262,3 +262,4 @@ Newest version at the bottom.
 | 0.144.0 | Custom windows can be sorted by role: a new "Sort by Role" checkbox per window, using the role order set on the Group tab |
 | 0.145.0 | New "Boss Debuffs" indicator in the designer catalog (shows what the client flags as a boss debuff, no spell lists needed); custom windows can be limited to raid groups |
 | 0.146.0 | Back button at the top right of the settings window: returns to the page and tab shown before (history of ten steps), e.g. after jumping from "First Steps" |
+| 0.146.1 | Fix: the Back button did not react to clicks (it sat beneath the window drag handle) |

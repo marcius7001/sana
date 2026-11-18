@@ -60,6 +60,17 @@ pruefe("1 Verlauf am Anfang", #F.verlauf, 0)
 pruefe("1 am Anfang gesperrt", k and k._gesperrt, true)
 pruefe("1 Zurück ohne Verlauf", F.Zurueck(), false)
 wahr("1 Klickskript fehlt", k and type(k._skripte.OnClick) == "function")
+-- 0.146.1, gemeldet: "der Zurückknopf reagiert nicht". Der Ziehgriff
+-- deckt die Kopfzeile der Seite ab; wer darin geklickt werden soll,
+-- muss ÜBER ihm liegen. Das Skript direkt zu rufen (wie unten) prüft
+-- das nicht -- darum hier die Ebenen.
+local griff = f and f.sanaGriff
+wahr("1 kein Griff", type(griff) == "table")
+wahr("1 der Knopf liegt nicht über dem Griff: " .. tostring(k and k:GetFrameLevel())
+    .. " gegen " .. tostring(griff and griff:GetFrameLevel()),
+    k and griff and k:GetFrameLevel() > griff:GetFrameLevel())
+wahr("1 der Schließknopf liegt nicht über dem Griff",
+    f.sanaZu and griff and f.sanaZu:GetFrameLevel() > griff:GetFrameLevel())
 
 -- 2. Seitenwechsel
 pruefe("2 allgemein öffnet", F.Oeffnen("allgemein"), true)

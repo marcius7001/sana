@@ -16046,3 +16046,17 @@ wie überall, beliebig viele.
   auf die Auswahl darin.
 - Im Spiel ungeprüft; neuer Trockenlauf `zurueck_dry.lua`, fünf
   Gegenproben.
+
+## 0.146.1 -- Der Zurück-Knopf nimmt Klicks an
+
+- Gemeldet: „der Zurückknopf reagiert nicht“.
+- Ursache: Der Ziehgriff des Fensters ist so hoch wie Titelband UND
+  Kopfzeile der Seite und liegt über allem, was die Vorlage mitbringt.
+  Der neue Knopf saß in der Kopfzeile auf der Ebene des Fensters, also
+  UNTER dem Griff -- ein Klick zog das Fenster, statt den Knopf zu
+  treffen. Derselbe Fall wie 0.9.1 beim Schließknopf.
+- Behoben: der Knopf liegt auf derselben Ebene wie der Schließknopf
+  (Griff + 10).
+- Warum der Trockenlauf es nicht sah: er rief das Klickskript direkt.
+  `zurueck_dry.lua` prüft jetzt die Ebenen von Zurück- und Schließknopf
+  gegen den Griff; Gegenprobe schlägt an.
