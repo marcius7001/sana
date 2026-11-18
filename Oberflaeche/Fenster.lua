@@ -784,6 +784,25 @@ do
     end
 end
 
+-- DAS PROFIL HAT GEWECHSELT (0.147.0): jede gebaute Seite zeigt Werte
+-- des alten. Die Bausteine holen ihre Werte beim Auffrischen neu --
+-- also einmal alles auffrischen. Gerufen aus Sana.lua, NACH dem
+-- Neuaufbau der Rahmen.
+function F.ProfilGewechselt()
+    local n = 0
+    for _, seite in pairs(F.seiten or {}) do
+        if type(seite) == "table" and seite.gebaut
+            and type(seite.inhalt) == "table" then
+            W.Gelingt(F.Alles, seite.inhalt)
+            n = n + 1
+        end
+    end
+    if type(F.HoehenNachziehen) == "function" then
+        W.Gelingt(F.HoehenNachziehen)
+    end
+    return n
+end
+
 -- Ein Knopf ohne eigenen Platz; F.Knopf setzt ihn in den Stapel, die
 -- Leiste und die Regler setzen ihn selbst.
 --
@@ -6912,11 +6931,8 @@ end)
 -- nicht, denn 440 Einheiten tragen die beiden Abschnitte nicht. Die
 -- Laschen sind dieselbe Antwort wie bei "Aussehen".
 --
--- DER WECHSEL DES EINSTELLUNGSPROFILS BRAUCHT /reload, der des
--- KLICKPROFILS NICHT. Das ist kein Versehen, sondern der Unterschied
--- der beiden Aufgaben: ein Einstellungssatz ändert gebaute Dinge
--- (Vorlagen, Indikatoren, Knopfmasse), eine Klickbelegung nur
--- Attribute am fertigen Knopf. Beide Laschen sagen es.
+-- BEIDE WECHSEL WIRKEN SOFORT (das Einstellungsprofil seit 0.147.0),
+-- im Kampf nach dem Kampf. Beide Laschen sagen es.
 -------------------------------------------------
 F.Seite("profile", "Profile", "Einstellungssätze und Klickbelegungen --"
     .. " je Charakter einer, und der Weg nach draußen.", function(inhalt)
@@ -6956,8 +6972,7 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
             local neu, grund = P.PresetLaden()
             if neu and not grund then
                 meldung = "Preset geladen als Profil \"" .. tostring(neu)
-                    .. "\" -- wirkt nach /reload. Das bisherige Profil"
-                    .. " bleibt erhalten."
+                    .. "\". Das bisherige Profil bleibt erhalten."
             elseif neu then
                 meldung = "Preset angelegt als \"" .. tostring(neu)
                     .. "\", aber nicht gewählt: " .. tostring(grund)
@@ -7124,7 +7139,7 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
         local neu, grund = P.Einfuegen(roh)
         if neu then
             meldung = "Eingefügt als Profil \"" .. tostring(neu)
-                .. "\" -- oben wählen, dann /reload."
+                .. "\" -- oben wählen."
             kette = ""
             if kettenfeld then kettenfeld.Setzen("") end
         else
@@ -7149,8 +7164,8 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
         -- haben, bevor er ihn sucht.
         return "Ein Profil umfasst alle Einstellungen -- NICHT die"
             .. " Klickbelegung, die steht in der Lasche daneben. Der"
-            .. " Wechsel wirkt beim nächsten /reload. Eingefügt wird"
-            .. " immer als NEUES Profil."
+            .. " Wechsel wirkt sofort, im Kampf nach dem Kampf."
+            .. " Eingefügt wird immer als NEUES Profil."
     end)
 end)
 

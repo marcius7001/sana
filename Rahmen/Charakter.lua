@@ -202,7 +202,10 @@ local function Anlegen(eintrag, e)
     V.Stellen(halter, e)
     -- Der Griff muss sein: der Knopf füllt den Halter aus und nimmt die
     -- Maus entgegen. Kein zweiter Griff -- Kern/Verschieben hat einen.
-    V.Griff(halter, eintrag.name, e)
+    -- ALS FUNKTION (0.147.0): nach einem Profilwechsel liegt die
+    -- Einstellung in einer anderen Tabelle.
+    V.Griff(halter, eintrag.name,
+        function() return Einstellung(eintrag.schluessel) end)
 
     local knopf = K.Anlegen(halter, eintrag.schluessel)
 

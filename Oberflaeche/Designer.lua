@@ -6894,6 +6894,33 @@ function D.Vorlagenart()
     return vorlagenart
 end
 
+-- DAS PROFIL HAT GEWECHSELT (0.147.0). Das Template, auf dem der
+-- Designer steht, gibt es im neuen Profil vielleicht nicht (ein eigenes
+-- Fenster), die Stufe vielleicht nicht (kein eigenes Profil bis 25),
+-- den gewaehlten Indikator vielleicht nicht. Dann auf das Erste --
+-- sonst zeigte er etwas, das V.Holen nicht mehr herausgibt.
+function D.ProfilGewechselt()
+    local da = false
+    for _, art in ipairs((V and type(V.ARTEN) == "table") and V.ARTEN or {}) do
+        if art == vorlagenart then da = true end
+    end
+    if not da then
+        D.Vergessen(vorlagenart)
+        return true
+    end
+    if D.Stufe.jetzt ~= nil and not (type(V.StufeEigen) == "function"
+        and V.StufeEigen(D.Stufe.jetzt)) then
+        D.Stufe.jetzt = nil
+    end
+    if not rechtsFach then return false end
+    if gewaehlt ~= nil and not V.Finden(vorlagenart, gewaehlt) then
+        gewaehlt = nil
+        ErstenWaehlen()
+    end
+    Auffrischen()
+    return true
+end
+
 -- Wo der Anker steht und ob er geklemmt werden konnte. Nur zum Lesen,
 -- wie D.Gewaehlt -- der Trockenlauf rechnet damit nach, ob der Riegel
 -- getragen hat.

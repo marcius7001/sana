@@ -20,11 +20,18 @@ Profil, wandert SanaDB nach profile und das gewuenschte nach SanaDB.
 So steht jedes Profil genau EINMAL in der Datei, und beim Ausloggen
 muss nichts getauscht werden.
 
-Der Preis ist ein /reload beim Wechsel, und der ist ehrlich: Sana baut
-beim Anmelden alles aus SanaDB auf -- Vorlagen, Indikatoren, Knöpfe,
-Klickbelegung. Ein Wechsel zur Laufzeit hiesse, jedes dieser Stücke
-neu aufzubauen, und ein geschützter Knopf lässt sich im Kampf nicht
-einmal verstecken.
+BIS 0.146 KOSTETE DER WECHSEL EIN /reload. Seit 0.147.0 nicht mehr
+(verlangt: "ist es moeglich, das Umschalten von Profilen ohne reload zu
+ermoeglichen?"): P.Wechseln tauscht SOFORT -- dieselben Schritte wie
+beim Anmelden (Tausch, Klickprofil einhaengen, Speicher laden) -- und
+ruft danach, wer sich mit P.BeiWechsel eingetragen hat. Der Neuaufbau
+selbst steht in Sana.lua: der Kern kennt die Rahmenmodule nicht.
+IM KAMPF wird nur gemerkt und nach dem Kampf getauscht (Kern/Kampf):
+ein geschuetzter Knopf laesst sich im Kampf nicht umbauen.
+
+WAS LIEGEN BLEIBT: Rahmen und Aurenbehaelter lassen sich nicht
+loeschen. Was das neue Profil nicht hat, wird geleert und versteckt
+und bleibt bis zum naechsten /reload als Huelle stehen.
 
 Das Muster stammt aus Profile.lua des eigenen Vorgängers (dort wieder
 nach DandersFrames). Uebernommen ist der GEDANKE, nicht die Datei: hier
@@ -315,20 +322,71 @@ function P.NameGueltig(name)
     return true, name
 end
 
--- Merken und beim nächsten Anmelden tauschen. Der Wechsel wirkt erst
--- nach /reload (siehe Kopf) -- das sagt der zweite Rückgabewert, und
--- die Oberfläche sagt es weiter.
+-- Wer nach einem Wechsel neu aufbauen muss, traegt sich hier ein.
+-- Gerufen mit (neuerName, alterName), jeder Hoerer fuer sich
+-- abgefangen: wirft einer, laufen die anderen.
+local hoererWechsel = {}
+P.hoererWechsel = hoererWechsel
+function P.BeiWechsel(fn)
+    if type(fn) ~= "function" then return false end
+    hoererWechsel[#hoererWechsel + 1] = fn
+    return true
+end
+
+-- DER TAUSCH SELBST, ohne Fragen: SanaDB weglegen, das gewuenschte
+-- holen, und dann genau die Schritte des Anmeldens (Sana.lua,
+-- PLAYER_LOGIN): Klickprofil einhaengen, Speicher laden. Die
+-- Reihenfolge ist dieselbe und aus demselben Grund.
+local function Tauschen(name)
+    local db = DB()
+    if name == db.inDB then return true, "schon aktiv" end
+    if type(db.profile[name]) ~= "table" then
+        -- "Standard" gibt es immer, auch wenn nie etwas darin stand.
+        if name ~= STANDARD then return false, "gibt es nicht" end
+        db.profile[name] = {}
+    end
+    local alt = db.inDB
+    -- ERST WEGLEGEN, DANN HOLEN -- wie in P.Laden.
+    db.profile[alt] = type(_G.SanaDB) == "table" and _G.SanaDB or {}
+    _G.SanaDB = db.profile[name]
+    db.profile[name] = nil
+    db.inDB = name
+
+    local Kl = S.kern.klickprofil
+    if type(Kl) == "table" and type(Kl.Laden) == "function" then
+        W.Gelingt(Kl.Laden)
+    end
+    local Sp = S.kern.speicher
+    if type(Sp) == "table" and type(Sp.Laden) == "function" then
+        W.Gelingt(Sp.Laden)
+    end
+    for i = 1, #hoererWechsel do pcall(hoererWechsel[i], name, alt) end
+    return true, "sofort"
+end
+
+-- Wechseln -- SOFORT, im Kampf nach dem Kampf. Der zweite
+-- Rueckgabewert sagt, welches von beiden; die Oberflaeche sagt es
+-- weiter.
 function P.Wechseln(name)
     if not Vorhanden(name) then return false, "gibt es nicht" end
     local db = DB()
     local ich = Charakter()
     if not ich then return false, "der eigene Name ist nicht lesbar" end
-    if name == db.inDB then
-        db.charaktere[ich] = name
-        return true, "schon aktiv"
-    end
     db.charaktere[ich] = name
-    return true, "beim nächsten /reload"
+    if name == db.inDB then return true, "schon aktiv" end
+
+    local Kampf = S.kern.kampf
+    if type(Kampf) ~= "table" or type(Kampf.Aufschieben) ~= "function" then
+        return Tauschen(name)
+    end
+    -- EIN Schluessel: wer im Kampf zweimal waehlt, bekommt nach dem
+    -- Kampf den LETZTEN Wunsch -- gelesen wird er dann, nicht jetzt.
+    local sofort = Kampf.Aufschieben("profil:wechsel", function()
+        local wunsch = DB().charaktere[ich]
+        if Vorhanden(wunsch) then Tauschen(wunsch) end
+    end)
+    if sofort then return true, "sofort" end
+    return true, "nach dem Kampf"
 end
 
 -- Neues Profil: leer (dann greifen beim nächsten Laden Sanas

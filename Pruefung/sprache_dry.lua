@@ -308,12 +308,14 @@ local MUSTER = {
     {"Kopiert nach: Zwei", "Copied to: Zwei"},
     {"Gelöscht: Zwei", "Deleted: Zwei"},
     {"Kein Preset: kein Preset mitgeliefert", "No preset: no preset shipped"},
-    {"Preset geladen als Profil \"Preset\" -- wirkt nach /reload."
+    {"Preset geladen als Profil \"Preset\"."
         .. " Das bisherige Profil bleibt erhalten.",
-        "Preset loaded as profile \"Preset\" -- takes effect after /reload."
+        "Preset loaded as profile \"Preset\"."
         .. " Your previous profile is kept."},
-    {"Profil \"Zwei\": wirkt beim nächsten /reload",
-        "Profile \"Zwei\": takes effect on the next /reload"},
+    {"Profil \"Zwei\": sofort", "Profile \"Zwei\": immediately"},
+    {"Profil \"Zwei\": nach dem Kampf", "Profile \"Zwei\": after combat"},
+    {"Eingefügt als Profil \"Zwei\" -- oben wählen.",
+        "Imported as profile \"Zwei\" -- choose it above."},
     {"Das mitgelieferte Anfangsprofil (Stand 2026-11-11). Wird als neues"
         .. " Profil angelegt.",
         "The shipped starter profile (as of 2026-11-11). It is created as a"

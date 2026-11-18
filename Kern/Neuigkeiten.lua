@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.147.0", zeilen = {
+        "Profile wechseln ohne /reload: die Auswahl auf der Seite „Profile“ wirkt sofort, im Kampf nach dem Kampf.",
+    }},
     {version = "0.146.0", zeilen = {
         "Zurück-Knopf rechts oben im Fenster: führt zur zuletzt gezeigten Seite oder Lasche -- etwa nach einem Sprung aus „Erste Schritte“.",
     }},

@@ -52,6 +52,67 @@ if S.kern.sprache and S.kern.sprache.BeiWechsel then
     end)
 end
 
+-- DAS PROFIL HAT GEWECHSELT (0.147.0): alles, was aus der Datenbank
+-- GEBAUT ist, neu aufbauen -- in der Reihenfolge des Anmeldens. Nur
+-- ausserhalb des Kampfes gerufen (Kern/Profil schiebt auf). Jeder
+-- Schritt einzeln abgefangen -- fehlt ein Modul, laufen die anderen.
+S.ProfilSchritte = {}
+if S.kern.profil and S.kern.profil.BeiWechsel then
+    S.kern.profil.BeiWechsel(function()
+        local gelaufen = {}
+        S.ProfilSchritte = gelaufen
+        local function Ruf(marke, tabelle, name, ...)
+            if type(tabelle) == "table" and type(tabelle[name]) == "function" then
+                local ok, fehler = pcall(tabelle[name], ...)
+                gelaufen[#gelaufen + 1] = marke .. (ok and "" or (" FEHLER: "
+                    .. tostring(fehler)))
+            else
+                gelaufen[#gelaufen + 1] = marke .. " fehlt"
+            end
+        end
+        local Vl = S.kern.vorlage
+        -- 1. Die Vorlagen: Quellen der Module, Marken leeren, richten.
+        Ruf("vorlage.quellen", Vl, "QuellenNachziehen")
+        Ruf("vorlage.laden", Vl, "Laden")
+        -- Die Schriften stehen im Profil; die Indikatoren, die sie
+        -- tragen, zeichnen in Schritt 4 neu.
+        Ruf("schriften", S.oberflaeche and S.oberflaeche.schriftwahl, "Anmelden")
+        -- 2. Lage und Skala der Halter.
+        Ruf("lagen", S.kern.verschieben, "AlleStellen")
+        Ruf("skala", S.kern.skala, "Alle")
+        -- 3. Die Rahmen: an/aus, Blizzards Rahmen, Raster, Stufe.
+        Ruf("charakter", S.rahmen.charakter, "Aufbauen")
+        Ruf("gruppe", S.rahmen.gruppe, "Aufbauen")
+        Ruf("gruppenziel", S.rahmen.gruppenziel, "Anwenden")
+        Ruf("begleiter", S.rahmen.gruppenbegleiter, "Aufbauen")
+        Ruf("tanks", S.rahmen.gruppentanks, "Aufbauen")
+        Ruf("eigen", S.rahmen.eigen, "Aufbauen")
+        Ruf("boss", S.rahmen.boss, "Aufbauen")
+        -- 4. Je Rahmenart: Masse und Indikatoren. Das ist der Weg, den
+        -- der Designer bei jeder Aenderung geht.
+        if type(Vl) == "table" and type(Vl.ARTEN) == "table" then
+            for _, art in ipairs(Vl.ARTEN) do Ruf("art " .. art, Vl, "Geaendert", art) end
+        end
+        -- 5. Module mit eigenem Anwenden.
+        Ruf("leben", S.module.leben, "Anwenden")
+        Ruf("ressourcen", S.module.ressourcen, "Anwenden")
+        Ruf("aggro", S.module.aggro, "Anwenden")
+        Ruf("auren", S.module.auren, "Anwenden")
+        Ruf("reichweite", S.module.reichweite, "Anwenden")
+        Ruf("dispelprobe", S.module.dispelprobe, "Nachziehen")
+        Ruf("deckkraft", S.kern.deckkraft, "AlleStellen", true)
+        Ruf("bufftracker", S.module.bufftracker, "Auffrischen")
+        Ruf("minimap", S.oberflaeche and S.oberflaeche.minimapknopf, "Anwenden")
+        -- 6. Klickbelegung und alles, was ein Modul beim Auffrischen malt.
+        Ruf("klick", S.klick, "AlleAnwenden")
+        Ruf("knoepfe", S.rahmen.knopf, "AlleAuffrischen")
+        Ruf("griffe", S.kern.verschieben, "GriffeBeschriften")
+        -- 7. Das Einstellungsfenster zeigt Werte des alten Profils.
+        Ruf("fenster", S.oberflaeche and S.oberflaeche.fenster, "ProfilGewechselt")
+        Ruf("designer", S.oberflaeche and S.oberflaeche.designer, "ProfilGewechselt")
+    end)
+end
+
 local start = CreateFrame("Frame")
 start:RegisterEvent("PLAYER_LOGIN")
 start:SetScript("OnEvent", function()
@@ -84,6 +145,26 @@ start:SetScript("OnEvent", function()
     -- Designer könnte sie nicht speichern.
     if S.kern.vorlage and S.kern.vorlage.QuellenNachziehen then
         S.kern.vorlage.QuellenNachziehen()
+    end
+    -- WAS ANDERE BEI PLAYER_LOGIN EINRICHTEN, NOCH EINMAL (0.147.0).
+    -- Vier Module richten sich bei PLAYER_LOGIN aus der Datenbank ein
+    -- -- und ihre Hoerer laufen VOR diesem hier, also bevor Kern/Profil
+    -- das Profil dieses Charakters eingehaengt hat. Wer sich mit einem
+    -- anderen Profil anmeldet als der Charakter davor, bekam darum die
+    -- Ereignisse, die Schriften und den Minimapknopf des FREMDEN
+    -- Profils, und seine Vorlagen blieben ungerichtet. Gefunden vom
+    -- Vergleich "Wechsel gegen /reload" (Pruefung/profilwechsel_dry.lua).
+    -- Jeder der vier Aufrufe ist mehrfach rufbar.
+    do
+        local function Noch(tabelle, name)
+            if type(tabelle) == "table" and type(tabelle[name]) == "function" then
+                pcall(tabelle[name])
+            end
+        end
+        Noch(S.kern.vorlage, "Laden")
+        Noch(S.module.indikatoren, "LauscherStellen")
+        Noch(S.oberflaeche and S.oberflaeche.schriftwahl, "Anmelden")
+        Noch(S.oberflaeche and S.oberflaeche.minimapknopf, "Anwenden")
     end
 
     if S.kern.aussehen and S.kern.aussehen.KannRunden then
@@ -872,6 +953,13 @@ SlashCmdList["SANA"] = function(eingabe)
         elseif rest == "seite" then
             local f = S.oberflaeche and S.oberflaeche.fenster
             if f then f.Oeffnen("profile") end
+        elseif rest ~= "" then
+            -- WECHSELN VOM BEFEHL AUS (0.147.0): seit der Wechsel
+            -- sofort wirkt, ist er hier so richtig wie beim Klickprofil.
+            local ok, grund = Pr.Wechseln(rest)
+            print("|cff66ccff" .. S.NAME .. "|r Profil \""
+                .. rest .. "\": " .. (ok and tostring(grund)
+                or ("geht nicht -- " .. tostring(grund))))
         else
             Zeilen("Profile", Pr.Bericht)
         end
@@ -984,9 +1072,7 @@ SlashCmdList["SANA"] = function(eingabe)
             if f then f.Oeffnen("profile") end
         elseif rest ~= "" then
             -- WECHSELN VOM BEFEHL AUS. Der Wechsel wirkt sofort, also
-            -- ist er hier richtig -- bei den Einstellungsprofilen
-            -- wäre er ein halber Wechsel bis zum nächsten /reload
-            -- und darum nur auf der Seite.
+            -- ist er hier richtig.
             local ok, grund = Kp.Wechseln(rest)
             print("|cff66ccff" .. S.NAME .. "|r Klickprofil \""
                 .. rest .. "\": " .. (ok and tostring(grund)

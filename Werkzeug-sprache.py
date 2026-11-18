@@ -119,7 +119,15 @@ E("Export und Import", "Export and Import")
 E("Exportieren", "Export")
 E("Importieren", "Import")
 E("Kette", "String")
-E("Ein Profil umfasst alle Einstellungen -- NICHT die Klickbelegung, die steht in der Lasche daneben. Der Wechsel wirkt beim nächsten /reload. Eingefügt wird immer als NEUES Profil.", "A profile holds all settings -- NOT the click bindings, those are on the tab next to this one. Switching takes effect on the next /reload. Importing always creates a NEW profile.")
+E("Ein Profil umfasst alle Einstellungen -- NICHT die Klickbelegung, die steht in der Lasche daneben. Der Wechsel wirkt sofort, im Kampf nach dem Kampf. Eingefügt wird immer als NEUES Profil.", "A profile holds all settings -- NOT the click bindings, those are on the tab next to this one. Switching takes effect immediately, in combat after combat ends. Importing always creates a NEW profile.")
+E("sofort", "immediately", fr="immédiatement", es="de inmediato", ru="сразу")
+E("nach dem Kampf", "after combat", fr="après le combat", es="tras el combate", ru="после боя")
+E("schon aktiv", "already active", fr="déjà actif", es="ya activo", ru="уже активен")
+E("Profile wechseln ohne /reload: die Auswahl auf der Seite „Profile“ wirkt sofort, im Kampf nach dem Kampf.",
+  'Profiles switch without /reload: the selection on the "Profiles" page takes effect immediately, in combat after combat ends.',
+  fr="Les profils changent sans /reload : la sélection de la page « Profils » prend effet immédiatement, en combat après le combat.",
+  es="Los perfiles cambian sin /reload: la selección de la página \"Perfiles\" se aplica de inmediato; en combate, tras el combate.",
+  ru="Профили переключаются без /reload: выбор на странице «Профили» действует сразу, в бою – после боя.")
 E("Kette steht unten -- Strg+C kopiert sie.", "The string is below -- Ctrl+C copies it.")
 E("|cffff4040Die Profile sind auf diesem Stand nicht zu haben.|r", "|cffff4040Profiles are not available in this state.|r")
 E("|cffff4040Dieser Client kann Import und Export nicht (C_EncodingUtil fehlt).|r", "|cffff4040This client cannot import or export (C_EncodingUtil is missing).|r")
@@ -1156,8 +1164,8 @@ L.Muster("en", {
     {"^Was (.-) übernimmt$", function(a) return "What " .. T(a) .. " inherits" end},
     {"^Zeigt: (.*)$", "Shows: %1"},
     {"^Gemessen wird mit %((.-)%)$", "Measured with (%1)"},
-    {"^Preset geladen als Profil \"(.-)\" %-%- wirkt nach /reload%. Das bisherige Profil bleibt erhalten%.$",
-        "Preset loaded as profile \"%1\" -- takes effect after /reload. Your previous profile is kept."},
+    {"^Preset geladen als Profil \"(.-)\"%. Das bisherige Profil bleibt erhalten%.$",
+        "Preset loaded as profile \"%1\". Your previous profile is kept."},
     {"^Preset angelegt als \"(.-)\", aber nicht gewählt: (.*)$", function(a, b)
         return "Preset created as \"" .. a .. "\", but not selected: " .. T(b) end},
     {"^Kein Preset: (.*)$", function(a) return "No preset: " .. T(a) end},
@@ -1169,8 +1177,8 @@ L.Muster("en", {
     {"^Gelöscht: (.*)$", "Deleted: %1"},
     {"^Kein Export: (.*)$", function(a) return "No export: " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "No import: " .. T(a) end},
-    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen, dann /reload%.$",
-        "Imported as profile \"%1\" -- choose it above, then /reload."},
+    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",
+        "Imported as profile \"%1\" -- choose it above."},
     {"^Profil \"(.-)\": (.*)$", function(a, b)
         return "Profile \"" .. a .. "\": " .. T(b) end},
     {"^Klickprofil \"(.-)\": (.*)$", function(a, b)

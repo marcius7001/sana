@@ -329,7 +329,9 @@ local function Bau(e)
     -- Der Griff merkt die Skalierung unter der KENNUNG (0.135.0), und
     -- das Fenster bekommt sie sofort: Kern/Skala stellt beim Anmelden
     -- nur, was es da schon gibt.
-    b.griff = V.Griff(halter, e["name"], e, k)
+    -- ALS FUNKTION (0.147.0): nach einem Profilwechsel ist "eigenN"
+    -- ein anderer Eintrag -- oder keiner.
+    b.griff = V.Griff(halter, e["name"], function() return E.Finden(k) end, k)
     -- Der Name ist vom Nutzer: nicht uebersetzen (V.GriffText).
     if type(b.griff) == "table" then
         b.griff.sanaEigenname = true

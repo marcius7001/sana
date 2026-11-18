@@ -16060,3 +16060,65 @@ wie überall, beliebig viele.
 - Warum der Trockenlauf es nicht sah: er rief das Klickskript direkt.
   `zurueck_dry.lua` prüft jetzt die Ebenen von Zurück- und Schließknopf
   gegen den Griff; Gegenprobe schlägt an.
+
+## 0.147.0 -- Profile wechseln ohne /reload
+
+- Verlangt: „ist es möglich, das Umschalten von Profilen ohne reload zu
+  ermöglichen?“
+- **Der Wechsel wirkt sofort.** `P.Wechseln` tauscht die Datenbank und
+  geht dann die Schritte des Anmeldens: Klickprofil einhängen, Speicher
+  laden (damit melden sich die eigenen Fenster an und ab), und danach
+  ruft es, wer sich mit `P.BeiWechsel` eingetragen hat. Der Neuaufbau
+  steht in `Sana.lua` -- 26 Schritte und einer je Rahmenart, in der Reihenfolge des Anmeldens:
+  Vorlagen, Schriften, Lage und Skala der Halter, alle Rahmenmodule, je
+  Rahmenart Maße und Indikatoren, die Module, Klickbelegung, Fenster und
+  Designer. Jeder Schritt einzeln abgefangen; `S.ProfilSchritte` nennt,
+  was lief.
+- **Im Kampf** wird nur gemerkt und nach dem Kampf getauscht
+  (Kern/Kampf); wer im Kampf zweimal wählt, bekommt den letzten Wunsch.
+  Die Seite sagt „sofort“ oder „nach dem Kampf“.
+- **Die Griffe** des Bearbeitungsmodus hielten die Tabelle fest, die
+  beim Bau in der Datenbank stand -- Ziehen hätte nach einem Wechsel ins
+  ALTE Profil geschrieben. `V.Griff` nimmt jetzt eine Funktion, die die
+  Tabelle liefert; `V.NeuBinden` fragt neu, `V.AlleStellen` stellt jeden
+  Halter auf die Lage des neuen Profils oder auf seinen Anfangspunkt.
+- **Was liegen bleibt:** Rahmen und Aurenbehälter lassen sich nicht
+  löschen. Was das neue Profil nicht hat (ein eigenes Fenster, ein
+  abgeschalteter Rahmen, ein Aurenindikator), wird geleert, versteckt
+  oder abgeschaltet und bleibt bis zum nächsten /reload als Hülle.
+- **Der Designer** verlässt ein Template, eine Stufe oder einen
+  Indikator, den es im neuen Profil nicht gibt (`D.ProfilGewechselt`).
+- **Klickprofile ohne eigene Fenster.** `Kl.Rahmen()` lässt die eigenen
+  Fenster aus: ihre Belegung hängt laut Entwurf nicht an den
+  Klickprofilen, beim Anmelden ergab sich das aus der Reihenfolge, beim
+  Wechsel zur Laufzeit nicht. Nebenbei behoben: ein Wechsel des
+  KLICKprofils legte einem eigenen Fenster mit gelöster Belegung bisher
+  eine leere Tabelle unter.
+- **Drei Fehler beim ANMELDEN gefunden und behoben** -- sie trafen, wer
+  sich mit einem anderen Profil anmeldet als der Charakter davor. Vier
+  Module richten sich bei PLAYER_LOGIN ein, und ihre Hörer laufen, bevor
+  Kern/Profil das Profil eingehängt hat: die Ereignisse der Indikatoren,
+  der Minimapknopf (Winkel) und die Schriften stammten dann aus dem
+  FREMDEN Profil, die Vorlagen blieben ungerichtet. `Sana.lua` zieht
+  alle vier nach dem Laden nach.
+- `/sana profil <Name>` wechselt jetzt, wie `/sana klickprofil <Name>`.
+- Texte: der Hinweis der Profilseite, „Preset geladen ...“, „Eingefügt
+  ...“ nennen kein /reload mehr; „sofort“, „nach dem Kampf“, „schon
+  aktiv“ sind übersetzt (waren es auch beim Klickprofil nicht). Alle
+  fünf Sprachen.
+- **Geprüft** mit `profilwechsel_dry.lua`: zwei Welten -- eine wechselt
+  zur Laufzeit, eine meldet sich gleich mit dem Zielprofil an -- und
+  verglichen wird, was zu sehen ist: die Berichte aller Module, Lage und
+  Maße aller benannten Rahmen, je Knopf Maße, Einheit, Attribute und
+  alles, was malt (530 Zeilen). Dazu ein leeres Profil, Hin und Zurück,
+  ein abgeschalteter Rahmen, der Kampf -- und ein GIFTTEST: die Tabellen
+  des alten Profils zählen nach dem Wechsel jeden Zugriff, während
+  Ereignisse, Auffrischen, alle Seiten des Fensters und das Ziehen an
+  jedem Griff laufen. Null Zugriffe.
+- Gegenproben: jeder der Schritte einzeln weggelassen. Fünf fängt der
+  Vergleich (Lagen, Skala, eigene Fenster, Minimapknopf, Rahmenarten);
+  die übrigen überdecken sich gegenseitig oder ändern nichts, was der
+  Vergleich sieht -- sie bleiben als zweite Sicherung.
+- UNGEPRÜFT im Spiel. Besonders: ob das Umstellen aller Halter und das
+  Neusetzen der Einheiten in einem Zug ohne Meldung des Clients
+  durchgeht, und wie lange der Wechsel in einem 40er dauert.

@@ -15,8 +15,8 @@
     {"^Was (.-) übernimmt$", function(a) return "Ce qui est hérité : " .. T(a) end},
     {"^Zeigt: (.*)$", "Affiche : %1"},
     {"^Gemessen wird mit %((.-)%)$", "Mesuré avec (%1)"},
-    {"^Preset geladen als Profil \"(.-)\" %-%- wirkt nach /reload%. Das bisherige Profil bleibt erhalten%.$",
-        "Préréglage chargé comme profil « %1 » – prend effet après /reload. Votre profil précédent est conservé."},
+    {"^Preset geladen als Profil \"(.-)\"%. Das bisherige Profil bleibt erhalten%.$",
+        "Préréglage chargé comme profil « %1 ». Votre profil précédent est conservé."},
     {"^Preset angelegt als \"(.-)\", aber nicht gewählt: (.*)$", function(a, b)
         return "Préréglage créé sous « " .. a .. " », mais non sélectionné : " .. T(b) end},
     {"^Kein Preset: (.*)$", function(a) return "Pas de préréglage : " .. T(a) end},
@@ -28,8 +28,8 @@
     {"^Gelöscht: (.*)$", "Supprimé : %1"},
     {"^Kein Export: (.*)$", function(a) return "Pas d’export : " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "Pas d’import : " .. T(a) end},
-    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen, dann /reload%.$",
-        "Importé comme profil « %1 » – choisissez-le ci-dessus, puis /reload."},
+    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",
+        "Importé comme profil « %1 » – choisissez-le ci-dessus."},
     {"^Profil \"(.-)\": (.*)$", function(a, b)
         return "Profil « " .. a .. " » : " .. T(b) end},
     {"^Klickprofil \"(.-)\": (.*)$", function(a, b)

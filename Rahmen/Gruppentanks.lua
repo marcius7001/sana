@@ -161,7 +161,7 @@ local function Halter()
     -- beim ersten Einschalten sofort zu finden.
     P.Punkt(halter, "CENTER", UIParent, "CENTER", -300, 0)
     V.Stellen(halter, e)
-    V.Griff(halter, "Tanks", e)
+    V.Griff(halter, "Tanks", Einstellung)
     return halter
 end
 B.Halter = Halter

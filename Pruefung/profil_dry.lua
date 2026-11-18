@@ -105,13 +105,15 @@ do
     u1._G.SanaProfile.profile["Raid"]._marke = "raid"
 
     pruefe("1 Wechseln gibt nicht wahr", (P1.Wechseln("Raid")), true)
-    -- NOCH NICHT GETAUSCHT: der Wechsel wirkt beim nächsten Laden.
-    pruefe("1 der Wechsel hat sofort getauscht", u1._G.SanaDB._marke,
-        "standard")
-    pruefe("1 das aktive Profil hat sich sofort geändert", P1.Aktiv(),
-        "Standard")
+    -- SOFORT GETAUSCHT (0.147.0): der Wechsel braucht kein /reload
+    -- mehr. Bis 0.146 stand hier das Gegenteil. Der Vergleich gegen
+    -- ein echtes Neuladen steht in profilwechsel_dry.lua.
+    pruefe("1 der Wechsel hat nicht sofort getauscht", u1._G.SanaDB._marke,
+        "raid")
+    pruefe("1 das aktive Profil hat sich nicht sofort geändert", P1.Aktiv(),
+        "Raid")
 
-    -- Zweites Anmelden in derselben Welt: jetzt tauscht Laden.
+    -- Ein zweites Anmelden in derselben Welt ändert daran nichts.
     P1.Laden()
     pruefe("1 nach dem Laden ist Raid nicht aktiv", P1.Aktiv(), "Raid")
     pruefe("1 SanaDB trägt nicht die Raid-Einstellungen",
@@ -291,8 +293,8 @@ do
         (P5.Wechseln("GibtsNicht")), false)
     local ok5, grund5 = P5.Wechseln("Zweit")
     pruefe("5 Wechseln gibt nicht wahr", ok5, true)
-    wahr("5 Wechseln sagt nicht, dass es erst beim Laden wirkt",
-        type(grund5) == "string" and grund5:find("reload", 1, true) ~= nil)
+    pruefe("5 Wechseln sagt nicht, dass es sofort wirkt", grund5, "sofort")
+    pruefe("5 Zweit ist nicht aktiv", P5.Aktiv(), "Zweit")
     pruefe("5 der Charakter wurde nicht vermerkt",
         u5._G.SanaProfile.charaktere["Nolaf - Thrall"], "Zweit")
     -- Das aktive noch einmal zu wählen ist kein Fehler.
@@ -864,6 +866,12 @@ do
 
     -- b)
     u13._G.SanaDB._marke = "meins"
+    -- IM KAMPF (0.147.0). Seit der Wechsel sofort wirkt, läge das
+    -- Preset nach PresetLaden schon in SanaDB -- aufgefüllt mit den
+    -- Vorgaben. Dieser Abschnitt will sehen, was das Preset SELBST
+    -- trägt; im Kampf wird nur gemerkt, und es liegt unberührt in
+    -- profile. Den Wechsel selbst prüft profilwechsel_dry.lua.
+    w13.kampf = true
     local name, grund = P13.PresetLaden()
     pruefe("13b PresetLaden gibt nicht den Namen", name, "Preset")
     pruefe("13b PresetLaden nennt einen Grund, obwohl es ging", grund, nil)
@@ -935,6 +943,9 @@ do
         -- darin herumgeschrieben.
         local SQ, wQ, uQ = NeueWelt()
         Anmelden(SQ, uQ)
+        -- Im Kampf, wie oben: getauscht wird dann beim ANMELDEN, und
+        -- genau das ist dieser Abschnitt.
+        wQ.kampf = true
         wahr("13e Preset nicht zu laden", SQ.kern.profil.PresetLaden() ~= nil)
         uN._G.SanaProfile = uQ._G.SanaProfile
         uN._G.SanaDB = uQ._G.SanaDB
@@ -989,8 +1000,12 @@ do
             if t[1] and t[1].knopf and t[1].knopf._skripte then
                 laeuft("13g Knopf \"Preset laden\"",
                     t[1].knopf._skripte.OnClick, t[1].knopf)
-                wahr("13g der Knopf hat kein Profil angelegt",
-                    type(u13g._G.SanaProfile.profile["Preset"]) == "table")
+                -- Sofort aktiv (0.147.0): es liegt in SanaDB, nicht
+                -- mehr in profile, und das bisherige ist weggelegt.
+                pruefe("13g der Knopf hat das Preset nicht aktiviert",
+                    S13g.kern.profil.Aktiv(), "Preset")
+                wahr("13g das bisherige Profil ist weg",
+                    type(u13g._G.SanaProfile.profile["Standard"]) == "table")
                 pruefe("13g der Knopf hat nicht gewechselt",
                     u13g._G.SanaProfile.charaktere["Nolaf - Thrall"], "Preset")
             end
@@ -1132,7 +1147,8 @@ do
 
         -- d)
         local name = P14.PresetLaden()
-        local geladen = name and u14._G.SanaProfile.profile[name]
+        -- Sofort aktiv (0.147.0): das geladene liegt in SanaDB.
+        local geladen = name and P14.Roh(name)
         wahr("14d nicht geladen", type(geladen) == "table")
         if type(geladen) == "table" then
             pruefe("14d geladen ist nicht das eigene", geladen.deckkraft._marke, "neu")

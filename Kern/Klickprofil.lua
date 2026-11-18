@@ -151,10 +151,25 @@ Kl.DB = DB
 
 -- Die sechs Rahmennamen. UEBER Sp.RAHMEN und nicht hingeschrieben:
 -- ein siebter Rahmen soll hier nichts kosten.
+--
+-- OHNE DIE EIGENEN FENSTER (0.147.0). Ihre Belegung haengt nicht an den
+-- Klickprofilen (Rahmen/Eigen.lua, Kopf) -- beim Anmelden ergibt sich
+-- das von selbst, weil Kl.Laden laeuft, BEVOR sie sich anmelden. Seit
+-- der Profilwechsel ohne /reload laeuft, stehen sie beim Einhaengen
+-- aber schon in Sp.RAHMEN: ein Klickprofil bekaeme dann eine Tabelle
+-- fuer "eigen1", und ein Wechsel des Klickprofils legte dem Fenster
+-- eine leere Belegung unter.
 local function Rahmen()
     local Sp = S.kern.speicher
     local l = (type(Sp) == "table") and Sp.RAHMEN or nil
-    return (type(l) == "table") and l or {}
+    if type(l) ~= "table" then return {} end
+    local eigen = Sp.EIGEN
+    if type(eigen) ~= "table" or next(eigen) == nil then return l end
+    local fest = {}
+    for _, name in ipairs(l) do
+        if not eigen[name] then fest[#fest + 1] = name end
+    end
+    return fest
 end
 
 -- Der Rahmenabschnitt in SanaDB, angelegt wenn nötig.

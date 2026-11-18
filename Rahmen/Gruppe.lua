@@ -583,7 +583,7 @@ local function Halter()
     -- Der Griff muss sein: die Knöpfe füllen den Halter aus und
     -- nehmen die Maus entgegen -- ohne eigene Fläche darüber liesse
     -- sich der Block nie anfassen.
-    V.Griff(halter, "Gruppe", e)
+    V.Griff(halter, "Gruppe", Einstellung)
 
     return halter
 end

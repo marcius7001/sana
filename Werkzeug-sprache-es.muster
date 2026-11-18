@@ -15,8 +15,8 @@
     {"^Was (.-) übernimmt$", function(a) return "Lo que se hereda: " .. T(a) end},
     {"^Zeigt: (.*)$", "Muestra: %1"},
     {"^Gemessen wird mit %((.-)%)$", "Se mide con (%1)"},
-    {"^Preset geladen als Profil \"(.-)\" %-%- wirkt nach /reload%. Das bisherige Profil bleibt erhalten%.$",
-        "Preajuste cargado como perfil \"%1\" -- se aplica tras /reload. Tu perfil anterior se conserva."},
+    {"^Preset geladen als Profil \"(.-)\"%. Das bisherige Profil bleibt erhalten%.$",
+        "Preajuste cargado como perfil \"%1\". Tu perfil anterior se conserva."},
     {"^Preset angelegt als \"(.-)\", aber nicht gewählt: (.*)$", function(a, b)
         return "Preajuste creado como \"" .. a .. "\", pero no seleccionado: " .. T(b) end},
     {"^Kein Preset: (.*)$", function(a) return "Sin preajuste: " .. T(a) end},
@@ -28,8 +28,8 @@
     {"^Gelöscht: (.*)$", "Eliminado: %1"},
     {"^Kein Export: (.*)$", function(a) return "Sin exportación: " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "Sin importación: " .. T(a) end},
-    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen, dann /reload%.$",
-        "Importado como perfil \"%1\" -- elígelo arriba y luego /reload."},
+    {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",
+        "Importado como perfil \"%1\" -- elígelo arriba."},
     {"^Profil \"(.-)\": (.*)$", function(a, b)
         return "Perfil \"" .. a .. "\": " .. T(b) end},
     {"^Klickprofil \"(.-)\": (.*)$", function(a, b)

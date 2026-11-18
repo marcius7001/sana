@@ -114,23 +114,37 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     griff:SetScript("OnDragStart", function()
         ziel:StartMoving()
     end)
+    -- DER SPEICHER KANN WECHSELN (0.147.0, Profilwechsel ohne /reload).
+    -- Bis dahin hielt dieser Griff die Tabelle fest, die beim Bau in
+    -- der Datenbank stand -- nach einem Profilwechsel schriebe das
+    -- Ziehen also ins ALTE Profil. Darum darf "gespeichert" eine
+    -- FUNKTION sein, die die Tabelle liefert; V.NeuBinden fragt sie
+    -- nach jedem Wechsel neu. Gelesen wird immer eintrag.speicher.
+    local eintrag = {griff = griff, ziel = ziel}
+    if type(gespeichert) == "function" then
+        eintrag.quelle = gespeichert
+        local ok, t = pcall(gespeichert)
+        eintrag.speicher = (ok and type(t) == "table") and t or nil
+    else
+        eintrag.speicher = gespeichert
+    end
     griff:SetScript("OnDragStop", function()
         ziel:StopMovingOrSizing()
-        if type(gespeichert) == "table" then
+        local ablage = eintrag.speicher
+        if type(ablage) == "table" then
             -- Den ganzen Anker merken, nicht nur den eigenen Punkt: bei
             -- einem Rahmen, der nicht CENTER an CENTER hängt, wäre
             -- die Position sonst beim nächsten Laden verschoben.
             local punkt, _, bezugPunkt, x, y = ziel:GetPoint(1)
-            gespeichert["position"] = {punkt, bezugPunkt or punkt, x, y}
+            ablage["position"] = {punkt, bezugPunkt or punkt, x, y}
         end
     end)
 
     -- name (0.125.0): unter diesem Namen merkt Kern/Skala die EIGENE
     -- Skala des Rahmens. Es ist die Beschriftung des Griffs -- ein
     -- fester Name aus dem Code, kein übersetzter Text.
-    local eintrag = {griff = griff, ziel = ziel, speicher = gespeichert,
-        name = (type(schluessel) == "string" and schluessel ~= "")
-            and schluessel or beschriftung}
+    eintrag.name = (type(schluessel) == "string" and schluessel ~= "")
+        and schluessel or beschriftung
     griffe[#griffe + 1] = eintrag
     for _, fn in ipairs(anmeldungen) do fn(eintrag) end
     return griff
@@ -204,7 +218,22 @@ function V.Reiter(ziel, an, text)
     return r
 end
 
+-- WO EIN RAHMEN OHNE GESPEICHERTE LAGE STEHT (0.147.0). Jeder Aufrufer
+-- setzt erst seinen Anfangspunkt und ruft dann V.Stellen -- der Punkt,
+-- den V.Stellen beim ERSTEN Mal vorfindet, ist also der Anfangspunkt.
+-- Gebraucht nach einem Profilwechsel: hat das neue Profil keine Lage,
+-- gehoert der Rahmen dorthin zurueck und nicht an die Stelle, die das
+-- alte Profil ihm gab. Schwach gehalten: die Liste haelt keinen Rahmen.
+local grund = setmetatable({}, {__mode = "k"})
+V.grund = grund
+
 function V.Stellen(ziel, gespeichert)
+    if type(ziel) == "table" and grund[ziel] == nil
+        and type(ziel.GetPoint) == "function" then
+        local punkt, _, bezugPunkt, x, y = ziel:GetPoint(1)
+        grund[ziel] = (type(punkt) == "string")
+            and {punkt, bezugPunkt or punkt, x or 0, y or 0} or false
+    end
     if type(gespeichert) ~= "table" then return false end
     local pos = gespeichert["position"]
     if type(pos) ~= "table" then return false end
@@ -221,6 +250,39 @@ function V.Stellen(ziel, gespeichert)
     ziel:ClearAllPoints()
     P.Punkt(ziel, punkt, UIParent, bezugPunkt, x, y)
     return true
+end
+
+-- Jeden Griff an die Tabelle des JETZT geladenen Profils binden.
+function V.NeuBinden()
+    local n = 0
+    for _, eintrag in ipairs(griffe) do
+        if type(eintrag.quelle) == "function" then
+            local ok, t = pcall(eintrag.quelle)
+            eintrag.speicher = (ok and type(t) == "table") and t or nil
+            n = n + 1
+        end
+    end
+    return n
+end
+
+-- Nach einem Profilwechsel: neu binden und jeden Rahmen dorthin
+-- stellen, wo das neue Profil ihn hat -- oder auf seinen Anfangspunkt.
+-- NUR AUSSERHALB DES KAMPFES zu rufen: die Halter tragen geschuetzte
+-- Knoepfe.
+function V.AlleStellen()
+    V.NeuBinden()
+    local n = 0
+    for _, eintrag in ipairs(griffe) do
+        local ziel = eintrag.ziel
+        local g = grund[ziel]
+        if type(g) == "table" then
+            ziel:ClearAllPoints()
+            P.Punkt(ziel, g[1], UIParent, g[2], g[3], g[4])
+        end
+        V.Stellen(ziel, eintrag.speicher)
+        n = n + 1
+    end
+    return n
 end
 
 function V.Umschalten(an)

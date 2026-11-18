@@ -107,7 +107,7 @@ local function Halter()
     -- Rechts der Mitte, wo auch Blizzard die Bosse zeigt.
     P.Punkt(halter, "CENTER", UIParent, "CENTER", 420, 60)
     V.Stellen(halter, e)
-    V.Griff(halter, "Bosse", e)
+    V.Griff(halter, "Bosse", Einstellung)
     return halter
 end
 B.Halter = Halter

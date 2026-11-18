@@ -182,7 +182,7 @@ local function Halter()
     -- beim ersten Einschalten sofort zu finden.
     P.Punkt(halter, "CENTER", UIParent, "CENTER", 0, -200)
     V.Stellen(halter, e)
-    V.Griff(halter, "Gruppenbegleiter", e)
+    V.Griff(halter, "Gruppenbegleiter", Einstellung)
     return halter
 end
 B.Halter = Halter
