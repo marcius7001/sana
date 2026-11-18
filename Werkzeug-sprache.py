@@ -116,6 +116,18 @@ E("Name", "Name")
 E("Kopie des aktiven", "Copy of Active")
 E("Löschen", "Delete")
 E("Export und Import", "Export and Import")
+E("Gruppe mit Reiter", "Group with Title Tab",
+  fr="Groupe avec onglet de titre", es="Grupo con pestaña de título", ru="Группа с ярлычком")
+E("Blendet „Gruppe“ als kleinen Reiter über der linken oberen Ecke des Gruppenfensters ein. Am Reiter lässt sich das Fenster außerhalb des Kampfes ziehen.",
+  'Shows "Group" as a small tab above the top left corner of the group window. Outside combat the window can be dragged by that tab.',
+  fr="Affiche «\xa0Groupe\xa0» dans un petit onglet au-dessus du coin supérieur gauche de la fenêtre du groupe. Hors combat, la fenêtre se déplace en faisant glisser cet onglet.",
+  es="Muestra \"Grupo\" como una pequeña pestaña sobre la esquina superior izquierda de la ventana del grupo. Fuera de combate, la ventana se puede arrastrar por esa pestaña.",
+  ru="Показывает «Группа» маленьким ярлычком над левым верхним углом окна группы. Вне боя окно можно перетаскивать за этот ярлычок.")
+E("Auch die Gruppe hat einen Reiter zum Ziehen: Haken „Gruppe mit Reiter“ auf der Lasche „Gruppe“.",
+  'The group has a title tab for dragging too: check "Group with Title Tab" on the "Group" tab.',
+  fr="Le groupe a lui aussi un onglet de titre pour le déplacer\xa0: cochez «\xa0Groupe avec onglet de titre\xa0» dans l’onglet «\xa0Groupe\xa0».",
+  es="El grupo también tiene una pestaña de título para arrastrarlo: marca \"Grupo con pestaña de título\" en la pestaña \"Grupo\".",
+  ru="У группы тоже есть ярлычок для перетаскивания: флажок «Группа с ярлычком» на вкладке «Группа».")
 E("Rang an die Stufe des Ziels anpassen", "Match Rank to Target Level",
   fr="Adapter le rang au niveau de la cible", es="Ajustar el rango al nivel del objetivo",
   ru="Подбирать ранг под уровень цели")

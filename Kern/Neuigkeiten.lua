@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.153.0", zeilen = {
+        "Auch die Gruppe hat einen Reiter zum Ziehen: Haken „Gruppe mit Reiter“ auf der Lasche „Gruppe“.",
+    }},
     {version = "0.152.0", zeilen = {
         "Klickzauber mit „Max. Rang“ nehmen bei Gruppenmitgliedern mit zu niedriger Stufe automatisch den höchsten Rang, den das Mitglied annimmt.",
     }},

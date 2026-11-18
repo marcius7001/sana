@@ -266,6 +266,47 @@ do
     pruefe("7 aus legt einen Reiter an", Vs.Reiter(leer, false, "x"), nil)
 end
 
+-------------------------------------------------
+-- 9. DER REITER DER GRUPPE (0.153.0): "der Reiter für die Gruppe bitte"
+-------------------------------------------------
+do
+    local G9 = S.rahmen.gruppe
+    local Kampf9 = S.kern.kampf
+    welt.schlachtzug = false; welt.gruppe = 5
+    for _, f in ipairs(welt.rahmen or {}) do
+        if f._ereignisse and f._ereignisse["GROUP_ROSTER_UPDATE"] and f._skripte.OnEvent then
+            pcall(f._skripte.OnEvent, f, "GROUP_ROSTER_UPDATE")
+        end
+    end
+    Kampf9.Nachholen()
+    local h = G9.Halter()
+    pruefe("9 Vorgabe: kein Reiter", G9.ReiterAn(), false)
+    wahr("9 ohne Haken steht ein Reiter da", not (h.sanaReiter and h.sanaReiter:IsShown()))
+    pruefe("9 stellen", G9.ReiterStellen(true), true)
+    local r = h.sanaReiter
+    wahr("9 kein Reiter", type(r) == "table" and r:IsShown())
+    if type(r) == "table" then
+        pruefe("9 Text", r.sanaText:GetText(), "Gruppe")
+        pruefe("9 er nimmt die Maus", r._maus == true, true)
+        -- Ziehen merkt die Lage in der Einstellung der GRUPPE.
+        h.StartMoving = function() end
+        h.StopMovingOrSizing = function() end
+        h:ClearAllPoints()
+        h:SetPoint("TOPLEFT", u.UIParent, "TOPLEFT", 44, -55)
+        r._skripte.OnDragStart(r); r._skripte.OnDragStop(r)
+        local pos = G9.Einstellung()["position"]
+        wahr("9 die Lage wurde nicht gemerkt", type(pos) == "table" and pos[3] == 44)
+        -- Die Titelleisten der Schlachtzugsgruppen sind etwas anderes
+        -- und bleiben, wie sie sind.
+        pruefe("9 der Reiter hat die Titelleisten gestellt", G9.TitelAn(), false)
+        -- Neu auslegen lässt ihn stehen; abschalten nimmt ihn weg.
+        G9.Aufbauen(); Kampf9.Nachholen()
+        pruefe("9 nach dem Aufbauen noch da", r:IsShown(), true)
+        G9.ReiterStellen(false)
+        pruefe("9 abgeschaltet versteckt", r:IsShown(), false)
+    end
+end
+
 print("---- zeigen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)

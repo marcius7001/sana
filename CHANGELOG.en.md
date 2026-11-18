@@ -271,3 +271,4 @@ Newest version at the bottom.
 | 0.150.0 | Two new text indicators in the designer catalog show whose pet it is: "Name with Owner" ("Wolf (Nolaf)") and "Pet Owner" |
 | 0.151.0 | Windows with a title tab (tanks, pets, custom windows) can be dragged by that tab – outside combat, without Edit Mode |
 | 0.152.0 | Click casts with "Max Rank" now pick, per group member, the highest spell rank that member's level can receive (fixes "target level too low" on low-level players); toggle on the Click Casting page, report via `/sana rank` |
+| 0.153.0 | The group window can have a title tab too ("Group with Title Tab" on the Group tab) and be dragged by it outside combat |

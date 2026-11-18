@@ -16332,3 +16332,18 @@ wie überall, beliebig viele.
 - UNGEMESSEN im Spiel: die Grenze von zehn Stufen, ob alle Ränge im
   Zauberbuch von Forever stehen, und ob UnitLevel für Gruppenmitglieder
   immer lesbar ist.
+
+## 0.153.0 -- Reiter für die Gruppe
+
+- Verlangt: „der Reiter für die Gruppe bitte“.
+- Lasche „Gruppe“: neuer Haken „Gruppe mit Reiter“ (unter „Gruppe in der
+  5er-Gruppe“). Er blendet „Gruppe“ als Reiter über der linken oberen
+  Ecke des Gruppenfensters ein; am Reiter lässt sich die Gruppe
+  außerhalb des Kampfes ziehen -- wie Tanks, Begleiter und eigene
+  Fenster seit 0.151.0.
+- Ein eigener Schlüssel `reiter`, nicht `titel`: `titel` heißt an der
+  Gruppe seit 0.112.0 die Titelleisten der Schlachtzugsgruppen
+  („Gruppe 1“ ...), und die stehen IM Raster. Beides zugleich geht.
+- Der Reiter steht nur über einer besetzten Gruppe. Vorgabe aus.
+- Fünf Sprachen, Hilfetext, Neuigkeit. `zeigen_dry.lua` Abschnitt 9,
+  drei Gegenproben, zwei schlagen an. Im Spiel ungeprüft.

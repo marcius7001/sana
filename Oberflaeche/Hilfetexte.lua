@@ -338,6 +338,8 @@ H["allgemein.gruppentanks"] = {
 }
 
 H["allgemein.gruppe"] = {
+    ["Gruppe mit Reiter"] =
+        "Blendet „Gruppe“ als kleinen Reiter über der linken oberen Ecke des Gruppenfensters ein. Am Reiter lässt sich das Fenster außerhalb des Kampfes ziehen.",
     ["Gruppe allein zeigen"] =
         "Zeigt das Gruppenfenster auch ohne Gruppe -- mit deinem eigenen Charakter.",
     ["Gruppe in der 5er-Gruppe"] =

@@ -778,6 +778,9 @@ local VORGABEN = {
         -- Titelleisten je Schlachtzugsgruppe (0.112.0); mit ihnen wird
         -- nach den echten Gruppen geordnet (Rahmen/Gruppe.NachGruppen).
         ["titel"] = false,
+        -- Der Reiter über dem Fenster (0.153.0), an dem es sich ziehen
+        -- lässt. Etwas anderes als "titel" -- siehe Rahmen/Gruppe.
+        ["reiter"] = false,
         -- WANN DIE GRUPPE ZU SEHEN IST (0.131.0): allein, in der
         -- 5er-Gruppe, im Schlachtzug. Alle drei an -- so war es immer.
         ["allein"] = true,

@@ -6712,6 +6712,12 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
         F.Haken(z[2], "Gruppe in der 5er-Gruppe",
             function() return Zeigt("inGruppe") end,
             function(w) Stellt("inGruppe", w) end)
+        -- Darunter, in der mittleren Spalte (0.153.0): der Reiter.
+        if type(G.ReiterStellen) == "function" then
+            F.Haken(z[2], "Gruppe mit Reiter",
+                function() return G.ReiterAn() end,
+                function(w) G.ReiterStellen(w and true or false) end)
+        end
         F.Haken(z[3], "Gruppe im Schlachtzug",
             function() return Zeigt("imRaid") end,
             function(w) Stellt("imRaid", w) end)

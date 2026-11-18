@@ -682,6 +682,32 @@ local function AuslegenMitTiteln(a, h, breite, hoehe)
     end
 end
 
+-- DER REITER DER GRUPPE (0.153.0). Verlangt: "der Reiter für die
+-- Gruppe bitte" -- damit sich auch sie ohne Bearbeitungsmodus ziehen
+-- lässt, wie Tanks, Begleiter und eigene Fenster seit 0.151.0.
+--
+-- EIN EIGENER SCHLÜSSEL "reiter" und nicht "titel": "titel" heisst an
+-- der Gruppe seit 0.112.0 die Titelleisten der Schlachtzugsgruppen
+-- ("Gruppe 1" ...), und die stehen IM Raster. Der Reiter sitzt
+-- AUSSERHALB über der linken oberen Ecke -- beides zugleich geht.
+function G.ReiterAn()
+    local e = Einstellung()
+    return type(e) == "table" and e["reiter"] == true
+end
+
+local function ReiterStellen(h)
+    V.Reiter(h, G.ReiterAn() and Belegte() > 0, "Gruppe")
+end
+
+function G.ReiterStellen(an)
+    local e = Einstellung()
+    if type(e) ~= "table" then return false end
+    e["reiter"] = an and true or false
+    -- Nur der Reiter: an der Zuweisung ändert sich nichts.
+    if halter then ReiterStellen(halter) end
+    return true
+end
+
 local function AuslegenJetzt()
     -- Das Raster der Stufe (0.113.0), nicht mehr die Grundeinstellung;
     -- G.Raster steht weiter unten in der Datei und ist beim Aufruf da.
@@ -690,6 +716,7 @@ local function AuslegenJetzt()
     if bloecke then
         local tb, th = Masse()
         AuslegenMitTiteln(a, h, tb, th)
+        ReiterStellen(h)
         return
     end
     for i = 1, #titel do titel[i]:Hide() end
@@ -733,6 +760,7 @@ local function AuslegenJetzt()
         P.Groesse(h, imBlock * breite + (imBlock - 1) * a.abstandX,
             bloecke * hoehe + (bloecke - 1) * a.abstandY)
     end
+    ReiterStellen(h)
 end
 
 -- Anordnung ist Geometrie und im Kampf gesperrt -- auf einem
