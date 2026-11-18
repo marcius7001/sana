@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.151.0", zeilen = {
+        "Fenster mit Titelreiter lassen sich am Reiter ziehen -- außerhalb des Kampfes, ohne Bearbeitungsmodus.",
+    }},
     {version = "0.150.0", zeilen = {
         "Zwei neue Texte im Katalog des Designers zeigen, zu wem ein Begleiter gehört: „Besitzer des Begleiters“ und „Name mit Besitzer“.",
     }},

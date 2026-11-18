@@ -269,3 +269,4 @@ Newest version at the bottom.
 | 0.148.1 | Profiles page: the export/import string now sits in a larger, six-line box with mouse-wheel scrolling |
 | 0.149.0 | Profile by place: "Profiles" page, new "By Place" tab – one profile per place (open world, dungeon, raid, battleground, arena, scenario), loaded on entering; your previous profile returns when you leave. Experimental: hide windows of other addons at the same places. New command `/sana place` |
 | 0.150.0 | Two new text indicators in the designer catalog show whose pet it is: "Name with Owner" ("Wolf (Nolaf)") and "Pet Owner" |
+| 0.151.0 | Windows with a title tab (tanks, pets, custom windows) can be dragged by that tab – outside combat, without Edit Mode |

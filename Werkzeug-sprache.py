@@ -116,6 +116,11 @@ E("Name", "Name")
 E("Kopie des aktiven", "Copy of Active")
 E("Löschen", "Delete")
 E("Export und Import", "Export and Import")
+E("Fenster mit Titelreiter lassen sich am Reiter ziehen -- außerhalb des Kampfes, ohne Bearbeitungsmodus.",
+  "Windows with a title tab can be dragged by that tab – outside combat, without Edit Mode.",
+  fr="Les fenêtres avec onglet de titre se déplacent en faisant glisser cet onglet – hors combat, sans le Mode Édition.",
+  es="Las ventanas con pestaña de título se pueden arrastrar por esa pestaña: fuera de combate y sin el modo edición.",
+  ru="Окна с ярлычком названия можно перетаскивать за этот ярлычок – вне боя и без режима редактирования.")
 E("Besitzer des Begleiters", "Pet Owner",
   fr="Propriétaire du familier", es="Dueño de la mascota", ru="Владелец питомца")
 E("Name mit Besitzer", "Name with Owner",
@@ -1024,7 +1029,7 @@ E("Sichtbarkeit und Größe", "Visibility and Size")
 E("Titel als Reiter", "Title as Tab")
 E("Titel der Tanks als Reiter", "Tanks Title as Tab")
 E("Titel der Begleiter als Reiter", "Pets Title as Tab")
-E("Blendet den Namen des Fensters als kleinen Reiter über seiner linken oberen Ecke ein -- auch außerhalb des Bearbeitungsmodus.", "Shows the window's name as a small tab above its top left corner -- outside Edit Mode as well.")
+E("Blendet den Namen des Fensters als kleinen Reiter über seiner linken oberen Ecke ein -- auch außerhalb des Bearbeitungsmodus. Am Reiter lässt sich das Fenster außerhalb des Kampfes ziehen.", "Shows the window's name as a small tab above its top left corner -- outside Edit Mode as well. Outside combat the window can be dragged by its tab.")
 E("Blendet \"Tanks\" als kleinen Reiter über der linken oberen Ecke des Fensters ein.", "Shows \"Tanks\" as a small tab above the window's top left corner.")
 E("Blendet \"Begleiter\" als kleinen Reiter über der linken oberen Ecke des Fensters ein.", "Shows \"Pets\" as a small tab above the window's top left corner.")
 E("Gruppe allein zeigen", "Show Group When Solo")

@@ -16269,3 +16269,24 @@ wie überall, beliebig viele.
   und ob `UNIT_PET` auf Forever kommt (GROUP_ROSTER_UPDATE frischt
   ebenfalls auf).
 - Neuer Trockenlauf `besitzer_dry.lua`, vier Gegenproben.
+
+## 0.151.0 -- Fenster am Titelreiter ziehen
+
+- Verlangt: „noch eine Komfortfunktion: Fenster an den Titelleisten
+  ziehbar machen“.
+- Der Titelreiter (Haken „Titel als Reiter“ bei Tanks, Begleitern und
+  eigenen Fenstern) nimmt jetzt die Maus: mit der linken Taste ziehen
+  bewegt das Fenster, ohne Bearbeitungsmodus.
+- NUR AUSSERHALB DES KAMPFES: der Halter trägt geschützte Knöpfe, ihn im
+  Kampf zu bewegen ist ein gesperrter Zug. Im Kampf fängt der Zug nicht
+  an, und das Loslassen schreibt nichts.
+- Die Lage wird über `V.LageMerken` gemerkt -- dieselbe Stelle, die
+  jetzt auch der Griff des Bearbeitungsmodus benutzt, also im geladenen
+  Profil und im selben Format.
+- Der Reiter liegt außerhalb des Fensters über dessen Ecke und verdeckt
+  keinen Knopf.
+- NICHT erfasst: die Gruppentitel im Schlachtzug („Gruppe 1“ ...) -- das
+  sind Texte im Raster der Gruppe, keine Leisten. Die Gruppe selbst hat
+  keinen Reiter.
+- Hilfetext und Neuigkeit in fünf Sprachen. `eigen_dry.lua` Abschnitt
+  18, drei Gegenproben. Im Spiel ungeprüft.

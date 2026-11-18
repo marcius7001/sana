@@ -224,7 +224,10 @@ do
         pruefe("7 Ankerpunkt", p[1], "BOTTOMLEFT")
         pruefe("7 Bezugspunkt", p[3], "TOPLEFT")
         pruefe("7 Abstand", p[5], Vs.REITER_LUFT)
-        pruefe("7 der Reiter fängt die Maus", r._maus == true, false)
+        -- SEIT 0.151.0 NIMMT ER DIE MAUS: am Reiter lässt sich das
+        -- Fenster ziehen (eigen_dry.lua, Abschnitt 18). Bis dahin stand
+        -- hier das Gegenteil.
+        pruefe("7 der Reiter nimmt die Maus nicht", r._maus == true, true)
         -- Umbenennen zieht den Reiter nach.
         Eg.Stellen(k, "name", "Decurse"); Kampf.Nachholen()
         pruefe("7 Text nach dem Umbenennen", r.sanaText:GetText(), "Decurse")

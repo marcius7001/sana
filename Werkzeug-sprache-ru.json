@@ -100,7 +100,7 @@
 "Blendet \"Begleiter\" als kleinen Reiter über der linken oberen Ecke des Fensters ein.": "Показывает «Питомцы» маленьким ярлычком над левым верхним углом окна.",
 "Blendet \"Tanks\" als kleinen Reiter über der linken oberen Ecke des Fensters ein.": "Показывает «Танки» маленьким ярлычком над левым верхним углом окна.",
 "Blendet das Unitframe des Spiels für diese Einheit aus, damit es nicht doppelt dasteht.": "Скрывает соответствующую рамку игры, чтобы она не дублировалась.",
-"Blendet den Namen des Fensters als kleinen Reiter über seiner linken oberen Ecke ein -- auch außerhalb des Bearbeitungsmodus.": "Показывает название окна маленьким ярлычком над его левым верхним углом – в том числе вне режима редактирования.",
+"Blendet den Namen des Fensters als kleinen Reiter über seiner linken oberen Ecke ein -- auch außerhalb des Bearbeitungsmodus. Am Reiter lässt sich das Fenster außerhalb des Kampfes ziehen.": "Показывает название окна маленьким ярлычком над его левым верхним углом – в том числе вне режима редактирования. Вне боя окно можно перетаскивать за этот ярлычок.",
 "Blendet die Bossrahmen des Spiels aus, damit sie nicht doppelt dastehen. Gilt nur, solange Sanas Bossrahmen gezeigt werden.": "Скрывает рамки боссов игры, чтобы они не дублировались. Действует, только пока показаны рамки боссов Sana.",
 "Blendet die kleinen i hinter den Beschriftungen ein oder aus. Gilt für alle Charaktere.": "Показывает или скрывает маленькие i за подписями. Действует для всех персонажей.",
 "Blinken": "Мигание",

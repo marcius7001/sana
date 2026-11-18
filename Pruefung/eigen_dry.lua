@@ -762,6 +762,68 @@ do
     Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
 end
 
+-------------------------------------------------
+-- 18. AM REITER ZIEHEN (0.151.0)
+--     "noch eine Komfortfunktion: Fenster an den Titelleisten ziehbar
+--     machen"
+-------------------------------------------------
+do
+    local Vs = S.kern.verschieben
+    welt.schlachtzug = false; welt.gruppe = 5
+    welt.vorhanden = {player = true, party1 = true, party2 = true,
+        party3 = true, party4 = true}
+    local k = E.Neu("Ziehbar", "leer"); Kampf.Nachholen()
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+    E.Stellen(k, "titel", true); Kampf.Nachholen()
+    local halter = E.bau[k].halter
+    local r = halter.sanaReiter
+    wahr("18 kein Reiter", type(r) == "table" and r:IsShown())
+    if type(r) == "table" then
+        local start, stopp = r._skripte.OnDragStart, r._skripte.OnDragStop
+        wahr("18 kein Ziehen am Reiter", type(start) == "function" and type(stopp) == "function")
+        -- Die Attrappe bewegt nichts; gezählt wird, was der Halter hört.
+        local bewegt, gehalten = 0, 0
+        halter.StartMoving = function() bewegt = bewegt + 1 end
+        halter.StopMovingOrSizing = function() gehalten = gehalten + 1 end
+        E.Finden(k)["position"] = nil
+        halter:ClearAllPoints()
+        halter:SetPoint("TOPLEFT", u.UIParent, "TOPLEFT", 321, -123)
+        if start and stopp then
+            start(r); stopp(r)
+            pruefe("18 der Halter wurde nicht bewegt", bewegt, 1)
+            pruefe("18 das Ziehen wurde nicht beendet", gehalten, 1)
+            local pos = E.Finden(k)["position"]
+            wahr("18 die Lage wurde nicht gemerkt", type(pos) == "table")
+            if type(pos) == "table" then
+                pruefe("18 gemerkter Punkt", pos[1], "TOPLEFT")
+                pruefe("18 gemerktes x", pos[3], 321)
+                pruefe("18 gemerktes y", pos[4], -123)
+            end
+            -- IM KAMPF fängt der Zug nicht an -- und das Loslassen
+            -- danach schreibt nichts.
+            welt.kampf = true
+            E.Finden(k)["position"] = nil
+            start(r); stopp(r)
+            pruefe("18 im Kampf bewegt", bewegt, 1)
+            pruefe("18 im Kampf beendet, was nie begann", gehalten, 1)
+            pruefe("18 im Kampf gemerkt", E.Finden(k)["position"], nil)
+            welt.kampf = false
+        end
+        -- Der Griff des Bearbeitungsmodus schreibt über dieselbe Stelle.
+        halter:ClearAllPoints()
+        halter:SetPoint("CENTER", u.UIParent, "CENTER", 7, 8)
+        E.bau[k].griff._skripte.OnDragStop(E.bau[k].griff)
+        pruefe("18 der Griff merkt nicht mehr", E.Finden(k)["position"][3], 7)
+        pruefe("18 V.LageMerken auf einem fremden Rahmen", Vs.LageMerken({}), false)
+    end
+    -- Auch Tanks und Begleiter bekommen ihren Reiter aus V.Reiter.
+    local q = io.open(WURZEL .. "/Kern/Verschieben.lua"):read("*a")
+    wahr("18 der Reiter nimmt keine Maus", q:find("r:EnableMouse(true)", 1, true) ~= nil)
+    E.Loeschen(k)
+    welt.gruppe = 0; welt.vorhanden = {player = true}
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+end
+
 print("---- eigen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)

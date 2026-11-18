@@ -87,6 +87,26 @@ function V.GriffeBeschriften()
     return n
 end
 
+-- Die Lage eines Halters in das GELADENE Profil schreiben. EINE Stelle
+-- für den Griff des Bearbeitungsmodus und für den Titelreiter
+-- (0.151.0) -- zwei Schreiber wären zwei Formate.
+function V.LageMerken(ziel)
+    for _, eintrag in ipairs(griffe) do
+        if eintrag.ziel == ziel then
+            local ablage = eintrag.speicher
+            if type(ablage) ~= "table" then return false end
+            -- Den ganzen Anker merken, nicht nur den eigenen Punkt: bei
+            -- einem Rahmen, der nicht CENTER an CENTER hängt, wäre
+            -- die Position sonst beim nächsten Laden verschoben.
+            local punkt, _, bezugPunkt, x, y = ziel:GetPoint(1)
+            if type(punkt) ~= "string" then return false end
+            ablage["position"] = {punkt, bezugPunkt or punkt, x, y}
+            return true
+        end
+    end
+    return false
+end
+
 function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     local griff = CreateFrame("Frame", nil, ziel)
     griff:SetAllPoints(ziel)
@@ -130,14 +150,7 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     end
     griff:SetScript("OnDragStop", function()
         ziel:StopMovingOrSizing()
-        local ablage = eintrag.speicher
-        if type(ablage) == "table" then
-            -- Den ganzen Anker merken, nicht nur den eigenen Punkt: bei
-            -- einem Rahmen, der nicht CENTER an CENTER hängt, wäre
-            -- die Position sonst beim nächsten Laden verschoben.
-            local punkt, _, bezugPunkt, x, y = ziel:GetPoint(1)
-            ablage["position"] = {punkt, bezugPunkt or punkt, x, y}
-        end
+        V.LageMerken(ziel)
     end)
 
     -- name (0.125.0): unter diesem Namen merkt Kern/Skala die EIGENE
@@ -163,7 +176,16 @@ end
 -- AUSSERHALB des Fensters: die Groesse des Halters bleibt, wie sie ist,
 -- und kein Mitglied rueckt.
 --
--- OHNE MAUS: der Reiter ist Anzeige. Verschoben wird am Griff.
+-- AM REITER ZIEHBAR (0.151.0). Verlangt: "noch eine Komfortfunktion:
+-- Fenster an den Titelleisten ziehbar machen". Bis dahin war der
+-- Reiter nur Anzeige, verschoben wurde am Griff des Bearbeitungsmodus.
+--   * NUR AUSSERHALB DES KAMPFES: der Halter trägt geschützte Knöpfe,
+--     und ihn im Kampf zu bewegen ist ein gesperrter Zug. Im Kampf
+--     fängt der Zug gar nicht erst an.
+--   * Gemerkt wird über V.LageMerken -- dieselbe Stelle wie der Griff,
+--     also im geladenen Profil.
+--   * Der Reiter nimmt dafür die Maus. Er liegt AUSSERHALB des
+--     Fensters über dessen Ecke und verdeckt keinen Knopf.
 --
 -- V.Reiter(ziel, an, text) legt ihn beim ersten "an" an und stellt ihn
 -- danach nur noch; zurueck kommt der Rahmen oder nil.
@@ -196,6 +218,30 @@ function V.Reiter(ziel, an, text)
         wort:SetPoint("LEFT", r, "LEFT", 6, 0)
         r.sanaGrund, r.sanaStrich, r.sanaText = grund, strich, wort
         ziel.sanaReiter = r
+        -- Ziehen am Reiter. SetMovable hier noch einmal: ein Fenster
+        -- könnte einen Reiter haben, bevor sein Griff entsteht.
+        pcall(ziel.SetMovable, ziel, true)
+        r:EnableMouse(true)
+        r:RegisterForDrag("LeftButton")
+        r:SetScript("OnDragStart", function(selbst)
+            local Kampf = S.kern.kampf
+            local frei = true
+            if type(Kampf) == "table" and type(Kampf.Frei) == "function" then
+                frei = Kampf.Frei()
+            elseif type(InCombatLockdown) == "function" then
+                frei = not InCombatLockdown()
+            end
+            if not frei then return end
+            selbst.sanaZieht = true
+            ziel:StartMoving()
+        end)
+        r:SetScript("OnDragStop", function(selbst)
+            -- Nur beenden, was hier begonnen hat: im Kampf begann nichts.
+            if not selbst.sanaZieht then return end
+            selbst.sanaZieht = nil
+            ziel:StopMovingOrSizing()
+            V.LageMerken(ziel)
+        end)
     end
     -- Die Akzentfarbe von JETZT: das Farbthema kann gewechselt haben.
     local St = S.oberflaeche and S.oberflaeche.stil

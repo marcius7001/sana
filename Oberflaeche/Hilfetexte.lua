@@ -305,7 +305,7 @@ H["allgemein.eigen"] = {
     ["Fenster in der 5er-Gruppe"] =
         "Zeigt das Fenster in der 5er-Gruppe.",
     ["Titel als Reiter"] =
-        "Blendet den Namen des Fensters als kleinen Reiter über seiner linken oberen Ecke ein -- auch außerhalb des Bearbeitungsmodus.",
+        "Blendet den Namen des Fensters als kleinen Reiter über seiner linken oberen Ecke ein -- auch außerhalb des Bearbeitungsmodus. Am Reiter lässt sich das Fenster außerhalb des Kampfes ziehen.",
     ["Aus einem anderen Profil"] =
         "Eigene Fenster aus den anderen Profilen dieses Kontos, also von deinen anderen Charakteren. \"Fenster holen\" legt eine Kopie samt Template, Lage und Skalierung in dieses Profil; danach sind beide unabhängig.",
     ["Fenster auch allein"] =
