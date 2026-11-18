@@ -177,6 +177,7 @@ L.Lade("en", {
     ["Das Profil in Szenarien."] = "The profile in scenarios.",
     ["Das Profil in der Arena."] = "The profile in the arena.",
     ["Das Ziel des Mitglieds steht auf der Seite \"Gruppe\". Blizzards Unitframes gehen über einen Zustandstreiber weg, nicht per Hide -- im Kampf holt Sana es nach."] = "The member's target is on the \"Group\" page. Blizzard's unit frames are hidden through a state driver, not Hide -- in combat Sana catches up afterwards.",
+    ["Das mitgelieferte Preset ist auf dem Stand vom 18.11.2026 -- mit eigenen Templates für Schlachtzug, Tanks, Begleiter und Boss."] = "The bundled preset is now as of 2026-11-18 -- with its own templates for raid, tanks, pets and boss.",
     ["Dauer zeigen"] = "Show Duration",
     ["Dauerbuffs"] = "Long Buffs",
     ["Dauerbuffs werden außerhalb des Kampfes von selbst gelernt und stehen erst danach in der Liste. Das Fenster lässt sich mit der Maus verschieben. Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt. Ohne gewählte Rolle oder Klasse gilt ein Buff für alle."] = "Long buffs are learned automatically while out of combat and only then appear in the list. The window can be dragged with the mouse. Clicking the icon casts the buff on the next member missing it. Without a role or class selected, a buff applies to everyone.",

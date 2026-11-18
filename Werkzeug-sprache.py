@@ -127,6 +127,11 @@ E("Größe der Aktionsliste", "Action Log Size",
   fr="Taille du journal d’actions", es="Tamaño del registro de acciones", ru="Размер журнала действий")
 E("Aktionsliste leeren", "Clear Action Log",
   fr="Vider le journal d’actions", es="Vaciar el registro de acciones", ru="Очистить журнал действий")
+E("Das mitgelieferte Preset ist auf dem Stand vom 18.11.2026 -- mit eigenen Templates für Schlachtzug, Tanks, Begleiter und Boss.",
+  "The bundled preset is now as of 2026-11-18 -- with its own templates for raid, tanks, pets and boss.",
+  fr="Le préréglage fourni date désormais du 18/11/2026 -- avec ses propres modèles pour le raid, les tanks, les familiers et le boss.",
+  es="El preset incluido es ahora el del 18/11/2026 -- con plantillas propias para banda, tanques, mascotas y jefe.",
+  ru="Встроенный пресет обновлён до состояния на 18.11.2026 -- со своими шаблонами для рейда, танков, питомцев и босса.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

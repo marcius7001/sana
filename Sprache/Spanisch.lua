@@ -173,6 +173,7 @@ L.Lade("es", {
     ["Das Profil in Szenarien."] = "El perfil en escenarios.",
     ["Das Profil in der Arena."] = "El perfil en la arena.",
     ["Das Ziel des Mitglieds steht auf der Seite \"Gruppe\". Blizzards Unitframes gehen über einen Zustandstreiber weg, nicht per Hide -- im Kampf holt Sana es nach."] = "El objetivo del miembro está en la página \"Grupo\". Los marcos de unidad de Blizzard se ocultan mediante un controlador de estado, no con Hide -- en combate, Sana lo hace al terminar.",
+    ["Das mitgelieferte Preset ist auf dem Stand vom 18.11.2026 -- mit eigenen Templates für Schlachtzug, Tanks, Begleiter und Boss."] = "El preset incluido es ahora el del 18/11/2026 -- con plantillas propias para banda, tanques, mascotas y jefe.",
     ["Dauer zeigen"] = "Mostrar duración",
     ["Dauerbuffs"] = "Beneficios largos",
     ["Dauerbuffs werden außerhalb des Kampfes von selbst gelernt und stehen erst danach in der Liste. Das Fenster lässt sich mit der Maus verschieben. Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt. Ohne gewählte Rolle oder Klasse gilt ein Buff für alle."] = "Los beneficios largos se aprenden automáticamente fuera de combate y solo entonces aparecen en la lista. La ventana se puede mover con el ratón. Un clic en el icono lanza el beneficio sobre el siguiente al que le falte. Si no eliges función ni clase, el beneficio vale para todos.",

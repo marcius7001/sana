@@ -274,3 +274,4 @@ Newest version at the bottom.
 | 0.153.0 | The group window can have a title tab too ("Group with Title Tab" on the Group tab) and be dragged by it outside combat |
 | 0.154.0 | New, opt-in action log: a small movable window logs each of your own spells with time, icon, spell and rank, target and outcome (casting, success, failed, interrupted) – "Action Log" tab on General or `/sana actions on`; no healing amounts, the combat log is closed to addons. The language choice moved from Profiles to Settings |
 | 0.155.0 | Action log window redesigned: title bar with class-colored accent line, header row with column names (Time, Spell, Target, Outcome), alternating row shading, 1px border, theme colors; resizable by a grip at the bottom right – width goes to the Spell and Target columns, height snaps to whole rows (3–15) |
+| 0.155.1 | Bundled preset refreshed (as of 2026-11-18): now includes templates for raid sizes 10 and 25, tanks, pets, boss and one custom window |

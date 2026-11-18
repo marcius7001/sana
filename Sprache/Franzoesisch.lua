@@ -173,6 +173,7 @@ L.Lade("fr", {
     ["Das Profil in Szenarien."] = "Le profil dans les scénarios.",
     ["Das Profil in der Arena."] = "Le profil en arène.",
     ["Das Ziel des Mitglieds steht auf der Seite \"Gruppe\". Blizzards Unitframes gehen über einen Zustandstreiber weg, nicht per Hide -- im Kampf holt Sana es nach."] = "La cible du membre se trouve sur la page « Groupe ». Les cadres d’unité de Blizzard sont masqués par un pilote d’état, pas par Hide – en combat, Sana s’en charge après coup.",
+    ["Das mitgelieferte Preset ist auf dem Stand vom 18.11.2026 -- mit eigenen Templates für Schlachtzug, Tanks, Begleiter und Boss."] = "Le préréglage fourni date désormais du 18/11/2026 -- avec ses propres modèles pour le raid, les tanks, les familiers et le boss.",
     ["Dauer zeigen"] = "Afficher la durée",
     ["Dauerbuffs"] = "Améliorations longues",
     ["Dauerbuffs werden außerhalb des Kampfes von selbst gelernt und stehen erst danach in der Liste. Das Fenster lässt sich mit der Maus verschieben. Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt. Ohne gewählte Rolle oder Klasse gilt ein Buff für alle."] = "Les améliorations longues sont apprises automatiquement hors de combat et n’apparaissent dans la liste qu’ensuite. La fenêtre se déplace à la souris. Un clic sur l’icône lance l’amélioration sur le prochain membre à qui elle manque. Sans rôle ni classe sélectionnés, une amélioration vaut pour tous.",

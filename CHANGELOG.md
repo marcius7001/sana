@@ -16421,3 +16421,19 @@ wie überall, beliebig viele.
   Zeilenzahl gehen in beide Richtungen auf, Ziehen am Griff. Sechs
   Gegenproben, alle schlagen an.
 - UNGEPRÜFT im Spiel: das Aussehen selbst.
+
+## 0.155.1 -- Das Preset auf dem heutigen Stand
+
+- Verlangt: „bitte das Preset aktualisieren“.
+- `Kern/Preset.lua` ist neu erzeugt (`Werkzeug-preset.lua`) aus den
+  gespeicherten Einstellungen des Forever-Clients vom 18.11.2026,
+  11:36 Uhr, Profil „Standard“. Ein `/sana preset schreiben` lag nicht
+  vor; Quelle ist das aktive Profil. Es ersetzt das Preset vom 13.11.
+- Neu darin gegenüber dem alten: eigene Templates für die
+  Schlachtzugsgrößen 10 und 25, für Tanks, Begleiter, Boss und ein
+  eigenes Fenster („Decurse“); dazu die Einstellungen von
+  Gruppenbegleitern, Gruppentanks und Boss.
+- Draußen bleibt wie immer, was zum Rechner oder Charakter gehört
+  (Skala, Fensterlage, Minimapknopf, Klickbelegung, Zauberwahl der
+  Reichweite) -- und die Aktionsliste: sie bleibt für neue Anwender aus.
+- Keine Namen von Charakteren in der Datei (durchsucht).

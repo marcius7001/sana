@@ -173,6 +173,7 @@ L.Lade("ru", {
     ["Das Profil in Szenarien."] = "Профиль в сценариях.",
     ["Das Profil in der Arena."] = "Профиль на арене.",
     ["Das Ziel des Mitglieds steht auf der Seite \"Gruppe\". Blizzards Unitframes gehen über einen Zustandstreiber weg, nicht per Hide -- im Kampf holt Sana es nach."] = "Цель участника настраивается в разделе «Группа». Рамки Blizzard скрываются через драйвер состояния, а не через Hide – в бою Sana сделает это после боя.",
+    ["Das mitgelieferte Preset ist auf dem Stand vom 18.11.2026 -- mit eigenen Templates für Schlachtzug, Tanks, Begleiter und Boss."] = "Встроенный пресет обновлён до состояния на 18.11.2026 -- со своими шаблонами для рейда, танков, питомцев и босса.",
     ["Dauer zeigen"] = "Время статуса",
     ["Dauerbuffs"] = "Долгие баффы",
     ["Dauerbuffs werden außerhalb des Kampfes von selbst gelernt und stehen erst danach in der Liste. Das Fenster lässt sich mit der Maus verschieben. Ein Klick auf das Symbol gibt den Buff dem Nächsten, dem er fehlt. Ohne gewählte Rolle oder Klasse gilt ein Buff für alle."] = "Долгие баффы запоминаются сами вне боя и только после этого появляются в списке. Окно можно перетаскивать мышью. Щелчок по значку накладывает бафф на следующего, кому его не хватает. Если роль или класс не выбраны, бафф относится ко всем.",
