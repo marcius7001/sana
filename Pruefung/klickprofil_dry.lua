@@ -448,7 +448,7 @@ do
     wahr("9 das Fenster ist nicht geladen", type(F) == "table")
     if type(F) == "table" then
         local liste = F.Laschenliste("profile")
-        pruefe("9 die Profilseite hat nicht zwei Laschen", #liste, 2)
+        pruefe("9 die Profilseite hat nicht drei Laschen", #liste, 3)  -- drei seit 0.149.0: "Nach Ort"
         pruefe("9 die erste Lasche ist nicht die Einstellungen",
             liste[1] and liste[1].schluessel, "einstellungen")
         pruefe("9 die zweite Lasche ist nicht die Klickzauber",

@@ -460,6 +460,27 @@ H["profile.klick"] = {
         "Die Klickbelegung, die dieser Charakter benutzt.",
 }
 
+H["profile.orte"] = {
+    ["Profil nach Ort wechseln"] =
+        "Lädt beim Betreten eines Ortes das Profil, das dort eingetragen ist. Im Kampf wird nach dem Kampf gewechselt.",
+    ["Offene Welt"] =
+        "Das Profil außerhalb jeder Instanz. Ohne Eintrag gilt dort wieder das Profil, das vor dem ersten Wechsel aktiv war.",
+    ["Dungeon"] =
+        "Das Profil in Dungeons für fünf Spieler.",
+    ["Schlachtzug"] =
+        "Das Profil in Schlachtzugsinstanzen.",
+    ["Schlachtfeld"] =
+        "Das Profil auf Schlachtfeldern.",
+    ["Arena"] =
+        "Das Profil in der Arena.",
+    ["Szenario"] =
+        "Das Profil in Szenarien.",
+    ["Fenster ausblenden"] =
+        "Versteckt die unten genannten Fenster anderer Addons an den gewählten Orten und zeigt sie beim Verlassen wieder. Experimentell.",
+    ["Ausblenden"] =
+        "An welchen Orten die Fenster versteckt werden.",
+}
+
 H["rahmen.skalierung"] = {
     ["Skalierung aller Unitframes"] =
         "Vergrößert oder verkleinert alle Unitframes von Sana gemeinsam.",

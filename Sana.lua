@@ -232,6 +232,7 @@ local function HilfeEnglisch()
     print("    grouptanks (also: on, off, new)")
     print("    mana  -- healer mana light: which path is in use")
     print("    bosses (also: on, off, new)")
+    print("    place (also: page, new)  -- profile by place, hidden windows")
     print("    whatsnew, welcome  -- the two notice windows (whatsnew report)")
     print("    windows (also: page, new)")
     print("    update (also: on, off)")
@@ -331,6 +332,7 @@ local function Hilfe(sprache)
         .. " dazu: bericht")
     print("  /" .. S.BEFEHL .. " willkommen  -- das Begrüßungsfenster")
     print("  /" .. S.BEFEHL .. " mana  -- Manaampel der Heiler: welcher Weg gilt")
+    print("  /" .. S.BEFEHL .. " ort  -- Profil nach Ort und ausgeblendete Fenster (auch: seite, neu)")
     print("  /" .. S.BEFEHL .. " boss  -- Bossrahmen;"
         .. " dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " eigen  -- eigene Fenster;"
@@ -367,7 +369,7 @@ local BEFEHL_EN = {
     auras = "auren", abilities = "faehigkeiten",
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     grouppets = "gruppenbegleiter", grouptanks = "gruppentanks",
-    windows = "eigen", bosses = "boss",
+    windows = "eigen", bosses = "boss", place = "ort",
     whatsnew = "neuigkeiten", welcome = "willkommen",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
@@ -882,6 +884,21 @@ SlashCmdList["SANA"] = function(eingabe)
             print("|cff66ccff" .. S.NAME .. "|r Tankfenster neu aufgebaut")
         else
             Zeilen("Tankfenster", Tk.Bericht)
+        end
+
+    elseif befehl == "ort" then
+        local Op = S.kern.ortsprofil
+        if not Op then
+            print("|cff66ccff" .. S.NAME .. "|r Profil nach Ort nicht geladen")
+        elseif rest == "seite" then
+            local f = S.oberflaeche and S.oberflaeche.fenster
+            if f then f.Oeffnen("orte") end
+        elseif rest == "neu" then
+            local ok, grund = Op.Pruefen(true)
+            print("|cff66ccff" .. S.NAME .. "|r Ort neu geprüft: "
+                .. tostring(grund or (ok and "gewechselt" or "nichts zu tun")))
+        else
+            Zeilen("Profil nach Ort", Op.Bericht)
         end
 
     elseif befehl == "boss" then

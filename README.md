@@ -59,7 +59,11 @@ bundled or required.
   you can see your layout at work without a raid
 - **Settings per unit frame**, with live inheritance between them
 - **Profiles per character** — settings and click bindings each have their
-  own — with import and export as text, plus a bundled starter preset
+  own — with import and export as text, plus a bundled starter preset.
+  Profiles switch without /reload
+- **Profile by place** — one profile per place (dungeon, raid,
+  battleground, arena, scenario, open world), loaded when you enter.
+  Experimental: hide windows of other addons at the same places
 - **Scale** for all unit frames together and for each one on its own;
   global opacity, rounded corners, drop shadow, bundled bar textures
 - **LibSharedMedia** (optional): if another addon loads it, its fonts and

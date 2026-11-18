@@ -116,6 +116,182 @@ E("Name", "Name")
 E("Kopie des aktiven", "Copy of Active")
 E("Löschen", "Delete")
 E("Export und Import", "Export and Import")
+# ---- Profil nach Ort (0.149.0)
+E("Nach Ort",
+  "By Place",
+  fr="Par lieu",
+  es="Por lugar",
+  ru="По месту")
+E("Profil nach Ort",
+  "Profile by Place",
+  fr="Profil par lieu",
+  es="Perfil por lugar",
+  ru="Профиль по месту")
+E("Profil nach Ort wechseln",
+  "Switch Profile by Place",
+  fr="Changer de profil selon le lieu",
+  es="Cambiar de perfil según el lugar",
+  ru="Менять профиль по месту")
+E("Offene Welt",
+  "Open World",
+  fr="Monde ouvert",
+  es="Mundo abierto",
+  ru="Открытый мир")
+E("Dungeon",
+  "Dungeon",
+  fr="Donjon",
+  es="Mazmorra",
+  ru="Подземелье")
+E("Schlachtfeld",
+  "Battleground",
+  fr="Champ de bataille",
+  es="Campo de batalla",
+  ru="Поле боя")
+E("Arena",
+  "Arena",
+  fr="Arène",
+  es="Arena",
+  ru="Арена")
+E("Szenario",
+  "Scenario",
+  fr="Scénario",
+  es="Escenario",
+  ru="Сценарий")
+E("(nicht wechseln)",
+  "(Do Not Switch)",
+  fr="(ne pas changer)",
+  es="(no cambiar)",
+  ru="(не менять)")
+E("Fenster ausblenden (experimentell)",
+  "Hide Windows (Experimental)",
+  fr="Masquer des fenêtres (expérimental)",
+  es="Ocultar ventanas (experimental)",
+  ru="Скрывать окна (экспериментально)")
+E("Fenster ausblenden",
+  "Hide Windows",
+  fr="Masquer des fenêtres",
+  es="Ocultar ventanas",
+  ru="Скрывать окна")
+E("Ausblenden",
+  "Hide",
+  fr="Masquer",
+  es="Ocultar",
+  ru="Скрывать")
+E("Rahmennamen",
+  "Frame Names",
+  fr="Noms des cadres",
+  es="Nombres de los marcos",
+  ru="Имена рамок")
+E("In allen Instanzen",
+  "In All Instances",
+  fr="Dans toutes les instances",
+  es="En todas las estancias",
+  ru="Во всех подземельях и рейдах, на полях боя и аренах")
+E("In Dungeons und Schlachtzügen",
+  "In Dungeons and Raids",
+  fr="En donjon et en raid",
+  es="En mazmorras y bandas",
+  ru="В подземельях и рейдах")
+E("Nur in Schlachtzügen",
+  "In Raids Only",
+  fr="En raid uniquement",
+  es="Solo en bandas",
+  ru="Только в рейдах")
+E("Gewechselt wird beim Betreten eines Ortes, im Kampf nach dem Kampf. Ein Ort ohne Regel ändert nichts -- wer durch eine Regel gewechselt hat, bekommt dort sein vorheriges Profil zurück.",
+  "Profiles switch when you enter a place, in combat after combat ends. A place without a rule changes nothing -- if a rule switched your profile, you get your previous profile back there.",
+  fr="Le changement a lieu en entrant dans un lieu, en combat après le combat. Un lieu sans règle ne change rien – si une règle a changé votre profil, vous y retrouvez le profil précédent.",
+  es="El cambio se hace al entrar en un lugar; en combate, tras el combate. Un lugar sin regla no cambia nada: si una regla cambió tu perfil, ahí recuperas el anterior.",
+  ru="Профиль меняется при входе в место, в бою – после боя. Место без правила ничего не меняет: если профиль сменило правило, там вернется прежний профиль.")
+E("|cffffd100Experimentell.|r Die Namen der Fenster zeigt /fstack; mehrere durch Komma trennen. Ein anderes Addon lässt sich nicht abschalten -- nur sein Fenster wird versteckt, es läuft weiter. Manche Addons zeigen ihr Fenster von selbst wieder; geschützte Fenster lassen sich im Kampf nicht stellen.",
+  "|cffffd100Experimental.|r /fstack shows the names of windows; separate several with commas. Another addon cannot be switched off -- only its window is hidden, the addon keeps running. Some addons show their window again on their own; protected windows cannot be changed in combat.",
+  fr="|cffffd100Expérimental.|r /fstack affiche les noms des fenêtres ; séparez-les par des virgules. Un autre addon ne peut pas être désactivé – seule sa fenêtre est masquée, il continue de tourner. Certains addons réaffichent leur fenêtre d’eux-mêmes ; les fenêtres protégées ne peuvent pas être modifiées en combat.",
+  es="|cffffd100Experimental.|r /fstack muestra los nombres de las ventanas; separa varios con comas. Otro addon no se puede desactivar: solo se oculta su ventana y sigue funcionando. Algunos addons vuelven a mostrar su ventana por sí mismos; las ventanas protegidas no se pueden cambiar en combate.",
+  ru="|cffffd100Экспериментально.|r Имена окон показывает /fstack; несколько имен разделяйте запятыми. Другой аддон отключить нельзя – скрывается только его окно, сам он продолжает работать. Некоторые аддоны сами показывают окно снова; защищенные окна нельзя менять в бою.")
+E("Noch kein Fenster eingetragen.",
+  "No window entered yet.",
+  fr="Aucune fenêtre saisie pour l’instant.",
+  es="Aún no hay ninguna ventana indicada.",
+  ru="Окна пока не указаны.")
+E("Alle eingetragenen Fenster gefunden.",
+  "All entered windows were found.",
+  fr="Toutes les fenêtres saisies ont été trouvées.",
+  es="Se han encontrado todas las ventanas indicadas.",
+  ru="Все указанные окна найдены.")
+E("nicht gefunden",
+  "not found",
+  fr="introuvable",
+  es="no encontrado",
+  ru="не найдено")
+E("wird nicht versteckt",
+  "is never hidden",
+  fr="n’est jamais masqué",
+  es="no se oculta nunca",
+  ru="не скрывается")
+E("eigener Rahmen",
+  "own frame",
+  fr="cadre de l’addon",
+  es="marco propio",
+  ru="собственная рамка")
+E("|cffff4040Das Profil nach Ort ist auf diesem Stand nicht zu haben.|r",
+  "|cffff4040Profile by place is not available in this state.|r",
+  fr="|cffff4040Le profil par lieu n’est pas disponible dans cet état.|r",
+  es="|cffff4040El perfil por lugar no está disponible en este estado.|r",
+  ru="|cffff4040Профиль по месту в этом состоянии недоступен.|r")
+E("Lädt beim Betreten eines Ortes das Profil, das dort eingetragen ist. Im Kampf wird nach dem Kampf gewechselt.",
+  "Loads the profile entered for a place when you enter it. In combat the switch happens after combat ends.",
+  fr="Charge, en entrant dans un lieu, le profil qui lui est attribué. En combat, le changement a lieu après le combat.",
+  es="Carga, al entrar en un lugar, el perfil asignado a él. En combate, el cambio se hace tras el combate.",
+  ru="При входе в место загружает назначенный ему профиль. В бою профиль меняется после боя.")
+E("Das Profil außerhalb jeder Instanz. Ohne Eintrag gilt dort wieder das Profil, das vor dem ersten Wechsel aktiv war.",
+  "The profile outside any instance. Without an entry, the profile that was active before the first switch applies there again.",
+  fr="Le profil hors de toute instance. Sans entrée, c’est le profil actif avant le premier changement qui s’y applique de nouveau.",
+  es="El perfil fuera de cualquier estancia. Sin entrada, ahí vuelve a valer el perfil que estaba activo antes del primer cambio.",
+  ru="Профиль вне подземелий и рейдов. Если не задан, там снова действует профиль, активный до первой смены.")
+E("Das Profil in Dungeons für fünf Spieler.",
+  "The profile in five-player dungeons.",
+  fr="Le profil dans les donjons à cinq joueurs.",
+  es="El perfil en mazmorras de cinco jugadores.",
+  ru="Профиль в подземельях на пять игроков.")
+E("Das Profil in Schlachtzugsinstanzen.",
+  "The profile in raid instances.",
+  fr="Le profil dans les instances de raid.",
+  es="El perfil en estancias de banda.",
+  ru="Профиль в рейдовых подземельях.")
+E("Das Profil auf Schlachtfeldern.",
+  "The profile in battlegrounds.",
+  fr="Le profil sur les champs de bataille.",
+  es="El perfil en campos de batalla.",
+  ru="Профиль на полях боя.")
+E("Das Profil in der Arena.",
+  "The profile in the arena.",
+  fr="Le profil en arène.",
+  es="El perfil en la arena.",
+  ru="Профиль на арене.")
+E("Das Profil in Szenarien.",
+  "The profile in scenarios.",
+  fr="Le profil dans les scénarios.",
+  es="El perfil en escenarios.",
+  ru="Профиль в сценариях.")
+E("Versteckt die unten genannten Fenster anderer Addons an den gewählten Orten und zeigt sie beim Verlassen wieder. Experimentell.",
+  "Hides the windows of other addons named below at the chosen places and shows them again when you leave. Experimental.",
+  fr="Masque, aux lieux choisis, les fenêtres d’autres addons indiquées ci-dessous et les réaffiche à la sortie. Expérimental.",
+  es="Oculta en los lugares elegidos las ventanas de otros addons indicadas abajo y las vuelve a mostrar al salir. Experimental.",
+  ru="Скрывает в выбранных местах указанные ниже окна других аддонов и показывает их снова при выходе. Экспериментально.")
+E("An welchen Orten die Fenster versteckt werden.",
+  "At which places the windows are hidden.",
+  fr="Les lieux où les fenêtres sont masquées.",
+  es="En qué lugares se ocultan las ventanas.",
+  ru="В каких местах скрываются окна.")
+E("Profil nach Ort: Seite „Profile“, Lasche „Nach Ort“ -- je Ort (Dungeon, Schlachtzug, Schlachtfeld ...) ein Profil, das beim Betreten geladen wird.",
+  "Profile by place: \"Profiles\" page, \"By Place\" tab – one profile per place (dungeon, raid, battleground ...) that loads when you enter.",
+  fr="Profil par lieu : page « Profils », onglet « Par lieu » – un profil par lieu (donjon, raid, champ de bataille…) chargé à l’entrée.",
+  es="Perfil por lugar: página \"Perfiles\", pestaña \"Por lugar\": un perfil por lugar (mazmorra, banda, campo de batalla...) que se carga al entrar.",
+  ru="Профиль по месту: страница «Профили», вкладка «По месту» – для каждого места (подземелье, рейд, поле боя…) свой профиль, который загружается при входе.")
+E("Experimentell: an denselben Orten lassen sich Fenster anderer Addons ausblenden.",
+  "Experimental: windows of other addons can be hidden at the same places.",
+  fr="Expérimental : aux mêmes lieux, les fenêtres d’autres addons peuvent être masquées.",
+  es="Experimental: en esos mismos lugares se pueden ocultar ventanas de otros addons.",
+  ru="Экспериментально: в тех же местах можно скрывать окна других аддонов.")
 E("Löschen, Export und Import", "Delete, Export and Import",
   fr="Suppression, export et import", es="Eliminar, exportar e importar",
   ru="Удаление, экспорт и импорт")
@@ -1196,6 +1372,10 @@ L.Muster("en", {
     {"^Angelegt: (.*)$", "Created: %1"},
     {"^Kopiert nach: (.*)$", "Copied to: %1"},
     {"^Gelöscht: (.*)$", "Deleted: %1"},
+    {"^Du bist hier: (.-)%. Beim Verlassen zurück auf: (.-)%.$",
+        "You are here: %1. On leaving, back to: %2."},
+    {"^Du bist hier: (.-)%.$", "You are here: %1."},
+    {"^|cffff8040Nicht zu verstecken: (.*)|r$", "|cffff8040Cannot be hidden: %1|r"},
     {"^Kein Export: (.*)$", function(a) return "No export: " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "No import: " .. T(a) end},
     {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",

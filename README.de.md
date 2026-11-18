@@ -61,7 +61,11 @@ weder beigelegt noch nötig.
   wiederkommen: das eigene Layout bei der Arbeit sehen, ohne Schlachtzug
 - **Einstellungen je Unitframe**, mit lebendiger Vererbung zwischen ihnen
 - **Profile je Charakter** — Einstellungen und Klickbelegung haben je ein
-  eigenes — mit Import und Export als Text, dazu ein mitgeliefertes Preset
+  eigenes — mit Import und Export als Text, dazu ein mitgeliefertes Preset.
+  Profile wechseln ohne /reload
+- **Profil nach Ort** — je Ort (Dungeon, Schlachtzug, Schlachtfeld, Arena,
+  Szenario, offene Welt) ein Profil, das beim Betreten geladen wird.
+  Experimentell: an denselben Orten Fenster anderer Addons ausblenden
 - **Skalierung** für alle Unitframes gemeinsam und für jedes einzeln;
   globale Deckkraft, runde Ecken, Schlagschatten, mitgelieferte
   Balkentexturen

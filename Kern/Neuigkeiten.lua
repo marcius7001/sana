@@ -36,6 +36,10 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.149.0", zeilen = {
+        "Profil nach Ort: Seite „Profile“, Lasche „Nach Ort“ -- je Ort (Dungeon, Schlachtzug, Schlachtfeld ...) ein Profil, das beim Betreten geladen wird.",
+        "Experimentell: an denselben Orten lassen sich Fenster anderer Addons ausblenden.",
+    }},
     {version = "0.148.0", zeilen = {
         "Die Seite „Profile“ hat eine Auswahlliste für Löschen und Export -- gelöscht und exportiert wird das dort gewählte Profil.",
     }},

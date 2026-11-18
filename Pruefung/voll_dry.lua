@@ -82,7 +82,7 @@ end
 -- 42 seit 0.81.0: Kern/Preset.lua, das mitgelieferte Anfangsprofil.
 -- 44 seit 0.83.0: Kern/Sprache.lua und Sprache/Englisch.lua.
 -- 45 seit 0.87.0: Module/Portrait3D.lua.
-pruefe("0 Dateizahl aus der TOC", #DATEIEN, 60)  -- 60 seit 0.143.0: Module/Manaampel.lua;  -- 59 seit 0.141.0: Sprache/Franzoesisch.lua, Spanisch.lua, Russisch.lua;  -- 56 seit 0.138.0: Kern/Neuigkeiten.lua, Oberflaeche/Willkommen.lua;  -- 54 seit 0.137.0: Rahmen/Boss.lua;  -- 53 seit 0.130.0: Rahmen/Eigen.lua;  -- 52 seit 0.123.0: Module/Warnung.lua;  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
+pruefe("0 Dateizahl aus der TOC", #DATEIEN, 61)  -- 61 seit 0.149.0: Kern/Ortsprofil.lua; 60 seit 0.143.0: Module/Manaampel.lua;  -- 59 seit 0.141.0: Sprache/Franzoesisch.lua, Spanisch.lua, Russisch.lua;  -- 56 seit 0.138.0: Kern/Neuigkeiten.lua, Oberflaeche/Willkommen.lua;  -- 54 seit 0.137.0: Rahmen/Boss.lua;  -- 53 seit 0.130.0: Rahmen/Eigen.lua;  -- 52 seit 0.123.0: Module/Warnung.lua;  -- 49 seit 0.117.0: Oberflaeche/Hilfetexte.lua
 wahr("0 S.kern.aussehen fehlt", S.kern.aussehen ~= nil)
 wahr("0 S.oberflaeche.stil fehlt", S.oberflaeche.stil ~= nil)
 wahr("0 S.module.leben fehlt", S.module.leben ~= nil)
@@ -3706,7 +3706,7 @@ do
     -- 7b1: die Liste misst, was angemeldet ist, die Fächer messen,
     -- was gebaut wurde.
     local pListe = F.Laschenliste("profile")
-    pruefe("7b1b Zahl der Laschen auf profile", #pListe, 2)
+    pruefe("7b1b Zahl der Laschen auf profile", #pListe, 3)  -- drei seit 0.149.0: "Nach Ort"
     do
         local namen = {}
         for _, e in ipairs(pListe) do namen[e.schluessel] = true end
@@ -3717,7 +3717,7 @@ do
         local gezaehlt = 0
         for _ in pairs(pFaecher or {}) do gezaehlt = gezaehlt + 1 end
         pruefe("7b1b Zahl der gebauten Laschenfaecher auf profile",
-            gezaehlt, 2)
+            gezaehlt, 3)
     end
 
     local function SichtbarP()

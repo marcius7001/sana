@@ -7394,6 +7394,117 @@ F.Lasche("profile", "klick", "Klickzauber", function(inhalt)
 end)
 
 -------------------------------------------------
+-- Lasche "Nach Ort" (0.149.0): je Ort ein Profil, und -- experimentell
+-- -- Fenster anderer Addons ausblenden. Die Sache selbst steht in
+-- Kern/Ortsprofil.lua; hier nur die Bedienung.
+--
+-- ZWEI SPALTEN ZU DREI: sechs Orte, links Welt/Dungeon/Schlachtzug,
+-- rechts Schlachtfeld/Arena/Szenario.
+-------------------------------------------------
+F.ORT_NAME = {["welt"] = "Offene Welt", ["dungeon"] = "Dungeon",
+    ["schlachtzug"] = "Schlachtzug", ["schlachtfeld"] = "Schlachtfeld",
+    ["arena"] = "Arena", ["szenario"] = "Szenario"}
+F.ORT_WO = {["instanzen"] = "In allen Instanzen",
+    ["pve"] = "In Dungeons und Schlachtzügen",
+    ["schlachtzug"] = "Nur in Schlachtzügen"}
+F.ORT_KEINS = "(nicht wechseln)"
+
+F.Lasche("profile", "orte", "Nach Ort", function(inhalt)
+    local O = S.kern.ortsprofil
+    local P = S.kern.profil
+    if type(O) ~= "table" or type(P) ~= "table" or type(O.Ablage) ~= "function" then
+        F.Hinweis(inhalt, "|cffff4040Das Profil nach Ort ist auf diesem"
+            .. " Stand nicht zu haben.|r")
+        return
+    end
+    local function Ablage() return O.Ablage() or {} end
+    local function Aus() return not O.An() end
+
+    F.Ueberschrift(inhalt, "Profil nach Ort")
+    F.Haken(inhalt, "Profil nach Ort wechseln",
+        function() return O.An() end,
+        function(wert)
+            O.AnStellen(wert and true or false)
+            F.Alles(inhalt)
+        end)
+
+    local KEINS = "\1keins"
+    local function OrtListe(fach, ort)
+        local l = F.Liste(fach, F.ORT_NAME[ort],
+            function()
+                local e = {{wert = KEINS, text = F.ORT_KEINS}}
+                for _, n in ipairs(P.Namen()) do e[#e + 1] = {wert = n, text = n} end
+                return e
+            end,
+            function() return O.Regel(ort) or KEINS end,
+            function(wert)
+                O.RegelStellen(ort, (wert ~= KEINS) and wert or nil)
+                F.Alles(inhalt)
+            end)
+        F.Sperren(l, Aus)
+        return l
+    end
+    for zeile = 1, 3 do
+        local sp = F.Spalten(inhalt, 2)
+        OrtListe(sp[1], O.ORTE[zeile])
+        OrtListe(sp[2], O.ORTE[zeile + 3])
+    end
+
+    -- ZWEI ZEILEN: die erste wechselt mit dem Ort (und wird nach
+    -- Muster übersetzt), die zweite steht fest.
+    F.Hinweis(inhalt, function()
+        O.Aufraeumen()
+        local ort = O.Ort()
+        local text = "Du bist hier: " .. Lz(ort and F.ORT_NAME[ort] or "?") .. "."
+        local zurueck = Ablage().zurueck
+        if zurueck then
+            text = text .. " Beim Verlassen zurück auf: " .. tostring(zurueck) .. "."
+        end
+        return text
+    end)
+    F.Hinweis(inhalt, "Gewechselt wird beim Betreten eines Ortes, im Kampf nach dem Kampf. Ein Ort ohne Regel ändert nichts -- wer durch eine Regel gewechselt hat, bekommt dort sein vorheriges Profil zurück.")
+
+    F.Trenner(inhalt)
+    F.Ueberschrift(inhalt, "Fenster ausblenden (experimentell)")
+    local function RahmenAus() return Ablage().rahmenAn ~= true end
+    local sp = F.Spalten(inhalt, 2)
+    F.Haken(sp[1], "Fenster ausblenden",
+        function() return Ablage().rahmenAn == true end,
+        function(wert)
+            O.RahmenAnStellen(wert and true or false)
+            F.Alles(inhalt)
+        end)
+    local wo = F.Liste(sp[2], "Ausblenden",
+        function()
+            local e = {}
+            for _, w in ipairs(O.WO) do e[#e + 1] = {wert = w, text = F.ORT_WO[w]} end
+            return e
+        end,
+        function() return Ablage().rahmenWo or O.WO[1] end,
+        function(wert) O.WoStellen(wert) F.Alles(inhalt) end)
+    F.Sperren(wo, RahmenAus)
+    local namen = F.Kette(inhalt, "Rahmennamen",
+        function() return Ablage().rahmen or "" end,
+        function(wert) O.RahmenStellen(tostring(wert or "")) F.Alles(inhalt) end)
+    F.Sperren(namen, RahmenAus)
+
+    -- Was mit den eingetragenen Namen ist -- immer eine Auskunft, nie
+    -- eine leere Zeile.
+    F.Hinweis(inhalt, function()
+        local namen = O.Namen(Ablage().rahmen)
+        if #namen == 0 then return "Noch kein Fenster eingetragen." end
+        local teile = {}
+        for _, name in ipairs(namen) do
+            local f, grund = O.Rahmen(name)
+            if not f then teile[#teile + 1] = name .. " (" .. Lz(tostring(grund)) .. ")" end
+        end
+        if #teile == 0 then return "Alle eingetragenen Fenster gefunden." end
+        return "|cffff8040Nicht zu verstecken: " .. table.concat(teile, ", ") .. "|r"
+    end)
+    F.Hinweis(inhalt, "|cffffd100Experimentell.|r Die Namen der Fenster zeigt /fstack; mehrere durch Komma trennen. Ein anderes Addon lässt sich nicht abschalten -- nur sein Fenster wird versteckt, es läuft weiter. Manche Addons zeigen ihr Fenster von selbst wieder; geschützte Fenster lassen sich im Kampf nicht stellen.")
+end)
+
+-------------------------------------------------
 -- DIE SEITE "Aussehen" GIBT ES SEIT 0.78.0 NICHT MEHR.
 --
 -- Sie trug zuletzt EINEN Regler: den Eckradius. Alles andere war

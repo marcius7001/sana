@@ -16193,3 +16193,51 @@ wie überall, beliebig viele.
   einen Umbruch einfügt statt zu übernehmen. Beides ändert am Kopieren
   und am Import nichts.
 - `profil_dry.lua` Abschnitt 17, drei Gegenproben.
+
+## 0.149.0 -- Profil nach Ort, und Fenster ausblenden (experimentell)
+
+- Verlangt: „Wäre es möglich (dadurch dass wir jetzt ja viel on the fly
+  umschalten können), Bedingungen zu setzen, dass beim Betreten ein
+  bestimmtes Profil geladen wird und ausgewählte Addons ausgeblendet
+  werden ...?“ -- und: „beides gern, mit dem Hinweis, dass die
+  Rahmenliste experimentell ist“.
+- Neue Datei `Kern/Ortsprofil.lua` (in beiden Ladelisten), neue Lasche
+  „Nach Ort“ auf der Seite „Profile“, Befehl `/sana ort` (englisch
+  `place`; auch `seite`, `neu`).
+- **Profil nach Ort.** Sechs Orte -- Offene Welt, Dungeon, Schlachtzug,
+  Schlachtfeld, Arena, Szenario -- aus `IsInInstance()` (so liest es
+  auch Blizzard, UnitPopupSharedButtonMixins.lua:545). Je Ort ein Profil
+  oder „(nicht wechseln)“. Beim Betreten wechselt Kern/Profil dorthin,
+  ohne /reload, im Kampf nach dem Kampf.
+  * Ohne Regel bleibt, was ist. Wer DURCH eine Regel gewechselt hat und
+    an einen Ort ohne Regel geht, bekommt sein voriges Profil zurück --
+    auch über zwei Regeln hinweg (Dungeon -> Schlachtzug -> hinaus).
+  * Gewechselt wird nur beim ORTSWECHSEL. Wer im Dungeon von Hand ein
+    anderes Profil wählt, behält es, bis er hinausgeht.
+  * Abschalten lässt geladen, was geladen ist.
+  * Ein gelöschtes Profil fällt aus den Regeln.
+  * Je Charakter, kontoweit abgelegt (`SanaProfile.orte`): eine Regel,
+    die im Profil läge, verschwände mit dem Wechsel, den sie auslöst.
+- **Fenster ausblenden -- experimentell**, und so steht es in der
+  Überschrift und im Hinweis. Ein Addon kann ein anderes zur Laufzeit
+  nicht abschalten (`C_AddOns.DisableAddOn` wirkt erst nach /reload);
+  was geht, ist einzelne RAHMEN über ihren globalen Namen zu verstecken.
+  * Feld „Rahmennamen“ (durch Komma), Auswahl „In allen Instanzen“ /
+    „In Dungeons und Schlachtzügen“ / „Nur in Schlachtzügen“.
+  * Beim Verlassen wird wieder gezeigt -- aber nur, was dieses Modul
+    versteckt hat und was vorher zu sehen war.
+  * Ein Fenster, das sein Addon von selbst wieder zeigt, wird wieder
+    versteckt: ein Haken hinter `Show` (hooksecurefunc, ersetzt nichts).
+  * Geschützte Rahmen werden im Kampf nicht angefasst, sondern nach dem
+    Kampf gestellt.
+  * `UIParent`, `WorldFrame` und Sanas eigene Rahmen werden abgewiesen.
+    Die Seite nennt, welche Namen sie nicht findet.
+- Alle Texte in fünf Sprachen, zehn Hilfetexte, README, Neuigkeiten.
+- UNGEMESSEN im Spiel: welche Art `IsInInstance` auf Forever für
+  Szenarien und neue Inhalte meldet (eine unbekannte Art in einer
+  Instanz löst keine Regel aus -- `/sana ort` druckt den rohen Wert);
+  ob `ZONE_CHANGED_NEW_AREA` dort kommt (PLAYER_ENTERING_WORLD genügt
+  für Instanzen); und wie sich fremde Fenster wirklich verhalten.
+- Neuer Trockenlauf `ortsprofil_dry.lua`, zehn Gegenproben (neun
+  schlagen an; die zehnte nahm eine Prüfung heraus, die Kern/Profil
+  ohnehin selbst macht).
