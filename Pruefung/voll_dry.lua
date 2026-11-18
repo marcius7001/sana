@@ -4080,7 +4080,8 @@ if klickSeite and klickSeite.inhalt and Zk then
     pruefe("7b3 nicht ein Wertfeld je Platz", #felder3, PLAETZE)
     local haken3 = Sammeln(inh, "haken", {})
     -- ZWEI JE PLATZ SEIT 0.90.0: "Tote" und "Max. Rang".
-    pruefe("7b3 nicht zwei Haken je Platz", #haken3, 2 * PLAETZE)
+    -- UND EINER UNTEN seit 0.152.0: "Rang an die Stufe des Ziels anpassen".
+    pruefe("7b3 nicht zwei Haken je Platz und einer unten", #haken3, 2 * PLAETZE + 1)
     local knoepfe3 = Sammeln(inh, "knopf", {})
     -- ZWEI Knöpfe unten statt drei: der Blätterknopf ist weg. Und je
     -- Platz ZWEI statt einem seit 0.69.0: der Erfassungsknopf neben

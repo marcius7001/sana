@@ -602,7 +602,9 @@ if Zk then
         -- weil die Seite rollt.
         -- Zwei seit 0.106.0: die Unitframe-Auswahl und die Zeile für
         -- das Mausrad -- beide gelten für alle und sind nie gesperrt.
-        pruefe("6 nicht genau zwei Bausteine ausgenommen", ausgenommen, 2)
+        -- Drei seit 0.152.0: daneben der Haken "Rang an die Stufe des
+        -- Ziels anpassen" -- auch er gilt für alle.
+        pruefe("6 nicht genau drei Bausteine ausgenommen", ausgenommen, 3)
 
         -- UND DIE MAUS IST WIRKLICH AUS, gemessen AN EINEM BUTTON.
         --

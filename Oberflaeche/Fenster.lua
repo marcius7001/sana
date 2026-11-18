@@ -8209,10 +8209,19 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
         -- EIN REGLER, KEINE LISTE: die Trockenläufe der Seite zählen
         -- ihre Listen der Reihe nach ab (Unitframe, je Zeile zwei,
         -- zuletzt die Quelle). Eine weitere Liste verschöbe sie alle.
-        F.KeineSperre(F.Regler(inhalt, "Mausrad: Rasten bis zum Auslösen (1 = sofort)",
+        -- ZU ZWEIT IN EINER ZEILE (0.152.0): links das Mausrad, rechts
+        -- der Rang nach der Stufe des Ziels. Dieselbe Höhe wie vorher
+        -- -- was unter dem Rollfach steht, zählt in KLICK_UNTEN.
+        local unten = F.Spalten(inhalt, 2)
+        F.KeineSperre(F.Regler(unten[1], "Mausrad: Rasten bis zum Auslösen (1 = sofort)",
             1, Z.RASTEN_MAX, 1,
             function() return Z.Rasten() end,
             function(wert) W.Ruf(Z.RastenSetzen, wert) end))
+        if type(Z.RangNachStufe) == "function" then
+            F.KeineSperre(F.Haken(unten[2], "Rang an die Stufe des Ziels anpassen",
+                function() return Z.RangNachStufe() end,
+                function(wert) W.Ruf(Z.RangNachStufeSetzen, wert and true or false) end))
+        end
     end
 
     -- DIE OFFENE SCHULD IST BEGLICHEN (0.90.1): was unter dem

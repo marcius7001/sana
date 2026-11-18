@@ -261,8 +261,10 @@ for _, name in ipairs(NEUN) do
         -- eines Mitglieds), UNIT_HEALTH die Quelle "leben",
         -- GROUP_ROSTER_UPDATE die Gruppenliste. Für die liesse sich
         -- "vorher nicht angemeldet" nicht behaupten.
+        -- UNIT_LEVEL steht seit 0.152.0 NICHT mehr hier: der
+        -- Klickzauber hört darauf (der Rang richtet sich nach der Stufe
+        -- des Mitglieds).
         if ereignis == "RAID_TARGET_UPDATE"
-            or ereignis == "UNIT_LEVEL"
             or ereignis == "UNIT_CLASSIFICATION_CHANGED"
             or ereignis == "READY_CHECK" then
             pruefe("3 " .. ereignis .. " ist schon angemeldet, obwohl"

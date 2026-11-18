@@ -16290,3 +16290,45 @@ wie überall, beliebig viele.
   keinen Reiter.
 - Hilfetext und Neuigkeit in fünf Sprachen. `eigen_dry.lua` Abschnitt
   18, drei Gegenproben. Im Spiel ungeprüft.
+
+## 0.152.0 -- Der Rang richtet sich nach der Stufe des Ziels
+
+- Gemeldet: „wir haben gerade gemerkt, dass ein Spieler, der 12 Level
+  unter mir ist, meine Verjüngung mit max. Rang nicht annehmen kann,
+  weil er zu klein ist“. Der Client weist dann ab (SPELL_FAILED_LOWLEVEL,
+  „Stufe des Ziels ist zu niedrig“) und wählt nicht von selbst einen
+  kleineren Rang.
+- Eine Klickzeile mit „Max. Rang“ bekommt jetzt JE KNOPF den höchsten
+  Rang, den die Stufe des Charakters auf diesem Knopf annimmt -- als
+  „Name(Rang N)“ im Makrotext, wie bei einem fest gewählten Rang. Passt
+  der höchste, bleibt es beim blossen Namen wie bisher.
+- Die Ränge kommen aus dem Zauberbuch (jeder Rang steht dort mit eigener
+  Kennung und demselben Namen), die Lernstufe aus
+  `C_Spell.GetSpellLevelLearned` (SpellDocumentation.lua:416).
+- **Die Grenze ist nicht nachzulesen**, sie liegt beim Server. Aus
+  Classic bekannt: ein Rang wirkt bis ZEHN Stufen unter seiner
+  Lernstufe. `Z.RANG_ABSTAND = 10` steht als eine Zahl da; `/sana rang`
+  (englisch `rank`) druckt je Mitglied Stufe und gewählten Rang und zu
+  jedem Zauber die Lernstufen. Rechnet Forever anders, ist es eine Zahl.
+- **Nur an Knöpfen mit festem Charakter**: Spieler, Begleiter, Gruppe,
+  Schlachtzug, eigene Fenster, Tanks. NICHT an Ziel, Ziel des Ziels,
+  Fokus, Boss: wer dort steht, wechselt mitten im Kampf, und im Kampf
+  lässt sich ein Makrotext nicht umstellen -- ein Rang vom vorigen Ziel
+  heilte still zu wenig.
+- Nachgezogen wird, wenn ein anderer Charakter auf den Knopf kommt, bei
+  einem Aufstieg (UNIT_LEVEL, PLAYER_LEVEL_UP) und bei einem neu
+  gelernten Rang (SPELLS_CHANGED) -- im Kampf nach dem Kampf, und nur an
+  Knöpfen, an denen sich wirklich etwas ändert.
+- Ist die Stufe eines Mitglieds oder die Lernstufe eines Rangs nicht
+  lesbar, bleibt es beim höchsten Rang.
+- Ein fest gewählter Rang und Zeilen ohne „Max. Rang“ bleiben, wie sie
+  sind.
+- Abschaltbar: Haken „Rang an die Stufe des Ziels anpassen“ unten auf
+  der Seite „Klickzauber“ (neben dem Mausrad), oder `/sana rang aus`.
+  Vorgabe an.
+- Fünf Sprachen, Hilfetext, Neuigkeit. Neuer Trockenlauf
+  `klickrang_dry.lua`, neun Gegenproben (acht schlagen an; die neunte
+  nahm einen Auslöser heraus, den ein zweiter mit abdeckt).
+- UNGEMESSEN im Spiel: die Grenze von zehn Stufen, ob alle Ränge im
+  Zauberbuch von Forever stehen, und ob UnitLevel für Gruppenmitglieder
+  immer lesbar ist.

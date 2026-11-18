@@ -116,6 +116,19 @@ E("Name", "Name")
 E("Kopie des aktiven", "Copy of Active")
 E("Löschen", "Delete")
 E("Export und Import", "Export and Import")
+E("Rang an die Stufe des Ziels anpassen", "Match Rank to Target Level",
+  fr="Adapter le rang au niveau de la cible", es="Ajustar el rango al nivel del objetivo",
+  ru="Подбирать ранг под уровень цели")
+E("Gilt für Zeilen mit „Max. Rang“: ein Gruppenmitglied, dessen Stufe für den höchsten Rang zu niedrig ist, bekommt den höchsten Rang, den es annimmt. Gilt nicht für Ziel und Fokus.",
+  'Applies to rows with "Max Rank": a group member whose level is too low for the highest rank gets the highest rank it can receive. Does not apply to target and focus.',
+  fr="S’applique aux lignes «\xa0Rang max.\xa0»\xa0: un membre du groupe dont le niveau est trop bas pour le rang le plus élevé reçoit le rang le plus élevé qu’il peut accepter. Ne s’applique pas à la cible ni à la focalisation.",
+  es="Se aplica a las filas con \"Rango máx.\": un miembro del grupo con nivel demasiado bajo para el rango más alto recibe el rango más alto que admite. No se aplica al objetivo ni al enfoque.",
+  ru="Действует для строк с «Макс. ранг»: участник группы, чей уровень слишком низок для высшего ранга, получает высший ранг, который он может принять. Не действует для цели и фокуса.")
+E("Klickzauber mit „Max. Rang“ nehmen bei Gruppenmitgliedern mit zu niedriger Stufe automatisch den höchsten Rang, den das Mitglied annimmt.",
+  'Click casts with "Max Rank" automatically use the highest rank a group member can receive when that member\'s level is too low.',
+  fr="Les sorts à la souris en «\xa0Rang max.\xa0» utilisent automatiquement, pour un membre du groupe de niveau trop bas, le rang le plus élevé qu’il peut accepter.",
+  es="Los lanzamientos con clic con \"Rango máx.\" usan automáticamente, para un miembro del grupo con nivel demasiado bajo, el rango más alto que admite.",
+  ru="Заклинания по клику с «Макс. ранг» автоматически используют для участника группы со слишком низким уровнем высший ранг, который он может принять.")
 E("Fenster mit Titelreiter lassen sich am Reiter ziehen -- außerhalb des Kampfes, ohne Bearbeitungsmodus.",
   "Windows with a title tab can be dragged by that tab – outside combat, without Edit Mode.",
   fr="Les fenêtres avec onglet de titre se déplacent en faisant glisser cet onglet – hors combat, sans le Mode Édition.",

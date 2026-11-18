@@ -440,6 +440,8 @@ H["klick"] = {
         "Für welches Unitframe die Belegung darunter gilt. Erbt es seine Klickzauber von einem anderen Unitframe, ist die Belegung gesperrt und dort zu ändern.",
     ["Tote"] =
         "Der Zauber wirkt auf tote statt auf lebende Einheiten -- für Wiederbelebungen.",
+    ["Rang an die Stufe des Ziels anpassen"] =
+        "Gilt für Zeilen mit „Max. Rang“: ein Gruppenmitglied, dessen Stufe für den höchsten Rang zu niedrig ist, bekommt den höchsten Rang, den es annimmt. Gilt nicht für Ziel und Fokus.",
     ["Max. Rang"] =
         "Wirkt immer den höchsten Rang, den du kennst, auch nach dem Lernen eines neuen.",
     ["Mausrad: Rasten bis zum Auslösen (1 = sofort)"] =

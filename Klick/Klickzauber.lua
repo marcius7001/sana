@@ -723,6 +723,162 @@ function Z.Ersatz(kennung)
     return ZauberName(neu), neu
 end
 
+-------------------------------------------------
+-- DER RANG NACH DER STUFE DES ZIELS (0.152.0)
+--
+-- Gemeldet: "wir haben gerade gemerkt, dass ein Spieler, der 12 Level
+-- unter mir ist, meine Verjüngung mit max. Rang nicht annehmen kann,
+-- weil er zu klein ist." Der Client meldet dann
+-- SPELL_FAILED_LOWLEVEL ("Stufe des Ziels ist zu niedrig") und wählt
+-- NICHT von selbst einen kleineren Rang.
+--
+-- WAS SANA TUN KANN: eine Zeile mit "Max. Rang" wirkt den blossen
+-- Namen, und das Spiel nimmt den höchsten Rang. Statt dessen bekommt
+-- der Knopf den höchsten Rang, den die Stufe SEINES Charakters annimmt
+-- -- als "Name(Rang N)" im Makrotext, wie bei einem fest gewählten Rang.
+--
+-- NUR AN KNÖPFEN MIT FESTEM TOKEN (player, pet, partyN, raidN und ihre
+-- Begleiter): wer hinter "target" oder "focus" steht, wechselt mitten
+-- im Kampf, und im Kampf lässt sich ein Makrotext nicht umstellen. Ein
+-- Rang, der vom vorigen Ziel stehen blieb, wäre schlimmer als ein
+-- Zauber, der abgewiesen wird -- er heilte still zu wenig. Dort bleibt
+-- es beim höchsten Rang.
+--
+-- WOHER DIE RÄNGE KOMMEN: aus dem Zauberbuch, wie die Auswahlliste --
+-- auf einem Client mit Rängen steht jeder Rang dort mit eigener
+-- Kennung und demselben Namen. Die Lernstufe gibt
+-- C_Spell.GetSpellLevelLearned (SpellDocumentation.lua:416, "Returns
+-- the level the spell is learned at").
+--
+-- DIE GRENZE IST NICHT NACHZULESEN, sie liegt beim Server. Aus Classic
+-- bekannt: ein Rang wirkt auf ein Ziel, das höchstens ZEHN Stufen
+-- unter seiner Lernstufe liegt. Z.RANG_ABSTAND steht darum als EINE
+-- Zahl da, und /sana rang druckt, was daraus je Mitglied folgt -- wenn
+-- Forever anders rechnet, ist es eine Zahl zu ändern.
+--
+-- IST ETWAS NICHT LESBAR (die Stufe des Mitglieds, die Lernstufe eines
+-- Rangs), bleibt es beim höchsten Rang: das Verhalten von vorher.
+-------------------------------------------------
+Z.RANG_ABSTAND = 10
+
+function Z.RangNachStufe()
+    local t = type(Sp) == "table" and type(Sp.Teil) == "function"
+        and Sp.Teil("klickrad") or nil
+    -- Vorgabe AN: nur ein ausdrückliches false schaltet ab.
+    return not (type(t) == "table" and t["rangNachStufe"] == false)
+end
+
+function Z.RangNachStufeSetzen(an)
+    local t = type(Sp) == "table" and type(Sp.Teil) == "function"
+        and Sp.Teil("klickrad") or nil
+    if type(t) ~= "table" then return false end
+    t["rangNachStufe"] = an and true or false
+    if type(Z.AlleAnwenden) == "function" then Z.AlleAnwenden() end
+    return true
+end
+
+-- Hat dieser Token einen FESTEN Charakter dahinter?
+local function FesterToken(einheit)
+    if type(einheit) ~= "string" then return false end
+    return einheit == "player" or einheit == "pet"
+        or string.match(einheit, "^party%d+$") ~= nil
+        or string.match(einheit, "^raid%d+$") ~= nil
+        or string.match(einheit, "^partypet%d+$") ~= nil
+        or string.match(einheit, "^raidpet%d+$") ~= nil
+end
+Z.FesterToken = FesterToken
+
+-- Die Ränge je Zaubername: name -> {{kennung, voll, stufe}, ...},
+-- nach Lernstufe aufsteigend. Gemerkt, bis das Zauberbuch sich ändert
+-- (Z.RaengeVergessen) -- Setzen läuft je Knopf und je Zeile.
+local rangKarte = nil
+function Z.RaengeVergessen() rangKarte = nil end
+
+local function RangKarte()
+    if rangKarte then return rangKarte end
+    local karte = {}
+    rangKarte = karte
+    if not Kann.zauberbuch or type(C_Spell) ~= "table"
+        or type(C_Spell.GetSpellLevelLearned) ~= "function" then
+        return karte
+    end
+    local SPELL = Enum and Enum.SpellBookItemType
+        and Enum.SpellBookItemType.Spell
+    local BANK = Enum and Enum.SpellBookSpellBank
+        and Enum.SpellBookSpellBank.Player
+    local gruppen = W.Zahl(W.Ruf(C_SpellBook.GetNumSpellBookSkillLines))
+    if SPELL == nil or BANK == nil or not gruppen then return karte end
+    local gesehen = {}
+    for gi = 1, gruppen do
+        local g = W.Ruf(C_SpellBook.GetSpellBookSkillLineInfo, gi)
+        if type(g) == "table" and not g.shouldHide and g.offSpecID == nil then
+            local versatz = W.Zahl(g.itemIndexOffset) or 0
+            local wieviele = W.Zahl(g.numSpellBookItems) or 0
+            for pi = versatz + 1, versatz + wieviele do
+                local e = W.Ruf(C_SpellBook.GetSpellBookItemInfo, pi, BANK)
+                if type(e) == "table" and e.itemType == SPELL
+                    and not e.isPassive and not e.isOffSpec then
+                    local kennung = W.Zahl(e.actionID)
+                    local name = type(e.name) == "string" and e.name or nil
+                    if kennung and name and name ~= "" and not gesehen[kennung] then
+                        gesehen[kennung] = true
+                        local unter = type(e.subName) == "string"
+                            and e.subName ~= "" and e.subName or Untertitel(kennung)
+                        local stufe = W.Zahl(W.Ruf(C_Spell.GetSpellLevelLearned, kennung))
+                        -- Ohne Untertitel kein Rang; ohne Lernstufe
+                        -- keine Entscheidung.
+                        if unter and stufe then
+                            local l = karte[name]
+                            if not l then l = {} karte[name] = l end
+                            l[#l + 1] = {kennung = kennung, stufe = stufe,
+                                voll = VollerName(name, unter)}
+                        end
+                    end
+                end
+            end
+        end
+    end
+    for _, l in pairs(karte) do
+        table.sort(l, function(a, b)
+            if a.stufe ~= b.stufe then return a.stufe < b.stufe end
+            return a.kennung < b.kennung
+        end)
+    end
+    return karte
+end
+
+-- Die Stufe eines Charakters, oder nil, wenn sie nicht zu lesen ist.
+-- UnitLevel gibt -1 für "unbekannt" (Totenkopf).
+local function Stufe(einheit)
+    local s = W.Ruf(UnitLevel, einheit)
+    if not W.Lesbar(s) or type(s) ~= "number" or s < 1 then return nil end
+    return s
+end
+
+-- Der Rang, den dieser Charakter annimmt -- als "Name(Rang N)" -- oder
+-- nil für "der höchste, wie bisher". Zweite Rückgabe: warum.
+function Z.RangFuer(kennung, einheit)
+    if not Z.RangNachStufe() then return nil, "abgeschaltet" end
+    if not FesterToken(einheit) then return nil, "kein fester Charakter" end
+    local name = ZauberName(kennung)
+    if not name then return nil, "kein Name" end
+    local l = RangKarte()[name]
+    if type(l) ~= "table" or #l < 2 then return nil, "keine Ränge" end
+    local stufe = Stufe(einheit)
+    if not stufe then return nil, "Stufe nicht lesbar" end
+    local grenze = stufe + Z.RANG_ABSTAND
+    local wahl = nil
+    for i = 1, #l do
+        if l[i].stufe <= grenze then wahl = l[i] end
+    end
+    -- Der höchste passt: der blosse Name, wie bisher -- dann gilt auch
+    -- ein Rang, der erst nach dem nächsten Aufstieg dazukommt.
+    if wahl == l[#l] then return nil, "höchster Rang passt" end
+    -- Keiner passt: es gibt nichts Besseres als den kleinsten.
+    if not wahl then wahl = l[1] end
+    return wahl.voll, "Stufe " .. stufe
+end
+
 -- Der Makrotext. @mouseover auf beiden Clients (siehe Kopf).
 -- "tot" dreht nodead auf dead um -- damit ein Wiederbelebungszauber
 -- belegbar ist, ohne dass Sana eine Liste solcher Zauber pflegen muss.
@@ -787,7 +943,7 @@ function Z.Zeilenwarnung(zeile)
     return nil
 end
 
-local function Deuten(zeile)
+local function Deuten(zeile, einheit)
     if type(zeile) ~= "table" then return nil, "keine Zeile" end
     local taste, vorsatz, art = zeile["taste"], zeile["vorsatz"], zeile["art"]
     if not Z.IstTaste(taste) then
@@ -835,6 +991,15 @@ local function Deuten(zeile)
         d.hoechsterRang = zeile["hoechsterRang"] and true or false
         if not d.hoechsterRang then
             name = VollerName(name, Untertitel(kennung)) or name
+        elseif einheit ~= nil then
+            -- NACH DER STUFE DES ZIELS (0.152.0): der Knopf kennt
+            -- seinen Charakter. Ohne Einheit (die Seite, der Bericht)
+            -- bleibt es beim blossen Namen.
+            local voll = Z.RangFuer(kennung, einheit)
+            if voll then
+                name = voll
+                d.rangNachStufe = voll
+            end
         end
         d.name = name
         d.tot = zeile["tot"] and true or false
@@ -1124,6 +1289,36 @@ end
 -------------------------------------------------
 -- Anwenden
 -------------------------------------------------
+-- WELCHE RÄNGE DIESER KNOPF JETZT BEKÄME, als eine Zeichenkette. Am
+-- Knopf gemerkt (knopf._sanaRang): ändert sie sich -- ein anderer
+-- Charakter auf dem Knopf, ein Stufenaufstieg --, wird neu gesetzt,
+-- sonst nicht. Ohne das setzte jedes Auffrischen jeden Knopf neu.
+function Z.RangMarke(knopf)
+    if not Z.RangNachStufe() then return "" end
+    local einheit = knopf.zustand and knopf.zustand.charakter or nil
+    if not FesterToken(einheit) then return "" end
+    local teile = {}
+    for _, zeile in ipairs(Z.Liste(knopf.rahmen)) do
+        if type(zeile) == "table" and zeile["art"] == "zauber"
+            and zeile["hoechsterRang"] then
+            teile[#teile + 1] = Z.RangFuer(zeile["zauber"], einheit) or "-"
+        end
+    end
+    return table.concat(teile, "\30")
+end
+
+-- Jeden Knopf neu setzen, dessen Ränge nicht mehr stimmen.
+function Z.RaengePruefen()
+    local n = 0
+    for knopf in pairs(K.alle or {}) do
+        if Z.RangMarke(knopf) ~= (knopf._sanaRang or "") then
+            Z.Anwenden(knopf)
+            n = n + 1
+        end
+    end
+    return n
+end
+
 local function Setzen(knopf)
     -- ERST LÖSCHEN, und zwar genau die Schlüssel, die DIESER Knopf
     -- zuletzt bekommen hat.
@@ -1136,8 +1331,10 @@ local function Setzen(knopf)
 
     local liste = Z.Liste(knopf.rahmen)
     local belegt = {}
+    local einheit = knopf.zustand and knopf.zustand.charakter or nil
+    knopf._sanaRang = Z.RangMarke(knopf)
     for i = 1, #liste do
-        local d = Deuten(liste[i])
+        local d = Deuten(liste[i], einheit)
         if d then
             local schluessel = d.vorsatz .. d.taste
             -- Zwei Zeilen auf derselben Taste+Zusatztaste: die ERSTE
@@ -1545,4 +1742,76 @@ K.ModulAnmelden("klickzauber", function(knopf)
         return true
     end
     return Z.AlleAnwenden()
+end, function(knopf, charakter, was)
+    -- EIN ANDERER CHARAKTER AUF DEM KNOPF (0.152.0): seine Stufe kann
+    -- einen anderen Rang verlangen. Nur beim vollen Auffrischen (was ==
+    -- nil kommt mit der Zuweisung), und nur, wenn sich wirklich etwas
+    -- ändert -- sonst ist es ein Vergleich zweier Zeichenketten.
+    if was ~= nil then return end
+    if Z.RangMarke(knopf) ~= (knopf._sanaRang or "") then
+        Z.Anwenden(knopf)
+    end
 end)
+
+-- Ein Aufstieg -- der eigene oder der eines Mitglieds -- und ein neu
+-- gelernter Rang ändern, was gilt.
+do
+    local lauscher = CreateFrame("Frame")
+    Z.rangLauscher = lauscher
+    for _, name in ipairs({"UNIT_LEVEL", "PLAYER_LEVEL_UP", "SPELLS_CHANGED",
+        "GROUP_ROSTER_UPDATE"}) do
+        if type(Kann.EreignisGilt) ~= "function" or Kann.EreignisGilt(name) then
+            pcall(lauscher.RegisterEvent, lauscher, name)
+        end
+    end
+    lauscher:SetScript("OnEvent", function(_, ereignis)
+        if ereignis == "SPELLS_CHANGED" or ereignis == "PLAYER_LEVEL_UP" then
+            Z.RaengeVergessen()
+        end
+        pcall(Z.RaengePruefen)
+    end)
+end
+
+-- Bericht: /sana rang -- je Knopf mit festem Charakter, was gilt.
+function Z.RangBericht()
+    local z = {}
+    z[#z + 1] = "Rang nach Stufe: " .. (Z.RangNachStufe() and "an" or "aus")
+        .. "   Abstand: " .. Z.RANG_ABSTAND
+        .. " (ein Rang wirkt bis " .. Z.RANG_ABSTAND
+        .. " Stufen unter seiner Lernstufe -- aus Classic, auf Forever zu messen)"
+    local namen = {}
+    for name in pairs(RangKarte()) do namen[#namen + 1] = name end
+    table.sort(namen)
+    local zeilen = {}
+    for knopf in pairs(K.alle or {}) do
+        local einheit = knopf.zustand and knopf.zustand.charakter or nil
+        if FesterToken(einheit) then
+            for _, zeile in ipairs(Z.Liste(knopf.rahmen)) do
+                if type(zeile) == "table" and zeile["art"] == "zauber"
+                    and zeile["hoechsterRang"] then
+                    local voll, grund = Z.RangFuer(zeile["zauber"], einheit)
+                    zeilen[#zeilen + 1] = "  " .. tostring(knopf.rahmen) .. " "
+                        .. tostring(einheit) .. " (Stufe "
+                        .. tostring(Stufe(einheit) or "?") .. "): "
+                        .. tostring(voll or (tostring(ZauberName(zeile["zauber"]))
+                            .. " -- höchster Rang")) .. "  [" .. tostring(grund) .. "]"
+                end
+            end
+        end
+    end
+    table.sort(zeilen)
+    if #zeilen == 0 then
+        z[#z + 1] = "  keine Zeile mit \"Max. Rang\" an einem Knopf mit festem Charakter"
+    end
+    for _, t in ipairs(zeilen) do z[#z + 1] = t end
+    z[#z + 1] = "Zauber mit Rängen im Buch: " .. #namen
+    for _, name in ipairs(namen) do
+        local l = RangKarte()[name]
+        if #l > 1 then
+            local teile = {}
+            for _, r in ipairs(l) do teile[#teile + 1] = tostring(r.stufe) end
+            z[#z + 1] = "  " .. name .. ": Lernstufen " .. table.concat(teile, ", ")
+        end
+    end
+    return z
+end

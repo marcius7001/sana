@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.152.0", zeilen = {
+        "Klickzauber mit „Max. Rang“ nehmen bei Gruppenmitgliedern mit zu niedriger Stufe automatisch den höchsten Rang, den das Mitglied annimmt.",
+    }},
     {version = "0.151.0", zeilen = {
         "Fenster mit Titelreiter lassen sich am Reiter ziehen -- außerhalb des Kampfes, ohne Bearbeitungsmodus.",
     }},

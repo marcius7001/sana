@@ -233,6 +233,7 @@ local function HilfeEnglisch()
     print("    mana  -- healer mana light: which path is in use")
     print("    bosses (also: on, off, new)")
     print("    place (also: page, new)  -- profile by place, hidden windows")
+    print("    rank (also: on, off)  -- which spell rank each group member gets")
     print("    whatsnew, welcome  -- the two notice windows (whatsnew report)")
     print("    windows (also: page, new)")
     print("    update (also: on, off)")
@@ -333,6 +334,7 @@ local function Hilfe(sprache)
     print("  /" .. S.BEFEHL .. " willkommen  -- das Begrüßungsfenster")
     print("  /" .. S.BEFEHL .. " mana  -- Manaampel der Heiler: welcher Weg gilt")
     print("  /" .. S.BEFEHL .. " ort  -- Profil nach Ort und ausgeblendete Fenster (auch: seite, neu)")
+    print("  /" .. S.BEFEHL .. " rang  -- welchen Zauberrang jedes Gruppenmitglied bekommt (auch: an, aus)")
     print("  /" .. S.BEFEHL .. " boss  -- Bossrahmen;"
         .. " dazu: an, aus, neu")
     print("  /" .. S.BEFEHL .. " eigen  -- eigene Fenster;"
@@ -369,7 +371,7 @@ local BEFEHL_EN = {
     auras = "auren", abilities = "faehigkeiten",
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     grouppets = "gruppenbegleiter", grouptanks = "gruppentanks",
-    windows = "eigen", bosses = "boss", place = "ort",
+    windows = "eigen", bosses = "boss", place = "ort", rank = "rang",
     whatsnew = "neuigkeiten", welcome = "willkommen",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
@@ -899,6 +901,18 @@ SlashCmdList["SANA"] = function(eingabe)
                 .. tostring(grund or (ok and "gewechselt" or "nichts zu tun")))
         else
             Zeilen("Profil nach Ort", Op.Bericht)
+        end
+
+    elseif befehl == "rang" then
+        local Zk = S.klick
+        if type(Zk) ~= "table" or type(Zk.RangBericht) ~= "function" then
+            print("|cff66ccff" .. S.NAME .. "|r Klickzauber nicht geladen")
+        elseif rest == "an" or rest == "aus" then
+            Zk.RangNachStufeSetzen(rest == "an")
+            print("|cff66ccff" .. S.NAME .. "|r Rang nach Stufe "
+                .. (rest == "an" and "an" or "aus"))
+        else
+            Zeilen("Rang nach Stufe", Zk.RangBericht)
         end
 
     elseif befehl == "boss" then
