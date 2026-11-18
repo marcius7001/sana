@@ -1444,6 +1444,91 @@ do
     end
 end
 
+-------------------------------------------------
+-- 17. DIE KETTE STEHT IN EINEM GRÖSSEREN FELD (0.148.1)
+--     Verlangt: "den Profilexport/-Import kann doch sicherlich eine
+--     größere Textbox sein".
+-------------------------------------------------
+do
+    local S17, w17, u17 = NeueWelt()
+    Anmelden(S17, u17)
+    local F17 = S17.oberflaeche and S17.oberflaeche.fenster
+    if type(F17) == "table" then
+        F17.Umschalten(true)
+        F17.Oeffnen("profile")
+        local inhalt = F17.seiten["profile"].inhalt
+        local namensfeld, feld
+        for _, b in ipairs(Stube.Bausteine(inhalt, "kasten")) do
+            if b.Markieren then
+                if b.marke then namensfeld = namensfeld or b else feld = feld or b end
+            end
+        end
+        wahr("17 kein Kettenfeld", type(feld) == "table")
+        if type(feld) == "table" then
+            pruefe("17 Zeilen", feld.zeilen, 6)
+            wahr("17 kein Rollrahmen", type(feld.rollfeld) == "table")
+            pruefe("17 Art des Rollrahmens", feld.rollfeld and feld.rollfeld._art, "ScrollFrame")
+            pruefe("17 die EditBox hängt nicht im Rollrahmen",
+                feld.kasten._eltern, feld.rollfeld)
+            -- Höhe: sechs Zeilen zu 12, acht Luft im Feld, vier darunter.
+            local hoch = 6 * F17.KETTE_ZEILENHOEHE + 8
+            wahr("17 der Rollrahmen ist nicht " .. hoch .. " hoch: "
+                .. tostring(feld.rollfeld:GetHeight()),
+                math.abs(feld.rollfeld:GetHeight() - hoch) < 1)
+            wahr("17 der Baustein ist nicht höher als eine Zeile: "
+                .. tostring(feld:GetHeight()), feld:GetHeight() > hoch)
+            -- Das Namensfeld bleibt einzeilig.
+            pruefe("17 das Namensfeld ist mehrzeilig", namensfeld and namensfeld.zeilen, 1)
+            pruefe("17 das Namensfeld hat einen Rollrahmen",
+                namensfeld and namensfeld.rollfeld, nil)
+            -- ROLLEN: geklemmt zwischen 0 und dem Rollbereich.
+            local rf = feld.rollfeld
+            local stand, weit = 0, 100
+            rf.GetVerticalScroll = function() return stand end
+            rf.GetVerticalScrollRange = function() return weit end
+            rf.SetVerticalScroll = function(_, v) stand = v end
+            local rad = rf._skripte.OnMouseWheel
+            wahr("17 kein Mausrad", type(rad) == "function")
+            if rad then
+                rad(rf, 1)
+                pruefe("17 über den Anfang hinaus gerollt", stand, 0)
+                rad(rf, -1)
+                pruefe("17 ein Schritt nach unten", stand, 2 * F17.KETTE_ZEILENHOEHE)
+                for _ = 1, 20 do rad(rf, -1) end
+                pruefe("17 über das Ende hinaus gerollt", stand, weit)
+            end
+            -- DER CURSOR BLEIBT IM BILD.
+            local cursor = feld.kasten._skripte.OnCursorChanged
+            wahr("17 kein OnCursorChanged", type(cursor) == "function")
+            if cursor then
+                stand = 50
+                cursor(feld.kasten, 0, -10, 2, 12)   -- Zeile bei 10..22: darüber
+                pruefe("17 der Cursor oben zieht nicht nach", stand, 10)
+                cursor(feld.kasten, 0, -150, 2, 12)  -- Zeile bei 150..162: darunter
+                pruefe("17 der Cursor unten zieht nicht nach", stand, math.min(weit, 162 - hoch))
+                local vorher = stand
+                cursor(feld.kasten, 0, -(vorher + 20), 2, 12)   -- im Bild
+                pruefe("17 ein Cursor im Bild rollt", stand, vorher)
+            end
+            -- Ein neuer Text fängt oben an.
+            stand = 40
+            feld.Setzen("abc")
+            pruefe("17 Setzen rollt nicht nach oben", stand, 0)
+            pruefe("17 Setzen schreibt nicht", feld.Text(), "abc")
+            -- Ein Klick in die leere Fläche setzt den Cursor ins Feld.
+            wahr("17 kein Klick auf die Fläche", type(rf._skripte.OnMouseDown) == "function")
+            -- Und ein Umbruch in der Kette schadet dem Import nicht.
+            local P17 = S17.kern.profil
+            if P17.Kann() then
+                local kette = P17.Exportieren()
+                local halb = math.floor(#kette / 2)
+                local neu = P17.Einfuegen(kette:sub(1, halb) .. "\n" .. kette:sub(halb + 1))
+                wahr("17 eine umbrochene Kette ist nicht einzufügen", type(neu) == "string")
+            end
+        end
+    end
+end
+
 print("---- profil_dry: " .. (fehler == 0 and "alles gut"
     or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)

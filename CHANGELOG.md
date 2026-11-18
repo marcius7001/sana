@@ -16170,3 +16170,26 @@ wie überall, beliebig viele.
 - Alle fünf Sprachen, mit Hilfetext an der neuen Liste.
   `profil_dry.lua` Abschnitte 12 und 16, zwei Gegenproben. Im Spiel
   ungeprüft.
+
+## 0.148.1 -- Größeres Feld für die Export-/Import-Kette
+
+- Verlangt: „den Profilexport/-Import kann doch sicherlich eine größere
+  Textbox sein“.
+- Das Feld der Kette auf der Seite „Profile“ ist sechs Zeilen hoch statt
+  einer. Zu lesen ist eine Kette nicht -- aber man sieht jetzt, DASS
+  eine darin steht und wie viel.
+- `F.Kette` nimmt dafür einen sechsten Wert „zeilen“. Mit mehr als einer
+  Zeile: ein ScrollFrame (er schneidet ab) mit einer mehrzeiligen
+  EditBox als Rollkind -- ohne Vorlage, wie alles im Fenster. Das
+  Mausrad rollt, geklemmt auf den Rollbereich; der Rollstand folgt dem
+  Cursor; ein Klick in die leere Fläche setzt den Cursor ins Feld; ein
+  neu gesetzter Text fängt oben an.
+- Das Namensfeld bleibt einzeilig. Markieren nach dem Export und beim
+  Hineinklicken bleibt, wie es war.
+- Ein Zeilenumbruch in der Kette schadet dem Import nicht (P.Einfuegen
+  nimmt Leerzeichen und Umbrüche heraus) -- jetzt auch geprüft.
+- UNGEMESSEN im Spiel: ob eine Kette ohne Leerzeichen in der
+  mehrzeiligen EditBox an der Feldbreite umbricht, und ob Enter dort
+  einen Umbruch einfügt statt zu übernehmen. Beides ändert am Kopieren
+  und am Import nichts.
+- `profil_dry.lua` Abschnitt 17, drei Gegenproben.

@@ -3869,9 +3869,22 @@ end
 -- beschreiben. Es kann nur den Text hinlegen und markieren -- Strg+C
 -- drueckt der Nutzer. Genau so macht es auch der eigene Vorgänger.
 --
--- EINZEILIG UND NICHT MEHRZEILIG: eine EditBox rollt waagerecht von
--- selbst, eine mehrzeilige braucht einen ScrollFrame darum. Zu lesen
--- ist die Kette ohnehin nicht; sie wird markiert und kopiert.
+-- EINZEILIG, WENN NICHTS ANDERES GESAGT IST: eine EditBox rollt
+-- waagerecht von selbst, eine mehrzeilige braucht einen ScrollFrame
+-- darum.
+--
+-- MEHRZEILIG MIT "zeilen" (0.148.1). Verlangt: "den Profilexport/
+-- -Import kann doch sicherlich eine größere Textbox sein". Zu lesen
+-- ist die Kette nicht -- aber in einer Zeile sah man auch nicht, OB
+-- etwas darin steht und wie viel. Mit zeilen > 1 ist das Feld so
+-- viele Zeilen hoch: ein ScrollFrame (er schneidet ab), darin die
+-- EditBox als Rollkind, mehrzeilig. Ohne Vorlage, wie alles hier.
+--   * Das Mausrad rollt; der Rollstand folgt dem Cursor
+--     (OnCursorChanged), wie in Blizzards ScrollingEdit.
+--   * Ein Klick in die leere Fläche darunter setzt den Cursor ins Feld
+--     -- die EditBox selbst ist nur so hoch wie ihr Text.
+--   * Ein Zeilenumbruch in der Kette schadet nicht: P.Einfuegen nimmt
+--     alle Leerzeichen und Umbrüche heraus.
 -- UND ES IST AUCH DAS FELD FUER EINEN FREIEN NAMEN. Bis 0.34.0 fiel
 -- F.Feld ohne InputBoxTemplate auf einen Knopf zurück, der durch
 -- VORSCHLAEGE schaltete -- für einen Profilnamen, den es noch nicht
@@ -3882,9 +3895,16 @@ end
 --
 -- beschriftung == nil heißt KEINE Marke (die Kette nimmt die ganze
 -- Breite), sonst steht sie links wie bei F.Feld.
-function F.Kette(eltern, beschriftung, lesen, schreiben, breite)
+F.KETTE_ZEILENHOEHE = 12
+function F.Kette(eltern, beschriftung, lesen, schreiben, breite, zeilen)
+    zeilen = (type(zeilen) == "number" and zeilen > 1) and math.floor(zeilen) or 1
+    local mehr = zeilen > 1
+    -- Einzeilig 20 hoch in einer Zeile von ZEILE; mehrzeilig der Text
+    -- und oben wie unten vier Luft.
+    local feldHoehe = mehr and (zeilen * F.KETTE_ZEILENHOEHE + 8) or 20
+    local hoehe = mehr and (feldHoehe + 4) or ZEILE
     local halter = Ohne("Frame", eltern)
-    Einhaengen(eltern, halter, ZEILE)
+    Einhaengen(eltern, halter, hoehe)
     Anmelden(eltern, halter)
 
     local Schreiben = Riegel(halter, schreiben)
@@ -3902,12 +3922,58 @@ function F.Kette(eltern, beschriftung, lesen, schreiben, breite)
     end
 
     -- Ohne Vorlage, wie jedes Bedienelement seit 0.35.0.
-    local kasten = Ohne("EditBox", halter)
-    St.Flaeche(kasten, {radius = St.RADIUS_KLEIN})
-    W.Gelingt(kasten.SetFontObject, kasten, "GameFontHighlightSmall")
-    W.Gelingt(kasten.SetTextInsets, kasten, 5, 5, 0, 0)
-    W.Gelingt(kasten.SetJustifyH, kasten, "LEFT")
-    W.Gelingt(kasten.SetJustifyV, kasten, "MIDDLE")
+    local kasten, rollfeld
+    if mehr then
+        -- Die FLÄCHE trägt der Rollrahmen: die EditBox ist nur so hoch
+        -- wie ihr Text, und ein leeres Feld wäre sonst nicht zu sehen.
+        rollfeld = Ohne("ScrollFrame", halter)
+        St.Flaeche(rollfeld, {radius = St.RADIUS_KLEIN})
+        kasten = Ohne("EditBox", rollfeld)
+        W.Gelingt(kasten.SetMultiLine, kasten, true)
+        W.Gelingt(rollfeld.SetScrollChild, rollfeld, kasten)
+        W.Gelingt(kasten.SetFontObject, kasten, "GameFontHighlightSmall")
+        W.Gelingt(kasten.SetTextInsets, kasten, 5, 5, 4, 4)
+        W.Gelingt(kasten.SetJustifyH, kasten, "LEFT")
+        W.Gelingt(kasten.SetJustifyV, kasten, "TOP")
+        local function Rollen(auf)
+            local jetzt = W.Zahl(W.Ruf(rollfeld.GetVerticalScroll, rollfeld)) or 0
+            local weit = W.Zahl(W.Ruf(rollfeld.GetVerticalScrollRange, rollfeld)) or 0
+            local ziel = math.max(0, math.min(weit, auf))
+            if ziel ~= jetzt then
+                W.Gelingt(rollfeld.SetVerticalScroll, rollfeld, ziel)
+            end
+            return ziel
+        end
+        halter.Rollen = Rollen
+        W.Gelingt(rollfeld.EnableMouseWheel, rollfeld, true)
+        rollfeld:SetScript("OnMouseWheel", function(_, richtung)
+            local jetzt = W.Zahl(W.Ruf(rollfeld.GetVerticalScroll, rollfeld)) or 0
+            Rollen(jetzt - (W.Zahl(richtung) or 0) * 2 * F.KETTE_ZEILENHOEHE)
+        end)
+        -- Der Cursor bleibt im Bild. y ist der Abstand der Cursorzeile
+        -- von der Oberkante der EditBox, nach unten NEGATIV.
+        kasten:SetScript("OnCursorChanged", function(_, _, y, _, zeilenhoehe)
+            y, zeilenhoehe = W.Zahl(y), W.Zahl(zeilenhoehe)
+            if not y or not zeilenhoehe then return end
+            local oben, unten = -y, -y + zeilenhoehe
+            local jetzt = W.Zahl(W.Ruf(rollfeld.GetVerticalScroll, rollfeld)) or 0
+            if oben < jetzt then
+                Rollen(oben)
+            elseif unten > jetzt + feldHoehe then
+                Rollen(unten - feldHoehe)
+            end
+        end)
+        rollfeld:SetScript("OnMouseDown", function()
+            W.Gelingt(kasten.SetFocus, kasten)
+        end)
+    else
+        kasten = Ohne("EditBox", halter)
+        St.Flaeche(kasten, {radius = St.RADIUS_KLEIN})
+        W.Gelingt(kasten.SetFontObject, kasten, "GameFontHighlightSmall")
+        W.Gelingt(kasten.SetTextInsets, kasten, 5, 5, 0, 0)
+        W.Gelingt(kasten.SetJustifyH, kasten, "LEFT")
+        W.Gelingt(kasten.SetJustifyV, kasten, "MIDDLE")
+    end
 
     W.Gelingt(kasten.SetAutoFocus, kasten, false)
     -- 0 HEISST OHNE GRENZE. Ohne diese Zeile greift die Vorgabe des
@@ -3958,15 +4024,27 @@ function F.Kette(eltern, beschriftung, lesen, schreiben, breite)
     -- Wegklicken wieder leert, wäre unbedienbar.
 
     Bemessung(halter, eltern, breite, function(b)
-        P.Groesse(halter, b, ZEILE)
+        P.Groesse(halter, b, hoehe)
         local x = marke and MarkenVersatz(b) or 0
         if marke then marke:SetWidth(x - 4) end
-        P.Groesse(kasten, math.max(40, b - x), 20)
-        kasten:ClearAllPoints()
-        P.Punkt(kasten, "LEFT", halter, "LEFT", x, 0)
+        local feldBreite = math.max(40, b - x)
+        if mehr then
+            P.Groesse(rollfeld, feldBreite, feldHoehe)
+            rollfeld:ClearAllPoints()
+            P.Punkt(rollfeld, "TOPLEFT", halter, "TOPLEFT", x, 0)
+            -- NUR DIE BREITE: mehrzeilig bemisst die EditBox ihre Höhe
+            -- am Text, und an der Breite bricht sie um.
+            W.Gelingt(kasten.SetWidth, kasten, feldBreite)
+        else
+            P.Groesse(kasten, feldBreite, 20)
+            kasten:ClearAllPoints()
+            P.Punkt(kasten, "LEFT", halter, "LEFT", x, 0)
+        end
     end)
 
     halter.kasten = kasten
+    halter.rollfeld = rollfeld
+    halter.zeilen = zeilen
     halter.marke = marke
     halter.Markieren = function()
         halter._markierbar = true
@@ -3980,6 +4058,8 @@ function F.Kette(eltern, beschriftung, lesen, schreiben, breite)
         -- der einzige Weg, der sie setzt.
         halter._markierbar = false
         W.Gelingt(kasten.SetText, kasten, type(text) == "string" and text or "")
+        -- Ein neuer Text fängt oben an.
+        if rollfeld then W.Gelingt(rollfeld.SetVerticalScroll, rollfeld, 0) end
     end
     halter.Auffrischen = Auffrischer(halter, Zeigen)
     return halter
@@ -7185,9 +7265,10 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
         F.Alles(inhalt)
     end)
 
+    -- SECHS ZEILEN (0.148.1): man sieht, dass eine Kette darin steht.
     kettenfeld = F.Kette(inhalt, nil,
         function() return kette end,
-        function(wert) kette = tostring(wert or "") end)
+        function(wert) kette = tostring(wert or "") end, nil, 6)
 
     meldezeile = F.Hinweis(inhalt, function()
         if meldung ~= "" then return "|cff66ff66" .. meldung .. "|r" end
