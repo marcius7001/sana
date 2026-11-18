@@ -16241,3 +16241,31 @@ wie überall, beliebig viele.
 - Neuer Trockenlauf `ortsprofil_dry.lua`, zehn Gegenproben (neun
   schlagen an; die zehnte nahm eine Prüfung heraus, die Kern/Profil
   ohnehin selbst macht).
+
+## 0.150.0 -- Zu wem ein Begleiter gehört
+
+- Verlangt: „Im Namen des Begleiters hätte ich gern noch eine
+  Möglichkeit, dass gezeigt wird, zu wem der Begleiter gehört.“
+- Zwei neue Textquellen (Module/Zustand.lua), beide im Katalog des
+  Designers:
+  * **„Name mit Besitzer“** -- „Wolf (Nolaf)“ in einem Text. Als Ersatz
+    für den Namenstext gedacht; auf einem Spieler zeigt er einfach den
+    Namen.
+  * **„Besitzer des Begleiters“** -- nur der Name des Besitzers, frei zu
+    legen (etwa klein unter den Namen). Auf einem Spieler leer.
+- Der Besitzer steht im Token: `pet` gehört `player`, `partypetN`
+  gehört `partyN`, `raidpetN` gehört `raidN` -- dieselbe Zuordnung, mit
+  der Rahmen/Gruppenbegleiter die Token baut, nur rückwärts. Der Client
+  wird dafür nicht gefragt.
+- Namen können geheim sein: verglichen wird nur Lesbares, und
+  zusammengesetzt wird von `SetFormattedText("%s (%s)", ...)`, das
+  Geheimwerte annimmt -- kein „..“ auf einem Namen.
+- Fehlt einer der beiden Namen, steht der Name allein da, keine leere
+  Klammer.
+- Die Vorgaben ändern sich nicht: wer es will, legt den Eintrag im
+  Designer auf das Template „Gruppenbegleiter“ oder „Begleiter“.
+- UNGEMESSEN im Spiel: ob `SetFormattedText` mit ZWEI Geheimwerten im
+  Kampf durchgeht (mit einem tut es das, so zeigt Sana die Lebenszahl),
+  und ob `UNIT_PET` auf Forever kommt (GROUP_ROSTER_UPDATE frischt
+  ebenfalls auf).
+- Neuer Trockenlauf `besitzer_dry.lua`, vier Gegenproben.

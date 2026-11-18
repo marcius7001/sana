@@ -116,6 +116,15 @@ E("Name", "Name")
 E("Kopie des aktiven", "Copy of Active")
 E("Löschen", "Delete")
 E("Export und Import", "Export and Import")
+E("Besitzer des Begleiters", "Pet Owner",
+  fr="Propriétaire du familier", es="Dueño de la mascota", ru="Владелец питомца")
+E("Name mit Besitzer", "Name with Owner",
+  fr="Nom avec propriétaire", es="Nombre con dueño", ru="Имя с владельцем")
+E("Zwei neue Texte im Katalog des Designers zeigen, zu wem ein Begleiter gehört: „Besitzer des Begleiters“ und „Name mit Besitzer“.",
+  'Two new texts in the designer catalog show whose pet it is: "Pet Owner" and "Name with Owner".',
+  fr="Deux nouveaux textes du catalogue du Concepteur indiquent à qui appartient un familier\xa0: «\xa0Propriétaire du familier\xa0» et «\xa0Nom avec propriétaire\xa0».",
+  es="Dos textos nuevos en el catálogo del Diseñador muestran de quién es una mascota: \"Dueño de la mascota\" y \"Nombre con dueño\".",
+  ru="Два новых текста в каталоге Конструктора показывают, чей это питомец: «Владелец питомца» и «Имя с владельцем».")
 # ---- Profil nach Ort (0.149.0)
 E("Nach Ort",
   "By Place",

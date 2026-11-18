@@ -438,6 +438,8 @@ local QUELLE_NAME = {
     ["meinziel"] = "Mein Ziel", ["phase"] = "Andere Phase",
     ["belebung"] = "Wiederbelebung", ["beschwoerung"] = "Beschwörung",
     ["pvp"] = "PvP", ["gruppennummer"] = "Gruppennummer",
+    ["besitzer"] = "Besitzer des Begleiters",
+    ["namebesitzer"] = "Name mit Besitzer",
     -- 0.129.0: stand als rohes "warnung" in der Liste.
     ["warnung"] = "Gesundheitswarnung",
     -- 0.143.0, Module/Manaampel.lua.
@@ -657,6 +659,15 @@ local KATALOG = {
     {name = "Gruppennummer", vorgabe = {kennung = "gruppennummer",
         art = "text", quelle = "gruppennummer", anker = "BOTTOMRIGHT",
         x = -3, y = 3, ausrichtung = "RIGHT"}},
+    -- ZU WEM EIN BEGLEITER GEHÖRT (0.150.0). Zwei Einträge für zwei
+    -- Wünsche: der Besitzer allein, klein unter dem Namen -- oder beides
+    -- in einem Text, als Ersatz für den Namenstext.
+    {name = "Besitzer des Begleiters", vorgabe = {kennung = "besitzer",
+        art = "text", quelle = "besitzer", anker = "BOTTOM",
+        x = 0, y = 3, ausrichtung = "CENTER"}},
+    {name = "Name mit Besitzer", vorgabe = {kennung = "namebesitzer",
+        art = "text", quelle = "namebesitzer", anker = "CENTER",
+        x = 0, y = 0, ausrichtung = "CENTER"}},
     -- DIE ZWEI PORTRAITS, seit 0.22.0. Verlangt war genau das: "es
     -- fehlt noch das Portrait des Spielers in der Liste steht auch im
     -- Vorgänger".

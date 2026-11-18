@@ -268,3 +268,4 @@ Newest version at the bottom.
 | 0.148.0 | Profiles page: new selection list for delete and export – the chosen profile is deleted or exported (before: the name typed into the field was deleted, and export always took the active profile) |
 | 0.148.1 | Profiles page: the export/import string now sits in a larger, six-line box with mouse-wheel scrolling |
 | 0.149.0 | Profile by place: "Profiles" page, new "By Place" tab – one profile per place (open world, dungeon, raid, battleground, arena, scenario), loaded on entering; your previous profile returns when you leave. Experimental: hide windows of other addons at the same places. New command `/sana place` |
+| 0.150.0 | Two new text indicators in the designer catalog show whose pet it is: "Name with Owner" ("Wolf (Nolaf)") and "Pet Owner" |

@@ -28,6 +28,8 @@ neunmal dieselbe Zeile in der TOC.
   beschwoerung  wird beschworen / angenommen / abgelehnt
   pvp         PvP-markiert (Fraktion oder jeder gegen jeden)
   gruppennummer  die Schlachtzugsgruppe (1 bis 8)
+  besitzer       zu wem ein Begleiter gehört (0.150.0)
+  namebesitzer   Name des Begleiters mit Besitzer: "Wolf (Nolaf)"
 
 Angemeldet wird wie in Module/Aggro.lua: I.QuelleAnmelden(name, ...).
 Wo ein Indikator sitzt, wie groß er ist und welche Art er hat, steht
@@ -152,6 +154,13 @@ local EREIGNISSE = {
     ["beschwoerung"] = {"INCOMING_SUMMON_CHANGED"},
     ["pvp"]        = {"UNIT_FACTION", "PLAYER_FLAGS_CHANGED"},
     ["gruppennummer"] = {"GROUP_ROSTER_UPDATE"},
+    -- DIE ZWEI BESITZER-QUELLEN (0.150.0). UNIT_PET trägt den Token des
+    -- BESITZERS, nicht den des Begleiters -- der Knopf des Begleiters
+    -- käme damit nicht zum Zug. GROUP_ROSTER_UPDATE trägt keinen Token
+    -- und geht an jeden Knopf; es feuert, wenn ein Begleiter kommt oder
+    -- geht (so ordnet auch Rahmen/Gruppenbegleiter neu).
+    ["besitzer"]     = {"UNIT_NAME_UPDATE", "GROUP_ROSTER_UPDATE", "UNIT_PET"},
+    ["namebesitzer"] = {"UNIT_NAME_UPDATE", "GROUP_ROSTER_UPDATE", "UNIT_PET"},
 }
 
 -- WELCHE ARTEN TRAGEN DIESE QUELLE. Der Designer bietet nur die
@@ -184,6 +193,8 @@ local ARTEN = {
     ["beschwoerung"] = {text = true, symbol = true},
     ["pvp"]        = {text = true, symbol = true},
     ["gruppennummer"] = {text = true},
+    ["besitzer"]     = {text = true},
+    ["namebesitzer"] = {text = true},
 }
 
 -- Feste Beispielwerte für die Vorschau des Designers. Sie müssen in
@@ -206,6 +217,8 @@ local BEISPIEL = {
     ["beschwoerung"] = "Beschwörung",
     ["pvp"]        = "PvP",
     ["gruppennummer"] = "8",
+    ["besitzer"]     = "Nolaf",
+    ["namebesitzer"] = "Wolf (Nolaf)",
 }
 
 -------------------------------------------------
@@ -1586,6 +1599,76 @@ local function GruppennummerFuellen(teil, eintrag, charakter)
 end
 
 -------------------------------------------------
+-- 17. besitzer, 18. namebesitzer -- zu wem ein Begleiter gehört
+--     (0.150.0)
+--
+-- Verlangt: "Im Namen des Begleiters hätte ich gern noch eine
+-- Möglichkeit, dass gezeigt wird, zu wem der Begleiter gehört."
+--
+-- DER BESITZER STEHT IM TOKEN: "pet" gehört "player", "partypetN"
+-- gehört "partyN", "raidpetN" gehört "raidN" -- dieselbe Zuordnung, mit
+-- der Rahmen/Gruppenbegleiter die Token baut, nur rückwärts. Gefragt
+-- wird der Client dafür nicht.
+--
+-- ZWEI QUELLEN, weil es zwei Wünsche sind:
+--   besitzer      nur der Name des Besitzers -- frei zu legen, etwa
+--                 klein unter den Namen des Begleiters
+--   namebesitzer  "Wolf (Nolaf)" in EINEM Text
+--
+-- NAMEN KÖNNEN GEHEIM SEIN. Darum wird nichts verglichen, was nicht
+-- lesbar ist, und zusammengesetzt wird von SetFormattedText -- das
+-- nimmt Geheimwerte an (Rahmen/Indikator.lua, Quelle "leben"). Ein ".."
+-- hier wäre ein Rechnen mit einem Geheimwert.
+--
+-- KEIN BEGLEITER, KEIN BESITZER: "besitzer" bleibt auf einem Spieler
+-- leer, "namebesitzer" zeigt dort einfach den Namen.
+local function BesitzerVon(charakter)
+    if type(charakter) ~= "string" then return nil end
+    if charakter == "pet" or charakter == "playerpet" then return "player" end
+    local n = string.match(charakter, "^partypet(%d+)$")
+    if n then return "party" .. n end
+    n = string.match(charakter, "^raidpet(%d+)$")
+    if n then return "raid" .. n end
+    return nil
+end
+M.BesitzerVon = BesitzerVon
+
+-- Lesbar UND leer? Nur dann darf "kein Name" behauptet werden.
+local function Namenlos(name)
+    return W.Lesbar(name) and (name == nil or name == "")
+end
+
+local function BesitzerFuellen(teil, eintrag, charakter)
+    if teil.art ~= "text" then return end
+    Loesen(teil)
+    if charakter == nil then Setzen(teil, BEISPIEL.besitzer) return end
+    local wer = BesitzerVon(charakter)
+    if not wer then
+        W.Gelingt(teil.region.SetText, teil.region, "")
+        return
+    end
+    -- OHNE Setzen(): das übersetzt, und ein Name ist kein Wort.
+    W.Gelingt(teil.region.SetText, teil.region, W.Name(wer))
+end
+
+local function NameBesitzerFuellen(teil, eintrag, charakter)
+    if teil.art ~= "text" then return end
+    Loesen(teil)
+    if charakter == nil then Setzen(teil, BEISPIEL.namebesitzer) return end
+    local region = teil.region
+    local name = W.Name(charakter)
+    local wer = BesitzerVon(charakter)
+    local besitzer = wer and W.Name(wer) or nil
+    if wer == nil or Namenlos(besitzer) or Namenlos(name) then
+        -- Kein Begleiter, oder einer der beiden Namen fehlt: der Name
+        -- allein -- roh, wie die Quelle "name".
+        W.Gelingt(region.SetText, region, name)
+        return
+    end
+    W.Gelingt(region.SetFormattedText, region, "%s (%s)", name, besitzer)
+end
+
+-------------------------------------------------
 -- Anmelden
 -------------------------------------------------
 local FUELLEN = {
@@ -1605,6 +1688,8 @@ local FUELLEN = {
     ["beschwoerung"] = BeschwoerungFuellen,
     ["pvp"]        = PvPFuellen,
     ["gruppennummer"] = GruppennummerFuellen,
+    ["besitzer"]     = BesitzerFuellen,
+    ["namebesitzer"] = NameBesitzerFuellen,
 }
 M.FUELLEN = FUELLEN
 
@@ -1615,7 +1700,7 @@ M.FUELLEN = FUELLEN
 local ORDNUNG = {"status", "rolle", "anfuehrer", "kampf", "bereit",
                  "marker", "stufe", "einstufung", "zielzahl", "erholt",
                  "meinziel", "phase", "belebung", "beschwoerung", "pvp",
-                 "gruppennummer"}
+                 "gruppennummer", "besitzer", "namebesitzer"}
 M.ORDNUNG = ORDNUNG
 
 -- Welche Ereignisse dieser Client kennt. Fragen, nicht aus der Version
