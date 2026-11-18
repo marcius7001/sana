@@ -16025,3 +16025,24 @@ wie überall, beliebig viele.
   `/run local a=C_UnitAuras.GetAuraDataByIndex("player",1,"HARMFUL") print(a and a.name,a and a.isBossAura)`
 - Tests: `sechs_dry.lua` Abschnitt 11, `eigen_dry.lua` Abschnitt 17,
   sechs Gegenproben.
+
+## 0.146.0 -- Zurück-Knopf im Einstellungsfenster
+
+- Verlangt: „ein Zurück-Button auf der Hauptnavigation ... rechts oben
+  -- wenn ich bei Erste Schritte etwas auswähle und direkt dort lande,
+  wäre es gut, wenn ich wieder zum vorherigen kann“.
+- Kopfzeile der Seite, rechts oben: Knopf „<“ mit Hilfetext „Zurück“.
+  Er führt zur zuletzt gezeigten Seite UND Lasche.
+- Verlauf von zehn Schritten (`F.VERLAUF_MAX`). Ohne Verlauf bleibt der
+  Knopf sichtbar und ist gesperrt -- die Kopfzeile springt nicht.
+- Gemerkt wird nach jedem Wechsel an den drei Stellen, an denen einer
+  geschieht (Seitenwahl, `F.LascheWaehlen`, Klick auf eine Lasche). Ein
+  Sprung auf eine Lasche einer anderen Seite (`F.Oeffnen`, so springt
+  „Erste Schritte“) ist EIN Schritt. Wer sich nicht bewegt, legt nichts
+  ab; Zurück selbst auch nicht.
+- Kein „Vorwärts“. Ein Zeichen statt einer Grafik.
+- Nicht erfasst: die Auswahl INNERHALB einer Seite (welches Unitframe,
+  welcher Indikator im Designer) -- Zurück führt auf die Seite, nicht
+  auf die Auswahl darin.
+- Im Spiel ungeprüft; neuer Trockenlauf `zurueck_dry.lua`, fünf
+  Gegenproben.

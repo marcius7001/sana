@@ -5210,6 +5210,7 @@ function F.LascheWaehlen(seite, schluessel)
         if e.schluessel == schluessel then
             lascheJetzt[seite] = schluessel
             Zeigen(seite)
+            F.VerlaufMerken()
             return true
         end
     end
@@ -5304,6 +5305,7 @@ function F.Laschenseite(inhalt, seite)
             if type(wert) ~= "string" then return end
             lascheJetzt[seite] = wert
             Zeigen(seite)
+            F.VerlaufMerken()
         end)
 
     -- JEDE LASCHE BEKOMMT IHR EIGENES FACH, UND SIE LIEGEN UEBEREINANDER.
@@ -5859,9 +5861,84 @@ Waehlen = function(schluessel)
     F.Alles(seite.inhalt)
     -- Jede Seite faengt oben an (0.128.0).
     F.Roll.Stellen(0)
+    F.VerlaufMerken()
     return true
 end
 F.Waehlen = Waehlen
+
+-------------------------------------------------
+-- ZURUECK (0.146.0)
+--
+-- Verlangt: "ein Zurueck-Button auf der Hauptnavigation ... rechts
+-- oben -- wenn ich bei Erste Schritte etwas auswaehle und direkt dort
+-- lande, waere es gut, wenn ich wieder zum vorherigen kann".
+--
+-- EIN ORT IST SEITE UND LASCHE. Gemerkt wird NACH jedem Wechsel, an
+-- den drei Stellen, an denen einer geschieht (Waehlen, F.LascheWaehlen,
+-- der Klick auf eine Lasche): hat sich der Ort geaendert, kommt der
+-- ALTE auf den Stapel. Wer sich nicht bewegt, legt nichts ab -- ein
+-- Klick auf die Seite, die schon offen ist, ist kein Schritt.
+--
+-- F.Oeffnen auf eine Lasche sind ZWEI Wechsel (erst die Seite, dann
+-- die Lasche) und EIN Schritt: der Verlauf ruht dazwischen.
+--
+-- KEIN "VORWAERTS": ein Einstellungsfenster ist kein Browser.
+-------------------------------------------------
+F.VERLAUF_MAX = 10
+local verlauf = {}
+local ort = nil
+local verlaufRuht = false
+F.verlauf = verlauf
+
+local function OrtJetzt()
+    if not jetzt then return nil end
+    return {seite = jetzt, lasche = F.LascheJetzt(jetzt)}
+end
+
+function F.ZurueckStellen()
+    local k = fenster and fenster.sanaZurueck
+    if type(k) ~= "table" then return false end
+    local geht = #verlauf > 0
+    W.Gelingt(k.EnableMouse, k, geht)
+    W.Gelingt(k.SetEnabled, k, geht)
+    W.Gelingt(k.SetAlpha, k, geht and 1 or GESPERRT_ALPHA)
+    k._gesperrt = not geht
+    return true
+end
+
+function F.VerlaufRuhen(an)
+    verlaufRuht = an and true or false
+end
+
+function F.VerlaufMerken()
+    if verlaufRuht then return false end
+    local neu = OrtJetzt()
+    if not neu then return false end
+    local gemerkt = false
+    if ort and (ort.seite ~= neu.seite or ort.lasche ~= neu.lasche) then
+        verlauf[#verlauf + 1] = ort
+        while #verlauf > F.VERLAUF_MAX do table.remove(verlauf, 1) end
+        gemerkt = true
+    end
+    ort = neu
+    F.ZurueckStellen()
+    return gemerkt
+end
+
+function F.Zurueck()
+    local ziel = table.remove(verlauf)
+    if not ziel then return false end
+    verlaufRuht = true
+    -- Eine Seite, die wirft, darf den Verlauf nicht ruhend zuruecklassen.
+    local ok = pcall(function()
+        Waehlen(ziel.seite)
+        if ziel.lasche then F.LascheWaehlen(ziel.seite, ziel.lasche) end
+    end)
+    verlaufRuht = false
+    ort = OrtJetzt()
+    F.ZurueckStellen()
+    return ok
+end
 
 -------------------------------------------------
 -- Das Fenster selbst
@@ -6100,6 +6177,22 @@ Bauen = function()
     titelSeite:SetPoint("TOPLEFT", kopfSeite, "TOPLEFT", 7, -22)
     titelSeite:SetJustifyH("LEFT")
     titelSeite:SetText("")
+
+    -- ZURUECK, rechts oben in der Kopfzeile der Seite (0.146.0). Ein
+    -- Pfeil aus einem Zeichen, das jede Schrift hat -- keine Grafik.
+    -- Immer da und ohne Verlauf gesperrt: die Kopfzeile springt nicht.
+    local zurueck = KnopfRoh(kopfSeite, "<", function() F.Zurueck() end, 28, 22)
+    P.Punkt(zurueck, "TOPRIGHT", kopfSeite, "TOPRIGHT", -7, -18)
+    zurueck:SetScript("OnEnter", function(self)
+        St.Grund(self, self.sanaHover)
+        InfoZeigen(self, "Zurück",
+            "Geht zur zuletzt gezeigten Seite oder Lasche zurück.")
+    end)
+    zurueck:SetScript("OnLeave", function(self)
+        St.Grund(self, self.sanaGrund)
+        InfoWeg()
+    end)
+    f.sanaZurueck = zurueck
 
     beschreibungText = Text(kopfSeite, "GameFontDisable")
     beschreibungText:SetPoint("TOPLEFT", kopfSeite, "TOPLEFT", 9, -48)
@@ -6375,8 +6468,14 @@ function F.Oeffnen(schluessel)
         local seite = lascheVon[schluessel]
         if not (seite and seiten[seite]) then return false end
         F.Zeigen()
-        if not Waehlen(seite) then return false end
-        return F.LascheWaehlen(seite, schluessel)
+        -- Zwei Wechsel, EIN Schritt im Verlauf.
+        F.VerlaufRuhen(true)
+        local ok = Waehlen(seite)
+        F.VerlaufRuhen(false)
+        if not ok then return false end
+        if F.LascheWaehlen(seite, schluessel) then return true end
+        F.VerlaufMerken()
+        return false
     end
     F.Zeigen()
     return Waehlen(schluessel)

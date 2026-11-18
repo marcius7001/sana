@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.146.0", zeilen = {
+        "Zurück-Knopf rechts oben im Fenster: führt zur zuletzt gezeigten Seite oder Lasche -- etwa nach einem Sprung aus „Erste Schritte“.",
+    }},
     {version = "0.145.0", zeilen = {
         "Neuer Indikator „Boss-Debuffs“ im Katalog des Designers: zeigt groß, was der Client als Boss-Debuff kennzeichnet.",
         "Eigene Fenster lassen sich auf Schlachtzugsgruppen begrenzen -- Feld „Schlachtzugsgruppen“ auf der Lasche „Eigene Fenster“.",

@@ -309,6 +309,16 @@ E("PvP-Symbol", "PvP Icon")
 E("Gruppennummer", "Group Number")
 E("Defensive Cooldowns", "Defensive Cooldowns")
 E("Externe Defensive", "External Defensives")
+E("Geht zur zuletzt gezeigten Seite oder Lasche zurück.",
+  "Returns to the page or tab shown before.",
+  fr="Revient à la page ou à l’onglet affiché précédemment.",
+  es="Vuelve a la página o pestaña mostrada anteriormente.",
+  ru="Возвращает к предыдущей странице или вкладке.")
+E("Zurück-Knopf rechts oben im Fenster: führt zur zuletzt gezeigten Seite oder Lasche -- etwa nach einem Sprung aus „Erste Schritte“.",
+  'Back button at the top right of the window: returns to the page or tab shown before – for example after jumping from "First Steps".',
+  fr="Bouton Retour en haut à droite de la fenêtre : revient à la page ou à l’onglet affiché précédemment – par exemple après un saut depuis « Premiers pas ».",
+  es="Botón Atrás arriba a la derecha de la ventana: vuelve a la página o pestaña mostrada anteriormente, por ejemplo tras un salto desde \"Primeros pasos\".",
+  ru="Кнопка «Назад» справа вверху окна: возвращает к предыдущей странице или вкладке – например, после перехода из раздела «Первые шаги».")
 E("Boss-Debuffs", "Boss Debuffs",
   fr="Affaiblissements de boss", es="Perjuicios de jefe", ru="Дебаффы боссов")
 E("Schlachtzugsgruppen (leer = alle)", "Raid Groups (Empty = All)",
