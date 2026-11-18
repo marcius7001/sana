@@ -16122,3 +16122,24 @@ wie überall, beliebig viele.
 - UNGEPRÜFT im Spiel. Besonders: ob das Umstellen aller Halter und das
   Neusetzen der Einheiten in einem Zug ohne Meldung des Clients
   durchgeht, und wie lange der Wechsel in einem 40er dauert.
+
+## 0.147.1 -- Der Löschen-Knopf der Profile sagt, was er braucht
+
+- Gemeldet mit Bild: „das Löschen von Profilen scheint nicht zu
+  funktionieren“ -- Meldung „Geht nicht: gibt es nicht“.
+- Kein Fehler im Löschen: gelöscht wird, was im Feld „Name“ steht (nicht
+  das Gewählte -- die Liste zeigt das aktive Profil, und das lässt sich
+  nicht löschen). Das Feld war leer. Die Meldung war richtig und keine
+  Auskunft.
+- Jetzt: ohne Namen nennt der Knopf, was zu tun ist, und zählt die
+  löschbaren Profile auf („Zum Löschen den Namen des Profils in das Feld
+  „Name“ eintragen. Löschbar: ...“); gibt es keines, sagt er das.
+- Die Liste zeigt hinter dem Namen die Zahl der Charaktere. Wer
+  „Raid (1)“ abtippt, meint „Raid“ -- der Knopf nimmt es an. Ein Profil,
+  das wirklich „Preset (2)“ heißt, bleibt treffbar.
+- Beim aktiven Profil steht dabei, was zu tun ist: „erst oben ein
+  anderes wählen“.
+- Alle fünf Sprachen. Nebenbei: in den französischen Texten seit 0.144
+  standen gewöhnliche statt geschützter Leerzeichen vor Doppelpunkt und
+  in den Anführungszeichen; vereinheitlicht.
+- `profil_dry.lua` Abschnitt 16, zwei Gegenproben.

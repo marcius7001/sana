@@ -26,6 +26,8 @@
     {"^Angelegt: (.*)$", "Создано: %1"},
     {"^Kopiert nach: (.*)$", "Скопировано в: %1"},
     {"^Gelöscht: (.*)$", "Удалено: %1"},
+    {"^Zum Löschen den Namen des Profils in das Feld \"Name\" eintragen%. Löschbar: (.*)$",
+        "Чтобы удалить, введите название профиля в поле «Название». Можно удалить: %1"},
     {"^Kein Export: (.*)$", function(a) return "Экспорт не выполнен: " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "Импорт не выполнен: " .. T(a) end},
     {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",

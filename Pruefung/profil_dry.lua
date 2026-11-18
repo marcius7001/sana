@@ -1326,6 +1326,82 @@ do
         table.concat(P16.Bericht(), "\n"):find("eigenes Profil", 1, true) ~= nil)
 end
 
+-------------------------------------------------
+-- 16. DER LÖSCHEN-KNOPF SAGT, WAS ER BRAUCHT (0.147.1)
+--     Gemeldet mit Bild: "das Löschen von Profilen scheint nicht zu
+--     funktionieren" -- das Namensfeld war leer, die Meldung hieß
+--     "Geht nicht: gibt es nicht".
+-------------------------------------------------
+do
+    local S16, w16, u16 = NeueWelt()
+    Anmelden(S16, u16)
+    local P16 = S16.kern.profil
+    local F16 = S16.oberflaeche and S16.oberflaeche.fenster
+    if type(F16) == "table" and not KARG then
+        F16.Umschalten(true)
+        F16.Oeffnen("profile")
+        local inhalt = F16.seiten["profile"].inhalt
+        local function Knopf(text)
+            local t = Stube.Bausteine(inhalt, "knopf", text)
+            return t[1] and t[1].knopf
+        end
+        -- Alles, was die Seite an Text zeigt.
+        local function Text()
+            local z = {}
+            local function Lauf(b)
+                for _, st in ipairs(b._sanaBausteine or {}) do
+                    for _, feld in pairs(st) do
+                        if type(feld) == "table" and type(feld._text) == "string" then
+                            z[#z + 1] = feld._text
+                        end
+                    end
+                    for _, fach in ipairs(st._sanaFaecher or {}) do Lauf(fach) end
+                end
+            end
+            Lauf(inhalt)
+            return table.concat(z, "\n")
+        end
+        local weg = Knopf("Löschen")
+        wahr("16 kein Knopf Löschen", type(weg) == "table")
+        if type(weg) == "table" then
+            -- a) Leeres Feld, kein weiteres Profil.
+            weg._skripte.OnClick(weg)
+            wahr("16a ohne Namen und ohne Profil: keine Auskunft",
+                Text():find("Es gibt kein Profil zum Löschen", 1, true) ~= nil)
+            wahr("16a die alte Meldung steht noch da",
+                Text():find("gibt es nicht", 1, true) == nil)
+            -- b) Leeres Feld, zwei löschbare: sie werden genannt.
+            P16.Neu("Raid"); P16.Neu("Alt")
+            weg._skripte.OnClick(weg)
+            wahr("16b die löschbaren werden nicht genannt",
+                Text():find("Löschbar: Alt, Raid", 1, true) ~= nil)
+            pruefe("16b ohne Namen wurde gelöscht", P16.Vorhanden("Raid"), true)
+            -- c) Der Name, wie die Liste ihn zeigt: mit der Zahl dahinter.
+            local feld = Stube.Bausteine(inhalt, "kasten", "Name")
+            local kasten = feld[1] and feld[1].kasten
+            wahr("16c kein Namensfeld", type(kasten) == "table")
+            if type(kasten) == "table" then
+                kasten:SetText("Raid (1)")
+                weg._skripte.OnClick(weg)
+                pruefe("16c \"Raid (1)\" löscht Raid nicht", P16.Vorhanden("Raid"), false)
+                wahr("16c keine Meldung", Text():find("Gelöscht: Raid", 1, true) ~= nil)
+                -- d) Das aktive: mit dem Hinweis, was zu tun ist.
+                P16.Wechseln("Alt")
+                kasten:SetText("Alt")
+                weg._skripte.OnClick(weg)
+                pruefe("16d das aktive wurde gelöscht", P16.Aktiv(), "Alt")
+                wahr("16d kein Hinweis beim aktiven",
+                    Text():find("erst oben ein anderes wählen", 1, true) ~= nil)
+                -- e) Ein Profil, das wirklich "X (2)" heißt, bleibt treffbar.
+                P16.Neu("Preset (2)")
+                kasten:SetText("Preset (2)")
+                weg._skripte.OnClick(weg)
+                pruefe("16e \"Preset (2)\" nicht gelöscht", P16.Vorhanden("Preset (2)"), false)
+            end
+        end
+    end
+end
+
 print("---- profil_dry: " .. (fehler == 0 and "alles gut"
     or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)

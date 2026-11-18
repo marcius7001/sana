@@ -125,7 +125,7 @@ E("nach dem Kampf", "after combat", fr="après le combat", es="tras el combate",
 E("schon aktiv", "already active", fr="déjà actif", es="ya activo", ru="уже активен")
 E("Profile wechseln ohne /reload: die Auswahl auf der Seite „Profile“ wirkt sofort, im Kampf nach dem Kampf.",
   'Profiles switch without /reload: the selection on the "Profiles" page takes effect immediately, in combat after combat ends.',
-  fr="Les profils changent sans /reload : la sélection de la page « Profils » prend effet immédiatement, en combat après le combat.",
+  fr="Les profils changent sans /reload : la sélection de la page « Profils » prend effet immédiatement, en combat après le combat.",
   es="Los perfiles cambian sin /reload: la selección de la página \"Perfiles\" se aplica de inmediato; en combate, tras el combate.",
   ru="Профили переключаются без /reload: выбор на странице «Профили» действует сразу, в бою – после боя.")
 E("Kette steht unten -- Strg+C kopiert sie.", "The string is below -- Ctrl+C copies it.")
@@ -152,6 +152,16 @@ E("Vorlage ist leer", "source is empty")
 E("aus einer neueren Fassung", "from a newer version")
 E("das Preset ist nicht zu lesen", "the preset cannot be read")
 E("das aktive Profil bleibt", "the active profile stays")
+E("das aktive Profil bleibt -- erst oben ein anderes wählen",
+  "the active profile stays -- choose another one above first",
+  fr="le profil actif est conservé – choisissez-en d’abord un autre ci-dessus",
+  es="se mantiene el perfil activo: elige antes otro arriba",
+  ru="активный профиль остается – сначала выберите выше другой")
+E('Es gibt kein Profil zum Löschen: das aktive und "Standard" bleiben.',
+  'There is no profile to delete: the active one and "Standard" stay.',
+  fr="Aucun profil à supprimer : le profil actif et « Standard » sont conservés.",
+  es='No hay ningún perfil que eliminar: el activo y "Standard" se mantienen.',
+  ru="Нет профиля для удаления: активный и «Standard» остаются.")
 E("der Speicher ist nicht zu haben", "storage is not available")
 E("der eigene Name ist nicht lesbar", "your own name cannot be read")
 E("dieser Client kann es nicht", "this client cannot do it")
@@ -324,7 +334,7 @@ E("Geht zur zuletzt gezeigten Seite oder Lasche zurück.",
   ru="Возвращает к предыдущей странице или вкладке.")
 E("Zurück-Knopf rechts oben im Fenster: führt zur zuletzt gezeigten Seite oder Lasche -- etwa nach einem Sprung aus „Erste Schritte“.",
   'Back button at the top right of the window: returns to the page or tab shown before – for example after jumping from "First Steps".',
-  fr="Bouton Retour en haut à droite de la fenêtre : revient à la page ou à l’onglet affiché précédemment – par exemple après un saut depuis « Premiers pas ».",
+  fr="Bouton Retour en haut à droite de la fenêtre : revient à la page ou à l’onglet affiché précédemment – par exemple après un saut depuis « Premiers pas ».",
   es="Botón Atrás arriba a la derecha de la ventana: vuelve a la página o pestaña mostrada anteriormente, por ejemplo tras un salto desde \"Primeros pasos\".",
   ru="Кнопка «Назад» справа вверху окна: возвращает к предыдущей странице или вкладке – например, после перехода из раздела «Первые шаги».")
 E("Boss-Debuffs", "Boss Debuffs",
@@ -334,17 +344,17 @@ E("Schlachtzugsgruppen (leer = alle)", "Raid Groups (Empty = All)",
   ru="Группы рейда (пусто = все)")
 E("Zeigt im Schlachtzug nur Mitglieder dieser Gruppen, zum Beispiel 1,2 für die ersten beiden. Leer zeigt alle. In einer 5er-Gruppe gilt das Feld nicht.",
   "In a raid, shows only members of these groups, for example 1,2 for the first two. Empty shows everyone. The field does not apply in a 5-player group.",
-  fr="En raid, n’affiche que les membres de ces groupes, par exemple 1,2 pour les deux premiers. Vide : tout le monde. Le champ ne s’applique pas dans un groupe de 5 joueurs.",
+  fr="En raid, n’affiche que les membres de ces groupes, par exemple 1,2 pour les deux premiers. Vide : tout le monde. Le champ ne s’applique pas dans un groupe de 5 joueurs.",
   es="En banda, muestra solo a los miembros de estos grupos, por ejemplo 1,2 para los dos primeros. Vacío muestra a todos. El campo no se aplica en un grupo de 5 jugadores.",
   ru="В рейде показывает только участников этих групп, например 1,2 – первых двух. Пустое поле показывает всех. В группе из 5 игроков поле не действует.")
 E("Neuer Indikator „Boss-Debuffs“ im Katalog des Designers: zeigt groß, was der Client als Boss-Debuff kennzeichnet.",
   'New indicator "Boss Debuffs" in the designer catalog: shows in large size what the client flags as a boss debuff.',
-  fr="Nouvel indicateur « Affaiblissements de boss » dans le catalogue du Concepteur : affiche en grand ce que le client marque comme affaiblissement de boss.",
+  fr="Nouvel indicateur « Affaiblissements de boss » dans le catalogue du Concepteur : affiche en grand ce que le client marque comme affaiblissement de boss.",
   es="Nuevo indicador \"Perjuicios de jefe\" en el catálogo del Diseñador: muestra en grande lo que el cliente marca como perjuicio de jefe.",
   ru="Новый индикатор «Дебаффы боссов» в каталоге Конструктора: крупно показывает то, что клиент помечает как дебафф босса.")
 E("Eigene Fenster lassen sich auf Schlachtzugsgruppen begrenzen -- Feld „Schlachtzugsgruppen“ auf der Lasche „Eigene Fenster“.",
   'Custom windows can be limited to raid groups – field "Raid Groups" on the "Custom Windows" tab.',
-  fr="Les fenêtres personnalisées peuvent être limitées à des groupes de raid – champ « Groupes de raid » dans l’onglet « Mes fenêtres ».",
+  fr="Les fenêtres personnalisées peuvent être limitées à des groupes de raid – champ « Groupes de raid » dans l’onglet « Mes fenêtres ».",
   es="Las ventanas propias se pueden limitar a grupos de banda: campo \"Grupos de banda\" en la pestaña \"Ventanas propias\".",
   ru="Свои окна можно ограничить группами рейда – поле «Группы рейда» на вкладке «Свои окна».")
 E("Portrait", "Portrait")
@@ -1175,6 +1185,8 @@ L.Muster("en", {
     {"^Angelegt: (.*)$", "Created: %1"},
     {"^Kopiert nach: (.*)$", "Copied to: %1"},
     {"^Gelöscht: (.*)$", "Deleted: %1"},
+    {"^Zum Löschen den Namen des Profils in das Feld \"Name\" eintragen%. Löschbar: (.*)$",
+        "To delete, enter the profile name in the \"Name\" field. Can be deleted: %1"},
     {"^Kein Export: (.*)$", function(a) return "No export: " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "No import: " .. T(a) end},
     {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",

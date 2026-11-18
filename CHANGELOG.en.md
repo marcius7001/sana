@@ -264,3 +264,4 @@ Newest version at the bottom.
 | 0.146.0 | Back button at the top right of the settings window: returns to the page and tab shown before (history of ten steps), e.g. after jumping from "First Steps" |
 | 0.146.1 | Fix: the Back button did not react to clicks (it sat beneath the window drag handle) |
 | 0.147.0 | Profiles switch without /reload (immediately; in combat after combat ends); `/sana profile <name>` switches too; fixes three login glitches when a character logs in with a different profile than the previous character (indicator events, minimap button angle, fonts) |
+| 0.147.1 | Profile page: the Delete button now explains that it deletes the profile typed into the "Name" field and lists which profiles can be deleted; it also accepts a name copied from the list with its character count |

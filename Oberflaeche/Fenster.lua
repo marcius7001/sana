@@ -7105,7 +7105,38 @@ F.Lasche("profile", "einstellungen", "Einstellungen", function(inhalt)
         -- Gewaehlte: die Liste zeigt das AKTIVE Profil, und das lässt
         -- sich ohnehin nicht löschen. Einen Knopf, der das Gewaehlte
         -- löscht, könnte man versehentlich treffen.
-        local ok, grund = P.Loeschen(Name())
+        --
+        -- OHNE NAMEN SAGT DER KNOPF, WAS ER BRAUCHT (0.147.1). Gemeldet
+        -- mit Bild: "das Löschen von Profilen scheint nicht zu
+        -- funktionieren" -- das Feld war leer, und die Meldung hieß
+        -- "Geht nicht: gibt es nicht". Richtig, aber keine Auskunft.
+        local wunsch = Name()
+        wunsch = type(wunsch) == "string" and (wunsch:match("^%s*(.-)%s*$") or "") or ""
+        if wunsch == "" then
+            local frei = {}
+            for _, n in ipairs(P.Namen()) do
+                if n ~= P.STANDARD and n ~= P.Aktiv() then frei[#frei + 1] = n end
+            end
+            if #frei > 0 then
+                meldung = "Zum Löschen den Namen des Profils in das Feld"
+                    .. " \"Name\" eintragen. Löschbar: " .. table.concat(frei, ", ")
+            else
+                meldung = "Es gibt kein Profil zum Löschen: das aktive und"
+                    .. " \"Standard\" bleiben."
+            end
+            F.Alles(inhalt)
+            return
+        end
+        -- Die Liste zeigt hinter dem Namen die Zahl der Charaktere --
+        -- wer "Raid (2)" abtippt, meint "Raid".
+        if not P.Vorhanden(wunsch) then
+            local ohne = wunsch:match("^(.-) %(%d+%)$")
+            if ohne and P.Vorhanden(ohne) then wunsch = ohne end
+        end
+        local ok, grund = P.Loeschen(wunsch)
+        if not ok and grund == "das aktive Profil bleibt" then
+            grund = "das aktive Profil bleibt -- erst oben ein anderes wählen"
+        end
         meldung = ok and ("Gelöscht: " .. tostring(grund))
             or ("Geht nicht: " .. tostring(grund))
         if ok then NamenLeeren() end

@@ -26,6 +26,8 @@
     {"^Angelegt: (.*)$", "Creado: %1"},
     {"^Kopiert nach: (.*)$", "Copiado a: %1"},
     {"^Gelöscht: (.*)$", "Eliminado: %1"},
+    {"^Zum Löschen den Namen des Profils in das Feld \"Name\" eintragen%. Löschbar: (.*)$",
+        "Para eliminar, escribe el nombre del perfil en el campo \"Nombre\". Se pueden eliminar: %1"},
     {"^Kein Export: (.*)$", function(a) return "Sin exportación: " .. T(a) end},
     {"^Kein Import: (.*)$", function(a) return "Sin importación: " .. T(a) end},
     {"^Eingefügt als Profil \"(.-)\" %-%- oben wählen%.$",
