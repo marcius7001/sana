@@ -235,6 +235,7 @@ local function HilfeEnglisch()
     print("    bosses (also: on, off, new)")
     print("    place (also: page, new)  -- profile by place, hidden windows")
     print("    rank (also: on, off)  -- which spell rank each group member gets")
+    print("    locks  -- access marks on the unit buttons and recorded forbidden actions")
     print("    actions (also: on, off, clear, page)  -- running log of your own spells")
     print("    whatsnew, welcome  -- the two notice windows (whatsnew report)")
     print("    windows (also: page, new)")
@@ -287,6 +288,8 @@ local function Hilfe(sprache)
         .. " und Klassensymbol")
     print("  /" .. S.BEFEHL .. " bufftracker  -- wem ein Dauerbuff fehlt;"
         .. " auch: an, aus, seite")
+    print("  /" .. S.BEFEHL .. " riegel       -- Zugriffsmarken der Knoepfe und"
+        .. " festgehaltene verbotene Handlungen")
     print("  /" .. S.BEFEHL .. " aktionen     -- mitlaufende Liste der eigenen"
         .. " Zauber; auch: an, aus, leeren, seite")
     print("  /" .. S.BEFEHL .. " gruppenprobe -- lebendige Gruppenvorschau:"
@@ -376,6 +379,7 @@ local BEFEHL_EN = {
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     grouppets = "gruppenbegleiter", grouptanks = "gruppentanks",
     windows = "eigen", bosses = "boss", place = "ort", rank = "rang",
+    locks = "riegel",
     whatsnew = "neuigkeiten", welcome = "willkommen",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
@@ -573,6 +577,12 @@ SlashCmdList["SANA"] = function(eingabe)
             if f then f.Oeffnen("bufftracker") end
         else
             Zeilen("Bufftracker", B.Bericht)
+        end
+
+    elseif befehl == "riegel" then
+        local Kn = S.rahmen and S.rahmen.knopf
+        if type(Kn) == "table" and type(Kn.RiegelBericht) == "function" then
+            Zeilen("Riegel", Kn.RiegelBericht)
         end
 
     elseif befehl == "aktionen" then

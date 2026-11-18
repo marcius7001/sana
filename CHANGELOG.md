@@ -16437,3 +16437,42 @@ wie überall, beliebig viele.
   (Skala, Fensterlage, Minimapknopf, Klickbelegung, Zauberwahl der
   Reichweite) -- und die Aktionsliste: sie bleibt für neue Anwender aus.
 - Keine Namen von Charakteren in der Datei (durchsucht).
+
+## 0.155.2 -- Riegel-Diagnose (noch keine Behebung)
+
+- Gemeldet: „[ADDON_ACTION_FORBIDDEN] AddOn 'Sana' hat versucht die
+  geschützte Funktion 'RunMacroText()' aufzurufen“, fünfmal im Kampf,
+  und: „ich konnte nicht mehr heilen, befand mich aber noch
+  versehentlich in Katzenform, auch nach Formwechsel ging es nicht
+  mehr“.
+- **Die Ursache ist nicht gefunden.** Belegt ist:
+  - Der Klick kommt aus `SecureUnitButton_OnClick`
+    (SecureTemplates.lua:841-885) und scheitert in
+    `SECURE_ACTIONS.macro` (:461). Sana wirkt Zauber seit jeher als
+    Makrotext; daran ist nichts neu.
+  - Im Fehlerspeicher (`!BugGrabber.lua`) stand aus derselben Sekunde
+    25-mal „Invalid 'self' frame handle“ aus dem OnEnter von
+    `SanaKnopf7` (SecureHandlers.lua:52), und am Knopf
+    `_sanaRadWrap=false` -- SecureHandlerWrapScript hat ihn abgelehnt.
+  - Alle drei Stellen prüfen den KNOPF: SecureHandlers lehnt Rahmen ab,
+    für die `HasAccessConstraints()` oder `HasAnyForbiddenAspects()`
+    gilt (SecureHandlers.lua:591-610). Solche Marken setzt der Client
+    selbst, etwa der Aurenbehälter
+    (Blizzard_CustomAuraContainer.lua:317-324), und sie breiten sich
+    auf Kinder und Verankertes aus.
+  - Sana setzt keinen globalen Namen, den dieser Weg liest (geprüft:
+    SETGLOBAL, `_G[...] =`).
+  - Derselbe Fehler mit denselben Zeilen ist im Oktober 2026 für ein
+    anderes Addon gemeldet und ungeklärt geblieben.
+- **Neu: `/sana riegel`** (englisch `locks`). Fragt jeden Knopf, seine
+  Ebenen und seine Eltern nach ausdrücklichem Schutz,
+  Zugriffsbeschränkung, verbotenen und geheimen Aspekten -- je Marke
+  beim Namen -- und druckt nur Auffälliges, sonst einen Knopf als
+  Muster. Dazu Kampf, Gestalt, ob Auren geheim sind und welche
+  Addon-Einschränkung aktiv ist.
+- **Vorfälle werden festgehalten:** meldet der Client für Sana
+  `ADDON_ACTION_FORBIDDEN` oder `ADDON_ACTION_BLOCKED`, hält Sana den
+  Stand in diesem Augenblick fest (Rahmen unter der Maus samt Kette),
+  die letzten fünf, kontoweit unter `SanaProfile.riegel` -- lesbar auch
+  außerhalb des Spiels. Die Diagnose ändert nichts an den Knöpfen.
+- Neuer Trockenlauf `riegel_dry.lua`, vier Gegenproben schlagen an.

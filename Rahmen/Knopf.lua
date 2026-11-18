@@ -383,3 +383,212 @@ function R.Groesse(knopf, breite, hoehe)
         R.Auffrischen(knopf, "groesse")
     end)
 end
+
+-------------------------------------------------
+-- Die Riegel-Diagnose (0.155.2)
+--
+-- GEMELDET: "[ADDON_ACTION_FORBIDDEN] AddOn 'Sana' hat versucht die
+-- geschützte Funktion 'RunMacroText()' aufzurufen" -- im Kampf, aus
+-- SecureUnitButton_OnClick, und "ich konnte nicht mehr heilen". Im
+-- Fehlerspeicher stand daneben, 25-mal, "Invalid 'self' frame handle"
+-- aus dem OnEnter desselben Knopfes, und am Knopf _sanaRadWrap=false.
+--
+-- WAS DAS GEMEINSAM HAT: alle drei Stellen prüfen den KNOPF, nicht den
+-- Aufrufer. SecureHandlerWrapScript lehnt einen Rahmen ab, für den
+-- HasAccessConstraints() oder HasAnyForbiddenAspects() gilt
+-- (SecureHandlers.lua:591-610). Solche Aspekte setzt der Client selbst
+-- -- der Aurenbehälter etwa UntrustedLayoutScriptExecution, das sich
+-- auf Kinder und auf alles daran Verankerte ausbreitet
+-- (Blizzard_CustomAuraContainer.lua:317-324,
+-- ForbiddenAspectConstantsDocumentation.lua).
+--
+-- OB DAS DIE URSACHE IST, IST NICHT GEMESSEN. Diese Diagnose misst es:
+-- sie fragt jeden Knopf, seine Eltern und seine Ebenen nach genau
+-- diesen Marken, und sie hält den Stand fest, wenn der Client Sana
+-- eine verbotene Handlung meldet -- samt Kampf, Gestalt und dem
+-- Rahmen unter der Maus. Sie ändert nichts.
+-------------------------------------------------
+local function Wert(v)
+    if v == nil then return "nil" end
+    if not W.Lesbar(v) then return "GEHEIM" end
+    return tostring(v)
+end
+
+-- Die Namen zu einer Marke aus einer Enum-Tabelle; je Wert EIN Name.
+local function Marken(f, methode, enum)
+    local fn = f[methode]
+    if type(fn) ~= "function" or type(enum) ~= "table" then return "?" end
+    local jeWert = {}
+    for name, wert in pairs(enum) do
+        if type(wert) == "number" and (jeWert[wert] == nil or name < jeWert[wert]) then
+            jeWert[wert] = name
+        end
+    end
+    local werte = {}
+    for wert in pairs(jeWert) do werte[#werte + 1] = wert end
+    table.sort(werte)
+    local treffer = {}
+    for _, wert in ipairs(werte) do
+        local ok, hat = pcall(fn, f, wert)
+        if not ok then
+            treffer[#treffer + 1] = jeWert[wert] .. "=FEHLER"
+        elseif not W.Lesbar(hat) then
+            treffer[#treffer + 1] = jeWert[wert] .. "=GEHEIM"
+        elseif hat == true then
+            treffer[#treffer + 1] = jeWert[wert]
+        end
+    end
+    return #treffer > 0 and table.concat(treffer, ",") or "-"
+end
+
+-- Eine Zeile zu einem Rahmen. Zweiter Wert: auffällig?
+function R.RiegelZeile(f)
+    if type(f) ~= "table" then return "kein Rahmen", false end
+    local name = W.Ruf(f.GetName, f)
+    if not (W.Lesbar(name) and type(name) == "string") then
+        name = W.Ruf(f.GetDebugName, f)
+    end
+    if not (W.Lesbar(name) and type(name) == "string") then name = "(namenlos)" end
+    local _, ausdruecklich = W.Ruf(f.IsProtected, f)
+    local zugriff = W.Ruf(f.HasAccessConstraints, f)
+    local verboten = Marken(f, "HasAnyForbiddenAspects",
+        type(Enum) == "table" and Enum.ForbiddenAspect or nil)
+    local geheim = Marken(f, "HasSecretAspect",
+        type(Enum) == "table" and Enum.SecretAspect or nil)
+    -- Nur ein klares Ja oder ein Geheimwert zählt; alles andere
+    -- (nil, weil es die Methode nicht gibt) ist keine Aussage.
+    local auffaellig = (zugriff ~= nil and (not W.Lesbar(zugriff) or zugriff == true))
+        or (verboten ~= "-" and verboten ~= "?")
+    return name .. "  geschuetzt=" .. Wert(ausdruecklich)
+        .. " zugriff=" .. Wert(zugriff)
+        .. " verboten=" .. verboten
+        .. " geheim=" .. geheim
+        .. (f._sanaRadWrap ~= nil and (" radwrap=" .. tostring(f._sanaRadWrap)) or ""),
+        auffaellig
+end
+
+-- Der Knopf, seine Ebenen und seine Eltern.
+local function Kette(knopf)
+    local zeilen, auffaellig = {}, false
+    local function Dazu(vorsatz, f)
+        local zeile, a = R.RiegelZeile(f)
+        zeilen[#zeilen + 1] = vorsatz .. zeile
+        auffaellig = auffaellig or a
+    end
+    Dazu("", knopf)
+    for _, k in ipairs({"flaeche", "ueber", "mitte"}) do
+        if type(knopf[k]) == "table" then Dazu("  ." .. k .. " ", knopf[k]) end
+    end
+    local eltern = W.Ruf(knopf.GetParent, knopf)
+    local tiefe = 0
+    while type(eltern) == "table" and eltern ~= UIParent and tiefe < 6 do
+        Dazu("  ^ ", eltern)
+        eltern = W.Ruf(eltern.GetParent, eltern)
+        tiefe = tiefe + 1
+    end
+    return zeilen, auffaellig
+end
+
+local vorfaelle = {}        -- die letzten fünf, neueste zuerst
+R.riegelVorfaelle = vorfaelle
+local VORFAELLE_MAX = 5
+
+local function Lage()
+    local einschr = {}
+    local ra = C_RestrictedActions
+    if type(ra) == "table" and type(Enum) == "table"
+        and type(Enum.AddOnRestrictionType) == "table" then
+        for name, wert in pairs(Enum.AddOnRestrictionType) do
+            if W.Bool(W.Ruf(ra.IsAddOnRestrictionActive, wert), false) then
+                einschr[#einschr + 1] = name
+            end
+        end
+        table.sort(einschr)
+    end
+    return "kampf=" .. Wert(W.Ruf(InCombatLockdown))
+        .. " gestalt=" .. Wert(W.Ruf(GetShapeshiftForm))
+        .. " aurenGeheim=" .. Wert(type(C_Secrets) == "table"
+            and W.Ruf(C_Secrets.ShouldAurasBeSecret) or nil)
+        .. " einschraenkung=" .. (#einschr > 0 and table.concat(einschr, ",") or "-")
+end
+
+-- Was der Bericht druckt. Nur Auffälliges ausführlich; ist nichts
+-- auffällig, EIN Knopf als Muster -- sonst sagte "alles gut" nichts
+-- darüber, ob überhaupt gefragt wurde.
+function R.RiegelBericht()
+    local z = {Lage()}
+    local zahl, schlecht, muster = 0, 0, nil
+    local namen = {}
+    for knopf in pairs(alleKnoepfe) do namen[#namen + 1] = knopf end
+    table.sort(namen, function(a, b)
+        return tostring(W.Ruf(a.GetName, a)) < tostring(W.Ruf(b.GetName, b))
+    end)
+    for _, knopf in ipairs(namen) do
+        zahl = zahl + 1
+        local zeilen, auffaellig = Kette(knopf)
+        if auffaellig then
+            schlecht = schlecht + 1
+            if schlecht <= 4 then
+                for _, zeile in ipairs(zeilen) do z[#z + 1] = zeile end
+            end
+        elseif not muster and W.Bool(W.Ruf(knopf.IsShown, knopf), false) then
+            muster = zeilen
+        end
+    end
+    z[#z + 1] = zahl .. " Knoepfe, " .. schlecht .. " auffaellig"
+    if schlecht == 0 and muster then
+        z[#z + 1] = "Muster:"
+        for _, zeile in ipairs(muster) do z[#z + 1] = zeile end
+    end
+    z[#z + 1] = #vorfaelle .. " festgehaltene Vorfaelle"
+    for _, v in ipairs(vorfaelle) do
+        for _, zeile in ipairs(v) do z[#z + 1] = zeile end
+    end
+    return z
+end
+
+-- Ein Vorfall: der Client meldet eine verbotene oder gesperrte
+-- Handlung und nennt Sana. Festgehalten wird der Stand JETZT -- nach
+-- dem Kampf sieht er anders aus.
+function R.RiegelVorfall(ereignis, addon, funktion)
+    if not (W.Lesbar(addon) and addon == S.NAME) then return false end
+    local v = {"-- " .. (W.Ruf(date, "%H:%M:%S") or "?") .. " " .. tostring(ereignis)
+        .. " " .. Wert(funktion) .. "  " .. Lage()}
+    local foci = W.Ruf(GetMouseFoci)
+    if type(foci) == "table" then
+        for i = 1, math.min(#foci, 3) do
+            local f = foci[i]
+            if type(f) == "table" and alleKnoepfe[f] then
+                for _, zeile in ipairs((Kette(f))) do v[#v + 1] = "   maus: " .. zeile end
+            else
+                v[#v + 1] = "   maus: " .. (R.RiegelZeile(f))
+            end
+        end
+    end
+    local schlecht = 0
+    for knopf in pairs(alleKnoepfe) do
+        local _, a = R.RiegelZeile(knopf)
+        if a then schlecht = schlecht + 1 end
+    end
+    v[#v + 1] = "   auffaellige Knoepfe insgesamt: " .. schlecht
+    table.insert(vorfaelle, 1, v)
+    while #vorfaelle > VORFAELLE_MAX do vorfaelle[#vorfaelle] = nil end
+    -- Kontoweit mitschreiben, damit der Stand ein /reload übersteht
+    -- und außerhalb des Spiels lesbar ist.
+    if type(_G.SanaProfile) == "table" then
+        local flach = {}
+        for _, vv in ipairs(vorfaelle) do
+            for _, zeile in ipairs(vv) do flach[#flach + 1] = zeile end
+        end
+        _G.SanaProfile.riegel = flach
+    end
+    return true
+end
+
+local riegelLauscher = CreateFrame("Frame")
+for _, e in ipairs({"ADDON_ACTION_FORBIDDEN", "ADDON_ACTION_BLOCKED"}) do
+    W.Gelingt(riegelLauscher.RegisterEvent, riegelLauscher, e)
+end
+riegelLauscher:SetScript("OnEvent", function(_, ereignis, addon, funktion)
+    pcall(R.RiegelVorfall, ereignis, addon, funktion)
+end)
