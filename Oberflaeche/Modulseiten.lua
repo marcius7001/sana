@@ -1085,6 +1085,10 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
         end,
         function() return Lesen("wer", "alle") end,
         function(wert) Stellen("wer", wert) end)
+    -- Darunter, in der mittleren Spalte (0.145.0). Leer heisst alle.
+    local gruppen = F.Feld(b[2], "Schlachtzugsgruppen (leer = alle)",
+        function() return Lesen("gruppen", "") end,
+        function(wert) Stellen("gruppen", wert); F.Alles(inhalt) end)
 
     local c = F.Spalten(inhalt, 3)
     local raid = F.Haken(c[1], "Fenster im Schlachtzug",
@@ -1117,7 +1121,7 @@ F.Lasche("allgemein", "eigen", "Eigene Fenster",
         end)
     -- OHNE FENSTER NICHTS ZU STELLEN: sichtbar, aber gesperrt.
     for _, halter in ipairs({nameFeld, weg, an, wer, raid, gruppe, allein,
-        senk, je, ab, reiter, rollen}) do
+        senk, je, ab, reiter, rollen, gruppen}) do
         F.Sperren(halter, Keines)
     end
 

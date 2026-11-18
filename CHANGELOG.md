@@ -15984,3 +15984,44 @@ wie überall, beliebig viele.
   Kampfes. Ein Rollenwechsel ordnet neu.
 - Hilfetext und Neuigkeitenzeile in allen fünf Sprachen.
 - Im Spiel ungeprüft; `eigen_dry.lua` Abschnitt 16, eine Gegenprobe.
+
+## 0.145.0 -- Boss-Debuffs und Schlachtzugsgruppen für eigene Fenster
+
+- Verlangt: Raid-Debuffs und der Filter nach Schlachtzugsgruppen für
+  eigene Fenster.
+- **Boss-Debuffs.** Neue Aurenquelle `aurenBoss`, im Katalog des
+  Designers als „Boss-Debuffs“ (Symbolgröße 26, unten mittig, höchstens
+  zwei). Sie zeigt, was der CLIENT als Boss-Debuff kennzeichnet:
+  `candidateFilters.isBossAura = true`
+  (Blizzard_CustomAuraContainer.lua:132, geprüft in
+  Blizzard_AuraContainerUtil.lua:133) -- dasselbe Feld, nach dem
+  Blizzards eigene Schlachtzugsrahmen einen Boss-Debuff groß zeigen
+  (AuraUtil.lua:355).
+- **Keine Listen je Instanz**, und das ist keine Wahl: auf einem
+  Verbündeten weist der Aurenbehälter einen Kennungsfilter für
+  Schwächungszauber ab (Kopfkommentar von Module/Auren.lua). Eine
+  gepflegte Zauberliste wie in älteren Heileraddons ist in 12.x nicht
+  baubar. Dafür gilt der Indikator ohne Pflege in jedem Schlachtzug und
+  Dungeon, auf Forever wie auf Midnight.
+- Liegt auf einem Rahmen ein eingeschalteter Boss-Indikator, lässt der
+  Debuff-Indikator daneben die Boss-Debuffs aus (`isBossAura = false`)
+  -- sonst stünde jeder doppelt.
+- Nicht `isBossOrRoleAura`: mit `false` verglichen wiese es jede
+  gewöhnliche Aura ab, wenn die Rollenfelder nil sind
+  (AuraUtil.lua:606).
+- **Schlachtzugsgruppen.** Lasche „Eigene Fenster“: neues Feld
+  „Schlachtzugsgruppen (leer = alle)“ unter „Wer darin steht“. `1,2`
+  zeigt nur die ersten beiden Gruppen; was keine Ziffer 1..8 ist, fällt
+  heraus. Gilt nur im Schlachtzug. Ist die Gruppe eines Mitglieds nicht
+  lesbar, bleibt es stehen. Mit dem Rollenfilter und der
+  Rollensortierung zusammen benutzbar.
+- `/sana fenster` nennt die Gruppen je Fenster, `/sana auren` den
+  Boss-Filter.
+- UNGEMESSEN: ob `isBossAura` auf Forever je gesetzt wird (dort gibt es
+  noch keinen Schlachtzug) und ob das Feld für gewöhnliche Debuffs
+  `false` und nicht `nil` ist -- wäre es `nil`, zeigte der
+  Debuff-Indikator neben einem Boss-Indikator nichts mehr. Messbefehl,
+  außerhalb des Kampfes mit einem Debuff auf sich:
+  `/run local a=C_UnitAuras.GetAuraDataByIndex("player",1,"HARMFUL") print(a and a.name,a and a.isBossAura)`
+- Tests: `sechs_dry.lua` Abschnitt 11, `eigen_dry.lua` Abschnitt 17,
+  sechs Gegenproben.

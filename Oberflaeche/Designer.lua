@@ -433,6 +433,7 @@ local QUELLE_NAME = {
     ["aurenEntfernbar"] = "Bannbare Debuffs",
     ["aurenDefensiv"] = "Defensive Cooldowns",
     ["aurenExtern"] = "Externe Defensive",
+    ["aurenBoss"] = "Boss-Debuffs",
     -- Die sechs aus 0.88.0 (Module/Zustand.lua).
     ["meinziel"] = "Mein Ziel", ["phase"] = "Andere Phase",
     ["belebung"] = "Wiederbelebung", ["beschwoerung"] = "Beschwörung",
@@ -901,6 +902,12 @@ local KATALOG = {
     {name = "Externe Defensive", vorgabe = {kennung = "aurenextern",
         art = "auren", quelle = "aurenExtern", anker = "LEFT",
         x = 2, y = 0, symbolGroesse = 24, abstand = 2}},
+    -- BOSS-DEBUFFS (0.145.0), gross und in der Mitte unten: was ein
+    -- Boss auf ein Mitglied legt, soll nicht in der Debuffreihe
+    -- untergehen. Begründung in Module/Auren.lua (SORTE).
+    {name = "Boss-Debuffs", vorgabe = {kennung = "aurenboss",
+        art = "auren", quelle = "aurenBoss", anker = "BOTTOM",
+        x = 0, y = 2, symbolGroesse = 26, abstand = 2, maxZahl = 2}},
     -- AUREN: DAUERBUFFS, seit 0.51.0.
     --
     -- Gemeldet: „im Kampf werden die Buffs (Ausdauer usw.)
@@ -6240,7 +6247,7 @@ local function RechtsBauen()
         -- Aura, zwischen nichts und nichts ist kein Abstand.
         rechts = ZahlRegler(rechtsFach, "Abstand", "abstand", Halb, 2),
         rechtsGilt = AurenReihe("anzeige", "aurenBuffs", "aurenDebuffs",
-            "aurenDefensiv", "aurenExtern")})
+            "aurenDefensiv", "aurenExtern", "aurenBoss")})
 
     -- WIE EIN BUFF AUSSIEHT (0.115.0), nur am Buff-Indikator: das
     -- Zaubersymbol, eine Farbfläche, ein Farbverlauf oder eine Form.
@@ -6316,7 +6323,7 @@ local function RechtsBauen()
         rechts = ZahlRegler(rechtsFach, "Höchstzahl (0 = alle)",
             "maxZahl", Halb, 0),
         rechtsGilt = AurenReihe("filter", "aurenBuffs", "aurenDebuffs",
-            "aurenDefensiv", "aurenExtern")})
+            "aurenDefensiv", "aurenExtern", "aurenBoss")})
 
     -- NUR DAUERBUFFS (0.95.0): gelernt, nicht getippt -- siehe
     -- Module/Auren. Die Zahl steht in der Beschriftung, weil sie die

@@ -1522,7 +1522,8 @@ local function AurenStellen(teil, eintrag)
     if eintrag.quelle == "aurenEntfernbar" then zahl = 1 abstand = 0 end
     -- Selten mehr als zwei zugleich (0.88.0) -- die Vorschau soll
     -- nicht breiter aussehen, als es im Spiel je wird.
-    if eintrag.quelle == "aurenDefensiv" or eintrag.quelle == "aurenExtern" then
+    if eintrag.quelle == "aurenDefensiv" or eintrag.quelle == "aurenExtern"
+        or eintrag.quelle == "aurenBoss" then
         zahl = 2
     end
 

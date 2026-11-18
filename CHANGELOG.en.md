@@ -260,3 +260,4 @@ Newest version at the bottom.
 | 0.143.0 | New indicator "Mana Light (Healers)" in the designer catalog: a dot that is green from 80 % mana, yellow from 30 % and red below, shown only on healers. Works in combat (the client evaluates a color curve; the value is never read). `/sana mana` reports which path is in use |
 | 0.143.1 | The limits of the mana light are adjustable per indicator: "Green From (% Mana)" and "Yellow From (% Mana)" in the designer (defaults 80 and 30) |
 | 0.144.0 | Custom windows can be sorted by role: a new "Sort by Role" checkbox per window, using the role order set on the Group tab |
+| 0.145.0 | New "Boss Debuffs" indicator in the designer catalog (shows what the client flags as a boss debuff, no spell lists needed); custom windows can be limited to raid groups |

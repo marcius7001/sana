@@ -165,13 +165,31 @@ local SORTE = {
         gruppe = "extern",
         name = "Extern",
     },
+    -- BOSS-DEBUFFS (0.145.0). Verlangt: Raid-Debuffs. EINE LISTE NACH
+    -- KENNUNG GEHT NICHT -- siehe Kopfkommentar: auf einem Verbuendeten
+    -- weist der Behaelter includeSpellIDs fuer Schwaechungszauber ab.
+    -- Was geht, ist das Kennzeichen des Clients: candidateFilters
+    -- .isBossAura (Blizzard_CustomAuraContainer.lua:132, geprueft in
+    -- Blizzard_AuraContainerUtil.lua:133) -- dasselbe Feld, nach dem
+    -- Blizzards eigene Schlachtzugsrahmen einen Boss-Debuff gross
+    -- zeigen (AuraUtil.lua:355). WELCHE Zauber darunter fallen,
+    -- entscheidet der Client; es gibt hier keine Liste zu pflegen.
+    --
+    -- NICHT isBossOrRoleAura: mit "false" verglichen wiese es jede
+    -- gewoehnliche Aura ab, wenn die Rollenfelder nil sind
+    -- ("(false or nil) ~= false", AuraUtil.lua:606) -- und genau so
+    -- wird es unten am Debuff-Indikator gebraucht.
+    ["aurenBoss"] = {
+        gruppe = "boss",
+        name = "Boss",
+    },
 }
 M.SORTE = SORTE
 
 -- Lückenlose Liste in Anzeigereihenfolge. Der Designer liest sie, damit
 -- dort nicht ein zweites Mal steht, welche Quellen es gibt.
 local QUELLEN = {"aurenBuffs", "aurenDebuffs", "aurenEntfernbar",
-                 "aurenDefensiv", "aurenExtern"}
+                 "aurenDefensiv", "aurenExtern", "aurenBoss"}
 M.QUELLEN = QUELLEN
 
 -- Die Schlüssel, unter denen die API Entfernarten kennt, plus "None"
@@ -1187,6 +1205,10 @@ local function Filtertext(eintrag)
         return f.Helpful .. "|" .. (f.BigDefensive or "BIG_DEFENSIVE")
     elseif eintrag.quelle == "aurenExtern" then
         return f.Helpful .. "|" .. (f.ExternalDefensive or "EXTERNAL_DEFENSIVE")
+    elseif eintrag.quelle == "aurenBoss" then
+        -- Die Art allein; "Boss" ist kein Filterwort, sondern ein Feld
+        -- der Filterkarte.
+        return f.Harmful
     end
     -- IMMER MIT DER ART DAVOR (0.73.1), und das war der Fehler hinter
     -- "weder Symbol noch overlay, nichts erscheint im echten Kampf".
@@ -1606,6 +1628,25 @@ local function NachbarKennungen(eintrag, rahmen)
 end
 M.NachbarKennungen = NachbarKennungen
 
+-- Liegt auf diesem Rahmen ein eingeschalteter Boss-Indikator? Dann
+-- laesst der Debuff-Indikator die Boss-Debuffs aus -- sonst stuende
+-- jeder doppelt, einmal gross und einmal in der Reihe.
+local function HatBossIndikator(rahmen)
+    local V = Vorlage()
+    if type(V) ~= "table" or type(V.Indikatoren) ~= "function"
+        or type(rahmen) ~= "string" then
+        return false
+    end
+    for _, e in ipairs(V.Indikatoren(rahmen)) do
+        if type(e) == "table" and e.art == "auren"
+            and e.quelle == "aurenBoss" and e.an ~= false then
+            return true
+        end
+    end
+    return false
+end
+M.HatBossIndikator = HatBossIndikator
+
 local function Filterkarte(eintrag, mitRichtlinie, rahmen)
     local karte = {}
     if eintrag.quelle == "aurenBuffs" then
@@ -1673,6 +1714,9 @@ local function Filterkarte(eintrag, mitRichtlinie, rahmen)
     elseif eintrag.quelle == "aurenDebuffs" then
         local ids = Kennungen(eintrag.ausKennungen)
         if ids then karte.excludeSpellIDs = ids end
+        if HatBossIndikator(rahmen) then karte.isBossAura = false end
+    elseif eintrag.quelle == "aurenBoss" then
+        karte.isBossAura = true
     elseif eintrag.quelle == "aurenDefensiv" or eintrag.quelle == "aurenExtern" then
         -- NICHTS: das Filterwort ist der ganze Filter. Ohne diesen
         -- Zweig fiele die Quelle in den der Entfernbaren und bekäme
@@ -1744,7 +1788,8 @@ local function BehaelterAnlegen(knopf, eintrag)
             {
                 initializeFrame = Ausstatten,
                 candidateFilters = Filterkarte(eintrag, b.richtlinie, knopf.rahmen),
-                sortMethod = (eintrag.quelle == "aurenDebuffs")
+                sortMethod = (eintrag.quelle == "aurenDebuffs"
+                        or eintrag.quelle == "aurenBoss")
                     and AuraContainerSortMethod.UnitFrameDebuff
                     or AuraContainerSortMethod.Expiration,
                 layout = Auslegung(eintrag),
@@ -2527,6 +2572,8 @@ function M.Bericht(rahmen)
             local _, zahl = Kennungen(e.ausKennungen)
             zeile("    Filter " .. Sicher(Filtertext(e))
                 .. ", ausgeblendete Kennungen: " .. zahl)
+        elseif e.quelle == "aurenBoss" then
+            zeile("    Filter " .. Sicher(Filtertext(e)) .. ", isBossAura = true")
         elseif e.quelle == "aurenDefensiv" or e.quelle == "aurenExtern" then
             zeile("    Filter " .. Sicher(Filtertext(e)))
         else

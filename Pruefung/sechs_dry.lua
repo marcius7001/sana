@@ -507,6 +507,93 @@ do
     end
 end
 
+-------------------------------------------------
+-- 11. BOSS-DEBUFFS (0.145.0): eine Gruppe mit isBossAura = true, und
+--     der Debuff-Indikator daneben laesst sie aus.
+-------------------------------------------------
+do
+    local A = S.module.auren
+    local inListe = {}
+    for _, q in ipairs(I.QUELLEN) do inListe[q] = true end
+    wahr("11 aurenBoss nicht in I.QUELLEN", inListe["aurenBoss"] == true)
+    pruefe("11 trägt auren nicht", (I.QuellenArten("aurenBoss") or {}).auren, true)
+    pruefe("11 Gruppe", A.SORTE["aurenBoss"] and A.SORTE["aurenBoss"].gruppe, "boss")
+    local zahl = 0
+    for _, e in ipairs(D.KATALOG) do
+        if type(e.vorgabe) == "table" and e.vorgabe.quelle == "aurenBoss" then
+            zahl = zahl + 1
+            pruefe("11 Katalogname", e.name, "Boss-Debuffs")
+        end
+    end
+    pruefe("11 ein Katalogeintrag", zahl, 1)
+    -- Ohne Boss-Indikator filtert der Debuff-Indikator NICHT nach dem
+    -- Kennzeichen.
+    -- NUR DIE KNOEPFE DER GRUPPE: andere Rahmen haben ihre eigenen
+    -- Debuff-Indikatoren und keinen Boss-Nachbarn.
+    local function Karten()
+        local boss, debuff = {}, {}
+        for knopf, satz in pairs(A.behaelter) do
+            if knopf.rahmen == "gruppe" then
+                local b = satz["x_boss"]
+                if b and b.rahmen._gruppen["boss"] then
+                    boss[#boss + 1] = b.rahmen._gruppen["boss"]
+                end
+                b = satz["x_debuffs"]
+                if b and b.rahmen._gruppen["debuffs"] then
+                    debuff[#debuff + 1] = b.rahmen._gruppen["debuffs"]
+                end
+            end
+        end
+        return boss, debuff
+    end
+    local d0 = V.Hinzufuegen("gruppe", {kennung = "x_debuffs", art = "auren",
+        quelle = "aurenDebuffs", anker = "TOPLEFT", x = 2, y = -2,
+        symbolGroesse = 18, abstand = 2, an = true})
+    wahr("11 Debuff-Indikator nicht angelegt", type(d0) == "table")
+    Feuern("GROUP_ROSTER_UPDATE")
+    A.Anwenden(); S.kern.kampf.Nachholen()
+    pcall(S.rahmen.knopf.AlleAuffrischen)
+    pruefe("11 ohne Boss-Indikator", A.HatBossIndikator("gruppe"), false)
+    local _, deb = Karten()
+    wahr("11 keine Debuff-Gruppe", #deb >= 5)
+    for _, g in ipairs(deb) do
+        local k = g.optionen.candidateFilters or {}
+        pruefe("11 Debuffs ohne Boss-Nachbar: isBossAura", k.isBossAura, nil)
+    end
+    local neu = V.Hinzufuegen("gruppe", {kennung = "x_boss", art = "auren",
+        quelle = "aurenBoss", anker = "BOTTOM", x = 0, y = 2, symbolGroesse = 26,
+        abstand = 2, an = true})
+    wahr("11 nicht angelegt", type(neu) == "table")
+    pruefe("11 Quelle zurückgefallen", type(neu) == "table" and neu.quelle, "aurenBoss")
+    Feuern("GROUP_ROSTER_UPDATE")
+    A.Anwenden(); S.kern.kampf.Nachholen()
+    pcall(S.rahmen.knopf.AlleAuffrischen)
+    pruefe("11 mit Boss-Indikator", A.HatBossIndikator("gruppe"), true)
+    local boss, deb2 = Karten()
+    wahr("11 kein Boss-Behälter am Knopf (" .. #boss .. ")", #boss >= 5)
+    for _, g in ipairs(boss) do
+        pruefe("11 Boss: Filter", g.filter, "HARMFUL")
+        local k = g.optionen.candidateFilters or {}
+        pruefe("11 Boss: isBossAura", k.isBossAura, true)
+        pruefe("11 Boss: Kennungsliste", k.includeSpellIDs, nil)
+        pruefe("11 Boss: Entfernarten", k.includeDispelTypes, nil)
+        pruefe("11 Boss: isBossOrRoleAura", k.isBossOrRoleAura, nil)
+    end
+    for _, g in ipairs(deb2) do
+        local k = g.optionen.candidateFilters or {}
+        pruefe("11 Debuffs neben Boss: isBossAura", k.isBossAura, false)
+    end
+    -- Ausgeschaltet zählt er nicht.
+    V.Setzen("gruppe", "x_boss", "an", false)
+    pruefe("11 ausgeschaltet", A.HatBossIndikator("gruppe"), false)
+    local ok, z = pcall(A.Bericht)
+    wahr("11 der Bericht wirft: " .. tostring(z), ok)
+    if ok and type(z) == "table" then
+        wahr("11 der Bericht nennt isBossAura nicht",
+            table.concat(z, "\n"):find("isBossAura", 1, true) ~= nil)
+    end
+end
+
 print("---- sechs_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)

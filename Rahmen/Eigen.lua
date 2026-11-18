@@ -163,6 +163,36 @@ end
 -------------------------------------------------
 -- Wer steht drin
 -------------------------------------------------
+-- DIE SCHLACHTZUGSGRUPPEN (0.145.0). Verlangt: Filter nach
+-- Schlachtzugsgruppen. Das Feld "gruppen" ist "" (alle) oder eine
+-- Liste "1,2,5". Gelesen wird die Gruppe wie fuer die Titelleisten
+-- (G.Untergruppe, GetRaidRosterInfo dritte Rueckgabe). NUR IM
+-- SCHLACHTZUG: eine 5er-Gruppe hat keine Untergruppen. Ist die Gruppe
+-- eines Mitglieds nicht lesbar, BLEIBT es stehen -- ein Heiler soll
+-- niemanden verlieren, weil eine Antwort fehlt.
+function E.GruppenLesen(text)
+    if type(text) ~= "string" then return nil, "" end
+    local da, folge = {}, {}
+    for z in text:gmatch("%d") do
+        local n = tonumber(z)
+        if n >= 1 and n <= 8 and not da[n] then da[n] = true end
+    end
+    for n = 1, 8 do if da[n] then folge[#folge + 1] = tostring(n) end end
+    if #folge == 0 then return nil, "" end
+    return da, table.concat(folge, ",")
+end
+
+local function InGruppen(einheit, menge)
+    if not menge then return true end
+    local G = S.rahmen.gruppe
+    if type(G) ~= "table" or type(G.Untergruppe) ~= "function" then
+        return true
+    end
+    local g = G.Untergruppe(einheit)
+    if not g then return true end
+    return menge[g] == true
+end
+
 local function Passt(einheit, nummer, wer)
     if wer == "alle" or wer == nil then return true end
     if wer == "tanks" then
@@ -205,8 +235,12 @@ function E.Einheiten(e)
     if E.Gilt(e) then
         local n = GetNumGroupMembers() or 0
         if IsInRaid() then
+            local menge = E.GruppenLesen(e["gruppen"])
             for i = 1, n do
-                if Passt("raid" .. i, i, wer) then da[#da + 1] = "raid" .. i end
+                if Passt("raid" .. i, i, wer)
+                    and InGruppen("raid" .. i, menge) then
+                    da[#da + 1] = "raid" .. i
+                end
             end
         elseif n > 0 then
             if Passt("player", nil, wer) then da[#da + 1] = "player" end
@@ -615,6 +649,7 @@ local ERLAUBT = {
     ["an"] = "boolean", ["inGruppe"] = "boolean", ["imRaid"] = "boolean",
     ["allein"] = "boolean", ["titel"] = "boolean", ["rollen"] = "boolean",
     ["senkrecht"] = "boolean", ["wer"] = "string", ["name"] = "string",
+    ["gruppen"] = "string",
     ["jeBlock"] = "number", ["abstandX"] = "number", ["abstandY"] = "number",
 }
 E.ERLAUBT = ERLAUBT
@@ -629,6 +664,12 @@ function E.Stellen(kennung, schluessel, wert)
     local g = GRENZEN[schluessel]
     if g and (wert < g[1] or wert > g[2]) then return false end
     if schluessel == "wer" and not WER_DA[wert] then return false end
+    if schluessel == "gruppen" then
+        -- Was keine Ziffer 1..8 ist, faellt heraus; nichts uebrig
+        -- heisst "alle".
+        local _, sauber = E.GruppenLesen(wert)
+        wert = sauber
+    end
     if schluessel == "name" then
         local ok, sauber = E.NameGueltig(wert)
         if not ok then return false, sauber end
@@ -696,6 +737,8 @@ function E.Bericht()
         z[#z + 1] = "  " .. k .. " \"" .. tostring(e["name"]) .. "\""
             .. "   an: " .. tostring(e["an"] == true)
             .. "   zeigt: " .. tostring(e["wer"])
+            .. "   Gruppen: " .. ((e["gruppen"] or "") ~= ""
+                and tostring(e["gruppen"]) or "alle")
             .. "   allein: " .. tostring(e["allein"] ~= false)
             .. "   gilt jetzt: " .. tostring(E.Gilt(e))
             .. "   Rahmen: " .. tostring(Sp.IstRahmen(k))

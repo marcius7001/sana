@@ -36,6 +36,10 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.145.0", zeilen = {
+        "Neuer Indikator „Boss-Debuffs“ im Katalog des Designers: zeigt groß, was der Client als Boss-Debuff kennzeichnet.",
+        "Eigene Fenster lassen sich auf Schlachtzugsgruppen begrenzen -- Feld „Schlachtzugsgruppen“ auf der Lasche „Eigene Fenster“.",
+    }},
     {version = "0.144.0", zeilen = {
         "Eigene Fenster lassen sich nach Rollen sortieren -- Haken „Nach Rollen sortieren“ auf der Lasche „Eigene Fenster“.",
     }},

@@ -284,6 +284,8 @@ H["optionen"] = {
 }
 
 H["allgemein.eigen"] = {
+    ["Schlachtzugsgruppen (leer = alle)"] =
+        "Zeigt im Schlachtzug nur Mitglieder dieser Gruppen, zum Beispiel 1,2 für die ersten beiden. Leer zeigt alle. In einer 5er-Gruppe gilt das Feld nicht.",
     ["Nach Rollen sortieren"] =
         "Ordnet die Mitglieder des Fensters nach Rolle. Die Reihenfolge der Rollen ist die der Gruppe (Lasche „Gruppe“). Umgeordnet wird nur außerhalb des Kampfes.",
     ["Name für ein neues Fenster"] =

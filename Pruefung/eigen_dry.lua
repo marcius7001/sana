@@ -702,6 +702,66 @@ do
     Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
 end
 
+-------------------------------------------------
+-- 17. SCHLACHTZUGSGRUPPEN (0.145.0)
+-------------------------------------------------
+do
+    local m, text = E.GruppenLesen("2, 1;9 x 2")
+    pruefe("17 gelesen", text, "1,2")
+    wahr("17 Menge", type(m) == "table" and m[1] and m[2] and not m[9])
+    pruefe("17 leer heisst alle", (E.GruppenLesen("")), nil)
+    pruefe("17 nur Unsinn heisst alle", select(2, E.GruppenLesen("abc 0 9")), "")
+    welt.schlachtzug = true; welt.gruppe = 12
+    welt.vorhanden = {player = true}
+    for i = 1, 12 do welt.vorhanden["raid" .. i] = true end
+    local k = E.Neu("Gruppen", "leer"); Kampf.Nachholen()
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+    local alle = {}
+    for i = 1, 12 do alle[i] = "raid" .. i end
+    pruefe("17 ohne Feld alle zwoelf", Belegt(k), table.concat(alle, ","))
+    -- Gruppe 2 sind raid6..raid10 (die Attrappe: ceil(i / 5)).
+    pruefe("17 stellen", E.Stellen(k, "gruppen", "2"), true)
+    Kampf.Nachholen()
+    pruefe("17 gespeichert", E.Finden(k)["gruppen"], "2")
+    pruefe("17 nur Gruppe 2", Belegt(k), "raid6,raid7,raid8,raid9,raid10")
+    E.Stellen(k, "gruppen", "3 1"); Kampf.Nachholen()
+    pruefe("17 gesaeubert", E.Finden(k)["gruppen"], "1,3")
+    pruefe("17 Gruppen 1 und 3", Belegt(k),
+        "raid1,raid2,raid3,raid4,raid5,raid11,raid12")
+    -- Leer: wieder alle.
+    E.Stellen(k, "gruppen", ""); Kampf.Nachholen()
+    pruefe("17 leer zeigt alle", Belegt(k), table.concat(alle, ","))
+    pruefe("17 falsche Art", E.Stellen(k, "gruppen", 2), false)
+    -- Die Gruppe nicht lesbar: das Mitglied bleibt stehen.
+    E.Stellen(k, "gruppen", "2"); Kampf.Nachholen()
+    local alt = u.GetRaidRosterInfo
+    u.GetRaidRosterInfo = function() return nil end
+    E.Aufbauen(); Kampf.Nachholen()
+    pruefe("17 unlesbar bleibt stehen", Belegt(k), table.concat(alle, ","))
+    u.GetRaidRosterInfo = alt
+    -- In der 5er-Gruppe gilt das Feld nicht.
+    welt.schlachtzug = false; welt.gruppe = 5
+    welt.vorhanden = {player = true, party1 = true, party2 = true,
+        party3 = true, party4 = true}
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+    pruefe("17 5er-Gruppe ungefiltert", Belegt(k),
+        "player,party1,party2,party3,party4")
+    -- Das Feld auf der Lasche, und die Lasche bleibt in der Hoehe.
+    F.Oeffnen("eigen")
+    local fach = F.seiten["allgemein"].inhalt._sanaLaschenFaecher["eigen"]
+    local feld = fach and Stube.Bausteine(fach.inhalt, "kasten",
+        "Schlachtzugsgruppen (leer = alle)") or {}
+    pruefe("17 Feld auf der Lasche", #feld, 1)
+    local hoch = fach and fach.inhalt:GetHeight()
+    wahr("17 die Lasche ist höher als 440: " .. tostring(hoch),
+        type(hoch) == "number" and hoch <= 440)
+    wahr("17 der Bericht nennt die Gruppen nicht",
+        table.concat(E.Bericht(), "\n"):find("Gruppen: 2", 1, true) ~= nil)
+    E.Loeschen(k)
+    welt.gruppe = 0; welt.vorhanden = {player = true}
+    Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+end
+
 print("---- eigen_dry" .. (KARG and " (karg)" or "") .. ": "
     .. (fehler == 0 and "alles gut" or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)
