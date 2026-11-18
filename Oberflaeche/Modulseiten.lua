@@ -852,7 +852,8 @@ F.Lasche("allgemein", "aktionen", "Aktionsliste",
         .. " Ziel und Ausgang: läuft, Erfolg, Fehlschlag oder Abbruch."
         .. " Das Neueste steht oben. Heilmengen zeigt sie nicht:"
         .. " das Kampflog ist auf diesem Client für Addons gesperrt."
-        .. " Das Fenster lässt sich mit der Maus verschieben.")
+        .. " Das Fenster lässt sich mit der Maus verschieben und am Griff"
+        .. " rechts unten in Breite und Höhe ziehen.")
 end)
 
 -------------------------------------------------

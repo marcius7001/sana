@@ -54,7 +54,23 @@ gehämmerte Taste die Liste.
 
 DAS FENSTER IST NICHT GESCHÜTZT: es trägt keine sicheren Kinder und
 darf im Kampf gezeigt und beschrieben werden. Die Liste selbst lebt
-nur im Speicher; gespeichert werden an/aus, Lage, Größe, Zeilenzahl.
+nur im Speicher; gespeichert werden an/aus, Lage, Größe, Breite und
+Zeilenzahl.
+
+DAS FENSTER (0.155.0)
+---------------------------------------------------------------------
+Verlangt: "das Fenster bitte wertiger gestalten und variabel in der
+Größe mit Spalten und Kopfzeile."
+
+  * AUFBAU: Titelleiste mit Akzentstrich, darunter die Kopfzeile mit
+    den vier Spaltennamen, dann die Zeilen im Wechselton, ringsum ein
+    Bildpunkt Rand. Die Farben kommen aus Oberflaeche/Stil und folgen
+    dem Farbthema -- dieselben wie im Einstellungsfenster.
+  * GRÖSSE: der Griff rechts unten zieht Breite und Höhe. Die HÖHE
+    rastet auf ganze Zeilen und IST die Zeilenzahl; der Regler auf der
+    Lasche stellt dasselbe. Die BREITE geht an die Spalten "Zauber"
+    und "Ziel"; Zeit und Ausgang sind fest, weil ihr Inhalt es ist.
+  * KEINE FREMDE GRAFIK: Flächen und Striche, keine Texturdatei.
 ]]
 local _, S = ...
 
@@ -71,15 +87,26 @@ M.MERKEN = MERKEN
 local GROESSE_MIN, GROESSE_MAX, GROESSE_SCHRITT = 0.5, 2.5, 0.05
 M.GROESSE_MIN, M.GROESSE_MAX, M.GROESSE_SCHRITT =
     GROESSE_MIN, GROESSE_MAX, GROESSE_SCHRITT
-local RAND = 6
-local KOPF = 16
+local RAND = 6              -- Abstand des Inhalts vom Fensterrand
+local TITEL = 20            -- die Titelleiste
+local KOPF = 16             -- die Zeile mit den Spaltennamen
 local REIHE = 16
+local FUSS = 5              -- Luft unter der letzten Zeile
 local SYMBOL = 14
-local B_ZEIT, B_NAME, B_ZIEL, B_AUSGANG = 52, 150, 110, 84
+local B_ZEIT, B_AUSGANG = 52, 84    -- fest: ihr Inhalt ist es auch
 local LUECKE = 4
-local BREITE = 2 * RAND + B_ZEIT + SYMBOL + B_NAME + B_ZIEL + B_AUSGANG
-    + 4 * LUECKE
-M.BREITE = BREITE
+-- Was die festen Spalten samt Rand und Lücken brauchen; der Rest der
+-- Breite gehört "Zauber" und "Ziel".
+local FEST = 2 * RAND + B_ZEIT + SYMBOL + B_AUSGANG + 4 * LUECKE
+local ANTEIL_NAME = 0.58    -- vom Rest; der Zaubername ist der längere
+local BREITE_MIN, BREITE_MAX, BREITE_VORGABE = 300, 720, 430
+M.BREITE_MIN, M.BREITE_MAX, M.BREITE_VORGABE =
+    BREITE_MIN, BREITE_MAX, BREITE_VORGABE
+local SPALTEN = {"Zeit", "Zauber", "Ziel", "Ausgang"}
+M.SPALTEN = SPALTEN
+
+local function Hoehe(zeilen) return TITEL + KOPF + zeilen * REIHE + FUSS end
+M.Hoehe = Hoehe
 local FRAGEZEICHEN = "Interface\\Icons\\INV_Misc_QuestionMark"
 
 -- Der Ausgang: Schlüssel, Text, Farbe.
@@ -127,6 +154,25 @@ function M.Zeilen()
     local t = Einstellung()
     local n = W.Zahl(t and t["zeilen"]) or ZEILEN_VORGABE
     return math.max(ZEILEN_MIN, math.min(ZEILEN_MAX, math.floor(n + 0.5)))
+end
+
+function M.Breite()
+    local t = Einstellung()
+    local b = W.Zahl(t and t["breite"]) or BREITE_VORGABE
+    return math.max(BREITE_MIN, math.min(BREITE_MAX, math.floor(b + 0.5)))
+end
+
+-- Die Zeilenzahl zu einer Fensterhöhe -- beim Ziehen und danach.
+function M.ZeilenAus(hoehe)
+    local n = math.floor(((W.Zahl(hoehe) or 0) - TITEL - KOPF - FUSS) / REIHE + 0.5)
+    return math.max(ZEILEN_MIN, math.min(ZEILEN_MAX, n))
+end
+
+-- Die Breiten von "Zauber" und "Ziel" zu einer Fensterbreite.
+function M.Spalten(breite)
+    local rest = math.max(0, (W.Zahl(breite) or BREITE_VORGABE) - FEST)
+    local name = math.floor(rest * ANTEIL_NAME + 0.5)
+    return name, rest - name
 end
 
 function M.Groesse()
@@ -243,55 +289,172 @@ local function LageSetzen()
     fenster:SetPoint("CENTER", UIParent, "CENTER", x / g, y / g)
 end
 
-local function Schrift(f, breite, links, oben, seite)
+local function Stil() return S.oberflaeche and S.oberflaeche.stil end
+
+local function Schrift(f, breite, seite, objekt)
     local s = f:CreateFontString(nil, "OVERLAY")
-    W.Gelingt(s.SetFontObject, s, "GameFontHighlightSmall")
-    s:SetPoint("TOPLEFT", f, "TOPLEFT", links, oben)
+    W.Gelingt(s.SetFontObject, s, objekt or "GameFontHighlightSmall")
     W.Gelingt(s.SetWidth, s, breite)
     W.Gelingt(s.SetJustifyH, s, seite or "LEFT")
     W.Gelingt(s.SetWordWrap, s, false)
     return s
 end
 
+local function Flaeche(f, ebene, unter)
+    local t = f:CreateTexture(nil, ebene, nil, unter)
+    t:SetColorTexture(0, 0, 0, 0)
+    return t
+end
+
+-- Die Farben, aus dem Farbthema. Ohne Stilmodul (das gibt es nur,
+-- wenn Oberflaeche/ nicht geladen ist) ein neutrales Dunkel.
+local function Faerben()
+    local f = fenster
+    if not f then return end
+    local St = Stil()
+    local F = type(St) == "table" and St.FARBE or {}
+    local rand = F.rand or {0.2, 0.22, 0.27, 1}
+    local tafel = F.tafel or {0.09, 0.11, 0.17, 0.85}
+    local leise = F.textLeise or {0.63, 0.65, 0.71, 1}
+    local gr, gg, gb = 0.06, 0.07, 0.09
+    if type(St) == "table" and type(St.GrundFarbe) == "function" then
+        local r, g, b = W.Ruf(St.GrundFarbe, 0.07)
+        if r and g and b then gr, gg, gb = r, g, b end
+    end
+    local ar, ag, ab = 0.7, 0.7, 0.7
+    if type(St) == "table" and type(St.Akzent) == "function" then
+        local r, g, b = W.Ruf(St.Akzent, 1)
+        if r and g and b then ar, ag, ab = r, g, b end
+    end
+    f.grund:SetColorTexture(gr, gg, gb, 0.92)
+    f.titelgrund:SetColorTexture(tafel[1], tafel[2], tafel[3], 0.95)
+    f.akzent:SetColorTexture(ar, ag, ab, 0.9)
+    f.kopfgrund:SetColorTexture(1, 1, 1, 0.04)
+    f.kopfstrich:SetColorTexture(rand[1], rand[2], rand[3], 1)
+    for _, kante in ipairs(f.kanten) do
+        kante:SetColorTexture(rand[1], rand[2], rand[3], 1)
+    end
+    for _, s in ipairs(f.spalten) do
+        W.Gelingt(s.SetTextColor, s, leise[1], leise[2], leise[3])
+    end
+    for i, r in ipairs(f.reihen) do
+        r.band:SetColorTexture(1, 1, 1, (i % 2 == 0) and 0.035 or 0)
+        W.Gelingt(r.zeit.SetTextColor, r.zeit, leise[1], leise[2], leise[3])
+    end
+    f.sanaGriffFarbe = function(hell)
+        for _, st in ipairs(f.griff.striche) do
+            if hell then st:SetColorTexture(ar, ag, ab, 1)
+            else st:SetColorTexture(leise[1], leise[2], leise[3], 0.7) end
+        end
+    end
+    f.sanaGriffFarbe(false)
+end
+
+-- Die zwei beweglichen Spalten an eine Breite legen. Alles andere
+-- hängt an den Fensterkanten und wandert von selbst mit.
+local function Auslegen(breite)
+    local f = fenster
+    if not f then return end
+    local bName, bZiel = M.Spalten(breite)
+    local xName = RAND + B_ZEIT + LUECKE + SYMBOL + LUECKE
+    local xZiel = xName + bName + LUECKE
+    local function Legen(name, ziel, oben)
+        W.Gelingt(name.SetWidth, name, bName)
+        ziel:ClearAllPoints()
+        ziel:SetPoint("TOPLEFT", f, "TOPLEFT", xZiel, oben)
+        W.Gelingt(ziel.SetWidth, ziel, bZiel)
+    end
+    Legen(f.spalten[2], f.spalten[3], -TITEL - 3)
+    for i, r in ipairs(f.reihen) do
+        Legen(r.name, r.ziel, -TITEL - KOPF - (i - 1) * REIHE - 2)
+    end
+    f.sanaSpalten = {bName, bZiel}
+end
+M.Auslegen = Auslegen
+
+local Auffrischen   -- unten
+
 local function Bauen()
     if fenster then return fenster end
     local f = CreateFrame("Frame", S.NAME .. "Aktionsliste", UIParent)
-    f:SetSize(BREITE, KOPF + 2 * RAND)
+    fenster = f
+    f:SetSize(M.Breite(), Hoehe(M.Zeilen()))
     W.Gelingt(f.SetFrameStrata, f, "MEDIUM")
     W.Gelingt(f.SetClampedToScreen, f, true)
 
-    local grund = f:CreateTexture(nil, "BACKGROUND")
-    grund:SetAllPoints(f)
-    grund:SetColorTexture(0, 0, 0, 0.55)
-    f.grund = grund
+    f.grund = Flaeche(f, "BACKGROUND", 0)
+    f.grund:SetAllPoints(f)
 
-    local kopf = f:CreateFontString(nil, "OVERLAY")
-    W.Gelingt(kopf.SetFontObject, kopf, "GameFontNormalSmall")
-    kopf:SetPoint("TOPLEFT", f, "TOPLEFT", RAND, -RAND)
+    -- Ein Bildpunkt Rand ringsum: vier Striche an den Kanten.
+    f.kanten = {}
+    for _, k in ipairs({{"TOPLEFT", "TOPRIGHT", true}, {"BOTTOMLEFT", "BOTTOMRIGHT", true},
+        {"TOPLEFT", "BOTTOMLEFT", false}, {"TOPRIGHT", "BOTTOMRIGHT", false}}) do
+        local t = Flaeche(f, "BORDER", 0)
+        t:SetPoint(k[1], f, k[1], 0, 0)
+        t:SetPoint(k[2], f, k[2], 0, 0)
+        if k[3] then t:SetHeight(1) else t:SetWidth(1) end
+        f.kanten[#f.kanten + 1] = t
+    end
+
+    -- Die Titelleiste, mit dem Akzentstrich darunter.
+    f.titelgrund = Flaeche(f, "BACKGROUND", 1)
+    f.titelgrund:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
+    f.titelgrund:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -1)
+    f.titelgrund:SetHeight(TITEL - 2)
+    f.akzent = Flaeche(f, "ARTWORK", 0)
+    f.akzent:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -TITEL + 1)
+    f.akzent:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -TITEL + 1)
+    f.akzent:SetHeight(1)
+    local kopf = Schrift(f, 200, "LEFT", "GameFontNormalSmall")
+    kopf:SetPoint("TOPLEFT", f, "TOPLEFT", RAND, -5)
     kopf:SetText(T("Aktionsliste"))
     f.kopf = kopf
 
+    -- Die Kopfzeile: vier Spaltennamen, leiser als der Inhalt.
+    f.kopfgrund = Flaeche(f, "BACKGROUND", 1)
+    f.kopfgrund:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -TITEL)
+    f.kopfgrund:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -TITEL)
+    f.kopfgrund:SetHeight(KOPF)
+    f.kopfstrich = Flaeche(f, "ARTWORK", 0)
+    f.kopfstrich:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -TITEL - KOPF + 1)
+    f.kopfstrich:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -TITEL - KOPF + 1)
+    f.kopfstrich:SetHeight(1)
+    local xName = RAND + B_ZEIT + LUECKE + SYMBOL + LUECKE
+    f.spalten = {}
+    f.spalten[1] = Schrift(f, B_ZEIT + LUECKE + SYMBOL)
+    f.spalten[1]:SetPoint("TOPLEFT", f, "TOPLEFT", RAND, -TITEL - 3)
+    f.spalten[2] = Schrift(f, 10)
+    f.spalten[2]:SetPoint("TOPLEFT", f, "TOPLEFT", xName, -TITEL - 3)
+    f.spalten[3] = Schrift(f, 10)
+    f.spalten[4] = Schrift(f, B_AUSGANG, "RIGHT")
+    f.spalten[4]:SetPoint("TOPRIGHT", f, "TOPRIGHT", -RAND, -TITEL - 3)
+    for i, s in ipairs(f.spalten) do s:SetText(T(SPALTEN[i])) end
+
     f.reihen = {}
     for i = 1, ZEILEN_MAX do
-        local oben = -RAND - KOPF - (i - 1) * REIHE
-        local x = RAND
+        local oben = -TITEL - KOPF - (i - 1) * REIHE
         local r = {}
-        r.zeit = Schrift(f, B_ZEIT, x, oben - 2)
-        x = x + B_ZEIT + LUECKE
+        r.band = Flaeche(f, "BACKGROUND", 1)
+        r.band:SetPoint("TOPLEFT", f, "TOPLEFT", 1, oben)
+        r.band:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, oben)
+        r.band:SetHeight(REIHE)
+        r.zeit = Schrift(f, B_ZEIT)
+        r.zeit:SetPoint("TOPLEFT", f, "TOPLEFT", RAND, oben - 2)
         local bild = f:CreateTexture(nil, "ARTWORK")
         bild:SetSize(SYMBOL, SYMBOL)
-        bild:SetPoint("TOPLEFT", f, "TOPLEFT", x, oben - (REIHE - SYMBOL) / 2)
+        bild:SetPoint("TOPLEFT", f, "TOPLEFT", RAND + B_ZEIT + LUECKE,
+            oben - (REIHE - SYMBOL) / 2)
         W.Gelingt(bild.SetTexCoord, bild, 0.07, 0.93, 0.07, 0.93)
         r.bild = bild
-        x = x + SYMBOL + LUECKE
-        r.name = Schrift(f, B_NAME, x, oben - 2)
-        x = x + B_NAME + LUECKE
-        r.ziel = Schrift(f, B_ZIEL, x, oben - 2)
-        x = x + B_ZIEL + LUECKE
-        r.ausgang = Schrift(f, B_AUSGANG, x, oben - 2, "RIGHT")
+        r.name = Schrift(f, 10)
+        r.name:SetPoint("TOPLEFT", f, "TOPLEFT", xName, oben - 2)
+        r.ziel = Schrift(f, 10)
+        r.ausgang = Schrift(f, B_AUSGANG, "RIGHT")
+        r.ausgang:SetPoint("TOPRIGHT", f, "TOPRIGHT", -RAND, oben - 2)
         f.reihen[i] = r
     end
 
+    -- Verschieben: am ganzen Fenster.
     W.Gelingt(f.SetMovable, f, true)
     W.Gelingt(f.EnableMouse, f, true)
     W.Gelingt(f.RegisterForDrag, f, "LeftButton")
@@ -310,10 +473,79 @@ local function Bauen()
         end
     end)
 
+    -- Größe ziehen: ein Griff rechts unten, drei Striche. SetResizable,
+    -- SetResizeBounds und StartSizing stehen in
+    -- SimpleFrameAPIDocumentation.lua (:1435, :1445, :1557); das
+    -- Fenster ist ungeschützt, also auch im Kampf.
+    W.Gelingt(f.SetResizable, f, true)
+    W.Gelingt(f.SetResizeBounds, f, BREITE_MIN, Hoehe(ZEILEN_MIN),
+        BREITE_MAX, Hoehe(ZEILEN_MAX))
+    local griff = CreateFrame("Frame", nil, f)
+    griff:SetSize(14, 14)
+    griff:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+    W.Gelingt(griff.EnableMouse, griff, true)
+    griff.striche = {}
+    for i = 1, 3 do
+        local st = griff:CreateTexture(nil, "OVERLAY")
+        st:SetSize(2 + 3 * i, 1)
+        st:SetPoint("BOTTOMRIGHT", griff, "BOTTOMRIGHT", -3, 3 * (4 - i))
+        griff.striche[i] = st
+    end
+    f.griff = griff
+    griff:SetScript("OnEnter", function() if f.sanaGriffFarbe then f.sanaGriffFarbe(true) end end)
+    griff:SetScript("OnLeave", function() if f.sanaGriffFarbe then f.sanaGriffFarbe(false) end end)
+    W.Gelingt(griff.RegisterForDrag, griff, "LeftButton")
+    griff:SetScript("OnDragStart", function()
+        f.sanaZiehtGroesse = true
+        W.Gelingt(f.StartSizing, f, "BOTTOMRIGHT")
+    end)
+    griff:SetScript("OnDragStop", function()
+        W.Gelingt(f.StopMovingOrSizing, f)
+        f.sanaZiehtGroesse = false
+        M.GroesseGezogen(W.Ruf(f.GetWidth, f), W.Ruf(f.GetHeight, f))
+    end)
+    -- Beim Ziehen laufen Spalten und Zeilen mit; gespeichert wird
+    -- erst beim Loslassen.
+    f:SetScript("OnSizeChanged", function(self, breite, hoehe)
+        if not self.sanaZiehtGroesse then return end
+        Auslegen(breite)
+        M.Zeichnen(M.ZeilenAus(hoehe))
+    end)
+
+    local St = Stil()
+    if type(St) == "table" and type(St.BeiWechsel) == "function" then
+        St.BeiWechsel(Faerben)
+    end
+    Faerben()
+    Auslegen(M.Breite())
     f:Hide()
-    fenster = f
     LageSetzen()
     return f
+end
+
+-- Nach dem Loslassen des Griffs: Breite merken, Höhe auf ganze Zeilen
+-- rasten. Das Fenster bleibt an seiner linken oberen Ecke stehen --
+-- dort hat StartSizing("BOTTOMRIGHT") es festgehalten --, gemerkt
+-- wird die Lage aber gegen die Bildmitte; darum neu gelesen.
+function M.GroesseGezogen(breite, hoehe)
+    local t = Einstellung()
+    if type(t) ~= "table" then return false end
+    local b = W.Zahl(breite)
+    if b then
+        t["breite"] = math.max(BREITE_MIN, math.min(BREITE_MAX, math.floor(b + 0.5)))
+    end
+    if W.Zahl(hoehe) then t["zeilen"] = M.ZeilenAus(hoehe) end
+    Auffrischen()
+    if fenster then
+        local mx, my = W.Ruf(fenster.GetCenter, fenster)
+        local ux, uy = W.Ruf(UIParent.GetCenter, UIParent)
+        if type(mx) == "number" and type(my) == "number"
+            and type(ux) == "number" and type(uy) == "number" then
+            local g = M.Groesse()
+            t["x"], t["y"] = mx * g - ux, my * g - uy
+        end
+    end
+    return true
 end
 
 local function ReiheStellen(r, e)
@@ -343,23 +575,36 @@ local function ReiheStellen(r, e)
     r.bild:Show()
 end
 
--- Zeichnen. Gibt die Zahl der gezeigten Zeilen zurück; -1 heißt aus.
-local function Auffrischen()
+-- n Zeilen füllen, ohne das Fenster zu bemessen (so läuft es beim
+-- Ziehen mit). Gibt die Zahl der gefüllten Zeilen zurück.
+function M.Zeichnen(n)
+    local f = fenster
+    if not f then return 0 end
+    local gezeigt = 0
+    for i = 1, ZEILEN_MAX do
+        local e = i <= n and liste[i] or nil
+        ReiheStellen(f.reihen[i], e)
+        if i <= n then f.reihen[i].band:Show() else f.reihen[i].band:Hide() end
+        if e then gezeigt = gezeigt + 1 end
+    end
+    return gezeigt
+end
+
+-- Zeichnen und bemessen. Gibt die Zahl der gefüllten Zeilen zurück;
+-- -1 heißt aus.
+Auffrischen = function()
     if not M.An() then
         if fenster then fenster:Hide() end
         return -1
     end
     local f = Bauen()
     local n = M.Zeilen()
-    local gezeigt = 0
-    for i = 1, ZEILEN_MAX do
-        local e = i <= n and liste[i] or nil
-        ReiheStellen(f.reihen[i], e)
-        if e then gezeigt = gezeigt + 1 end
-    end
+    local gezeigt = M.Zeichnen(n)
     -- Die Höhe folgt der eingestellten Zeilenzahl, nicht dem Inhalt:
     -- ein Fenster, das mit jedem Zauber wächst, steht nie still.
-    f:SetSize(BREITE, KOPF + n * REIHE + 2 * RAND)
+    local breite = M.Breite()
+    f:SetSize(breite, Hoehe(n))
+    Auslegen(breite)
     f:Show()
     return gezeigt
 end

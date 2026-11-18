@@ -184,7 +184,80 @@ A.ZeilenStellen(0)
 pruefe("8 Untergrenze", A.Zeilen(), A.ZEILEN_MIN)
 pruefe("8 Größe gedeckelt", (A.GroesseStellen(9) and A.Groesse()), A.GROESSE_MAX)
 A.GroesseStellen(1)
-wahr("8 Breite passt auf einen kleinen Schirm", A.BREITE <= 480)
+
+-- 11. Das Fenster (0.155.0): Titel, Kopfzeile, Spalten, Größe ziehen
+do
+    pruefe("11 Titel", f.kopf:GetText(), "Aktionsliste")
+    pruefe("11 vier Spaltennamen", #f.spalten, 4)
+    for i, soll in ipairs({"Zeit", "Zauber", "Ziel", "Ausgang"}) do
+        pruefe("11 Spalte " .. i, f.spalten[i]:GetText(), soll)
+    end
+    pruefe("11 vier Kanten", #f.kanten, 4)
+    wahr("11 Titelleiste, Akzent, Kopfstrich", f.titelgrund and f.akzent and f.kopfstrich)
+    pruefe("11 Vorgabe Breite", A.Breite(), A.BREITE_VORGABE)
+    pruefe("11 Fenster so breit", f:GetWidth(), A.BREITE_VORGABE)
+    pruefe("11 ziehbar", f:IsResizable(), true)
+    local g = f._grenzen
+    pruefe("11 Grenze Breite min", g[1], A.BREITE_MIN)
+    pruefe("11 Grenze Höhe min", g[2], A.Hoehe(A.ZEILEN_MIN))
+    pruefe("11 Grenze Breite max", g[3], A.BREITE_MAX)
+    pruefe("11 Grenze Höhe max", g[4], A.Hoehe(A.ZEILEN_MAX))
+
+    -- Die Spalten: nichts überlappt, bei jeder Breite.
+    local function Rechts(s) local _, _, _, x = s:GetPoint(1) return x + s:GetWidth() end
+    local function Links(s) local _, _, _, x = s:GetPoint(1) return x end
+    for _, b in ipairs({A.BREITE_MIN, A.BREITE_VORGABE, 555, A.BREITE_MAX}) do
+        A.Auslegen(b)
+        local n, z = A.Spalten(b)
+        wahr("11 Zauber breit genug bei " .. b, n >= 70)
+        wahr("11 Ziel breit genug bei " .. b, z >= 50)
+        for _, paar in ipairs({{f.spalten[2], f.spalten[3]}, {f.reihen[1].name, f.reihen[1].ziel},
+            {f.reihen[15].name, f.reihen[15].ziel}}) do
+            pruefe("11 Zauberbreite gesetzt bei " .. b, paar[1]:GetWidth(), n)
+            wahr("11 Zauber endet vor Ziel bei " .. b, Rechts(paar[1]) <= Links(paar[2]))
+            -- Ausgang hängt rechts: 84 breit, 6 vom Rand
+            wahr("11 Ziel endet vor Ausgang bei " .. b, Rechts(paar[2]) <= b - 6 - 84)
+        end
+    end
+    wahr("11 mehr Breite geht an beide Spalten",
+        select(1, A.Spalten(600)) > select(1, A.Spalten(400))
+        and select(2, A.Spalten(600)) > select(2, A.Spalten(400)))
+
+    -- Ziehen am Griff.
+    A.ZeilenStellen(8)
+    local griff = f.griff
+    wahr("11 Griff mit drei Strichen", griff and #griff.striche == 3)
+    griff._skripte.OnDragStart(griff)
+    pruefe("11 StartSizing rechts unten", f._ziehtGroesse, "BOTTOMRIGHT")
+    f:SetSize(520, A.Hoehe(11) + 5)          -- so zieht der Client
+    f._skripte.OnSizeChanged(f, 520, A.Hoehe(11) + 5)
+    pruefe("11 Zeile 11 läuft beim Ziehen mit", f.reihen[11].name:IsShown(), true)
+    pruefe("11 Zeile 12 nicht", f.reihen[12].name:IsShown(), false)
+    pruefe("11 Spalten laufen mit", f.reihen[1].name:GetWidth(), (A.Spalten(520)))
+    pruefe("11 beim Ziehen noch nichts gemerkt", A.Zeilen(), 8)
+    griff._skripte.OnDragStop(griff)
+    pruefe("11 Breite gemerkt", A.Breite(), 520)
+    pruefe("11 Zeilen gemerkt", A.Zeilen(), 11)
+    pruefe("11 Höhe rastet auf ganze Zeilen", f:GetHeight(), A.Hoehe(11))
+    pruefe("11 Breite steht", f:GetWidth(), 520)
+    -- ohne Ziehen fasst OnSizeChanged nichts an
+    f._skripte.OnSizeChanged(f, 300, A.Hoehe(3))
+    pruefe("11 kein Mitlaufen ohne Griff", f.reihen[11].name:IsShown(), true)
+    -- gedeckelt
+    A.GroesseGezogen(9999, 9999)
+    pruefe("11 Breite gedeckelt", A.Breite(), A.BREITE_MAX)
+    pruefe("11 Zeilen gedeckelt", A.Zeilen(), A.ZEILEN_MAX)
+    A.GroesseGezogen(10, 10)
+    pruefe("11 Breite Untergrenze", A.Breite(), A.BREITE_MIN)
+    pruefe("11 Zeilen Untergrenze", A.Zeilen(), A.ZEILEN_MIN)
+    for n = A.ZEILEN_MIN, A.ZEILEN_MAX do
+        pruefe("11 Höhe und Zeilen gehen auf bei " .. n, A.ZeilenAus(A.Hoehe(n)), n)
+    end
+    -- Regler und Griff schreiben denselben Schlüssel
+    A.ZeilenStellen(6)
+    pruefe("11 Regler stellt die Höhe", f:GetHeight(), A.Hoehe(6))
+    A.GroesseGezogen(A.BREITE_VORGABE, A.Hoehe(8))
+end
 
 -- 9. Aus
 A.Umschalten(false)

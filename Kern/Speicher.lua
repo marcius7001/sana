@@ -995,6 +995,8 @@ local VORGABEN = {
         ["y"] = -120,
         ["groesse"] = 1,
         ["zeilen"] = 8,
+        -- 0.155.0: die Breite des Fensters, am Griff gezogen.
+        ["breite"] = 430,
     },
     ["reichweite"] = {
         ["an"] = true,

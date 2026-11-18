@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.155.0", zeilen = {
+        "Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
+    }},
     {version = "0.154.0", zeilen = {
         "Neu und zum Einschalten: die Aktionsliste. Ein kleines Fenster schreibt jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang mit -- Lasche „Aktionsliste“ auf „Allgemein“.",
         "Die Sprachauswahl steht jetzt auf „Einstellungen“ statt bei den Profilen.",

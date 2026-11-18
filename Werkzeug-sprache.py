@@ -127,15 +127,21 @@ E("Größe der Aktionsliste", "Action Log Size",
   fr="Taille du journal d’actions", es="Tamaño del registro de acciones", ru="Размер журнала действий")
 E("Aktionsliste leeren", "Clear Action Log",
   fr="Vider le journal d’actions", es="Vaciar el registro de acciones", ru="Очистить журнал действий")
+E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
+E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
+  "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
+  fr="Le journal d’actions a une nouvelle fenêtre\xa0: barre de titre, ligne d’en-tête avec colonnes, et une poignée en bas à droite pour la redimensionner en largeur et en hauteur.",
+  es="El registro de acciones tiene una ventana nueva: barra de título, fila de encabezado con columnas y un tirador abajo a la derecha para cambiar su ancho y su alto.",
+  ru="У журнала действий новое окно: строка заголовка, шапка со столбцами и уголок справа внизу, за который меняются ширина и высота.")
 E("läuft", "casting", fr="en cours", es="en curso", ru="идёт")
 E("Erfolg", "Success", fr="Réussi", es="Éxito", ru="Успех")
 E("Fehlschlag", "Failed", fr="Échec", es="Fallo", ru="Неудача")
 E("Abbruch", "Interrupted", fr="Interrompu", es="Interrumpido", ru="Прервано")
-E("Die Liste zeigt jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang: läuft, Erfolg, Fehlschlag oder Abbruch. Das Neueste steht oben. Heilmengen zeigt sie nicht: das Kampflog ist auf diesem Client für Addons gesperrt. Das Fenster lässt sich mit der Maus verschieben.",
-  "The log shows each of your spells with time, target and outcome: casting, success, failed or interrupted. The newest is at the top. It does not show healing amounts: the combat log is closed to addons on this client. The window can be moved with the mouse.",
-  fr="Le journal affiche chacun de vos sorts avec l’heure, la cible et le résultat\xa0: en cours, réussi, échec ou interrompu. Le plus récent est en haut. Il n’affiche pas les montants de soins\xa0: le journal de combat est fermé aux addons sur ce client. La fenêtre se déplace à la souris.",
-  es="El registro muestra cada uno de tus hechizos con hora, objetivo y resultado: en curso, éxito, fallo o interrumpido. Lo más reciente está arriba. No muestra cantidades de sanación: el registro de combate está cerrado a los addons en este cliente. La ventana se puede mover con el ratón.",
-  ru="Журнал показывает каждое ваше заклинание со временем, целью и исходом: идёт, успех, неудача или прервано. Новое — сверху. Объём исцеления он не показывает: журнал боя на этом клиенте закрыт для аддонов. Окно можно перетаскивать мышью.")
+E("Die Liste zeigt jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang: läuft, Erfolg, Fehlschlag oder Abbruch. Das Neueste steht oben. Heilmengen zeigt sie nicht: das Kampflog ist auf diesem Client für Addons gesperrt. Das Fenster lässt sich mit der Maus verschieben und am Griff rechts unten in Breite und Höhe ziehen.",
+  "The log shows each of your spells with time, target and outcome: casting, success, failed or interrupted. The newest is at the top. It does not show healing amounts: the combat log is closed to addons on this client. The window can be moved with the mouse and resized by the grip at the bottom right.",
+  fr="Le journal affiche chacun de vos sorts avec l’heure, la cible et le résultat\xa0: en cours, réussi, échec ou interrompu. Le plus récent est en haut. Il n’affiche pas les montants de soins\xa0: le journal de combat est fermé aux addons sur ce client. La fenêtre se déplace à la souris et se redimensionne par la poignée en bas à droite.",
+  es="El registro muestra cada uno de tus hechizos con hora, objetivo y resultado: en curso, éxito, fallo o interrumpido. Lo más reciente está arriba. No muestra cantidades de sanación: el registro de combate está cerrado a los addons en este cliente. La ventana se puede mover con el ratón y redimensionar con el tirador de abajo a la derecha.",
+  ru="Журнал показывает каждое ваше заклинание со временем, целью и исходом: идёт, успех, неудача или прервано. Новое — сверху. Объём исцеления он не показывает: журнал боя на этом клиенте закрыт для аддонов. Окно можно перетаскивать мышью и менять его размер за уголок справа внизу.")
 E("Zeigt ein kleines Fenster, das jeden eigenen Zauber mit Uhrzeit, Ziel und Ausgang mitschreibt. Aus kostet es nichts.",
   "Shows a small window that logs each of your spells with time, target and outcome. Turned off, it costs nothing.",
   fr="Affiche une petite fenêtre qui consigne chacun de vos sorts avec l’heure, la cible et le résultat. Désactivée, elle ne coûte rien.",

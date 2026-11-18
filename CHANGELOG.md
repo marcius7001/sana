@@ -16393,3 +16393,31 @@ wie überall, beliebig viele.
   ob eine der Angaben für eigene Zauber je geheim ist, und wie viel ein
   abgelehnter Tastendruck an `FAILED` erzeugt.
 - NEUE DATEI: der Client muss einmal ganz neu gestartet werden.
+
+## 0.155.0 -- Die Aktionsliste bekommt ein richtiges Fenster
+
+- Verlangt: „das Fenster bitte wertiger gestalten und variabel in der
+  Größe mit Spalten und Kopfzeile“ (gemeint: das Fenster der
+  Aktionsliste).
+- **Aufbau:** Titelleiste mit Akzentstrich in der Klassenfarbe, darunter
+  eine Kopfzeile mit den vier Spaltennamen (Zeit, Zauber, Ziel,
+  Ausgang), dann die Zeilen im Wechselton; ringsum ein Bildpunkt Rand.
+  Die Farben kommen aus `Oberflaeche/Stil` und folgen dem Farbthema --
+  dieselben wie im Einstellungsfenster. Keine Texturdatei, nur Flächen
+  und Striche.
+- **Größe ziehen:** ein Griff rechts unten (drei Striche, färbt sich
+  unter der Maus). Die Breite geht von 300 bis 720 und verteilt sich auf
+  „Zauber“ und „Ziel“ (58 zu 42); Zeit und Ausgang bleiben fest, weil
+  ihr Inhalt es ist. Die Höhe rastet auf ganze Zeilen (3 bis 15) und IST
+  die Zeilenzahl -- Griff und Regler „Zeilen der Aktionsliste“ schreiben
+  denselben Wert. Beim Ziehen laufen Spalten und Zeilen mit; gemerkt
+  wird beim Loslassen.
+- Neuer Schlüssel `breite` im Profil (Vorgabe 430).
+  `SetResizable`, `SetResizeBounds`, `StartSizing`:
+  SimpleFrameAPIDocumentation.lua :1435, :1445, :1557. Das Fenster ist
+  ungeschützt, Ziehen geht auch im Kampf.
+- Fünf Sprachen („Ausgang“, Hinweistext, Neuigkeit). `aktionen_dry.lua`
+  Abschnitt 11: Spalten überlappen bei keiner Breite, Höhe und
+  Zeilenzahl gehen in beide Richtungen auf, Ziehen am Griff. Sechs
+  Gegenproben, alle schlagen an.
+- UNGEPRÜFT im Spiel: das Aussehen selbst.
