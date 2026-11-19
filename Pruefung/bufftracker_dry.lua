@@ -298,6 +298,27 @@ do
         pruefe("12 type ist nicht spell", k:GetAttribute("type"), "spell")
         pruefe("12 spell ist nicht der Buffname", k:GetAttribute("spell"), "Mal der Wildnis")
         pruefe("12 unit ist nicht der Erste, dem er fehlt", k:GetAttribute("unit"), "party1")
+        -- 0.157.0: der Rang nach der Stufe des Charakters AM KNOPF.
+        -- Die Rangwahl selbst prüft klickrang_dry; hier, dass ihr
+        -- Ergebnis am Attribut ankommt und für wen gefragt wird.
+        do
+            local Zk = S.klick
+            local merk, gefragt = Zk.RangFuerName, {}
+            Zk.RangFuerName = function(name, einheit)
+                gefragt[#gefragt + 1] = name .. "@" .. tostring(einheit)
+                if einheit == "party1" then return name .. "(Rang 2)", "Stufe 12" end
+                return nil, "höchster Rang passt"
+            end
+            B.Auffrischen()
+            pruefe("12 der gewählte Rang steht nicht am Knopf", k:GetAttribute("spell"),
+                "Mal der Wildnis(Rang 2)")
+            pruefe("12 gefragt wird nicht für den Charakter am Knopf", gefragt[1],
+                "Mal der Wildnis@party1")
+            Zk.RangFuerName = merk
+            B.Auffrischen()
+            pruefe("12 ohne Rangwahl wieder der blosse Name", k:GetAttribute("spell"),
+                "Mal der Wildnis")
+        end
         pruefe("12 der Knopf ist versteckt", k:IsShown(), true)
         -- Das Symbol: die KLEINSTE gelernte Kennung des Namens.
         pruefe("12 das Symbol gehört nicht zur Kennung", k.symbol:GetTexture(), 900000 + MAL1)

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.157.0", zeilen = {
+        "Der Bufftracker wählt den Rang jetzt nach der Stufe des Ziels, wie die Klickzauber -- derselbe Schalter auf der Klickseite gilt für beide.",
+    }},
     {version = "0.156.0", zeilen = {
         "Das 3D-Porträt kann bei Tod oder offline schwarzweiß werden: zwei Haken am Indikator im Designer. Bei einem vorhandenen 3D-Porträt bitte einmal setzen.",
     }},

@@ -137,6 +137,11 @@ E("Das 3D-Porträt kann bei Tod oder offline schwarzweiß werden: zwei Haken am 
   fr="Le portrait 3D peut passer en noir et blanc en cas de mort ou de déconnexion\xa0: deux cases sur l’indicateur dans le Concepteur. Pour un portrait 3D existant, cochez-les une fois.",
   es="El retrato 3D puede ponerse en blanco y negro al morir o estar desconectado: dos casillas en el indicador del Diseñador. En un retrato 3D ya existente, márcalas una vez.",
   ru="3D-портрет может становиться чёрно-белым при смерти или выходе из сети: два флажка у индикатора в Конструкторе. У уже существующего 3D-портрета поставьте их один раз.")
+E("Der Bufftracker wählt den Rang jetzt nach der Stufe des Ziels, wie die Klickzauber -- derselbe Schalter auf der Klickseite gilt für beide.",
+  "The buff tracker now picks the rank by the target's level, like click casting -- the same switch on the \"Click Casting\" page applies to both.",
+  fr="Le suivi des améliorations choisit désormais le rang selon le niveau de la cible, comme les sorts au clic -- le même réglage de la page des sorts au clic vaut pour les deux.",
+  es="El rastreador de beneficios elige ahora el rango según el nivel del objetivo, igual que los hechizos por clic -- el mismo interruptor de la página de clics vale para ambos.",
+  ru="Трекер баффов теперь выбирает ранг по уровню цели, как и заклинания по клику -- один и тот же переключатель на странице кликов действует для обоих.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

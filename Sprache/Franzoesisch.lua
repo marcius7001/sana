@@ -187,6 +187,7 @@ L.Lade("fr", {
     ["Defensive Cooldowns"] = "Techniques défensives",
     ["Den Schlachtzug nach Gruppen ordnen"] = "Ranger le raid par groupes",
     ["Der Abstand zwischen zwei Bossen."] = "L’espace entre deux boss.",
+    ["Der Bufftracker wählt den Rang jetzt nach der Stufe des Ziels, wie die Klickzauber -- derselbe Schalter auf der Klickseite gilt für beide."] = "Le suivi des améliorations choisit désormais le rang selon le niveau de la cible, comme les sorts au clic -- le même réglage de la page des sorts au clic vaut pour les deux.",
     ["Der Eckradius bei der Form „Abgerundet“."] = "Le rayon des coins pour la forme « Arrondi ».",
     ["Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um."] = "Le profil de réglages utilisé par ce personnage. En changer modifie tous les cadres d’unité.",
     ["Der Indikator erscheint, solange die Gesundheit unter diesem Anteil liegt. Tote und Abwesende warnen nicht."] = "L’indicateur apparaît tant que la vie est sous ce pourcentage. Les morts et les absents ne déclenchent pas d’alerte.",

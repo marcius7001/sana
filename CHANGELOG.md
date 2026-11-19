@@ -16512,3 +16512,32 @@ wie überall, beliebig viele.
   Füllen sie hart). Nebenbefund: das FLACHE Porträt hört nur auf
   Portraitereignisse und wird beim Sterben womöglich erst verspätet
   grau -- nicht geändert, nicht gemessen.
+
+## 0.157.0 -- Der Bufftracker wählt den Rang nach der Stufe des Ziels
+
+- Gefragt: „benutzt der Bufftracker immer max Rang und können wir dort
+  ebenfalls die Downgrade-Automatik für niedriglevelige Ziele wie bei
+  den Druiden-HoTs einbauen“.
+- Ja, bisher immer den höchsten: der Knopf trug den blossen Buffnamen,
+  und `CastSpellByName(name, unit)` (SECURE_ACTIONS.spell,
+  SecureTemplates.lua:396-405) nimmt damit den höchsten Rang.
+- Jetzt fragt der Knopf dieselbe Rangwahl wie die Klickzauber --
+  `Z.RangFuerName(name, einheit)`, aus `Z.RangFuer` herausgelöst, weil
+  der Bufftracker seine Buffs nach dem Namen führt -- für den
+  Charakter, auf den er gerade zeigt, und trägt „Name(Rang N)“, wenn
+  der höchste Rang für diesen zu hoch ist (Lernstufe des Rangs höchstens
+  zehn über der Stufe des Ziels, wie seit 0.152.0).
+- **Ein Schalter für beide:** „Rang an die Stufe des Ziels anpassen“
+  auf der Klickseite. Kein neuer Haken.
+- Stufenaufstieg, neu gelernte Ränge und Gruppenwechsel stossen den
+  Bufftracker mit an; gestellt wird wie immer nur außerhalb des Kampfes.
+  `/sana bufftracker` nennt je Zeile, was der Knopf wirkt.
+- GRENZE: gewählt wird für den EINEN Charakter am Knopf. Eine
+  Gruppenfassung („Gabe der Wildnis“) trifft alle; wer niedriger ist als
+  der Angezielte, bekommt sie dann womöglich nicht und bleibt in der
+  Liste, bis der Knopf auf ihn zeigt.
+- `klickrang_dry.lua` Abschnitt 9, `bufftracker_dry.lua` Abschnitt 12;
+  fünf Gegenproben, alle schlagen an.
+- UNGEMESSEN im Spiel: ob der Client „Name(Rang N)“ in
+  `CastSpellByName` auf Forever so annimmt wie im Makrotext, und die
+  Zehn-Stufen-Grenze selbst (`/sana rang`).

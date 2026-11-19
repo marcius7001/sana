@@ -187,6 +187,7 @@ L.Lade("es", {
     ["Defensive Cooldowns"] = "CD defensivos",
     ["Den Schlachtzug nach Gruppen ordnen"] = "Ordenar la banda por grupos",
     ["Der Abstand zwischen zwei Bossen."] = "El espacio entre dos jefes.",
+    ["Der Bufftracker wählt den Rang jetzt nach der Stufe des Ziels, wie die Klickzauber -- derselbe Schalter auf der Klickseite gilt für beide."] = "El rastreador de beneficios elige ahora el rango según el nivel del objetivo, igual que los hechizos por clic -- el mismo interruptor de la página de clics vale para ambos.",
     ["Der Eckradius bei der Form „Abgerundet“."] = "El radio de esquina con la forma \"Redondeado\".",
     ["Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um."] = "El perfil de ajustes que usa este personaje. Al cambiarlo se reconfiguran todos los marcos de unidad.",
     ["Der Indikator erscheint, solange die Gesundheit unter diesem Anteil liegt. Tote und Abwesende warnen nicht."] = "El indicador aparece mientras la salud esté por debajo de este porcentaje. Muertos y desconectados no avisan.",

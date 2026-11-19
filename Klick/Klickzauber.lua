@@ -858,10 +858,17 @@ end
 -- Der Rang, den dieser Charakter annimmt -- als "Name(Rang N)" -- oder
 -- nil für "der höchste, wie bisher". Zweite Rückgabe: warum.
 function Z.RangFuer(kennung, einheit)
-    if not Z.RangNachStufe() then return nil, "abgeschaltet" end
-    if not FesterToken(einheit) then return nil, "kein fester Charakter" end
     local name = ZauberName(kennung)
     if not name then return nil, "kein Name" end
+    return Z.RangFuerName(name, einheit)
+end
+
+-- Dasselbe nach dem NAMEN (0.157.0): der Bufftracker kennt seine
+-- Buffs nur so -- jeder Rang heißt gleich, und danach wählt er aus.
+function Z.RangFuerName(name, einheit)
+    if type(name) ~= "string" or name == "" then return nil, "kein Name" end
+    if not Z.RangNachStufe() then return nil, "abgeschaltet" end
+    if not FesterToken(einheit) then return nil, "kein fester Charakter" end
     local l = RangKarte()[name]
     if type(l) ~= "table" or #l < 2 then return nil, "keine Ränge" end
     local stufe = Stufe(einheit)
@@ -1769,6 +1776,12 @@ do
             Z.RaengeVergessen()
         end
         pcall(Z.RaengePruefen)
+        -- Auch der Bufftracker wählt den Rang nach der Stufe (0.157.0);
+        -- er stellt seine Knöpfe selbst und nur außerhalb des Kampfes.
+        local B = S.module.bufftracker
+        if type(B) == "table" and type(B.Anstossen) == "function" then
+            pcall(B.Anstossen)
+        end
     end)
 end
 

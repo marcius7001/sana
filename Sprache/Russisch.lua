@@ -187,6 +187,7 @@ L.Lade("ru", {
     ["Defensive Cooldowns"] = "Защитные способности",
     ["Den Schlachtzug nach Gruppen ordnen"] = "Упорядочить рейд по группам",
     ["Der Abstand zwischen zwei Bossen."] = "Отступ между двумя боссами.",
+    ["Der Bufftracker wählt den Rang jetzt nach der Stufe des Ziels, wie die Klickzauber -- derselbe Schalter auf der Klickseite gilt für beide."] = "Трекер баффов теперь выбирает ранг по уровню цели, как и заклинания по клику -- один и тот же переключатель на странице кликов действует для обоих.",
     ["Der Eckradius bei der Form „Abgerundet“."] = "Радиус углов для формы «Скругленная».",
     ["Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um."] = "Набор настроек, которым пользуется этот персонаж. Смена профиля перестраивает все рамки.",
     ["Der Indikator erscheint, solange die Gesundheit unter diesem Anteil liegt. Tote und Abwesende warnen nicht."] = "Индикатор виден, пока здоровье ниже этой доли. О мертвых и отсутствующих не предупреждает.",

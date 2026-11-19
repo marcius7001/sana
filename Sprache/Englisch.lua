@@ -191,6 +191,7 @@ L.Lade("en", {
     ["Defensive Cooldowns"] = "Defensive Cooldowns",
     ["Den Schlachtzug nach Gruppen ordnen"] = "Arranging the Raid by Groups",
     ["Der Abstand zwischen zwei Bossen."] = "The gap between two bosses.",
+    ["Der Bufftracker wählt den Rang jetzt nach der Stufe des Ziels, wie die Klickzauber -- derselbe Schalter auf der Klickseite gilt für beide."] = "The buff tracker now picks the rank by the target's level, like click casting -- the same switch on the \"Click Casting\" page applies to both.",
     ["Der Eckradius bei der Form „Abgerundet“."] = "The corner radius for the \"Rounded\" shape.",
     ["Der Einstellungssatz, den dieser Charakter benutzt. Ein Wechsel stellt alle Unitframes um."] = "The settings profile this character uses. Switching changes all unit frames.",
     ["Der Indikator erscheint, solange die Gesundheit unter diesem Anteil liegt. Tote und Abwesende warnen nicht."] = "The indicator appears while health is below this percentage. Dead and offline players do not warn.",

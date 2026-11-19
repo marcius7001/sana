@@ -62,6 +62,24 @@ Nächsten: so oft klicken, wie Leute fehlen.
     Geprüft wird das nicht: verlässlich nach dem NAMEN zu fragen, ob
     ein Zauber im Buch steht, ist auf diesem Client nicht gemessen.
 
+DER RANG NACH DER STUFE DES ZIELS (0.157.0)
+---------------------------------------------------------------------
+Gefragt: "benutzt der Bufftracker immer max Rang und können wir dort
+ebenfalls die Downgrade-Automatik für niedrigstufige Ziele wie bei den
+Druiden-HoTs einbauen".
+
+Ja, bisher immer den höchsten: CastSpellByName mit dem blossen Namen
+nimmt ihn. Jetzt fragt der Knopf dieselbe Rangwahl wie die Klickzauber
+(Klick/Klickzauber.lua, Z.RangFuerName) nach dem Charakter, auf den er
+gerade zeigt, und trägt "Name(Rang N)" als Zauber, wenn der höchste
+Rang für diesen zu hoch ist. Derselbe Schalter gilt für beide: "Rang
+an die Stufe des Ziels anpassen" auf der Klickseite.
+
+GRENZE: gewählt wird für den EINEN Charakter am Knopf. Eine
+Gruppenfassung ("Gabe der Wildnis") trifft alle; wer in der Gruppe
+niedriger ist als der Angezielte, bekommt sie dann womöglich nicht --
+und bleibt in der Liste stehen, bis der Knopf auf ihn zeigt.
+
 DAS FENSTER IST DAMIT GESCHÜTZT: ein Rahmen, an dem geschützte Kinder
 hängen, darf im Kampf weder gezeigt, versteckt, bemessen noch verankert
 werden, und SetAttribute ist dort ohnehin gesperrt. Darum fasst
@@ -683,6 +701,20 @@ end
 -------------------------------------------------
 -- Auffrischen: prüfen und zeigen
 -------------------------------------------------
+-- Was der Knopf wirkt: der blosse Name (dann nimmt der Client den
+-- höchsten Rang) oder "Name(Rang N)", wenn der höchste für diesen
+-- Charakter zu hoch ist. Die Rangwahl gehört den Klickzaubern; die
+-- Datei lädt NACH dieser, darum zur Laufzeit gefragt.
+function M.Zauber(buff, einheit)
+    local Z = S.klick
+    if type(Z) ~= "table" or type(Z.RangFuerName) ~= "function" then
+        return buff
+    end
+    local voll = W.Ruf(Z.RangFuerName, buff, einheit)
+    if type(voll) == "string" and voll ~= "" then return voll end
+    return buff
+end
+
 local function Auffrischen()
     -- IM KAMPF NICHTS ANFASSEN: das Fenster ist geschützt. Versteckt
     -- hat es der Lauscher unten bei PLAYER_REGEN_DISABLED, und nach
@@ -722,7 +754,9 @@ local function Auffrischen()
         if k then
             -- Ohne Eintrag auch ohne Zauber: ein versteckter Knopf
             -- soll nichts mehr tragen, was jemand auslösen könnte.
-            W.Gelingt(k.SetAttribute, k, "spell", e and e.buff or nil)
+            local zauber = e and M.Zauber(e.buff, e.einheiten[1]) or nil
+            k._sanaZauber = zauber
+            W.Gelingt(k.SetAttribute, k, "spell", zauber)
             W.Gelingt(k.SetAttribute, k, "unit", e and e.einheiten[1] or nil)
             if e then
                 W.Gelingt(k.symbol.SetTexture, k.symbol,
@@ -818,7 +852,8 @@ function M.Bericht()
     else
         for _, e in ipairs(ergebnis) do
             z[#z + 1] = "  " .. Zeile(e) .. "   (Knopf: "
-                .. tostring(e.einheiten[1]) .. ")"
+                .. tostring(e.einheiten[1]) .. ", wirkt "
+                .. tostring(M.Zauber(e.buff, e.einheiten[1])) .. ")"
         end
     end
     return z

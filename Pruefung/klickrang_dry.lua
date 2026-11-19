@@ -245,6 +245,53 @@ do
         text:find("zu messen", 1, true) ~= nil)
 end
 
+-- 9. Der Bufftracker wählt den Rang genauso (0.157.0).
+-- Gefragt: "benutzt der Bufftracker immer max Rang und können wir dort
+-- ebenfalls die Downgrade-Automatik ... einbauen".
+do
+    local B = S.module.bufftracker
+    wahr("9 M.Zauber fehlt", type(B) == "table" and type(B.Zauber) == "function")
+    wahr("9 Z.RangFuerName fehlt", type(Z.RangFuerName) == "function")
+    STUFE.party1, STUFE.party3, STUFE.party4 = 36, 12, 1
+    pruefe("9 hohe Stufe: der blosse Name", B.Zauber("Verjüngung", "party1"), "Verjüngung")
+    wahr("9 Stufe 12 ohne Rang: " .. tostring(B.Zauber("Verjüngung", "party3")),
+        tostring(B.Zauber("Verjüngung", "party3")):find("^Verjüngung%(Rang 3") ~= nil)
+    pruefe("9 Stufe 1: Rang 1", B.Zauber("Verjüngung", "party4"), "Verjüngung(Rang 1)")
+    pruefe("9 ein Buff ohne Ränge im Buch", B.Zauber("Gibtesnicht", "party4"), "Gibtesnicht")
+    pruefe("9 kein fester Charakter", B.Zauber("Verjüngung", "target"), "Verjüngung")
+    pruefe("9 ohne Charakter", B.Zauber("Verjüngung", nil), "Verjüngung")
+    -- nach Kennung und nach Name: dieselbe Antwort
+    pruefe("9 Name und Kennung einig", (Z.RangFuerName("Verjüngung", "party4")),
+        (Z.RangFuer(6077, "party4")))
+    -- derselbe Schalter
+    Z.RangNachStufeSetzen(false); Kampf.Nachholen()
+    pruefe("9 abgeschaltet: der blosse Name", B.Zauber("Verjüngung", "party4"), "Verjüngung")
+    Z.RangNachStufeSetzen(true); Kampf.Nachholen()
+    -- ohne die Klickzauber fällt er auf den Namen zurück
+    local merk = Z.RangFuerName
+    Z.RangFuerName = nil
+    pruefe("9 ohne Rangwahl: der blosse Name", B.Zauber("Verjüngung", "party4"), "Verjüngung")
+    Z.RangFuerName = function() error("wirft") end
+    pruefe("9 wirft die Rangwahl: der blosse Name", B.Zauber("Verjüngung", "party4"), "Verjüngung")
+    Z.RangFuerName = merk
+
+    -- Am Knopf: der Zauber kommt aus M.Zauber, für den Charakter am Knopf.
+    local q = assert(io.open(WURZEL .. "/Module/Bufftracker.lua", "rb")):read("*a"):gsub("\r\n", "\n")
+    wahr("9 der Knopf fragt M.Zauber für seinen Charakter",
+        q:find('local zauber = e and M.Zauber(e.buff, e.einheiten[1]) or nil', 1, true) ~= nil
+        and q:find('W.Gelingt(k.SetAttribute, k, "spell", zauber)', 1, true) ~= nil)
+    wahr("9 der blosse Buffname steht nicht mehr am Attribut",
+        q:find('"spell", e and e.buff or nil', 1, true) == nil)
+    -- Stufenwechsel stösst den Bufftracker an
+    local rufe = 0
+    local alt = B.Anstossen
+    B.Anstossen = function(...) rufe = rufe + 1 return alt(...) end
+    Feuern("UNIT_LEVEL", "party3")
+    wahr("9 UNIT_LEVEL stösst den Bufftracker nicht an", rufe >= 1)
+    B.Anstossen = alt
+    wahr("9 der Bericht wirft", (pcall(B.Bericht)))
+end
+
 print(fehler == 0 and "---- klickrang_dry: alles gut"
     or ("---- klickrang_dry: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)
