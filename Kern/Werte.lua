@@ -171,6 +171,19 @@ function W.Bool(wert, vorgabe)
     return wert and true or false
 end
 
+-- TOT ODER GEIST (0.157.1). Verlangt: "bei Tod sollte Gesundheitstext,
+-- -balken sowie Ressourcenbalken und -text auf 0 gesetzt werden".
+-- Der Client tut das nicht von selbst: ein Geist hat 1 Leben, und die
+-- Ressource eines Toten bleibt stehen, wo sie war. Lebensbalken,
+-- Ressourcenbalken und die zwei Zahlentexte fragen darum hier -- EINE
+-- Stelle, damit alle vier dasselbe meinen.
+-- UnitIsDeadOrGhost (UnitDocumentation.lua:1931) kann geheim sein;
+-- unlesbar heißt "nein": dann steht der Wert des Clients da.
+function W.Tot(charakter)
+    if charakter == nil then return false end
+    return W.Bool(W.Ruf(_G.UnitIsDeadOrGhost, charakter), false)
+end
+
 -- Eine Zahl oder nil. Nie 0 als Ersatz: 0 ist bei Leben eine Aussage.
 function W.Zahl(wert)
     if not W.Lesbar(wert) then return nil end

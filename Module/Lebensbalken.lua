@@ -795,6 +795,8 @@ local function Auffrischen(knopf, charakter, was)
     -- EINMAL fragen und an jeden Balken desselben Knopfes geben.
     local max = UnitHealthMax(charakter)
     local wert = UnitHealth(charakter)
+    -- Tot oder Geist: leer (0.157.1). Ein Geist hat 1 Leben.
+    if W.Tot(charakter) then wert = 0 end
     for _, balken in pairs(satz) do
         balken:SetMinMaxValues(0, max)
         balken:SetValue(wert, GLATT)
@@ -946,6 +948,8 @@ end
 
 -- Eigener Lauscher: die Ereignisse kommen je Charakter, und welcher Knopf
 -- dazu gehört, weiß nur der Knopf selbst.
+local totMerker = {}     -- je Token: zuletzt tot?
+M.totMerker = totMerker
 local lauscher = CreateFrame("Frame")
 lauscher:RegisterEvent("UNIT_HEALTH")
 lauscher:RegisterEvent("UNIT_MAXHEALTH")
@@ -959,4 +963,14 @@ lauscher:SetScript("OnEvent", function(_, _, charakter)
     -- zeigen der Gruppenrahmen und der Spielerrahmen denselben Token
     -- "player". Die Begründung steht ausführlich in Rahmen/Knopf.lua.
     K.EinheitAuffrischen(charakter, "leben")
+    -- STIRBT ODER LEBT WIEDER (0.157.1): dann müssen auch der
+    -- Ressourcenbalken und der Ressourcentext neu -- für die kommt beim
+    -- Sterben kein eigenes Ereignis, die Ressource ändert sich ja
+    -- nicht. Nur beim WECHSEL, nicht bei jedem Lebensereignis.
+    local tot = W.Tot(charakter)
+    if (totMerker[charakter] or false) ~= tot then
+        totMerker[charakter] = tot
+        K.EinheitAuffrischen(charakter, "ressource")
+        K.EinheitAuffrischen(charakter, "kraft")
+    end
 end)

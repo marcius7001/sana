@@ -16541,3 +16541,24 @@ wie überall, beliebig viele.
 - UNGEMESSEN im Spiel: ob der Client „Name(Rang N)“ in
   `CastSpellByName` auf Forever so annimmt wie im Makrotext, und die
   Zehn-Stufen-Grenze selbst (`/sana rang`).
+
+## 0.157.1 -- Bei Tod stehen Leben und Ressource auf 0
+
+- Verlangt: „bei Tod sollte Gesundheitstext, -balken sowie
+  Ressourcenbalken und -text auf 0 gesetzt werden“.
+- Der Client tut das nicht von selbst: ein Geist hat 1 Leben, und die
+  Ressource eines Toten bleibt stehen, wo sie war.
+- Neu `W.Tot(charakter)` (Kern/Werte.lua) über `UnitIsDeadOrGhost`
+  (UnitDocumentation.lua:1931). Lebensbalken, Ressourcenbalken und die
+  Zahlentexte „leben“ und „kraft“ fragen diese EINE Stelle; ist der
+  Charakter tot oder Geist, geht 0 an Balken und Text. Ein unlesbarer
+  Wert heißt „nicht tot“ -- dann steht der Wert des Clients da.
+- Beim Sterben kommt für die Ressource kein eigenes Ereignis. Der
+  Lebenslauscher merkt sich darum je Charakter, ob er tot war, und
+  stellt beim WECHSEL Ressourcenbalken und Ressourcentext neu -- nicht
+  bei jedem Lebensereignis.
+- Nicht betroffen: die Klassenleiste des eigenen Charakters (Punkte,
+  Runen), die Heilvorschau, Manaampel und Warnung (die blenden bei Tod
+  schon aus).
+- Neuer Trockenlauf `tot_dry.lua`, sieben Gegenproben.
+- UNGEMESSEN im Spiel.

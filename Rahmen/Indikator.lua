@@ -2377,9 +2377,18 @@ function I.Fuellen(teil, eintrag, charakter, rahmen)
         -- damit die Umwandlung keine Annahme über Ganzzahligkeit
         -- trifft. Was angezeigt wird, ist der rohe Wert -- einen
         -- Prozentsatz könnten wir aus einem Geheimwert nicht errechnen.
-        region:SetFormattedText("%s", UnitHealth(charakter))
+        -- Tot oder Geist: 0 (0.157.1), wie die Balken.
+        if W.Tot(charakter) then
+            region:SetText("0")
+        else
+            region:SetFormattedText("%s", UnitHealth(charakter))
+        end
     elseif quelle == "kraft" then
-        region:SetFormattedText("%s", UnitPower(charakter))
+        if W.Tot(charakter) then
+            region:SetText("0")
+        else
+            region:SetFormattedText("%s", UnitPower(charakter))
+        end
     end
 end
 

@@ -379,6 +379,8 @@ local function BalkenWert(knopf, charakter)
     -- alle Balken desselben Knopfes geben.
     local max = UnitPowerMax(charakter)
     local wert = UnitPower(charakter)
+    -- Tot oder Geist: leer (0.157.1). Angestoßen vom Lebenslauscher.
+    if W.Tot(charakter) then wert = 0 end
     for _, balken in pairs(satz) do
         balken:SetMinMaxValues(0, max)
         balken:SetValue(wert, GLATT)
