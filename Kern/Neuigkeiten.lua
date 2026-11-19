@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.156.0", zeilen = {
+        "Das 3D-Porträt kann bei Tod oder offline schwarzweiß werden: zwei Haken am Indikator im Designer. Bei einem vorhandenen 3D-Porträt bitte einmal setzen.",
+    }},
     {version = "0.155.1", zeilen = {
         "Das mitgelieferte Preset ist auf dem Stand vom 18.11.2026 -- mit eigenen Templates für Schlachtzug, Tanks, Begleiter und Boss.",
     }},

@@ -159,6 +159,88 @@ local function Geladen(modell)
     return datei ~= nil and datei ~= 0
 end
 
+-------------------------------------------------
+-- Schwarzweiß bei tot oder offline (0.156.0)
+--
+-- Verlangt: "kann man den Indikator Portrait 3D auch auf schwarz weiss
+-- umfärben wenn der Charakter tot ist, deaktivierbar in den
+-- Indikatoreinstellungen".
+--
+-- WOMIT: Model:SetDesaturation(strength)
+-- (SimpleModelAPIDocumentation.lua:487-495). Sie trägt
+-- SecretArguments = "AllowedWhenUntainted" -- ein Addon darf ihr also
+-- KEINEN Geheimwert reichen. Hinein geht darum nur das Literal 0
+-- oder 1; die Frage tot/offline beantwortet Module/Portrait.Grau, und
+-- die liest mit Vorgabe "nein".
+--
+-- WANN: Füllen kommt nur mit den Portraitereignissen, und die feuern
+-- beim Sterben nicht verlässlich. Darum ein eigener, leichter Weg:
+-- Modelle mit gesetztem Haken stehen in "wach", und UNIT_HEALTH,
+-- UNIT_FLAGS und UNIT_CONNECTION stellen NUR die Farbe -- das Modell
+-- wird dafür nicht neu geladen. Angemeldet werden die drei erst, wenn
+-- das erste Modell wach ist: wer den Haken nicht setzt, zahlt nichts.
+--
+-- UNGEMESSEN: ob der Client die Entsättigung beim Neuladen des Modells
+-- (ClearModel/SetUnit) behält. Darum setzt jedes Füllen sie hart.
+-------------------------------------------------
+local wach = setmetatable({}, {__mode = "k"})
+M.wach = wach
+local GRAU_EREIGNISSE = {"UNIT_HEALTH", "UNIT_FLAGS", "UNIT_CONNECTION"}
+M.GRAU_EREIGNISSE = GRAU_EREIGNISSE
+local grauLauscher = CreateFrame("Frame")
+local grauAngemeldet = false
+
+local function GrauStellen(m, eintrag, charakter, hart)
+    if type(m.SetDesaturation) ~= "function" then return false end
+    local P = S.module.portrait
+    local grau = type(P) == "table" and type(P.Grau) == "function"
+        and P.Grau(eintrag, charakter) or false
+    if hart or m._sanaGrau ~= grau then
+        W.Gelingt(m.SetDesaturation, m, grau and 1 or 0)
+        m._sanaGrau = grau
+    end
+    return grau
+end
+M.GrauStellen = GrauStellen
+
+local function Wecken(m, eintrag, charakter)
+    local will = type(eintrag) == "table" and charakter ~= nil
+        and (eintrag.portraitGrauTot == true or eintrag.portraitGrauOffline == true)
+    if not will then
+        wach[m] = nil
+        return
+    end
+    wach[m] = {eintrag = eintrag, charakter = charakter}
+    if grauAngemeldet then return end
+    grauAngemeldet = true
+    local kann = S.kern.kann
+    for _, ereignis in ipairs(GRAU_EREIGNISSE) do
+        local gilt = true
+        if type(kann) == "table" and type(kann.EreignisGilt) == "function" then
+            gilt = W.Bool(W.Ruf(kann.EreignisGilt, ereignis), false)
+        end
+        if gilt then W.Gelingt(grauLauscher.RegisterEvent, grauLauscher, ereignis) end
+    end
+end
+
+grauLauscher:SetScript("OnEvent", function(_, _, einheit)
+    local klar = W.Lesbar(einheit) and type(einheit) == "string"
+    for m, w in pairs(wach) do
+        -- Eine unlesbare Einheit wird nicht verglichen: dann alle.
+        if not klar or w.charakter == einheit then
+            GrauStellen(m, w.eintrag, w.charakter)
+        end
+    end
+end)
+
+local function Schlafen(m)
+    wach[m] = nil
+    if type(m.SetDesaturation) == "function" then
+        W.Gelingt(m.SetDesaturation, m, 0)
+    end
+    m._sanaGrau = false
+end
+
 local function Flach(teil, eintrag, charakter)
     local P = S.module.portrait
     local fuellen = type(P) == "table" and type(P.FUELLEN) == "table"
@@ -175,16 +257,20 @@ local function Fuellen(teil, eintrag, charakter)
     local m = Modell(teil)
     if not m then return end
     if charakter == nil or not Darstellbar(charakter) then
+        Schlafen(m)
         W.Gelingt(m.Hide, m)
         return
     end
 
     W.Gelingt(m.ClearModel, m)
     if not W.Gelingt(m.SetUnit, m, charakter) or not Geladen(m) then
+        Schlafen(m)
         W.Gelingt(m.Hide, m)
         return
     end
     Kamera(m)
+    GrauStellen(m, eintrag, charakter, true)
+    Wecken(m, eintrag, charakter)
     W.Gelingt(m.Show, m)
     -- Das flache Bild darunter weg: an den Rändern des Modells
     -- schiene es sonst durch. Rahmen/Indikator setzt beim Lösen und
@@ -199,6 +285,7 @@ local function Loesen(teil)
     if type(teil) ~= "table" then return end
     local m = teil._sanaModell
     if m then
+        Schlafen(m)
         W.Gelingt(m.ClearModel, m)
         W.Gelingt(m.Hide, m)
     end
@@ -251,6 +338,11 @@ function M.Bericht()
     local z = {}
     local K = S.rahmen and S.rahmen.knopf
     local modelle, gezeigt = 0, 0
+    local wache, graue = 0, 0
+    for m in pairs(wach) do
+        wache = wache + 1
+        if m._sanaGrau then graue = graue + 1 end
+    end
     for knopf in pairs((K and K.alle) or {}) do
         local satz = type(knopf.teile) == "table" and knopf.teile.indikatoren or {}
         for _, stueck in ipairs(satz) do
@@ -264,6 +356,8 @@ function M.Bericht()
     end
     z[#z + 1] = "3D-Portrait: " .. (angemeldet and "angemeldet" or "NICHT angemeldet")
         .. ", Modelle " .. modelle .. ", davon gezeigt " .. gezeigt
+    z[#z + 1] = "  schwarzweiss: " .. wache .. " mit Haken, davon grau " .. graue
+        .. ", Ereignisse " .. (grauAngemeldet and "angemeldet" or "nicht angemeldet")
     return z
 end
 

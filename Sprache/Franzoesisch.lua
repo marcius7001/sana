@@ -163,6 +163,7 @@ L.Lade("fr", {
     ["Charakter wählen"] = "Choisir un personnage",
     ["Cooldownwischer"] = "Balayage de recharge",
     ["Darstellung"] = "Style",
+    ["Das 3D-Porträt kann bei Tod oder offline schwarzweiß werden: zwei Haken am Indikator im Designer. Bei einem vorhandenen 3D-Porträt bitte einmal setzen."] = "Le portrait 3D peut passer en noir et blanc en cas de mort ou de déconnexion : deux cases sur l’indicateur dans le Concepteur. Pour un portrait 3D existant, cochez-les une fois.",
     ["Das Erholt-Symbol bewegt sich. Ohne Haken steht es still."] = "L’icône de repos est animée. Sans la case, elle reste fixe.",
     ["Das Portrait verliert seine Farbe, solange der Spieler nicht verbunden ist."] = "Le portrait perd ses couleurs tant que le joueur est déconnecté.",
     ["Das Portrait verliert seine Farbe, solange die Einheit tot ist."] = "Le portrait perd ses couleurs tant que l’unité est morte.",

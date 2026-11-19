@@ -339,6 +339,157 @@ do
 end
 
 -------------------------------------------------
+-- 9. Schwarzweiß bei tot oder offline (0.156.0)
+--
+-- Verlangt: "kann man den Indikator Portrait 3D auch auf schwarz weiss
+-- umfärben wenn der Charakter tot ist, deaktivierbar".
+-------------------------------------------------
+do
+    local S9, u9, w9, Teil9, e9 = Welt()
+    local M9 = S9.module.portrait3d
+    local function Lauscht(ereignis)
+        for _, f in ipairs(w9.rahmen or {}) do
+            if f._ereignisse and f._ereignisse[ereignis] and f._skripte
+                and f._skripte.OnEvent and f._sanaGrauProbe == nil then
+                -- nur der Lauscher dieses Moduls trägt KEINE anderen
+                if not f._ereignisse["PLAYER_LOGIN"] and not f._ereignisse["UNIT_MAXHEALTH"]
+                    and not f._ereignisse["UNIT_AURA"] and not f._ereignisse["UNIT_POWER_UPDATE"] then
+                    local n = 0
+                    for _ in pairs(f._ereignisse) do n = n + 1 end
+                    if n <= 3 then return true end
+                end
+            end
+        end
+        return false
+    end
+    local function Wache()
+        local n = 0
+        for _ in pairs(M9.wach) do n = n + 1 end
+        return n
+    end
+    local teil, knopf = Teil9(1)
+    local m = teil and teil._sanaModell
+    wahr("9 kein Modell -- nichts geprüft", type(m) == "table")
+    if type(m) == "table" then
+        local einheit = m._einheit
+        -- a) Ohne Haken: farbig, nicht wach, nichts angemeldet.
+        w9.tot = true
+        FeuernIn(w9, "PORTRAITS_UPDATED")
+        pruefe("9a ohne Haken grau", m._grau, 0)
+        pruefe("9a ohne Haken wach", Wache(), 0)
+        pruefe("9a ohne Haken Ereignisse angemeldet", Lauscht("UNIT_CONNECTION"), false)
+        w9.tot = false
+
+        -- b) Haken an, lebendig: farbig, wach, angemeldet.
+        e9.portraitGrauTot = true
+        FeuernIn(w9, "PORTRAITS_UPDATED")
+        pruefe("9b lebendig grau", m._grau, 0)
+        wahr("9b nicht wach", Wache() >= 1)
+        pruefe("9b Ereignisse nicht angemeldet", Lauscht("UNIT_CONNECTION"), true)
+
+        -- c) Stirbt: grau -- und das Modell wird dafür NICHT neu geladen.
+        local geladen = m._gesetzt
+        w9.tot = true
+        FeuernIn(w9, "UNIT_HEALTH", einheit)
+        pruefe("9c tot nicht grau", m._grau, 1)
+        pruefe("9c Modell neu geladen", m._gesetzt, geladen)
+        -- noch ein Ereignis: nichts zu tun, nichts gesetzt
+        local gesetzt = m._grauGesetzt
+        FeuernIn(w9, "UNIT_HEALTH", einheit)
+        pruefe("9c ohne Wechsel erneut gesetzt", m._grauGesetzt, gesetzt)
+
+        -- d) Fremde Einheit: dieses Modell bleibt.
+        w9.tot = false
+        FeuernIn(w9, "UNIT_HEALTH", "raid39")
+        pruefe("9d fremde Einheit stellt um", m._grau, 1)
+        -- e) Lebt wieder: farbig.
+        FeuernIn(w9, "UNIT_FLAGS", einheit)
+        pruefe("9e lebendig bleibt grau", m._grau, 0)
+
+        -- f) Geheime Einheit: nicht verglichen, alle gestellt, kein Wurf.
+        w9.tot = true
+        FeuernIn(w9, "UNIT_HEALTH", "GEHEIM")
+        pruefe("9f geheime Einheit stellt nicht", m._grau, 1)
+        w9.tot = false
+        FeuernIn(w9, "UNIT_HEALTH", einheit)
+
+        -- g) Das Füllen setzt hart -- auch wenn der Client beim Neuladen
+        -- vergessen hätte.
+        w9.tot = true
+        FeuernIn(w9, "UNIT_HEALTH", einheit)
+        m._grau = 0                      -- der Client hat es verworfen
+        FeuernIn(w9, "PORTRAITS_UPDATED")
+        pruefe("9g Füllen setzt nicht hart", m._grau, 1)
+        w9.tot = false
+
+        -- h) Offline: eigener Haken.
+        e9.portraitGrauTot = false
+        e9.portraitGrauOffline = true
+        w9.verbunden = false
+        FeuernIn(w9, "PORTRAITS_UPDATED")
+        pruefe("9h offline nicht grau", m._grau, 1)
+        w9.verbunden = true
+        FeuernIn(w9, "UNIT_CONNECTION", einheit)
+        pruefe("9h verbunden bleibt grau", m._grau, 0)
+
+        -- i) Haken wieder aus: farbig und nicht mehr wach.
+        e9.portraitGrauOffline = false
+        w9.tot = true
+        FeuernIn(w9, "PORTRAITS_UPDATED")
+        pruefe("9i abgeschaltet trotzdem grau", m._grau, 0)
+        wahr("9i abgeschaltet noch wach", M9.wach[m] == nil)
+        w9.tot = false
+
+        -- j) Lösen: farbig zurück in den Vorrat.
+        e9.portraitGrauTot = true
+        w9.tot = true
+        FeuernIn(w9, "PORTRAITS_UPDATED")
+        pruefe("9j vor dem Lösen grau", m._grau, 1)
+        M9.Loesen(teil)
+        pruefe("9j gelöst bleibt grau", m._grau, 0)
+        wahr("9j gelöst noch wach", M9.wach[m] == nil)
+        w9.tot = false
+    end
+
+    -- k) Ein Client ohne SetDesaturation: kein Wurf, das Modell steht.
+    local S2, _, w2, Teil2, e2 = Welt({ohneEntsaettigung = true})
+    e2.portraitGrauTot = true
+    w2.tot = true
+    FeuernIn(w2, "PORTRAITS_UPDATED")
+    local t2 = Teil2(1)
+    local m2 = t2 and t2._sanaModell
+    wahr("9k ohne die Methode kein Modell", type(m2) == "table" and m2:IsShown())
+    FeuernIn(w2, "UNIT_HEALTH", m2 and m2._einheit)
+
+    -- l) Der Designer: die zwei Haken für diese Quelle, der Katalog an.
+    local q = assert(io.open(WURZEL .. "/Oberflaeche/Designer.lua")):read("*a")
+    local ab = q:find('Reihe("pGrau"', 1, true)
+    wahr("9l Reihe pGrau fehlt", ab ~= nil)
+    if ab then
+        local stueck = q:sub(ab, ab + 420)
+        wahr("9l Haken tot", stueck:find('"portraitGrauTot"', 1, true) ~= nil)
+        wahr("9l Haken offline", stueck:find('"portraitGrauOffline"', 1, true) ~= nil)
+        wahr("9l links gilt für beide Portraitarten",
+            stueck:find("linksGilt = D.MitGrau", 1, true) ~= nil)
+        wahr("9l rechts gilt für beide Portraitarten",
+            stueck:find("rechtsGilt = D.MitGrau", 1, true) ~= nil)
+    end
+    -- Form, Rundung, Zoom bleiben dem flachen Bild
+    local form = q:find('Reihe("pForm"', 1, true)
+    wahr("9l pForm gilt für das 3D-Portrait",
+        form and q:sub(form, form + 420):find("MitGrau", 1, true) == nil)
+    local D9 = S9.oberflaeche and S9.oberflaeche.designer
+    wahr("9l D.IstPortrait3D fehlt", type(D9) == "table" and type(D9.IstPortrait3D) == "function")
+    wahr("9l D.MitGrau fehlt", type(D9) == "table" and type(D9.MitGrau) == "function")
+    local kat = q:find('{name = "Porträt (3D)"', 1, true)
+    wahr("9l Katalog schaltet tot-grau nicht ein",
+        kat and q:sub(kat, kat + 420):find("portraitGrauTot = true", 1, true) ~= nil)
+    -- der Bericht nennt es
+    local text = table.concat(M9.Bericht(), "\n")
+    wahr("9 Bericht nennt schwarzweiss", text:find("schwarzweiss", 1, true) ~= nil)
+end
+
+-------------------------------------------------
 -- 8. Der Bericht
 -------------------------------------------------
 do

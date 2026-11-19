@@ -2258,6 +2258,24 @@ function Stube.Umgebung(welt)
                     self._einheit, self._datei, self._zoom = nil, nil, nil
                 end
                 m.GetModelFileID = function(self) return self._datei end
+                -- 0.156.0: SetDesaturation nimmt eine Zahl und KEINEN
+                -- Geheimwert (AllowedWhenUntainted).
+                -- welt.ohneEntsaettigung: ein Client ohne die Methode.
+                -- welt.modellVergisstGrau: ClearModel stellt sie zurück.
+                if not welt.ohneEntsaettigung then
+                    m._grau = 0
+                    m._grauGesetzt = 0
+                    m.SetDesaturation = function(self, s)
+                        if s == "GEHEIM" then
+                            error("SetDesaturation: secret argument is not allowed from tainted execution")
+                        end
+                        if type(s) ~= "number" then error("Usage: SetDesaturation(strength)") end
+                        self._grau = s
+                        self._grauGesetzt = self._grauGesetzt + 1
+                    end
+                else
+                    m.SetDesaturation = nil
+                end
                 m.SetPortraitZoom = function(self, z)
                     if type(z) ~= "number" then error("Usage: SetPortraitZoom(zoom)") end
                     self._zoom = z

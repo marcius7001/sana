@@ -499,21 +499,18 @@ M.FormSetzen = FormSetzen
 -- false): dann bleibt das Bild farbig. Das ist die vorsichtige
 -- Antwort -- ein graues Portrait heißt "da ist nichts zu heilen",
 -- und das darf nicht raten.
-local function GrauSetzen(teil, eintrag, charakter)
+--
+-- DIE FRAGE ALLEIN (0.156.0): Grau() antwortet, ohne etwas zu färben.
+-- Das 3D-Portrait stellt dieselbe Frage und färbt ein Modell statt
+-- einer Textur.
+local function Grau(eintrag, charakter)
     local tot = type(eintrag) == "table" and eintrag.portraitGrauTot == true
     local weg = type(eintrag) == "table"
         and eintrag.portraitGrauOffline == true
-    if not tot and not weg then
-        W.Gelingt(teil.region.SetDesaturated, teil.region, false)
-        return false
-    end
-    if charakter == nil then
-        -- Die Vorschau des Designers hat keinen Charakter. Sie zeigt
-        -- das Bild farbig -- ein graues Beispiel sähe aus wie ein
-        -- Fehler.
-        W.Gelingt(teil.region.SetDesaturated, teil.region, false)
-        return false
-    end
+    if not tot and not weg then return false end
+    -- Die Vorschau des Designers hat keinen Charakter. Sie zeigt das
+    -- Bild farbig -- ein graues Beispiel sähe aus wie ein Fehler.
+    if charakter == nil then return false end
 
     local grau = false
     if tot then
@@ -525,6 +522,12 @@ local function GrauSetzen(teil, eintrag, charakter)
         -- unlesbarer Wert heißt "verbunden" und färbt nicht.
         grau = not W.Bool(W.Ruf(_G.UnitIsConnected, charakter), true)
     end
+    return grau
+end
+M.Grau = Grau
+
+local function GrauSetzen(teil, eintrag, charakter)
+    local grau = Grau(eintrag, charakter)
     W.Gelingt(teil.region.SetDesaturated, teil.region, grau)
     return grau
 end

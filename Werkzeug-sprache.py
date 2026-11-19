@@ -132,6 +132,11 @@ E("Das mitgelieferte Preset ist auf dem Stand vom 18.11.2026 -- mit eigenen Temp
   fr="Le préréglage fourni date désormais du 18/11/2026 -- avec ses propres modèles pour le raid, les tanks, les familiers et le boss.",
   es="El preset incluido es ahora el del 18/11/2026 -- con plantillas propias para banda, tanques, mascotas y jefe.",
   ru="Встроенный пресет обновлён до состояния на 18.11.2026 -- со своими шаблонами для рейда, танков, питомцев и босса.")
+E("Das 3D-Porträt kann bei Tod oder offline schwarzweiß werden: zwei Haken am Indikator im Designer. Bei einem vorhandenen 3D-Porträt bitte einmal setzen.",
+  "The 3D portrait can turn black and white when dead or offline: two checkboxes on the indicator in the Designer. For an existing 3D portrait, please tick them once.",
+  fr="Le portrait 3D peut passer en noir et blanc en cas de mort ou de déconnexion\xa0: deux cases sur l’indicateur dans le Concepteur. Pour un portrait 3D existant, cochez-les une fois.",
+  es="El retrato 3D puede ponerse en blanco y negro al morir o estar desconectado: dos casillas en el indicador del Diseñador. En un retrato 3D ya existente, márcalas una vez.",
+  ru="3D-портрет может становиться чёрно-белым при смерти или выходе из сети: два флажка у индикатора в Конструкторе. У уже существующего 3D-портрета поставьте их один раз.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

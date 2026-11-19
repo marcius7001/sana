@@ -16476,3 +16476,39 @@ wie überall, beliebig viele.
   die letzten fünf, kontoweit unter `SanaProfile.riegel` -- lesbar auch
   außerhalb des Spiels. Die Diagnose ändert nichts an den Knöpfen.
 - Neuer Trockenlauf `riegel_dry.lua`, vier Gegenproben schlagen an.
+
+## 0.156.0 -- Das 3D-Porträt wird bei Tod schwarzweiß
+
+- Verlangt: „kann man den Indikator Portrait 3D auch auf schwarz weiss
+  umfärben wenn der Charakter tot ist, deaktivierbar in den
+  Indikatoreinstellungen“.
+- Im Designer zeigt ein 3D-Porträt jetzt die Reihe „Portrait“ mit
+  **„Grau wenn tot“** und **„Grau wenn offline“** -- dieselbe Reihe und
+  dieselben zwei Felder wie beim flachen Porträt (`D.MitGrau`); Form,
+  Rundung und Zoom bleiben dem flachen Bild. Ein NEU angelegtes 3D-Porträt hat
+  „Grau wenn tot“ an. Bei einem VORHANDENEN steht der Wert schon als
+  „aus“ im Profil; dort den Haken einmal setzen.
+- Gefärbt wird mit `Model:SetDesaturation(strength)`
+  (SimpleModelAPIDocumentation.lua:487-495). Sie trägt
+  `SecretArguments = "AllowedWhenUntainted"`, nimmt von einem Addon
+  also keinen Geheimwert; hinein geht nur 0 oder 1. Ob tot oder
+  offline, beantwortet `Module/Portrait.Grau` -- dieselbe Frage wie
+  beim flachen Bild, jetzt als eigene Funktion; ein unlesbarer Wert
+  heißt „nein“, das Bild bleibt farbig.
+- Wann: die Portraitereignisse feuern beim Sterben nicht verlässlich.
+  Modelle mit gesetztem Haken hören darum auf `UNIT_HEALTH`,
+  `UNIT_FLAGS` und `UNIT_CONNECTION`; die stellen nur die Farbe, das
+  Modell wird nicht neu geladen. Angemeldet werden sie erst mit dem
+  ersten Haken -- wer ihn nicht setzt, zahlt nichts.
+- `/sana portrait` nennt, wie viele Modelle den Haken tragen und wie
+  viele gerade grau sind.
+- `IstPortrait3D` und `MitGrau` hängen am Modul statt als lokale Namen: der Designer
+  steht an Luas Grenze von 200 lokalen Namen je Hauptblock.
+- `portrait3d_dry.lua` Abschnitt 9, acht Gegenproben; sieben schlagen
+  an. Die achte (Prüfung, ob der Client die Methode hat) ist doppelt
+  gesichert -- der Aufruf läuft ohnehin durch `W.Gelingt`.
+- UNGEMESSEN im Spiel: wie ein entsättigtes Modell aussieht, und ob
+  der Client die Entsättigung beim Neuladen behält (darum setzt jedes
+  Füllen sie hart). Nebenbefund: das FLACHE Porträt hört nur auf
+  Portraitereignisse und wird beim Sterben womöglich erst verspätet
+  grau -- nicht geändert, nicht gemessen.

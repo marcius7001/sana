@@ -706,7 +706,10 @@ local KATALOG = {
     -- erkennen. Begründung und Grenzen in Module/Portrait3D.lua.
     {name = "Porträt (3D)", vorgabe = {kennung = "portrait3d",
         art = "symbol", quelle = "portrait3d", anker = "TOPLEFT",
-        x = 2, y = -2, breite = 40, hoehe = 40}},
+        x = 2, y = -2, breite = 40, hoehe = 40,
+        -- 0.156.0: ein neues 3D-Portrait wird bei Tod schwarzweiß;
+        -- abschaltbar am Indikator.
+        portraitGrauTot = true}},
     -- DER ZIERRAHMEN IM KATALOG (0.109.1). Gemeldet: "ich finde die
     -- Zierrahmen-Option nicht, welcher Indikator stellt diese bereit".
     -- Keiner: das Feld steht nur an einem Rahmen OHNE eigenes Modul,
@@ -4651,6 +4654,23 @@ local function IstPortrait()
     return false
 end
 
+-- DAS 3D-PORTRAIT (0.156.0). Es ist bewusst KEIN "Portrait" im Sinn
+-- von IstPortrait: Form, Rundung und Zoom gelten für ein Modell nicht.
+-- Die zwei Grau-Haken aber schon -- dafür diese eigene Frage. Am Modul
+-- statt als "local": die Datei steht an Luas Grenze von 200 lokalen
+-- Namen je Hauptblock.
+function D.IstPortrait3D()
+    local e = Eintrag()
+    if e == nil or e.art ~= "symbol" then return false end
+    local P3 = S.module and S.module.portrait3d or nil
+    return type(P3) == "table" and e.quelle == P3.QUELLE
+end
+
+-- Wer die zwei Grau-Haken zeigt: beide Portraitarten.
+function D.MitGrau()
+    return IstPortrait() or D.IstPortrait3D()
+end
+
 -- NUR DAS EINHEITENBILD. Der Zoomregler gilt für das Klassensymbol
 -- nicht (Begründung in Module/Portrait.ZoomSetzen), und ein Regler,
 -- der nichts tut, ist schlimmer als keiner.
@@ -5878,9 +5898,11 @@ local function RechtsBauen()
     -- hinter den Reihen der vier alten Arten und nicht bei einer der
     -- drei neuen. Ein Symbol mit der Quelle "fest" zeigt sie nicht.
     -------------------------------------------------
+    -- 0.156.0: Überschrift und Grau-Haken gelten AUCH für das
+    -- 3D-Porträt (D.MitGrau); Form, Rundung und Zoom nicht.
     Reihe("pKopf", {hoehe = 20,
         links = F.Ueberschrift(rechtsFach, "Portrait"),
-        linksGilt = IstPortrait})
+        linksGilt = D.MitGrau})
 
     Reihe("pForm", {hoehe = 46,
         links = Auswahl(rechtsFach, "Form", "portraitForm",
@@ -5897,10 +5919,10 @@ local function RechtsBauen()
     Reihe("pGrau", {hoehe = 24,
         links = HakenFeld(rechtsFach, "Grau wenn tot",
             "portraitGrauTot", Halb),
-        linksGilt = IstPortrait,
+        linksGilt = D.MitGrau,
         rechts = HakenFeld(rechtsFach, "Grau wenn offline",
             "portraitGrauOffline", Halb),
-        rechtsGilt = IstPortrait})
+        rechtsGilt = D.MitGrau})
 
     -------------------------------------------------
     -- DIE REIHEN DER FLAECHE (0.63.0)

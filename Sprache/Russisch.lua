@@ -163,6 +163,7 @@ L.Lade("ru", {
     ["Charakter wählen"] = "Выбор персонажа",
     ["Cooldownwischer"] = "Спираль отсчета",
     ["Darstellung"] = "Отображение",
+    ["Das 3D-Porträt kann bei Tod oder offline schwarzweiß werden: zwei Haken am Indikator im Designer. Bei einem vorhandenen 3D-Porträt bitte einmal setzen."] = "3D-портрет может становиться чёрно-белым при смерти или выходе из сети: два флажка у индикатора в Конструкторе. У уже существующего 3D-портрета поставьте их один раз.",
     ["Das Erholt-Symbol bewegt sich. Ohne Haken steht es still."] = "Значок отдыха движется. Без флажка он неподвижен.",
     ["Das Portrait verliert seine Farbe, solange der Spieler nicht verbunden ist."] = "Портрет обесцвечивается, пока игрок не в сети.",
     ["Das Portrait verliert seine Farbe, solange die Einheit tot ist."] = "Портрет обесцвечивается, пока персонаж мертв.",

@@ -167,6 +167,7 @@ L.Lade("en", {
     ["Charakter wählen"] = "Choose Character",
     ["Cooldownwischer"] = "Cooldown Swipe",
     ["Darstellung"] = "Display",
+    ["Das 3D-Porträt kann bei Tod oder offline schwarzweiß werden: zwei Haken am Indikator im Designer. Bei einem vorhandenen 3D-Porträt bitte einmal setzen."] = "The 3D portrait can turn black and white when dead or offline: two checkboxes on the indicator in the Designer. For an existing 3D portrait, please tick them once.",
     ["Das Erholt-Symbol bewegt sich. Ohne Haken steht es still."] = "The resting icon is animated. Without the tick it stays still.",
     ["Das Portrait verliert seine Farbe, solange der Spieler nicht verbunden ist."] = "The portrait loses its color while the player is disconnected.",
     ["Das Portrait verliert seine Farbe, solange die Einheit tot ist."] = "The portrait loses its color while the unit is dead.",
