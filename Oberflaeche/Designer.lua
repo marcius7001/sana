@@ -4333,8 +4333,8 @@ local function KopfBauen(inhalt)
         F.Alles(inhalt)
     end)
 
-    -- DER LEISE KASTEN um die Werkzeuge (0.104.0), mit einem Wort
-    -- darin. Er hängt an der Reihe und liegt unter ihren Fächern.
+    -- DER LEISE KASTEN um die Werkzeuge (0.104.0). Er hängt an der
+    -- Reihe und liegt unter ihren Fächern.
     do
         local reihe = werkzeug[1]:GetParent()
         local kasten = F.roh.Ohne("Frame", reihe)
@@ -4348,9 +4348,12 @@ local function KopfBauen(inhalt)
             W.Zahl(W.Ruf(reihe.GetFrameLevel, reihe)) or 1)
         W.Gelingt(kasten.EnableMouse, kasten, false)
         St.Flaeche(kasten, {radius = 4, flaeche = St.FARBE.tafelLeise})
-        local wort = F.roh.Text(kasten, "GameFontDisableSmall")
-        wort:SetPoint("BOTTOMLEFT", werkzeug[3], "BOTTOMLEFT", 0, 4)
-        wort:SetText("Werkzeuge zum Anordnen")
+        -- DAS WORT IM KASTEN IST WEG (0.158.1). Es stand unten im
+        -- dritten Fach -- genau dort, wo seit 0.158.0 der Haken
+        -- "Raster dunkel" steht. Gemeldet mit Bild: hinter dem Haken
+        -- schimmerte "Werkzeuge zum Anordnen". Die Reihe hat keinen
+        -- freien Platz mehr dafür; der Kasten gruppiert auch ohne Wort,
+        -- und jedes Werkzeug trägt seine eigene Beschriftung.
         D.Tafel.werkzeug = kasten
 
         -- DER KASTEN UM DEN GANZEN UNITFRAME-BEREICH (0.129.1): von der

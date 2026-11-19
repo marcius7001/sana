@@ -852,7 +852,6 @@ L.Lade("es", {
     ["Welches Fenster die Einstellungen darunter stellen."] = "A qué ventana se aplican los ajustes de abajo.",
     ["Welches Profil „Löschen“ und „Exportieren“ meinen. Die Auswahl wechselt das aktive Profil nicht. Das aktive Profil und „Standard“ lassen sich nicht löschen."] = "A qué perfil se refieren \"Eliminar\" y \"Exportar\". La selección no cambia el perfil activo. El perfil activo y \"Standard\" no se pueden eliminar.",
     ["Wer darin steht"] = "Quién aparece",
-    ["Werkzeuge zum Anordnen"] = "Herramientas de disposición",
     ["Wessen Darstellung und Farbe die zwei Felder darüber zeigen und ändern: die eines eigenen Zaubers oder die der übrigen Buffs."] = "De quién son el estilo y el color que muestran y modifican los dos campos de arriba: de un hechizo personalizado o de los demás beneficios.",
     ["Wie deckend Heilung, Schild und Heilabsorption gezeichnet werden."] = "La opacidad con la que se dibujan sanación, escudo y absorción de sanación.",
     ["Wie deckend alle Unitframes von Sana gezeichnet werden."] = "La opacidad con la que se dibujan todos los marcos de unidad de Sana.",

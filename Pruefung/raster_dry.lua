@@ -311,6 +311,14 @@ wahr("6 kein Haken zum Einrasten", D.einrastenHalter ~= nil)
 -- 0.158.0: der Haken für das dunkle Raster, UNTER dem zum Einrasten,
 -- im selben Fach -- die Reihe wird dadurch nicht höher als ihr Regler.
 wahr("6 kein Haken für das dunkle Raster", D.dunkelHalter ~= nil)
+-- 0.158.1: das Wort im Werkzeugkasten lag genau unter diesem Haken
+-- (gemeldet mit Bild). Es ist weg -- und darf nicht zurückkommen.
+do
+    local q = io.open(WURZEL .. "/Oberflaeche/Designer.lua", "rb")
+    local text = q:read("*a") q:close()
+    wahr("6 das Wort im Werkzeugkasten steht wieder unter dem Haken",
+        text:find('SetText("Werkzeuge zum Anordnen")', 1, true) == nil)
+end
 if D.dunkelHalter and D.einrastenHalter and D.rasterHalter then
     pruefe("6 die zwei Haken stehen nicht im selben Fach",
         D.dunkelHalter:GetParent(), D.einrastenHalter:GetParent())

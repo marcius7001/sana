@@ -801,7 +801,6 @@ E("Mausrad: Rasten bis zum Auslösen (1 = sofort)", "Mouse Wheel: Notches Until 
 E("Verstecken", "Hide")
 E("In der Vorschau verstecken", "Hide in Preview")
 E("Indikator", "Indicator")
-E("Werkzeuge zum Anordnen", "Layout Tools")
 E("Buff ausblenden", "Hide a Buff")
 E("Buff auch von anderen zeigen", "Also Show a Buff from Others")
 E("Buff wieder nur von mir zeigen", "Show a Buff Only from Me Again")

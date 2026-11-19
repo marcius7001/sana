@@ -856,7 +856,6 @@ L.Lade("en", {
     ["Welches Fenster die Einstellungen darunter stellen."] = "Which window the settings below apply to.",
     ["Welches Profil „Löschen“ und „Exportieren“ meinen. Die Auswahl wechselt das aktive Profil nicht. Das aktive Profil und „Standard“ lassen sich nicht löschen."] = "Which profile \"Delete\" and \"Export\" refer to. The selection does not change the active profile. The active profile and \"Standard\" cannot be deleted.",
     ["Wer darin steht"] = "Who Is Shown",
-    ["Werkzeuge zum Anordnen"] = "Layout Tools",
     ["Wessen Darstellung und Farbe die zwei Felder darüber zeigen und ändern: die eines eigenen Zaubers oder die der übrigen Buffs."] = "Whose display and color the two fields above show and change: a custom spell's or the other buffs'.",
     ["Wie deckend Heilung, Schild und Heilabsorption gezeichnet werden."] = "How opaque healing, shield and heal absorption are drawn.",
     ["Wie deckend alle Unitframes von Sana gezeichnet werden."] = "How opaque all of Sana's unit frames are drawn.",

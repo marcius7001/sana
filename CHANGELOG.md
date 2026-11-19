@@ -16596,3 +16596,15 @@ wie überall, beliebig viele.
   neu (Zählung mit und ohne Freiraum, Reichweite der Linien, jedes
   Vielfache genau einmal, hell/dunkel), fünf Gegenproben schlagen an.
 - UNGEMESSEN im Spiel: das Aussehen.
+
+## 0.158.1 -- Kein Text mehr hinter „Raster dunkel“
+
+- Gemeldet mit Bild: hinter dem neuen Haken „Raster dunkel“ schimmert
+  der Text „Werkzeuge zum Anordnen“.
+- Mein Fehler aus 0.158.0: das leise Wort im Werkzeugkasten stand unten
+  im dritten Fach -- genau dort habe ich den Haken hingesetzt. Der
+  Trockenlauf prüft Maße und Fächer, aber nicht, ob eine Beschriftung
+  unter einem Bedienelement liegt.
+- Das Wort ist entfernt, samt seiner Übersetzungen: die Reihe hat
+  keinen freien Platz mehr dafür, der Kasten gruppiert auch ohne Wort,
+  und jedes Werkzeug trägt seine eigene Beschriftung.

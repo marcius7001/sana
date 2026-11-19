@@ -852,7 +852,6 @@ L.Lade("ru", {
     ["Welches Fenster die Einstellungen darunter stellen."] = "К какому окну относятся настройки ниже.",
     ["Welches Profil „Löschen“ und „Exportieren“ meinen. Die Auswahl wechselt das aktive Profil nicht. Das aktive Profil und „Standard“ lassen sich nicht löschen."] = "К какому профилю относятся «Удалить» и «Экспорт». Выбор не меняет активный профиль. Активный профиль и «Standard» удалить нельзя.",
     ["Wer darin steht"] = "Кто в окне",
-    ["Werkzeuge zum Anordnen"] = "Инструменты расположения",
     ["Wessen Darstellung und Farbe die zwei Felder darüber zeigen und ändern: die eines eigenen Zaubers oder die der übrigen Buffs."] = "Чьи отображение и цвет показывают и изменяют два поля выше: своего заклинания или остальных баффов.",
     ["Wie deckend Heilung, Schild und Heilabsorption gezeichnet werden."] = "Насколько непрозрачны лечение, щит и поглощение лечения.",
     ["Wie deckend alle Unitframes von Sana gezeichnet werden."] = "Насколько непрозрачны все рамки Sana.",

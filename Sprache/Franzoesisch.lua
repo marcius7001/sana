@@ -852,7 +852,6 @@ L.Lade("fr", {
     ["Welches Fenster die Einstellungen darunter stellen."] = "La fenêtre concernée par les réglages ci-dessous.",
     ["Welches Profil „Löschen“ und „Exportieren“ meinen. Die Auswahl wechselt das aktive Profil nicht. Das aktive Profil und „Standard“ lassen sich nicht löschen."] = "Le profil visé par « Supprimer » et « Exporter ». La sélection ne change pas le profil actif. Le profil actif et « Standard » ne peuvent pas être supprimés.",
     ["Wer darin steht"] = "Membres affichés",
-    ["Werkzeuge zum Anordnen"] = "Outils de disposition",
     ["Wessen Darstellung und Farbe die zwei Felder darüber zeigen und ändern: die eines eigenen Zaubers oder die der übrigen Buffs."] = "Ce dont les deux champs ci-dessus affichent et modifient le style et la couleur : un sort personnalisé ou les autres améliorations.",
     ["Wie deckend Heilung, Schild und Heilabsorption gezeichnet werden."] = "L’opacité avec laquelle soins, bouclier et absorption de soins sont dessinés.",
     ["Wie deckend alle Unitframes von Sana gezeichnet werden."] = "L’opacité avec laquelle tous les cadres d’unité de Sana sont dessinés.",
