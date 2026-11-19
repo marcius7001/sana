@@ -12,7 +12,8 @@ Trockenlauf 0.137.0: die Bossrahmen (Rahmen/Boss.lua).
   6. Ereignisse: ENGAGE frischt alle, TARGETABLE den einen; ein geheimer
      Token wirft nicht.
   7. Im Kampf: einschalten wirkt danach.
-  8. Vorschau der Gruppe: fuenf Plaetze mit "player", danach zurueck.
+  8. Die EIGENE Vorschau (0.159.0): fuenf Plaetze mit "player" und
+     Reiter; nicht mehr an der Gruppenvorschau; endet mit dem Kampf.
   9. Ausschalten: Knoepfe leer, Blizzards wieder da. "Blizzards
      Bossrahmen aus" abgewaehlt: beide stehen.
  10. Die Lasche: drei Haken, ein Regler, sie schreiben.
@@ -261,20 +262,58 @@ pruefe("7 nach dem Kampf Blizzards",
     blizz._treiber and blizz._treiber["visibility"], "hide")
 
 -------------------------------------------------
--- 8. Die Vorschau der Gruppe
+-- 8. Die EIGENE Vorschau (0.159.0)
+--
+-- Gemeldet mit Bild: "die Gruppenvorschau zeigt jetzt auch den
+-- Zielframe an als Gruppe, das ist falsch" -- das waren die Bossplätze.
+-- Entschieden: eigene Vorschau, und wenn sie läuft, mit Reiter.
 -------------------------------------------------
 do
     local G = S.rahmen.gruppe
+    local h = B.Halter()
+    local function Reiter()
+        local r = h.sanaReiter
+        return (r and r:IsShown()) and r.sanaText:GetText() or nil
+    end
+    -- a) Die Gruppenvorschau zieht die Bosse NICHT mehr mit.
     G.VorschauStellen(5); Kampf.Nachholen()
-    pruefe("8 Vorschau", Belegt(), "player,player,player,player,player")
-    pruefe("8 Vorschau sichtbar", Sichtbar(), "1,2,3,4,5")
+    pruefe("8a Gruppenvorschau belegt die Bossplätze", Belegt(), "boss1,boss2,boss3,boss4,boss5")
+    pruefe("8a Reiter ohne Vorschau", Reiter(), nil)
     G.VorschauStellen(0); Kampf.Nachholen()
-    pruefe("8 nach der Vorschau", Belegt(), "boss1,boss2,boss3,boss4,boss5")
-    -- Aus bleibt aus, auch in der Vorschau.
+    -- b) Die eigene: fünf Plätze mit "player", sichtbar, mit Reiter.
+    pruefe("8b Vorgabe aus", B.VorschauGewollt(), false)
+    pruefe("8b einschalten", B.VorschauStellen(true), true); Kampf.Nachholen()
+    pruefe("8b Vorschau", Belegt(), "player,player,player,player,player")
+    pruefe("8b Vorschau sichtbar", Sichtbar(), "1,2,3,4,5")
+    pruefe("8b Reiter", Reiter(), "Bosse")
+    -- c) Aus: zurück auf die Bossplätze, Reiter weg.
+    pruefe("8c ausschalten", B.VorschauStellen(false), false); Kampf.Nachholen()
+    pruefe("8c nach der Vorschau", Belegt(), "boss1,boss2,boss3,boss4,boss5")
+    pruefe("8c Reiter weg", Reiter(), nil)
+    -- d) Mit Kampfbeginn endet sie sofort -- nicht erst danach.
+    B.VorschauStellen(true); Kampf.Nachholen()
+    pruefe("8d vor dem Kampf", Belegt(), "player,player,player,player,player")
+    Feuern("PLAYER_REGEN_DISABLED")
+    pruefe("8d mit Kampfbeginn", Belegt(), "boss1,boss2,boss3,boss4,boss5")
+    pruefe("8d der Wunsch ist weg", B.VorschauGewollt(), false)
+    pruefe("8d Reiter weg", Reiter(), nil)
+    Feuern("PLAYER_REGEN_ENABLED"); Kampf.Nachholen()
+    pruefe("8d nach dem Kampf nicht wieder an", Belegt(), "boss1,boss2,boss3,boss4,boss5")
+    -- e) Aus bleibt aus, auch mit Vorschau; der Wunsch greift, sobald an.
     B.Stellen("an", false); Kampf.Nachholen()
-    G.VorschauStellen(5); Kampf.Nachholen()
-    pruefe("8 Vorschau bei aus", Belegt(), "nil,nil,nil,nil,nil")
-    G.VorschauStellen(0); Kampf.Nachholen()
+    pruefe("8e Vorschau bei aus meldet", B.VorschauStellen(true), false); Kampf.Nachholen()
+    pruefe("8e Vorschau bei aus", Belegt(), "nil,nil,nil,nil,nil")
+    B.Stellen("an", true); Kampf.Nachholen()
+    pruefe("8e der Wunsch greift mit dem Einschalten", Belegt(),
+        "player,player,player,player,player")
+    B.VorschauStellen(false); Kampf.Nachholen()
+    B.Stellen("an", false); Kampf.Nachholen()
+    -- f) Die Seite: ein Haken, gesperrt solange die Bosse aus sind.
+    local q = assert(io.open(WURZEL .. "/Oberflaeche/Fenster.lua", "rb")):read("*a")
+    wahr("8f Haken auf der Lasche", q:find('F.Haken(inhalt, "Vorschau der Bosse"', 1, true) ~= nil)
+    wahr("8f gesperrt bei aus", q:find('F.Sperren(vorschau, Aus)', 1, true) ~= nil)
+    local qg = assert(io.open(WURZEL .. "/Rahmen/Gruppe.lua", "rb")):read("*a")
+    wahr("8f die Gruppe ruft die Bosse noch", qg:find('Bo.Aufbauen()', 1, true) == nil)
 end
 
 -------------------------------------------------

@@ -216,6 +216,7 @@ L.Lade("fr", {
     ["Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen."] = "Le journal d’actions a une nouvelle fenêtre : barre de titre, ligne d’en-tête avec colonnes, et une poignée en bas à droite pour la redimensionner en largeur et en hauteur.",
     ["Die Bauart des Indikators: Text, Symbol, Fläche, Rahmen, eine Leiste oder Auren. Sie bestimmt, welche Einstellungen darunter erscheinen."] = "La nature de l’indicateur : texte, icône, surface, bordure, barre ou auras. Elle détermine les réglages qui apparaissent en dessous.",
     ["Die Begleiter der Gruppenmitglieder in einem eigenen Fenster."] = "Les familiers des membres du groupe dans une fenêtre à part.",
+    ["Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter."] = "Les emplacements de boss ne font plus partie de l’aperçu du groupe. Ils ont le leur : « Aperçu des boss » dans l’onglet « Boss », avec un onglet de titre.",
     ["Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze."] = "La largeur en pixels. Pour un texte, elle limite la ligne ; 0 signifie aucune limite.",
     ["Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen."] = "Les listes d’améliorations ne proposent que celles dont le nom figure dans le grimoire de ce personnage. Pour une amélioration d’une autre classe, décochez brièvement la case.",
     ["Die Farbe der Gesundheitsleiste, wenn weder Klassenfarbe noch Reaktionsfarbe noch Farbverlauf gilt."] = "La couleur de la barre de vie quand ni la couleur de classe, ni la couleur de réaction, ni le dégradé ne s’appliquent.",
@@ -834,6 +835,8 @@ L.Lade("fr", {
     ["Vorhandene Fenster"] = "Fenêtres existantes",
     ["Vorlage gibt es nicht"] = "la source n’existe pas",
     ["Vorlage ist leer"] = "la source est vide",
+    ["Vorschau"] = "Aperçu",
+    ["Vorschau der Bosse"] = "Aperçu des boss",
     ["Wald"] = "Forêt",
     ["Warnt unter (%)"] = "Alerte sous (%)",
     ["Was dem Fenster selbst gilt: Sprache, Hilfe und Farben."] = "Ce qui concerne la fenêtre elle-même : langue, aide et couleurs.",
@@ -901,6 +904,7 @@ L.Lade("fr", {
     ["Zeigt Sanas Unitframe für diese Einheit. Ohne Haken gibt es dort keines von Sana."] = "Affiche le cadre d’unité de Sana pour cette unité. Sans la case, Sana n’en affiche pas.",
     ["Zeigt Sanas Unitframes für die Bosse eines Kampfes, bis zu fünf. Sie erscheinen, sobald das Spiel einen Boss führt."] = "Affiche les cadres d’unité de Sana pour les boss d’une rencontre, cinq au plus. Ils apparaissent dès que le jeu signale un boss.",
     ["Zeigt Schilde als eigenes Stück hinter der Gesundheit."] = "Affiche les boucliers comme un segment à part derrière la vie.",
+    ["Zeigt alle fünf Bossplätze mit dem eigenen Charakter und dem Reiter „Bosse“, zum Einrichten und Verschieben. Wird nicht gespeichert und endet mit Kampfbeginn."] = "Affiche les cinq emplacements de boss avec votre personnage et l’onglet « Boss », pour les régler et les déplacer. N’est pas enregistré et prend fin au début du combat.",
     ["Zeigt außerhalb des Kampfes ein kleines Fenster mit allen, denen ein überwachter Dauerbuff fehlt."] = "Affiche hors de combat une petite fenêtre listant tous ceux à qui il manque une amélioration longue suivie.",
     ["Zeigt außerhalb des Kampfes, wem in der Gruppe ein Dauerbuff fehlt."] = "Indique hors de combat à qui, dans le groupe, il manque une amélioration longue.",
     ["Zeigt das Fenster auch in der 5er-Gruppe, in der es meist nur einen Tank gibt."] = "Affiche aussi la fenêtre en groupe de 5, où il n’y a le plus souvent qu’un seul tank.",
@@ -1086,10 +1090,10 @@ L.Muster("fr", {
         "Le profil de départ fourni (version du %1). Il est créé comme nouveau profil."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "Le profil de départ fourni. Il est créé comme nouveau profil."},
-    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Vorschau zeigt alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten und Verschieben; mit Kampfbeginn endet sie%.$",
         function(a)
             return "Jusqu’à cinq boss, chacun à son emplacement fixe. Apparence, dimensions, indicateurs et raccourcis souris se règlent sous le cadre d’unité « "
-                .. T(a) .. " » ; au départ, il hérite de tout depuis la cible. Le groupe de test affiche les cinq emplacements pour les régler et les déplacer." end},
+                .. T(a) .. " » ; au départ, il hérite de tout depuis la cible. L’aperçu affiche les cinq emplacements avec l’onglet « Boss » pour les régler et les déplacer ; il prend fin au début du combat." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Apparence, dimensions, indicateurs et raccourcis souris se règlent sous le cadre d’unité « "

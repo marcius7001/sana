@@ -7570,7 +7570,7 @@ do
             -- einen sechsten Rahmen ohne Haken genauso wie einen Haken,
             -- der versehentlich zweimal angemeldet wird.
             -- DREIZEHN seit 0.137.0: dazu die drei der Lasche "Bosse".
-            pruefe("13c Zahl der Haken auf der Seite", #haken13, 13)
+            pruefe("13c Zahl der Haken auf der Seite", #haken13, 14)  -- 14 seit 0.159.0: "Vorschau der Bosse"
 
             -- EINEN WIRKLICH DRUECKEN, und zwar den ersten: das ist
             -- "Spieler zeigen". Ein Haken, der nur gezählt wird, ist

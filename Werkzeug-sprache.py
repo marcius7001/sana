@@ -153,6 +153,18 @@ E("Das Raster im Designer läuft jetzt über das ganze Templatefenster, und mit 
   fr="La grille du Concepteur couvre désormais toute la fenêtre du modèle, et «\xa0Grille sombre\xa0» la dessine en noir au lieu de blanc.",
   es="La cuadrícula del Diseñador cubre ahora toda la ventana de la plantilla, y \"Cuadrícula oscura\" la dibuja en negro en lugar de blanco.",
   ru="Сетка в Конструкторе теперь покрывает всё окно шаблона, а «Тёмная сетка» рисует её чёрной вместо белой.")
+E("Vorschau", "Preview", fr="Aperçu", es="Vista previa", ru="Предпросмотр")
+E("Vorschau der Bosse", "Boss Preview", fr="Aperçu des boss", es="Vista previa de jefes", ru="Предпросмотр боссов")
+E("Zeigt alle fünf Bossplätze mit dem eigenen Charakter und dem Reiter „Bosse“, zum Einrichten und Verschieben. Wird nicht gespeichert und endet mit Kampfbeginn.",
+  'Shows all five boss slots with your own character and the "Bosses" tab, for setup and moving. It is not saved and ends when combat starts.',
+  fr="Affiche les cinq emplacements de boss avec votre personnage et l’onglet «\xa0Boss\xa0», pour les régler et les déplacer. N’est pas enregistré et prend fin au début du combat.",
+  es="Muestra los cinco huecos de jefe con tu propio personaje y la pestaña \"Jefes\", para configurarlos y moverlos. No se guarda y termina al empezar el combate.",
+  ru="Показывает все пять мест боссов с вашим персонажем и вкладкой «Боссы» для настройки и перемещения. Не сохраняется и заканчивается с началом боя.")
+E("Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter.",
+  'The boss slots are no longer part of the group preview. They have their own: "Boss Preview" on the "Bosses" tab, with a title tab.',
+  fr="Les emplacements de boss ne font plus partie de l’aperçu du groupe. Ils ont le leur\xa0: «\xa0Aperçu des boss\xa0» dans l’onglet «\xa0Boss\xa0», avec un onglet de titre.",
+  es="Los huecos de jefe ya no forman parte de la vista previa del grupo. Tienen la suya: \"Vista previa de jefes\" en la pestaña \"Jefes\", con pestaña de título.",
+  ru="Места боссов больше не входят в предпросмотр группы. У них свой: «Предпросмотр боссов» на вкладке «Боссы», с ярлыком-заголовком.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
@@ -1504,10 +1516,10 @@ L.Muster("en", {
         "The shipped starter profile (as of %1). It is created as a new profile."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "The shipped starter profile. It is created as a new profile."},
-    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Vorschau zeigt alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten und Verschieben; mit Kampfbeginn endet sie%.$",
         function(a)
             return "Up to five bosses, each in its fixed slot. Appearance, size, indicators and click bindings are under the unit frame \""
-                .. T(a) .. "\"; initially it inherits everything from the target. The group test shows all five slots for setup and moving." end},
+                .. T(a) .. "\"; initially it inherits everything from the target. The preview shows all five slots with the \"Bosses\" tab for setup and moving; it ends when combat starts." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Appearance, size, indicators and click bindings are under the unit frame \""

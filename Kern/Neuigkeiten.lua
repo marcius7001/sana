@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.159.0", zeilen = {
+        "Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter.",
+    }},
     {version = "0.158.0", zeilen = {
         "Das Raster im Designer läuft jetzt über das ganze Templatefenster, und mit „Raster dunkel“ zeichnet es schwarz statt weiß.",
     }},

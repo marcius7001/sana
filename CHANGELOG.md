@@ -16608,3 +16608,27 @@ wie überall, beliebig viele.
 - Das Wort ist entfernt, samt seiner Übersetzungen: die Reihe hat
   keinen freien Platz mehr dafür, der Kasten gruppiert auch ohne Wort,
   und jedes Werkzeug trägt seine eigene Beschriftung.
+
+## 0.159.0 -- Die Bosse haben ihre eigene Vorschau, mit Reiter
+
+- Gemeldet mit Bild: „die Gruppenvorschau zeigt jetzt auch den Zielframe
+  an als Gruppe, das ist falsch“. Das waren die fünf Bossplätze: sie
+  sehen aus wie das Ziel (ihr Template erbt von ihm), standen seit
+  0.137.0 mit in der Gruppenvorschau und trugen als einzige keinen
+  Reiter.
+- Entschieden: „Variante 2 ist mir lieber, aber wenn der Frame in die
+  Vorschau aktiviert, dann mit Reiter.“
+- **Die Gruppenvorschau zeigt die Bosse nicht mehr.**
+- **Eigene Vorschau:** Haken „Vorschau der Bosse“ auf „Unitframes“,
+  Lasche „Bosse“ (gesperrt, solange „Bosse zeigen“ aus ist), oder
+  `/sana boss vorschau` (englisch `preview`). Sie zeigt alle fünf
+  Plätze mit dem eigenen Charakter zum Einrichten und Verschieben.
+- **Mit Reiter „Bosse“** über dem Stapel -- nur in der Vorschau; im
+  Ernstfall brauchen Bosse keinen Titel. Am Reiter lässt sich der
+  Stapel ziehen wie die anderen Fenster.
+- Nicht gespeichert, wie jede Vorschau. Mit Kampfbeginn endet sie
+  sofort (`PLAYER_REGEN_DISABLED` kommt vor der Sperre) und kommt
+  danach nicht von selbst zurück.
+- Fünf Sprachen, Hilfetext, Hinweistext der Lasche, Neuigkeit.
+  `boss_dry.lua` Abschnitt 8 neu, vier Gegenproben schlagen an.
+- UNGEMESSEN im Spiel.

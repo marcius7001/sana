@@ -216,6 +216,7 @@ L.Lade("ru", {
     ["Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen."] = "У журнала действий новое окно: строка заголовка, шапка со столбцами и уголок справа внизу, за который меняются ширина и высота.",
     ["Die Bauart des Indikators: Text, Symbol, Fläche, Rahmen, eine Leiste oder Auren. Sie bestimmt, welche Einstellungen darunter erscheinen."] = "Тип индикатора: текст, значок, заливка, обрамление, полоса или ауры. От него зависит, какие настройки появятся ниже.",
     ["Die Begleiter der Gruppenmitglieder in einem eigenen Fenster."] = "Питомцы участников группы в отдельном окне.",
+    ["Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter."] = "Места боссов больше не входят в предпросмотр группы. У них свой: «Предпросмотр боссов» на вкладке «Боссы», с ярлыком-заголовком.",
     ["Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze."] = "Ширина в пикселях. Для текста она ограничивает строку; 0 – без ограничения.",
     ["Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen."] = "В списках баффов есть только баффы, название которых есть в книге заклинаний этого персонажа. Чтобы выбрать чужой бафф, ненадолго снимите флажок.",
     ["Die Farbe der Gesundheitsleiste, wenn weder Klassenfarbe noch Reaktionsfarbe noch Farbverlauf gilt."] = "Цвет полосы здоровья, если не действуют ни цвет класса, ни цвет отношения, ни цветовой градиент.",
@@ -834,6 +835,8 @@ L.Lade("ru", {
     ["Vorhandene Fenster"] = "Существующие окна",
     ["Vorlage gibt es nicht"] = "источника не существует",
     ["Vorlage ist leer"] = "источник пуст",
+    ["Vorschau"] = "Предпросмотр",
+    ["Vorschau der Bosse"] = "Предпросмотр боссов",
     ["Wald"] = "Лесная",
     ["Warnt unter (%)"] = "Порог (%)",
     ["Was dem Fenster selbst gilt: Sprache, Hilfe und Farben."] = "То, что относится к самому окну: язык, справка и цвета.",
@@ -901,6 +904,7 @@ L.Lade("ru", {
     ["Zeigt Sanas Unitframe für diese Einheit. Ohne Haken gibt es dort keines von Sana."] = "Показывает эту рамку Sana. Без флажка рамки Sana здесь не будет.",
     ["Zeigt Sanas Unitframes für die Bosse eines Kampfes, bis zu fünf. Sie erscheinen, sobald das Spiel einen Boss führt."] = "Показывает рамки Sana для боссов текущего боя, до пяти. Они появляются, как только игра сообщает о боссе.",
     ["Zeigt Schilde als eigenes Stück hinter der Gesundheit."] = "Показывает щиты отдельным отрезком за здоровьем.",
+    ["Zeigt alle fünf Bossplätze mit dem eigenen Charakter und dem Reiter „Bosse“, zum Einrichten und Verschieben. Wird nicht gespeichert und endet mit Kampfbeginn."] = "Показывает все пять мест боссов с вашим персонажем и вкладкой «Боссы» для настройки и перемещения. Не сохраняется и заканчивается с началом боя.",
     ["Zeigt außerhalb des Kampfes ein kleines Fenster mit allen, denen ein überwachter Dauerbuff fehlt."] = "Показывает вне боя маленькое окно со всеми, кому не хватает отслеживаемого долгого баффа.",
     ["Zeigt außerhalb des Kampfes, wem in der Gruppe ein Dauerbuff fehlt."] = "Показывает вне боя, кому в группе не хватает долгого баффа.",
     ["Zeigt das Fenster auch in der 5er-Gruppe, in der es meist nur einen Tank gibt."] = "Показывает окно и в группе из 5, где обычно только один танк.",
@@ -1086,10 +1090,10 @@ L.Muster("ru", {
         "Начальный профиль из комплекта (от %1). Создается как новый профиль."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "Начальный профиль из комплекта. Создается как новый профиль."},
-    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Vorschau zeigt alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten und Verschieben; mit Kampfbeginn endet sie%.$",
         function(a)
             return "До пяти боссов, каждый на своем постоянном месте. Внешний вид, размеры, индикаторы и назначения кликов настраиваются в рамке «"
-                .. T(a) .. "»; изначально она наследует все от цели. Тестовая группа показывает все пять мест для настройки и перемещения." end},
+                .. T(a) .. "»; изначально она наследует все от цели. Предпросмотр показывает все пять мест с вкладкой «Боссы» для настройки и перемещения; он заканчивается с началом боя." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Внешний вид, размеры, индикаторы и назначения кликов настраиваются в рамке «"

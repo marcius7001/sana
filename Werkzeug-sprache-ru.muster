@@ -47,10 +47,10 @@
         "Начальный профиль из комплекта (от %1). Создается как новый профиль."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "Начальный профиль из комплекта. Создается как новый профиль."},
-    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Vorschau zeigt alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten und Verschieben; mit Kampfbeginn endet sie%.$",
         function(a)
             return "До пяти боссов, каждый на своем постоянном месте. Внешний вид, размеры, индикаторы и назначения кликов настраиваются в рамке «"
-                .. T(a) .. "»; изначально она наследует все от цели. Тестовая группа показывает все пять мест для настройки и перемещения." end},
+                .. T(a) .. "»; изначально она наследует все от цели. Предпросмотр показывает все пять мест с вкладкой «Боссы» для настройки и перемещения; он заканчивается с началом боя." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Внешний вид, размеры, индикаторы и назначения кликов настраиваются в рамке «"

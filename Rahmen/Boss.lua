@@ -29,8 +29,17 @@ EIGENES TEMPLATE "boss". Beim ersten Einschalten erbt es Aussehen,
 Vorlage und Klickbelegung vom ZIEL (ein Boss ist ein Gegner, kein
 Gruppenmitglied) -- einmal, mit Merker, wie das Tankfenster.
 
-DIE VORSCHAU haengt an der der Gruppe (G.Vorschau): dann stehen alle
-fuenf Plaetze mit "player" da, zum Einrichten und Verschieben.
+DIE VORSCHAU IST EINE EIGENE (0.159.0). Bis dahin hing sie an der der
+Gruppe (G.Vorschau). Gemeldet mit Bild: "die Gruppenvorschau zeigt
+jetzt auch den Zielframe an als Gruppe, das ist falsch" -- das waren
+die fuenf Bossplaetze, die wie das Ziel aussehen (sie erben von ihm)
+und als einzige keinen Reiter trugen. Entschieden: "Variante 2 ist mir
+lieber, aber wenn der Frame in die Vorschau aktiviert, dann mit
+Reiter". Also: ein eigener Schalter auf der Lasche "Bosse"
+(B.VorschauStellen), nicht gespeichert wie jede Vorschau, mit dem
+Kampf zu Ende -- und solange sie laeuft, traegt der Stapel den Reiter
+"Bosse". Dann stehen alle fuenf Plaetze mit "player" da, zum
+Einrichten und Verschieben.
 
 IM SPIEL ZU MESSEN und hier nicht: ob Forever die Bossplaetze besetzt
 und die beiden Ereignisse feuert. /sana boss druckt, was dieser Rahmen
@@ -71,13 +80,13 @@ function B.An()
     return Einstellung()["an"] and true or false
 end
 
+-- Nur im Speicher: eine Vorschau ueberlebt kein Neuladen.
+local vorschauAn = false
 local function Vorschau()
-    local G = S.rahmen.gruppe
-    local v = (type(G) == "table" and type(G.Vorschau) == "function")
-        and W.Zahl(G.Vorschau()) or 0
-    return B.An() and v ~= nil and v >= 1
+    return B.An() and vorschauAn
 end
 B.Vorschau = Vorschau
+function B.VorschauGewollt() return vorschauAn end
 
 -- Der Token des Platzes i -- in der Vorschau der eine, den es immer gibt.
 function B.Einheit(i)
@@ -130,6 +139,9 @@ local function AuslegenJetzt()
         P.Groesse(knopf, breite, hoehe)
         K.Auffrischen(knopf, "groesse")
     end
+    -- Der Reiter NUR in der Vorschau: dort sagt er, was der Stapel
+    -- ist. Im Ernstfall stehen Bosse da, die keinen Titel brauchen.
+    V.Reiter(h, Vorschau(), "Bosse")
     -- Der Halter (und mit ihm der Griff) umschliesst ALLE fuenf Plaetze:
     -- wo ein Boss stehen wird, soll man vorher sehen.
     if senkrecht then
@@ -216,6 +228,14 @@ function B.Anwenden()
     return Aufbauen()
 end
 
+-- Die Vorschau schalten. Wirkt nur, wenn die Bossrahmen AN sind; der
+-- Wunsch bleibt aber stehen und greift, sobald sie es werden.
+function B.VorschauStellen(an)
+    vorschauAn = an and true or false
+    Aufbauen()
+    return Vorschau()
+end
+
 local ERLAUBT = {
     ["an"] = "boolean", ["blizzAus"] = "boolean",
     ["senkrecht"] = "boolean", ["abstand"] = "number",
@@ -262,11 +282,21 @@ local function Anmelden(name)
     return true
 end
 Anmelden("PLAYER_ENTERING_WORLD")
+Anmelden("PLAYER_REGEN_DISABLED")
 Anmelden("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
 Anmelden("UNIT_TARGETABLE_CHANGED")
 lauscher:SetScript("OnEvent", function(_, ereignis, einheit)
     if ereignis == "PLAYER_ENTERING_WORLD" then
         Aufbauen()
+    elseif ereignis == "PLAYER_REGEN_DISABLED" then
+        -- MIT DEM KAMPF IST DIE VORSCHAU AUS: sonst staenden fuenfmal
+        -- der eigene Charakter dort, wo gleich Bosse erscheinen. Das
+        -- Ereignis kommt, BEVOR die Sperre greift -- darum direkt und
+        -- nicht ueber Aufschieben.
+        if vorschauAn then
+            vorschauAn = false
+            pcall(AufbauenJetzt)
+        end
     elseif ereignis == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" then
         Frischen(nil)
     elseif W.Lesbar(einheit) and type(einheit) == "string" then

@@ -220,6 +220,7 @@ L.Lade("en", {
     ["Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen."] = "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
     ["Die Bauart des Indikators: Text, Symbol, Fläche, Rahmen, eine Leiste oder Auren. Sie bestimmt, welche Einstellungen darunter erscheinen."] = "The kind of indicator: text, icon, area, border, a bar or auras. It decides which settings appear below.",
     ["Die Begleiter der Gruppenmitglieder in einem eigenen Fenster."] = "The pets of your group members in a window of their own.",
+    ["Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter."] = "The boss slots are no longer part of the group preview. They have their own: \"Boss Preview\" on the \"Bosses\" tab, with a title tab.",
     ["Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze."] = "The width in pixels. For text it limits the line; 0 means no limit.",
     ["Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen."] = "The buff lists show only buffs whose name is in this character's spellbook. Untick briefly to pick another class's buff.",
     ["Die Farbe der Gesundheitsleiste, wenn weder Klassenfarbe noch Reaktionsfarbe noch Farbverlauf gilt."] = "The color of the health bar when neither class color, reaction color nor gradient applies.",
@@ -838,6 +839,8 @@ L.Lade("en", {
     ["Vorhandene Fenster"] = "Existing Windows",
     ["Vorlage gibt es nicht"] = "source does not exist",
     ["Vorlage ist leer"] = "source is empty",
+    ["Vorschau"] = "Preview",
+    ["Vorschau der Bosse"] = "Boss Preview",
     ["Wald"] = "Forest",
     ["Warnt unter (%)"] = "Warn Below (%)",
     ["Was dem Fenster selbst gilt: Sprache, Hilfe und Farben."] = "What applies to the window itself: language, help and colors.",
@@ -905,6 +908,7 @@ L.Lade("en", {
     ["Zeigt Sanas Unitframe für diese Einheit. Ohne Haken gibt es dort keines von Sana."] = "Shows Sana's unit frame for this unit. Without the tick there is none from Sana.",
     ["Zeigt Sanas Unitframes für die Bosse eines Kampfes, bis zu fünf. Sie erscheinen, sobald das Spiel einen Boss führt."] = "Shows Sana's unit frames for the bosses of an encounter, up to five. They appear as soon as the game tracks a boss.",
     ["Zeigt Schilde als eigenes Stück hinter der Gesundheit."] = "Shows shields as a separate segment behind the health.",
+    ["Zeigt alle fünf Bossplätze mit dem eigenen Charakter und dem Reiter „Bosse“, zum Einrichten und Verschieben. Wird nicht gespeichert und endet mit Kampfbeginn."] = "Shows all five boss slots with your own character and the \"Bosses\" tab, for setup and moving. It is not saved and ends when combat starts.",
     ["Zeigt außerhalb des Kampfes ein kleines Fenster mit allen, denen ein überwachter Dauerbuff fehlt."] = "Shows a small window outside of combat listing everyone who lacks a watched long-term buff.",
     ["Zeigt außerhalb des Kampfes, wem in der Gruppe ein Dauerbuff fehlt."] = "Shows out of combat who in the group is missing a long buff.",
     ["Zeigt das Fenster auch in der 5er-Gruppe, in der es meist nur einen Tank gibt."] = "Also shows the window in 5-player groups, where there is usually only one tank.",
@@ -1095,10 +1099,10 @@ L.Muster("en", {
         "The shipped starter profile (as of %1). It is created as a new profile."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "The shipped starter profile. It is created as a new profile."},
-    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Vorschau zeigt alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten und Verschieben; mit Kampfbeginn endet sie%.$",
         function(a)
             return "Up to five bosses, each in its fixed slot. Appearance, size, indicators and click bindings are under the unit frame \""
-                .. T(a) .. "\"; initially it inherits everything from the target. The group test shows all five slots for setup and moving." end},
+                .. T(a) .. "\"; initially it inherits everything from the target. The preview shows all five slots with the \"Bosses\" tab for setup and moving; it ends when combat starts." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Appearance, size, indicators and click bindings are under the unit frame \""

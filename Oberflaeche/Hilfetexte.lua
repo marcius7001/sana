@@ -508,6 +508,8 @@ H["rahmen.skalierung"] = {
 }
 
 H["rahmen.boss"] = {
+    ["Vorschau der Bosse"] =
+        "Zeigt alle fünf Bossplätze mit dem eigenen Charakter und dem Reiter „Bosse“, zum Einrichten und Verschieben. Wird nicht gespeichert und endet mit Kampfbeginn.",
     ["Bosse zeigen"] =
         "Zeigt Sanas Unitframes für die Bosse eines Kampfes, bis zu fünf. Sie erscheinen, sobald das Spiel einen Boss führt.",
     ["Blizzards Bossrahmen aus"] =

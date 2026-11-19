@@ -6893,11 +6893,20 @@ F.Lasche("rahmen", "boss", "Bosse", function(inhalt)
     F.Sperren(senkrecht, Aus)
     F.Sperren(abstand, Aus)
 
+    -- DIE EIGENE VORSCHAU (0.159.0), nicht gespeichert: nach dem
+    -- Neuladen und mit Kampfbeginn ist sie aus.
+    F.Ueberschrift(inhalt, "Vorschau")
+    local vorschau = F.Haken(inhalt, "Vorschau der Bosse",
+        function() return Bo.VorschauGewollt() end,
+        function(wert) Bo.VorschauStellen(wert and true or false) end)
+    F.Sperren(vorschau, Aus)
+
     F.Hinweis(inhalt, "Bis zu fünf Bosse, jeder an seinem festen Platz."
         .. " Aussehen, Maße, Indikatoren und Klickbelegung stehen unter"
         .. " dem Unitframe \"" .. (F.RAHMEN_NAME["boss"] or "boss")
-        .. "\"; anfangs erbt es alles vom Ziel. Die Gruppenprobe zeigt"
-        .. " alle fünf Plätze zum Einrichten und Verschieben.")
+        .. "\"; anfangs erbt es alles vom Ziel. Die Vorschau zeigt"
+        .. " alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten"
+        .. " und Verschieben; mit Kampfbeginn endet sie.")
 end)
 
 F.Lasche("rahmen", "skalierung", "Skalierung", function(inhalt)

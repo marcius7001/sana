@@ -216,6 +216,7 @@ L.Lade("es", {
     ["Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen."] = "El registro de acciones tiene una ventana nueva: barra de título, fila de encabezado con columnas y un tirador abajo a la derecha para cambiar su ancho y su alto.",
     ["Die Bauart des Indikators: Text, Symbol, Fläche, Rahmen, eine Leiste oder Auren. Sie bestimmt, welche Einstellungen darunter erscheinen."] = "El tipo de indicador: texto, icono, área, borde, una barra o auras. Determina qué ajustes aparecen debajo.",
     ["Die Begleiter der Gruppenmitglieder in einem eigenen Fenster."] = "Las mascotas de los miembros del grupo en una ventana propia.",
+    ["Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter."] = "Los huecos de jefe ya no forman parte de la vista previa del grupo. Tienen la suya: \"Vista previa de jefes\" en la pestaña \"Jefes\", con pestaña de título.",
     ["Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze."] = "El ancho en píxeles. En el texto limita la línea; 0 significa sin límite.",
     ["Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen."] = "Las listas de beneficios solo muestran beneficios cuyo nombre esté en el libro de hechizos de este personaje. Para un beneficio ajeno, desmarca la casilla un momento.",
     ["Die Farbe der Gesundheitsleiste, wenn weder Klassenfarbe noch Reaktionsfarbe noch Farbverlauf gilt."] = "El color de la barra de salud cuando no se aplica ni el color de clase, ni el de reacción, ni el degradado de color.",
@@ -834,6 +835,8 @@ L.Lade("es", {
     ["Vorhandene Fenster"] = "Ventanas existentes",
     ["Vorlage gibt es nicht"] = "el origen no existe",
     ["Vorlage ist leer"] = "el origen está vacío",
+    ["Vorschau"] = "Vista previa",
+    ["Vorschau der Bosse"] = "Vista previa de jefes",
     ["Wald"] = "Bosque",
     ["Warnt unter (%)"] = "Avisar bajo (%)",
     ["Was dem Fenster selbst gilt: Sprache, Hilfe und Farben."] = "Lo que afecta a la propia ventana: idioma, ayuda y colores.",
@@ -901,6 +904,7 @@ L.Lade("es", {
     ["Zeigt Sanas Unitframe für diese Einheit. Ohne Haken gibt es dort keines von Sana."] = "Muestra el marco de unidad de Sana para esta unidad. Sin la casilla, Sana no muestra ninguno.",
     ["Zeigt Sanas Unitframes für die Bosse eines Kampfes, bis zu fünf. Sie erscheinen, sobald das Spiel einen Boss führt."] = "Muestra los marcos de unidad de Sana para los jefes de un encuentro, hasta cinco. Aparecen en cuanto el juego registra un jefe.",
     ["Zeigt Schilde als eigenes Stück hinter der Gesundheit."] = "Muestra los escudos como un tramo aparte detrás de la salud.",
+    ["Zeigt alle fünf Bossplätze mit dem eigenen Charakter und dem Reiter „Bosse“, zum Einrichten und Verschieben. Wird nicht gespeichert und endet mit Kampfbeginn."] = "Muestra los cinco huecos de jefe con tu propio personaje y la pestaña \"Jefes\", para configurarlos y moverlos. No se guarda y termina al empezar el combate.",
     ["Zeigt außerhalb des Kampfes ein kleines Fenster mit allen, denen ein überwachter Dauerbuff fehlt."] = "Muestra, fuera de combate, una pequeña ventana con todos aquellos a quienes les falta un beneficio largo rastreado.",
     ["Zeigt außerhalb des Kampfes, wem in der Gruppe ein Dauerbuff fehlt."] = "Muestra, fuera de combate, a quién del grupo le falta un beneficio largo.",
     ["Zeigt das Fenster auch in der 5er-Gruppe, in der es meist nur einen Tank gibt."] = "Muestra la ventana también en grupos de 5, donde suele haber un solo tanque.",
@@ -1086,10 +1090,10 @@ L.Muster("es", {
         "El perfil inicial incluido (versión del %1). Se crea como perfil nuevo."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "El perfil inicial incluido. Se crea como perfil nuevo."},
-    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Vorschau zeigt alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten und Verschieben; mit Kampfbeginn endet sie%.$",
         function(a)
             return "Hasta cinco jefes, cada uno en su hueco fijo. Aspecto, tamaño, indicadores y atajos de clic están en el marco de unidad \""
-                .. T(a) .. "\"; al principio lo hereda todo del objetivo. El grupo de prueba muestra los cinco huecos para configurarlos y moverlos." end},
+                .. T(a) .. "\"; al principio lo hereda todo del objetivo. La vista previa muestra los cinco huecos con la pestaña \"Jefes\" para configurarlos y moverlos; termina al empezar el combate." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Aspecto, tamaño, indicadores y atajos de clic están en el marco de unidad \""

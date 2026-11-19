@@ -391,7 +391,7 @@ local WORT_EN = {
     on = "an", off = "aus", report = "bericht", recommended = "empfohlen",
     new = "neu", test = "probe", repair = "richten", write = "schreiben",
     page = "seite", style = "stil", discard = "verwerfen", reset = "zurueck",
-    clear = "leeren",
+    clear = "leeren", preview = "vorschau",
     -- die sieben Unitframes
     player = "spieler", target = "ziel", targettarget = "zielziel",
     focus = "fokus", pet = "begleiter", group = "gruppe",
@@ -963,6 +963,12 @@ SlashCmdList["SANA"] = function(eingabe)
         elseif rest == "neu" then
             Bo.Aufbauen()
             print("|cff66ccff" .. S.NAME .. "|r Bossrahmen neu aufgebaut")
+        elseif rest == "vorschau" then
+            -- Umschalten (0.159.0): die eigene Vorschau der Bosse.
+            local an = Bo.VorschauStellen(not Bo.VorschauGewollt())
+            print("|cff66ccff" .. S.NAME .. "|r Vorschau der Bosse "
+                .. (an and "an" or (Bo.An() and "aus"
+                    or "aus -- die Bossrahmen sind nicht eingeschaltet")))
         else
             Zeilen("Bossrahmen", Bo.Bericht)
         end

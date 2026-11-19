@@ -47,10 +47,10 @@
         "Le profil de départ fourni (version du %1). Il est créé comme nouveau profil."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "Le profil de départ fourni. Il est créé comme nouveau profil."},
-    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Vorschau zeigt alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten und Verschieben; mit Kampfbeginn endet sie%.$",
         function(a)
             return "Jusqu’à cinq boss, chacun à son emplacement fixe. Apparence, dimensions, indicateurs et raccourcis souris se règlent sous le cadre d’unité « "
-                .. T(a) .. " » ; au départ, il hérite de tout depuis la cible. Le groupe de test affiche les cinq emplacements pour les régler et les déplacer." end},
+                .. T(a) .. " » ; au départ, il hérite de tout depuis la cible. L’aperçu affiche les cinq emplacements avec l’onglet « Boss » pour les régler et les déplacer ; il prend fin au début du combat." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Apparence, dimensions, indicateurs et raccourcis souris se règlent sous le cadre d’unité « "

@@ -47,10 +47,10 @@
         "El perfil inicial incluido (versión del %1). Se crea como perfil nuevo."},
     {"^Das mitgelieferte Anfangsprofil%. Wird als neues Profil angelegt%.$",
         "El perfil inicial incluido. Se crea como perfil nuevo."},
-    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Gruppenprobe zeigt alle fünf Plätze zum Einrichten und Verschieben%.$",
+    {"^Bis zu fünf Bosse, jeder an seinem festen Platz%. Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"; anfangs erbt es alles vom Ziel%. Die Vorschau zeigt alle fünf Plätze mit dem Reiter \"Bosse\" zum Einrichten und Verschieben; mit Kampfbeginn endet sie%.$",
         function(a)
             return "Hasta cinco jefes, cada uno en su hueco fijo. Aspecto, tamaño, indicadores y atajos de clic están en el marco de unidad \""
-                .. T(a) .. "\"; al principio lo hereda todo del objetivo. El grupo de prueba muestra los cinco huecos para configurarlos y moverlos." end},
+                .. T(a) .. "\"; al principio lo hereda todo del objetivo. La vista previa muestra los cinco huecos con la pestaña \"Jefes\" para configurarlos y moverlos; termina al empezar el combate." end},
     {"^Aussehen, Maße, Indikatoren und Klickbelegung stehen unter dem Unitframe \"(.-)\"%. Ohne Ziel kein Unitframe; im Kampf entsteht keines%.$",
         function(a)
             return "Aspecto, tamaño, indicadores y atajos de clic están en el marco de unidad \""
