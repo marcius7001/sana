@@ -80,8 +80,11 @@ end
 do
     local inhalt, art = D.ReiheMit("inhalt"), D.ReiheMit("art")
     local wo, punkt = D.ReiheMit("wo"), D.ReiheMit("punkt")
-    pruefe("2 die erste Überschrift steht nicht ganz oben",
-        Y(inhalt.links), 0)
+    -- 0.157.2: nicht mehr bündig an der Oberkante, sondern um
+    -- D.OBEN_LUFT darunter (gemeldet mit Bild: zu nah am Fensterrand).
+    pruefe("2 die erste Überschrift hat nicht die Luft nach oben",
+        Y(inhalt.links), -D.OBEN_LUFT)
+    wahr("2 die Luft nach oben ist zu knapp", D.OBEN_LUFT >= 6)
     -- Art liegt 24 + 6 unter "Was wird gezeigt": dort ist KEINE Luft,
     -- die erste Überschrift ist kein Absatz.
     nahe("2 Art", Y(art.links), Y(inhalt.links) - 24 - 6)

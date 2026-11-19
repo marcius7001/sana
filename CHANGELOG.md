@@ -16562,3 +16562,13 @@ wie überall, beliebig viele.
   schon aus).
 - Neuer Trockenlauf `tot_dry.lua`, sieben Gegenproben.
 - UNGEMESSEN im Spiel.
+
+## 0.157.2 -- Luft über „Was wird gezeigt“
+
+- Gemeldet mit Bild: „die Überschrift ‚Was wird gezeigt‘ liegt sehr nah
+  an der oben im Fenster, kann man das ein wenig nach unten verlegen“.
+- Die rechte Spalte des Designers begann bündig an der Oberkante ihres
+  Fachs. Jetzt liegen 8 Bildpunkte darüber (`D.OBEN_LUFT`); alles
+  darunter rückt um dasselbe Maß, die Abstände untereinander bleiben.
+  Die gemeldete Höhe ans Rollfach wächst mit.
+- `designer_dry.lua` und `guss_dry.lua` nachgezogen.

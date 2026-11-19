@@ -279,3 +279,4 @@ Newest version at the bottom.
 | 0.156.0 | The 3D portrait indicator can turn black and white when the character is dead or offline ("Gray when dead" / "Gray when offline" on the indicator in the Designer; on by default for newly added 3D portraits, tick once on existing ones) |
 | 0.157.0 | The buff tracker now downranks for low-level targets like click casting does: its button casts "Name(Rank N)" when the highest rank is too high for the character it points at; the existing switch "Adjust Rank to Target Level" on the Click Casting page governs both |
 | 0.157.1 | When a character is dead or a ghost, health bar, health text, resource bar and resource text now show 0 |
+| 0.157.2 | Designer: more space above the first heading ("What Is Shown") in the right column |

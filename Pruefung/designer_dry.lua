@@ -954,7 +954,8 @@ local REIHE_LUFT = 6
 -- GetPoint) und nicht nach der Reihe -- die Regel selbst steht hier
 -- nicht noch einmal.
 local function Hoehe()
-    local summe, gesehen = 0, {}
+    -- 0.157.2: über der ersten Reihe liegt D.OBEN_LUFT.
+    local summe, gesehen = D.OBEN_LUFT, {}
     for _, r in ipairs(D.reihen) do
         for _, seite in ipairs({"links", "rechts"}) do
             local w = r[seite]
@@ -965,7 +966,7 @@ local function Hoehe()
                     gesehen[y] = true
                     -- Über einer Abschnittsüberschrift liegt Luft
                     -- (0.129.0), außer ganz oben.
-                    if r.kopf and summe > 0 then
+                    if r.kopf and summe > D.OBEN_LUFT then
                         summe = summe + D.KOPF_LUFT
                     end
                     summe = summe + r.hoehe + REIHE_LUFT
@@ -2030,12 +2031,12 @@ SpaltePruefen("5 ohne Auswahl", Hoehe())
 -------------------------------------------------
 local erster = V.Indikatoren("spieler")[1]
 D.Waehlen(erster.kennung)
-local y, luecken = 0, 0
+local y, luecken = -D.OBEN_LUFT, 0
 for _, r in ipairs(D.reihen) do
     local l = r.links and r.links:IsShown()
     local re = r.rechts and r.rechts:IsShown()
     if l or re then
-        if r.kopf and y < 0 then y = y - D.KOPF_LUFT end
+        if r.kopf and y < -D.OBEN_LUFT then y = y - D.KOPF_LUFT end
         local ziel = l and r.links or r.rechts
         local punkt = ziel._punkte and ziel._punkte[#ziel._punkte]
         if not punkt then

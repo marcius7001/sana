@@ -262,6 +262,10 @@ local REIHE_LUFT = 6            -- zwischen zwei Reihen rechts
 -- UEBER EINER ABSCHNITTSUEBERSCHRIFT zusaetzlich (0.129.0): "Wo" und
 -- "Aussehen" klebten an der Reihe darueber wie eine weitere Zeile.
 D.KOPF_LUFT = 10
+-- Luft über der ERSTEN Reihe der rechten Spalte (0.157.2). Gemeldet
+-- mit Bild: "die Überschrift 'Was wird gezeigt' liegt sehr nah an der
+-- oben im Fenster" -- sie stand bündig an der Oberkante des Fachs.
+D.OBEN_LUFT = 8
 local LUFT = 8
 
 -- DIE VORSCHAU LIEGT NICHT MEHR IM LINKEN FACH, seit 0.21.0. Darum
@@ -3728,7 +3732,7 @@ end
 
 Umlegen = function()
     if not rechtsFach then return 0 end
-    local y = 0
+    local y = -D.OBEN_LUFT
     local frei = nil
     for _, r in ipairs(reihen) do
         local l = (r.links ~= nil) and Gilt(r.linksGilt)
@@ -3763,7 +3767,7 @@ Umlegen = function()
             frei = nil
         elseif l or re then
             -- Ein Abschnitt faengt an: Luft darueber, ausser ganz oben.
-            if r.kopf and y < 0 then y = y - D.KOPF_LUFT end
+            if r.kopf and y < -D.OBEN_LUFT then y = y - D.KOPF_LUFT end
             if l then
                 r.links:ClearAllPoints()
                 P.Punkt(r.links, "TOPLEFT", rechtsFach, "TOPLEFT", 0, y)
