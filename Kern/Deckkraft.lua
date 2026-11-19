@@ -237,8 +237,23 @@ local function Blender(knopf)
 end
 D.Blender = Blender
 
+-- WER MITGEHEN MUSS (0.159.1). Ein Kind des Knopfes folgt dessen
+-- Deckkraft von selbst -- ein 3D-MODELL nicht: gemeldet, dass das
+-- 3D-Portrait außer Reichweite voll deckend stehen bleibt. Es hat
+-- seine eigene Deckkraft (SetModelAlpha) und muss sie gesagt bekommen.
+-- Darum darf sich hier anmelden, wer bei jedem Stellen gerufen werden
+-- will: fn(knopf, wert, dauer).
+local hoerer = {}
+function D.BeiFahren(fn)
+    if type(fn) == "function" then hoerer[#hoerer + 1] = fn end
+end
+local function Melden(knopf, wert, dauer)
+    for i = 1, #hoerer do pcall(hoerer[i], knopf, wert, dauer) end
+end
+
 local function Fahren(knopf, wert, dauer)
     if type(knopf) ~= "table" then return end
+    Melden(knopf, wert, dauer)
 
     if type(dauer) ~= "number" or dauer <= 0 then
         Hart(knopf, wert)
@@ -378,6 +393,7 @@ function D.Zuruecksetzen(knopf)
     local g = D.Grund()
     knopf._deckkraftGesetzt = g
     Hart(knopf, g)
+    Melden(knopf, g, 0)
 end
 
 -------------------------------------------------

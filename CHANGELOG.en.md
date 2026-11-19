@@ -283,3 +283,4 @@ Newest version at the bottom.
 | 0.158.0 | Designer grid now covers the whole template window instead of only the unit frame, and the new "Dark Grid" checkbox draws it in black for light class colors |
 | 0.158.1 | Designer: removed the faint "Layout Tools" label that showed through behind the new "Dark Grid" checkbox |
 | 0.159.0 | Boss frames no longer appear in the group preview; they have their own "Boss Preview" checkbox on the Bosses tab (or `/sana boss preview`), which shows all five slots under a "Bosses" title tab and ends when combat starts |
+| 0.159.1 | The 3D portrait now fades together with its unit frame when the target is out of range (and follows the base opacity) |

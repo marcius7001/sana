@@ -33,6 +33,11 @@ local function pruefe(t, ist, soll)
     end
 end
 local function wahr(t, ist) if not ist then melde(t) end end
+local function nah(t, ist, soll)
+    if type(ist) ~= "number" or math.abs(ist - soll) > 1e-6 then
+        melde(t .. " -> " .. tostring(ist) .. ", erwartet " .. tostring(soll))
+    end
+end
 
 local function FeuernIn(w, ereignis, ...)
     local n = 0
@@ -487,6 +492,105 @@ do
     -- der Bericht nennt es
     local text = table.concat(M9.Bericht(), "\n")
     wahr("9 Bericht nennt schwarzweiss", text:find("schwarzweiss", 1, true) ~= nil)
+end
+
+-------------------------------------------------
+-- 10. Die Deckkraft des Modells folgt dem Knopf (0.159.1)
+--
+-- Gemeldet: außer Reichweite blendet das Unitframe ab, das 3D-Portrait
+-- bleibt voll deckend.
+-------------------------------------------------
+do
+    local S10, u10, w10, Teil10, e10 = Welt()
+    local M10, Dk = S10.module.portrait3d, S10.kern.deckkraft
+    local t1, k1 = Teil10(1)
+    local t2, k2 = Teil10(2)
+    local m1, m2 = t1 and t1._sanaModell, t2 and t2._sanaModell
+    wahr("10 keine zwei Modelle -- nichts geprüft", type(m1) == "table" and type(m2) == "table")
+    if type(m1) == "table" and type(m2) == "table" then
+        pruefe("10 KnopfVon findet den Knopf", M10.KnopfVon(m1), k1)
+        pruefe("10 anfangs voll deckend", m1._modellAlpha, 1)
+
+        -- a) Hart: außer Reichweite steht das Modell auf demselben Wert.
+        Dk.Dauer(k1, 0)
+        Dk.Wunsch(k1, "reichweite", 0.45)
+        pruefe("10a Modell geht nicht mit", m1._modellAlpha, 0.45)
+        pruefe("10a der Nachbar wurde mitgenommen", m2._modellAlpha, 1)
+        Dk.Wunsch(k1, "reichweite", nil)
+        pruefe("10a zurück in Reichweite", m1._modellAlpha, 1)
+
+        -- b) Mit Blende: derselbe Takt, in Schritten, am Ende genau.
+        Dk.Dauer(k1, 0.2)
+        Dk.Wunsch(k1, "reichweite", 0.45)
+        local schritt = m1._skripte and m1._skripte.OnUpdate
+        wahr("10b kein Takt für die Blende", type(schritt) == "function")
+        if type(schritt) == "function" then
+            pruefe("10b springt sofort", m1._modellAlpha, 1)
+            schritt(m1, 0.1)
+            wahr("10b nach der Hälfte nicht dazwischen: " .. tostring(m1._modellAlpha),
+                m1._modellAlpha < 1 and m1._modellAlpha > 0.45)
+            schritt(m1, 0.15)
+            pruefe("10b am Ende nicht genau", m1._modellAlpha, 0.45)
+            pruefe("10b der Takt läuft weiter", m1._skripte.OnUpdate, nil)
+        end
+        -- Mitten in der Blende umgedreht: vom Stand weiter, kein Sprung.
+        -- Erst ganz zurück auf 1, dann halb hinunter (0,725), dann
+        -- wieder hinauf -- begänne die Blende jedes Mal bei 1, stünde
+        -- das Modell nach dem Umdrehen sofort wieder voll da.
+        Dk.Wunsch(k1, "reichweite", nil)
+        if type(m1._skripte.OnUpdate) == "function" then m1._skripte.OnUpdate(m1, 1) end
+        pruefe("10b zurück auf voll", m1._modellAlpha, 1)
+        Dk.Wunsch(k1, "reichweite", 0.45)
+        if type(m1._skripte.OnUpdate) == "function" then
+            m1._skripte.OnUpdate(m1, 0.1)
+            local mitte = m1._modellAlpha
+            wahr("10b halb hinunter steht nicht dazwischen: " .. tostring(mitte),
+                mitte < 0.8 and mitte > 0.6)
+            Dk.Wunsch(k1, "reichweite", nil)
+            pruefe("10b beim Umdrehen gesprungen", m1._modellAlpha, mitte)
+            m1._skripte.OnUpdate(m1, 0.002)
+            wahr("10b die Blende beginnt nicht am Stand: " .. tostring(m1._modellAlpha)
+                .. " statt nahe " .. tostring(mitte),
+                math.abs(m1._modellAlpha - mitte) < 0.02)
+            m1._skripte.OnUpdate(m1, 1)
+            pruefe("10b nach dem Umdrehen am Ziel", m1._modellAlpha, 1)
+        else
+            melde("10b kein Takt beim Abblenden")
+        end
+        -- Für c): der Knopf steht außer Reichweite.
+        Dk.Dauer(k1, 0)
+        Dk.Wunsch(k1, "reichweite", 0.45)
+
+        -- c) Neu gefüllt an einem Knopf außer Reichweite: hart auf den
+        --    Stand des Knopfes.
+        m1._modellAlpha = 1
+        FeuernIn(w10, "PORTRAITS_UPDATED")
+        pruefe("10c nach dem Füllen nicht auf dem Stand des Knopfes", m1._modellAlpha, 0.45)
+
+        -- d) Die Grunddeckkraft ist mit drin.
+        Dk.Dauer(k1, 0); Dk.Dauer(k2, 0)
+        Dk.GrundStellen(0.5)
+        nah("10d Grund mal Wunsch", m1._modellAlpha, 0.5 * 0.45)
+        nah("10d der Nachbar auf der Grunddeckkraft", m2._modellAlpha, 0.5)
+        Dk.GrundStellen(1)
+        Dk.Wunsch(k1, "reichweite", nil)
+        pruefe("10d wieder voll", m1._modellAlpha, 1)
+
+        -- e) Zurücksetzen und Lösen: voll deckend.
+        Dk.Wunsch(k1, "reichweite", 0.45)
+        Dk.Zuruecksetzen(k1)
+        pruefe("10e Zurücksetzen nimmt das Modell nicht mit", m1._modellAlpha, 1)
+        M10.AlphaFahren(m1, 0.3, 0)
+        M10.Loesen(t1)
+        pruefe("10e gelöst nicht voll deckend", m1._modellAlpha, 1)
+    end
+
+    -- f) Ein Client ohne SetModelAlpha: kein Wurf.
+    local S2, _, w2, Teil2 = Welt({ohneModellAlpha = true})
+    local tt, kk = Teil2(1)
+    local ok = pcall(S2.kern.deckkraft.Wunsch, kk, "reichweite", 0.45)
+    wahr("10f ohne die Methode wirft das Stellen", ok)
+    wahr("10f ohne die Methode kein Modell", tt and tt._sanaModell and tt._sanaModell:IsShown())
 end
 
 -------------------------------------------------

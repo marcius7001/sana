@@ -2258,6 +2258,22 @@ function Stube.Umgebung(welt)
                     self._einheit, self._datei, self._zoom = nil, nil, nil
                 end
                 m.GetModelFileID = function(self) return self._datei end
+                -- 0.159.1: die eigene Deckkraft des Modells. Sie folgt
+                -- dem Elternrahmen NICHT -- genau das war der Mangel.
+                -- welt.ohneModellAlpha: ein Client ohne die Methoden.
+                if not welt.ohneModellAlpha then
+                    m._modellAlpha = 1
+                    m.SetModelAlpha = function(self, a)
+                        if a == "GEHEIM" then
+                            error("SetModelAlpha: secret argument is not allowed from tainted execution")
+                        end
+                        if type(a) ~= "number" then error("Usage: SetModelAlpha(alpha)") end
+                        self._modellAlpha = a
+                    end
+                    m.GetModelAlpha = function(self) return self._modellAlpha end
+                else
+                    m.SetModelAlpha, m.GetModelAlpha = nil, nil
+                end
                 -- 0.156.0: SetDesaturation nimmt eine Zahl und KEINEN
                 -- Geheimwert (AllowedWhenUntainted).
                 -- welt.ohneEntsaettigung: ein Client ohne die Methode.

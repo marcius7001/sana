@@ -106,6 +106,98 @@ local function Kamera(modell)
     W.Gelingt(modell.SetPosition, modell, 0, 0, 0)
 end
 
+-------------------------------------------------
+-- Die Deckkraft des Modells folgt dem Knopf (0.159.1)
+--
+-- Gemeldet: "wenn ein Ziel außerhalb meiner Reichweite ist, greift der
+-- Reichweitencheck; das 3D-Portrait verliert nicht an Deckkraft, das
+-- wirkt dann etwas unstimmig."
+--
+-- Ein Modell erbt die Deckkraft seines Elternrahmens NICHT -- es hat
+-- eine eigene: SetModelAlpha(alpha) / GetModelAlpha()
+-- (SimpleModelAPIDocumentation.lua:585 und :193). SetModelAlpha trägt
+-- SecretArguments = "AllowedWhenUntainted": hinein geht nur die
+-- gewöhnliche Zahl, die Kern/Deckkraft selbst gerechnet hat (Wunsch
+-- mal Grunddeckkraft), nie ein gelesener Wert des Clients.
+--
+-- Kern/Deckkraft blendet den Knopf über eine Dauer; das Modell geht im
+-- selben Takt mit, über einen OnUpdate, der sich am Ende selbst
+-- wieder abmeldet.
+-------------------------------------------------
+local modelle = setmetatable({}, {__mode = "k"})
+M.modelle = modelle
+
+-- Der Knopf, an dem dieses Modell hängt. Nicht gemerkt: ein Teil
+-- kommt aus einem Vorrat und kann den Knopf wechseln.
+local function KnopfVon(m)
+    local f = m
+    for _ = 1, 6 do
+        f = W.Ruf(f.GetParent, f)
+        if type(f) ~= "table" then return nil end
+        if type(f.zustand) == "table" and type(f.teile) == "table" then return f end
+    end
+    return nil
+end
+M.KnopfVon = KnopfVon
+
+local function AlphaSchritt(m, vergangen)
+    local dauer = m._sanaAlphaDauer or 0
+    m._sanaAlphaZeit = (m._sanaAlphaZeit or 0) + (W.Zahl(vergangen) or 0)
+    local t = (dauer > 0) and (m._sanaAlphaZeit / dauer) or 1
+    if t >= 1 then
+        W.Gelingt(m.SetModelAlpha, m, m._sanaAlphaZu)
+        W.Gelingt(m.SetScript, m, "OnUpdate", nil)
+        m._sanaAlphaLaeuft = false
+        return
+    end
+    W.Gelingt(m.SetModelAlpha, m,
+        m._sanaAlphaVon + (m._sanaAlphaZu - m._sanaAlphaVon) * t)
+end
+
+local function AlphaFahren(m, wert, dauer)
+    if type(m.SetModelAlpha) ~= "function" or type(wert) ~= "number" then return false end
+    local jetzt = W.Ruf(m.GetModelAlpha, m)
+    if type(dauer) ~= "number" or dauer <= 0
+        or not W.Lesbar(jetzt) or type(jetzt) ~= "number" or jetzt == wert then
+        if m._sanaAlphaLaeuft then
+            W.Gelingt(m.SetScript, m, "OnUpdate", nil)
+            m._sanaAlphaLaeuft = false
+        end
+        W.Gelingt(m.SetModelAlpha, m, wert)
+        return true
+    end
+    m._sanaAlphaVon, m._sanaAlphaZu = jetzt, wert
+    m._sanaAlphaZeit, m._sanaAlphaDauer = 0, dauer
+    if not m._sanaAlphaLaeuft then
+        m._sanaAlphaLaeuft = true
+        if not W.Gelingt(m.SetScript, m, "OnUpdate", AlphaSchritt) then
+            m._sanaAlphaLaeuft = false
+            W.Gelingt(m.SetModelAlpha, m, wert)
+        end
+    end
+    return true
+end
+M.AlphaFahren = AlphaFahren
+
+-- Auf das stellen, was am Knopf gerade gilt -- hart. Nach dem Füllen:
+-- ein frisch gezeigtes Modell an einem Knopf außer Reichweite.
+local function AlphaVomKnopf(m)
+    local knopf = KnopfVon(m)
+    local wert = knopf and W.Zahl(knopf._deckkraftGesetzt) or 1
+    return AlphaFahren(m, wert, 0)
+end
+
+do
+    local Dk = S.kern.deckkraft
+    if type(Dk) == "table" and type(Dk.BeiFahren) == "function" then
+        Dk.BeiFahren(function(knopf, wert, dauer)
+            for m in pairs(modelle) do
+                if KnopfVon(m) == knopf then AlphaFahren(m, wert, dauer) end
+            end
+        end)
+    end
+end
+
 -- Das Modell eines Teils: einmal anlegen, danach wiederverwenden.
 -- Gibt nil, wenn dieser Client den Rahmentyp nicht (ganz) hat -- dann
 -- bleibt das flache Bild.
@@ -139,6 +231,7 @@ local function Modell(teil)
     W.Gelingt(m.Hide, m)
 
     teil._sanaModell = m
+    modelle[m] = true
     return m
 end
 M.Modell = Modell
@@ -271,6 +364,7 @@ local function Fuellen(teil, eintrag, charakter)
     Kamera(m)
     GrauStellen(m, eintrag, charakter, true)
     Wecken(m, eintrag, charakter)
+    AlphaVomKnopf(m)
     W.Gelingt(m.Show, m)
     -- Das flache Bild darunter weg: an den Rändern des Modells
     -- schiene es sonst durch. Rahmen/Indikator setzt beim Lösen und
@@ -286,6 +380,8 @@ local function Loesen(teil)
     local m = teil._sanaModell
     if m then
         Schlafen(m)
+        -- Voll deckend zurück in den Vorrat (0.159.1).
+        AlphaFahren(m, 1, 0)
         W.Gelingt(m.ClearModel, m)
         W.Gelingt(m.Hide, m)
     end

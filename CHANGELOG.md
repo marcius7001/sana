@@ -16632,3 +16632,25 @@ wie überall, beliebig viele.
 - Fünf Sprachen, Hilfetext, Hinweistext der Lasche, Neuigkeit.
   `boss_dry.lua` Abschnitt 8 neu, vier Gegenproben schlagen an.
 - UNGEMESSEN im Spiel.
+
+## 0.159.1 -- Das 3D-Porträt blendet außer Reichweite mit ab
+
+- Gemeldet: „wenn ein Ziel außerhalb von meiner Reichweite ist, greift
+  der Reichweitencheck; mir ist aufgefallen, dass das 3D-Portrait nicht
+  an Deckkraft verliert, das wirkt dann etwas unstimmig“.
+- Ein 3D-Modell erbt die Deckkraft seines Elternrahmens nicht; es hat
+  eine eigene: `SetModelAlpha` / `GetModelAlpha`
+  (SimpleModelAPIDocumentation.lua:585, :193).
+- `Kern/Deckkraft` ruft jetzt bei jedem Stellen angemeldete Hörer
+  (`D.BeiFahren`); `Module/Portrait3D` stellt damit die Modelle DIESES
+  Knopfes auf denselben Wert -- Reichweite und Grunddeckkraft zusammen,
+  und im selben Takt wie die Blende des Knopfes (ein OnUpdate, der sich
+  am Ende selbst abmeldet). Ein frisch gefülltes Modell übernimmt
+  sofort den Stand seines Knopfes; zurück in den Vorrat geht es voll
+  deckend.
+- `SetModelAlpha` trägt `SecretArguments = "AllowedWhenUntainted"`:
+  hinein geht nur die Zahl, die Sana selbst gerechnet hat.
+- `portrait3d_dry.lua` Abschnitt 10, sieben Gegenproben; sechs schlagen
+  an, die siebte (fehlende Methode) ist durch `W.Gelingt` doppelt
+  gesichert.
+- UNGEMESSEN im Spiel: ob `SetModelAlpha` auf Forever sichtbar wirkt.
