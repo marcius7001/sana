@@ -16572,3 +16572,27 @@ wie überall, beliebig viele.
   darunter rückt um dasselbe Maß, die Abstände untereinander bleiben.
   Die gemeldete Höhe ans Rollfach wächst mit.
 - `designer_dry.lua` und `guss_dry.lua` nachgezogen.
+
+## 0.158.0 -- Raster über das ganze Templatefenster, wahlweise dunkel
+
+- Verlangt: „das Gitter im Template bitte so ändern, dass es auch
+  außerhalb des Unitframes vorhanden ist, also im gesamten
+  Templatefenster, und wir brauchen eine alternative Farbe zu Weiß, da
+  das Gitter bei hellen Klassenfarben nicht mehr zu erkennen ist“.
+- **Über den ganzen Kasten:** die Linien zählen weiter von der oberen
+  linken Ecke des Unitframes -- dorthin rastet ein Indikator ein --,
+  laufen jetzt aber in beide Richtungen bis an den Rand des Kastens:
+  der feste Rand von 6 plus der Freiraum, den die Vorschau für
+  hinausragende Indikatoren lässt (`D.Ra.Rand`). Auch auf den Kanten
+  des Unitframes selbst steht nun eine Linie.
+- **„Raster dunkel“:** neuer Werkzeughaken unter „Einrasten“. Zeichnet
+  das Raster schwarz und kräftiger (0,55 statt 0,22 Deckkraft). Wie
+  Raster und Lupe ein Werkzeug: gespeichert im Designer-Teil des
+  Profils, nicht in der Vorlage, und auf geerbten Vorlagen stellbar.
+  Die Werkzeugreihe wird dadurch nicht höher.
+- Hinweis: außerhalb des Unitframes ist der Kasten dunkel hinterlegt;
+  dort ist das dunkle Raster schwächer zu sehen als das helle.
+- Fünf Sprachen, Hilfetext, Neuigkeit. `raster_dry.lua` Abschnitt 2
+  neu (Zählung mit und ohne Freiraum, Reichweite der Linien, jedes
+  Vielfache genau einmal, hell/dunkel), fünf Gegenproben schlagen an.
+- UNGEMESSEN im Spiel: das Aussehen.

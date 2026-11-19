@@ -142,6 +142,17 @@ E("Der Bufftracker wählt den Rang jetzt nach der Stufe des Ziels, wie die Klick
   fr="Le suivi des améliorations choisit désormais le rang selon le niveau de la cible, comme les sorts au clic -- le même réglage de la page des sorts au clic vaut pour les deux.",
   es="El rastreador de beneficios elige ahora el rango según el nivel del objetivo, igual que los hechizos por clic -- el mismo interruptor de la página de clics vale para ambos.",
   ru="Трекер баффов теперь выбирает ранг по уровню цели, как и заклинания по клику -- один и тот же переключатель на странице кликов действует для обоих.")
+E("Raster dunkel", "Dark Grid", fr="Grille sombre", es="Cuadrícula oscura", ru="Тёмная сетка")
+E("Zeichnet das Raster schwarz statt weiß -- für helle Klassenfarben, auf denen die weißen Linien verschwinden.",
+  "Draws the grid in black instead of white -- for light class colors on which the white lines disappear.",
+  fr="Dessine la grille en noir au lieu de blanc -- pour les couleurs de classe claires sur lesquelles les lignes blanches disparaissent.",
+  es="Dibuja la cuadrícula en negro en lugar de blanco -- para colores de clase claros en los que las líneas blancas desaparecen.",
+  ru="Рисует сетку чёрной вместо белой -- для светлых цветов классов, на которых белые линии не видны.")
+E("Das Raster im Designer läuft jetzt über das ganze Templatefenster, und mit „Raster dunkel“ zeichnet es schwarz statt weiß.",
+  'The grid in the Designer now covers the whole template window, and "Dark Grid" draws it in black instead of white.',
+  fr="La grille du Concepteur couvre désormais toute la fenêtre du modèle, et «\xa0Grille sombre\xa0» la dessine en noir au lieu de blanc.",
+  es="La cuadrícula del Diseñador cubre ahora toda la ventana de la plantilla, y \"Cuadrícula oscura\" la dibuja en negro en lugar de blanco.",
+  ru="Сетка в Конструкторе теперь покрывает всё окно шаблона, а «Тёмная сетка» рисует её чёрной вместо белой.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

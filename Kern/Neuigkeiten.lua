@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.158.0", zeilen = {
+        "Das Raster im Designer läuft jetzt über das ganze Templatefenster, und mit „Raster dunkel“ zeichnet es schwarz statt weiß.",
+    }},
     {version = "0.157.0", zeilen = {
         "Der Bufftracker wählt den Rang jetzt nach der Stufe des Ziels, wie die Klickzauber -- derselbe Schalter auf der Klickseite gilt für beide.",
     }},

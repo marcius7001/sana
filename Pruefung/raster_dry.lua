@@ -99,19 +99,105 @@ do
     v._breite, v._hoehe = 100, 40
     D.RasterSetzen(10)
     pruefe("2 nicht gespeichert", Teil()["raster"], 10)
-    -- 100 breit: Linien bei 10..90 = 9; 40 hoch: bei 10..30 = 3.
-    pruefe("2 nicht 12 Linien bei 100 x 40 und Weite 10", D.RasterLinien(), 12)
+    -- 0.158.0: das Raster läuft über den ganzen Kasten. Gezählt wird
+    -- weiter von der oberen linken Ecke des Unitframes, in beide
+    -- Richtungen, bis an den Kastenrand (D.Ra.Rand).
+    local function Erwartet(g, breite, hoehe)
+        local li, re, ob, un = D.Ra.Rand()
+        local n, erstesX, erstesY = 0, nil, nil
+        local x = -math.floor((li - 0.001) / g) * g
+        erstesX = x
+        while x < breite + re do n = n + 1; x = x + g end
+        local y = -math.floor((ob - 0.001) / g) * g
+        erstesY = y
+        while y < hoehe + un do n = n + 1; y = y + g end
+        return n, erstesX, erstesY
+    end
+    local merkFrei = D.freiraum
+    -- a) Ohne Freiraum: nur der feste Rand von 6. Linien bei 0..100
+    --    (11) und 0..40 (5) -- auch auf den Kanten des Unitframes.
+    D.freiraum = {links = 0, rechts = 0, oben = 0, unten = 0}
+    D.RasterZeichnen()
+    pruefe("2 nicht 16 Linien bei 100 x 40, Weite 10, ohne Freiraum", D.RasterLinien(), 16)
+    pruefe("2 die Zählung stimmt nicht mit der Rechnung", D.RasterLinien(),
+        (Erwartet(10, 100, 40)))
     local ra = D.Ra.rahmen
     wahr("2 kein Rasterrahmen", type(ra) == "table")
     local erste = D.Ra.linien[1]
     local stark = Px.Faktor() / Px.Skala(ra)
     nah("2 die Linie ist nicht einen Bildpunkt stark", erste:GetWidth(), stark)
-    -- Von OBEN LINKS: die erste senkrechte hängt bei x = 10 an TOPLEFT.
     local p = erste._punkte and erste._punkte[1]
-    if p then
+    local p2 = erste._punkte and erste._punkte[2]
+    if p and p2 then
         pruefe("2 die Linie hängt nicht oben links", p[1], "TOPLEFT")
-        pruefe("2 die erste Linie liegt nicht bei 10", p[4], 10)
+        pruefe("2 die erste senkrechte liegt nicht auf der Kante des Unitframes", p[4], 0)
+        -- Sie reicht ÜBER das Unitframe hinaus bis an den Kastenrand.
+        pruefe("2 die Linie reicht oben nicht bis an den Kastenrand", p[5], 6)
+        pruefe("2 die Linie reicht unten nicht bis an den Kastenrand", p2[5], -6)
+    else
+        melde("2 die erste Linie hat keine zwei Punkte")
     end
+    -- Keine Linie doppelt.
+    do
+        local gesehen = {}
+        for i = 1, D.RasterLinien() do
+            local l = D.Ra.linien[i]
+            local q = l._punkte[1]
+            local schluessel = (l:GetWidth() == stark and l._punkte[2][1] == "BOTTOMLEFT")
+                and ("s" .. q[4]) or ("w" .. q[5])
+            wahr("2 Linie doppelt: " .. schluessel, not gesehen[schluessel])
+            gesehen[schluessel] = true
+        end
+    end
+    -- b) Mit Freiraum: links 16, oben 8 -- der Kasten ist dort größer,
+    --    und das Raster füllt ihn. Erste senkrechte bei -20 (22 Rand).
+    D.freiraum = {links = 16, rechts = 8, oben = 8, unten = 0}
+    D.RasterZeichnen()
+    local n, ex, ey = Erwartet(10, 100, 40)
+    pruefe("2 mit Freiraum falsche Linienzahl", D.RasterLinien(), n)
+    pruefe("2 die erste senkrechte liegt nicht links vom Unitframe", ex, -20)
+    pruefe("2 gezeichnet wird sie nicht dort", D.Ra.linien[1]._punkte[1][4], -20)
+    wahr("2 mit Freiraum nicht mehr Linien als ohne", n > 16)
+    -- Die waagrechten laufen von Kastenrand zu Kastenrand.
+    do
+        local waag = nil
+        for i = 1, D.RasterLinien() do
+            local l = D.Ra.linien[i]
+            if l._punkte[2][1] == "TOPRIGHT" then waag = l break end
+        end
+        wahr("2 keine waagrechte Linie", waag ~= nil)
+        if waag then
+            pruefe("2 waagrecht links nicht am Kastenrand", waag._punkte[1][4], -22)
+            pruefe("2 waagrecht rechts nicht am Kastenrand", waag._punkte[2][4], 14)
+            pruefe("2 die erste waagrechte liegt nicht über dem Unitframe", waag._punkte[1][5], 10)
+        end
+    end
+    -- c) Jede Linie liegt auf einem Vielfachen der Weite -- sonst
+    --    stimmte das Raster nicht mit dem Einrasten überein.
+    for i = 1, D.RasterLinien() do
+        local l = D.Ra.linien[i]
+        local z = (l._punkte[2][1] == "BOTTOMLEFT") and l._punkte[1][4] or l._punkte[1][5]
+        wahr("2 Linie " .. i .. " liegt nicht auf dem Raster: " .. tostring(z), z % 10 == 0)
+    end
+    D.freiraum = merkFrei
+
+    -- d) Hell und dunkel.
+    pruefe("2 Vorgabe ist nicht hell", D.Ra.DunkelLesen(), false)
+    local f = D.Ra.linien[1]._farbe or {}
+    pruefe("2 hell ist nicht weiß", f[1], 1)
+    D.Ra.DunkelSetzen(true)
+    pruefe("2 dunkel nicht gespeichert", Teil()["rasterDunkel"], true)
+    f = D.Ra.linien[1]._farbe or {}
+    pruefe("2 dunkel ist nicht schwarz", f[1], 0)
+    wahr("2 dunkel ist nicht kräftiger", (f[4] or 0) > D.Ra.HELL[4])
+    -- auch die Linien aus dem Vorrat wechseln, nicht nur neue
+    local alle = true
+    for i = 1, D.RasterLinien() do
+        if (D.Ra.linien[i]._farbe or {})[1] ~= 0 then alle = false end
+    end
+    wahr("2 nicht alle Linien dunkel", alle)
+    D.Ra.DunkelSetzen(false)
+    pruefe("2 zurück auf hell", (D.Ra.linien[1]._farbe or {})[1], 1)
     D.RasterSetzen(99)
     pruefe("2 nach oben nicht geklemmt", D.RasterLesen(), D.RASTER_MAX)
     D.RasterSetzen(-3)
@@ -222,6 +308,16 @@ end
 -------------------------------------------------
 wahr("6 kein Regler für das Raster", D.rasterHalter ~= nil)
 wahr("6 kein Haken zum Einrasten", D.einrastenHalter ~= nil)
+-- 0.158.0: der Haken für das dunkle Raster, UNTER dem zum Einrasten,
+-- im selben Fach -- die Reihe wird dadurch nicht höher als ihr Regler.
+wahr("6 kein Haken für das dunkle Raster", D.dunkelHalter ~= nil)
+if D.dunkelHalter and D.einrastenHalter and D.rasterHalter then
+    pruefe("6 die zwei Haken stehen nicht im selben Fach",
+        D.dunkelHalter:GetParent(), D.einrastenHalter:GetParent())
+    local zwei = (D.einrastenHalter:GetHeight() or 0) + (D.dunkelHalter:GetHeight() or 0)
+    wahr("6 zwei Haken sind höher als die zwei Knöpfe daneben: " .. zwei,
+        zwei <= (D.ordnenHalter:GetHeight() or 0) + (D.zurueckHalter:GetHeight() or 0) + 12)
+end
 do
     local gefunden = false
     for _, z in ipairs(D.Bericht()) do

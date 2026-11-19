@@ -2647,7 +2647,43 @@ end
 -- Griffen und ohne Maus; die Linien aus einem Vorrat. Jede Linie ist
 -- EINEN BILDPUNKT stark (P.Faktor durch die wirksame Skala) -- bei
 -- Lupe 4 wäre eine Einheit ein Balken quer durch das Bild.
+--
+-- ÜBER DAS GANZE TEMPLATEFENSTER (0.158.0). Verlangt: "das Gitter im
+-- Template bitte so ändern, dass es auch außerhalb des Unitframes
+-- vorhanden ist, also im gesamten Templatefenster". Die Linien
+-- zählen weiter von der OBEREN LINKEN ECKE DES UNITFRAMES -- dorthin
+-- rastet ein Indikator ein --, laufen aber in beide Richtungen bis an
+-- den Rand des Kastens. D.Ra.Rand() sagt, wie weit der auf jeder
+-- Seite ist: der feste Rand plus der Freiraum, den VorschauBauen für
+-- hinausragende Indikatoren lässt. Kasten und Unitframe tragen
+-- dieselbe Skala (die Lupe sitzt auf dem Anker), also eine Rechnung.
+--
+-- HELL ODER DUNKEL (0.158.0). Verlangt: "wir brauchen eine
+-- alternative Farbe zu Weiß, da das Gitter bei hellen Klassenfarben
+-- nicht mehr zu erkennen ist". Ein Werkzeugschalter wie Einrasten:
+-- "Raster dunkel" zeichnet schwarz und kräftiger.
 -------------------------------------------------
+D.Ra.HELL = {1, 1, 1, 0.22}
+D.Ra.DUNKEL = {0, 0, 0, 0.55}
+
+function D.Ra.DunkelLesen()
+    local t = D.Ra.Werkzeug()
+    return (t and t["rasterDunkel"] == true) or false
+end
+
+function D.Ra.DunkelSetzen(an)
+    local t = D.Ra.Werkzeug()
+    if t then t["rasterDunkel"] = an and true or false end
+    D.Ra.Zeichnen()
+end
+
+-- Wie weit reicht der Kasten über das Unitframe hinaus?
+function D.Ra.Rand()
+    local f = type(D.freiraum) == "table" and D.freiraum or {}
+    return VORSCHAU_RAND + Zahl(f.links, 0), VORSCHAU_RAND + Zahl(f.rechts, 0),
+        VORSCHAU_RAND + Zahl(f.oben, 0), VORSCHAU_RAND + Zahl(f.unten, 0)
+end
+
 function D.Ra.Zeichnen()
     if not vorschau then return 0 end
     if not D.Ra.rahmen then
@@ -2661,34 +2697,41 @@ function D.Ra.Zeichnen()
     local g = D.Ra.Lesen()
     local breite = W.Zahl(W.Ruf(vorschau.GetWidth, vorschau)) or 0
     local hoehe = W.Zahl(W.Ruf(vorschau.GetHeight, vorschau)) or 0
+    local links, rechts, oben, unten = D.Ra.Rand()
     local stark = P.Faktor() / P.Skala(D.Ra.rahmen)
+    local farbe = D.Ra.DunkelLesen() and D.Ra.DUNKEL or D.Ra.HELL
     local n = 0
     local function Linie()
         n = n + 1
         local l = D.Ra.linien[n]
         if not l then
             l = D.Ra.rahmen:CreateTexture(nil, "OVERLAY")
-            l:SetColorTexture(1, 1, 1, 0.22)
             D.Ra.linien[n] = l
         end
+        l:SetColorTexture(farbe[1], farbe[2], farbe[3], farbe[4])
         l:ClearAllPoints()
         l:Show()
         return l
     end
     if g > 0 then
-        local x = g
-        while x < breite do
+        -- Senkrechte: jedes Vielfache der Weite, das INNERHALB des
+        -- Kastens liegt -- auch 0 und die Kanten des Unitframes; auf
+        -- dem Kastenrand selbst steht keine.
+        local x = -math.floor((links - 0.001) / g) * g
+        if x == 0 then x = 0 end      -- nie "-0"
+        while x < breite + rechts do
             local l = Linie()
-            l:SetPoint("TOPLEFT", D.Ra.rahmen, "TOPLEFT", x, 0)
-            l:SetPoint("BOTTOMLEFT", D.Ra.rahmen, "BOTTOMLEFT", x, 0)
+            l:SetPoint("TOPLEFT", D.Ra.rahmen, "TOPLEFT", x, oben)
+            l:SetPoint("BOTTOMLEFT", D.Ra.rahmen, "BOTTOMLEFT", x, -unten)
             l:SetWidth(stark)
             x = x + g
         end
-        local y = g
-        while y < hoehe do
+        local y = -math.floor((oben - 0.001) / g) * g
+        if y == 0 then y = 0 end      -- nie "-0"
+        while y < hoehe + unten do
             local l = Linie()
-            l:SetPoint("TOPLEFT", D.Ra.rahmen, "TOPLEFT", 0, -y)
-            l:SetPoint("TOPRIGHT", D.Ra.rahmen, "TOPRIGHT", 0, -y)
+            l:SetPoint("TOPLEFT", D.Ra.rahmen, "TOPLEFT", -links, -y)
+            l:SetPoint("TOPRIGHT", D.Ra.rahmen, "TOPRIGHT", rechts, -y)
             l:SetHeight(stark)
             y = y + g
         end
@@ -4277,6 +4320,10 @@ local function KopfBauen(inhalt)
     D.einrastenHalter = F.KeineSperre(F.Haken(werkzeug[3], "Einrasten",
         function() return D.Ra.EinrastenLesen() end,
         function(wert) D.Ra.EinrastenSetzen(wert) end))
+    -- Darunter, wie die zwei Knöpfe rechts übereinander (0.158.0).
+    D.dunkelHalter = F.KeineSperre(F.Haken(werkzeug[3], "Raster dunkel",
+        function() return D.Ra.DunkelLesen() end,
+        function(wert) D.Ra.DunkelSetzen(wert) end))
     D.ordnenHalter = F.Knopf(werkzeug[4], "Bündig ausrichten", function()
         D.Ord.Ausrichten()
         F.Alles(inhalt)

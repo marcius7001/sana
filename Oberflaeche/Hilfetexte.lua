@@ -40,6 +40,8 @@ H["designer"] = {
         "Vergrößert die Vorschau. Ändert nur die Ansicht, nicht das Unitframe.",
     ["Raster (0 = aus)"] =
         "Legt ein Hilfsraster über die Vorschau; die Zahl ist die Maschenweite in Bildpunkten. 0 blendet es aus.",
+    ["Raster dunkel"] =
+        "Zeichnet das Raster schwarz statt weiß -- für helle Klassenfarben, auf denen die weißen Linien verschwinden.",
     ["Einrasten"] =
         "Beim Ziehen in der Vorschau springt die obere linke Ecke des Indikators auf den nächsten Rasterpunkt. Ohne Raster rastet nichts ein.",
     ["Fangweite"] =

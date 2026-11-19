@@ -280,3 +280,4 @@ Newest version at the bottom.
 | 0.157.0 | The buff tracker now downranks for low-level targets like click casting does: its button casts "Name(Rank N)" when the highest rank is too high for the character it points at; the existing switch "Adjust Rank to Target Level" on the Click Casting page governs both |
 | 0.157.1 | When a character is dead or a ghost, health bar, health text, resource bar and resource text now show 0 |
 | 0.157.2 | Designer: more space above the first heading ("What Is Shown") in the right column |
+| 0.158.0 | Designer grid now covers the whole template window instead of only the unit frame, and the new "Dark Grid" checkbox draws it in black for light class colors |
