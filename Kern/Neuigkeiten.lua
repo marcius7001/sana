@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.161.0", zeilen = {
+        "Neu im Katalog: „Übernommen“ als Rand oder Fläche -- markiert bezauberte Mitspieler lila, die Farbe ist frei wählbar. Der Statustext zeigt „Totgestellt“ statt „Tot“.",
+    }},
     {version = "0.160.0", zeilen = {
         "„Buff auch von anderen zeigen“ wirkt jetzt nur bei Charakteren, die den Buff selbst wirken können. Das mitgelieferte Preset trägt keine Bufflisten mehr.",
     }},

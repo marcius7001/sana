@@ -16690,3 +16690,38 @@ wie überall, beliebig viele.
 - Hilfetext in fünf Sprachen, Neuigkeit. `buffsuche_dry.lua` Abschnitt
   9, Gegenproben schlagen an.
 - UNGEMESSEN im Spiel.
+
+## 0.161.0 -- „Übernommen“ als Farbmarke, „Totgestellt“ im Statustext
+
+- Verlangt, nach dem Abgleich der Einheiten-Funktionen des Clients mit
+  Sana: „dann bitte die beiden hohen Eigenschaften, am besten sollten
+  übernommene Spieler mit einer Farbe wie bei den Dispels markiert
+  werden, evtl. LILA, bitte den ‚übernommen‘-Indikator so gestalten,
+  dass eine eigene Farbwahl möglich ist; Totstellen könnte doch auch in
+  den Statustext-Indikator?“
+- **Neue Quelle „Übernommen“** (`Module/Zustand.lua`) für Kasten,
+  Rahmen und Text. Im Katalog: „Übernommen (Rand)“ und „Übernommen
+  (Fläche)“, beide lila. Die Farbe ist die des Indikators und im
+  Designer frei wählbar wie bei jedem Kasten. Anlegen je Template über
+  „Anlegen: aus Katalog“ -- vorhandene Templates bekommen sie nicht von
+  selbst.
+- `UnitIsCharmed` (UnitDocumentation.lua:1839) trägt
+  `SecretWhenUnitPossessionRestricted`: die Antwort kann geheim sein.
+  Darum derselbe Weg wie bei „Mein Ziel“: `SetAlphaFromBoolean`, die
+  Maschine entscheidet, Lua liest den Wert nie. Ereignisse:
+  `UNIT_FACTION`, `UNIT_FLAGS`, `GROUP_ROSTER_UPDATE`.
+- **„Totgestellt“ im Statustext** (`UnitIsFeignDeath`, :1962): steht
+  vor „Tot“ und ist kein schwerer Zustand -- der Jäger lebt und ist
+  heilbar. Der erste der leichten Zustände.
+- **Ein Totgestellter behält seine Werte:** `W.Tot` fragt
+  `W.Totgestellt` zuerst. Sonst hätte 0.157.1 (bei Tod alles auf 0)
+  einen Jäger im Totstellen womöglich leer gezeigt -- ob der Client ihn
+  als tot meldet, ist nicht gemessen.
+- Berichtigung zu meiner Liste: die eingehende Beschwörung ist seit
+  0.88.0 drin (Quelle „Beschwörung“, Statuswort); sie stand zu Unrecht
+  unter „fehlt“.
+- Fünf Sprachen, Neuigkeit. Neuer Trockenlauf `uebernommen_dry.lua`,
+  sechs Gegenproben schlagen an.
+- UNGEMESSEN im Spiel: ob `UnitIsCharmed` auf Forever für
+  Gruppenmitglieder antwortet und ob die drei Ereignisse beim
+  Übernehmen feuern; ob `UnitIsFeignDeath` für Gruppenmitglieder gilt.

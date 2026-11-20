@@ -23,6 +23,7 @@ neunmal dieselbe Zeile in der TOC.
   erholt      der EIGENE Charakter ist erholt (Gasthaus, Stadt) --
               die zehnte, seit 0.75.0
   meinziel    dieses Unitframe zeigt, wen ICH im Ziel habe
+  uebernommen der Charakter ist übernommen/bezaubert (0.161.0)
   phase       in einer anderen Phase (nicht heilbar)
   belebung    wird gerade wiederbelebt
   beschwoerung  wird beschworen / angenommen / abgelehnt
@@ -149,6 +150,9 @@ local EREIGNISSE = {
     -- UNIT_FACTION :4243, INCOMING_RESURRECT_CHANGED :3609,
     -- INCOMING_SUMMON_CHANGED :3619.
     ["meinziel"]   = {"PLAYER_TARGET_CHANGED", "GROUP_ROSTER_UPDATE"},
+    -- UEBERNOMMEN (0.161.0): wer bezaubert wird, wechselt die Seite --
+    -- UNIT_FACTION :4243 -- und seine Marken, UNIT_FLAGS :4253.
+    ["uebernommen"] = {"UNIT_FACTION", "UNIT_FLAGS", "GROUP_ROSTER_UPDATE"},
     ["phase"]      = {"UNIT_PHASE", "UNIT_FLAGS", "UNIT_CONNECTION"},
     ["belebung"]   = {"INCOMING_RESURRECT_CHANGED", "UNIT_HEALTH"},
     ["beschwoerung"] = {"INCOMING_SUMMON_CHANGED"},
@@ -188,6 +192,7 @@ local ARTEN = {
     -- "meinziel" FAERBT NUR: ein Rand oder eine Fläche um den, den
     -- ich im Ziel habe. Ein Wort oder ein Bild dafür gibt es nicht.
     ["meinziel"]   = {kasten = true, rahmen = true},
+    ["uebernommen"] = {text = true, kasten = true, rahmen = true},
     ["phase"]      = {text = true, symbol = true, kasten = true, rahmen = true},
     ["belebung"]   = {text = true, symbol = true, kasten = true, rahmen = true},
     ["beschwoerung"] = {text = true, symbol = true},
@@ -212,6 +217,7 @@ local BEISPIEL = {
     ["zielzahl"]   = "3",
     ["erholt"]     = "Erholt",
     ["meinziel"]   = "Mein Ziel",
+    ["uebernommen"] = "Übernommen",
     ["phase"]      = "Phase",
     ["belebung"]   = "Belebung",
     ["beschwoerung"] = "Beschwörung",
@@ -354,6 +360,10 @@ end
 local AUS = "Offline"
 local TOT = "Tot"
 local GEIST = "Geist"
+-- 0.161.0: Jäger im Totstellen. Kein schwerer Zustand -- er lebt.
+local TOTGESTELLT = "Totgestellt"
+M.TOTGESTELLT = TOTGESTELLT
+local UEBERNOMMEN = "Übernommen"
 -- DIE VIER LEICHTEN ZUSTAENDE (0.74.0). Verlangt: "ich finde es gut
 -- wenn das alles vom Indikator Statustext angezeigt werden kann".
 --
@@ -459,6 +469,8 @@ local function Schwer(charakter)
     -- UnitIsConnected trägt Nilable = false; nil kommt also nur von
     -- einem Client ohne die Funktion, und dann gilt "verbunden".
     if not W.Bool(W.Ruf(UnitIsConnected, charakter), true) then return AUS end
+    -- Wer sich totstellt, ist nicht tot -- vor den zwei Tot-Fragen.
+    if W.Totgestellt(charakter) then return "" end
     if W.Bool(W.Ruf(UnitIsGhost, charakter), false) then return GEIST end
     if W.Bool(W.Ruf(UnitIsDeadOrGhost, charakter), false) then return TOT end
     return ""
@@ -496,6 +508,9 @@ local function StatusWort(charakter)
         end
         return wort, true
     end
+    -- TOTGESTELLT (0.161.0): der erste der leichten -- wer ihn für
+    -- tot hält, heilt ihn nicht.
+    if W.Totgestellt(charakter) then return TOTGESTELLT, false end
     wort = Rufwort(charakter)
     if wort ~= "" then return wort, false end
     if W.Bool(W.Ruf(UnitInOtherParty, charakter), false) then
@@ -1437,6 +1452,25 @@ local function MeinZielFuellen(teil, eintrag, charakter)
     AlphaAus(teil, W.Ruf(UnitIsUnit, charakter, ZIEL))
 end
 
+-- 11b. uebernommen -- bezaubert, gedankenkontrolliert (0.161.0)
+--
+-- Verlangt: "am besten sollten übernommene Spieler mit einer Farbe wie
+-- bei den Dispels markiert werden, evtl. LILA", "so gestalten, dass
+-- eine eigene Farbwahl möglich ist".
+--
+-- UnitIsCharmed (UnitDocumentation.lua:1839) trägt
+-- SecretWhenUnitPossessionRestricted: die Antwort KANN geheim sein.
+-- Darum derselbe Weg wie bei "meinziel": SetAlphaFromBoolean, die
+-- Maschine entscheidet, Lua sieht den Wert nie. Die FARBE ist die des
+-- Indikators -- im Designer frei wählbar wie bei jedem Kasten.
+local function UebernommenFuellen(teil, eintrag, charakter)
+    local r, g, b, a = Farbe(eintrag)
+    Faerben(teil, r, g, b, a)
+    if teil.art == "text" then Setzen(teil, UEBERNOMMEN) end
+    if charakter == nil then Loesen(teil) return end
+    AlphaAus(teil, W.Ruf(UnitIsCharmed, charakter))
+end
+
 -- 12. phase -- in einer anderen Phase
 --
 -- UnitPhaseReason: reason Nilable = true, nil heißt "gleiche Phase";
@@ -1683,6 +1717,7 @@ local FUELLEN = {
     ["zielzahl"]   = ZielzahlFuellen,
     ["erholt"]     = ErholtFuellen,
     ["meinziel"]   = MeinZielFuellen,
+    ["uebernommen"] = UebernommenFuellen,
     ["phase"]      = PhaseFuellen,
     ["belebung"]   = BelebungFuellen,
     ["beschwoerung"] = BeschwoerungFuellen,
@@ -1699,7 +1734,8 @@ M.FUELLEN = FUELLEN
 -- ist keine.
 local ORDNUNG = {"status", "rolle", "anfuehrer", "kampf", "bereit",
                  "marker", "stufe", "einstufung", "zielzahl", "erholt",
-                 "meinziel", "phase", "belebung", "beschwoerung", "pvp",
+                 "meinziel", "uebernommen", "phase", "belebung",
+                 "beschwoerung", "pvp",
                  "gruppennummer", "besitzer", "namebesitzer"}
 M.ORDNUNG = ORDNUNG
 

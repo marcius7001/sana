@@ -179,8 +179,19 @@ end
 -- Stelle, damit alle vier dasselbe meinen.
 -- UnitIsDeadOrGhost (UnitDocumentation.lua:1931) kann geheim sein;
 -- unlesbar heißt "nein": dann steht der Wert des Clients da.
+--
+-- TOTSTELLEN IST NICHT TOT (0.161.0). Ob der Client einen Jäger im
+-- Totstellen bei UnitIsDeadOrGhost als tot meldet, ist nicht gemessen;
+-- W.Totgestellt fragt UnitIsFeignDeath (UnitDocumentation.lua:1962)
+-- und geht vor -- ein Totgestellter behält seine Werte.
+function W.Totgestellt(charakter)
+    if charakter == nil then return false end
+    return W.Bool(W.Ruf(_G.UnitIsFeignDeath, charakter), false)
+end
+
 function W.Tot(charakter)
     if charakter == nil then return false end
+    if W.Totgestellt(charakter) then return false end
     return W.Bool(W.Ruf(_G.UnitIsDeadOrGhost, charakter), false)
 end
 

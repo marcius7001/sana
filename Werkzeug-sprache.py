@@ -170,6 +170,15 @@ E("„Buff auch von anderen zeigen“ wirkt jetzt nur bei Charakteren, die den B
   fr="«\xa0Afficher aussi celle des autres\xa0» ne s’applique désormais qu’aux personnages qui peuvent lancer eux-mêmes l’amélioration. Le préréglage fourni ne contient plus de listes d’améliorations.",
   es="\"Mostrar beneficio también de otros\" solo actúa ahora en personajes que pueden lanzar ellos mismos el beneficio. El preset incluido ya no contiene listas de beneficios.",
   ru="«Показывать бафф и от других» теперь действует только у персонажей, которые сами могут наложить этот бафф. Встроенный пресет больше не содержит списков баффов.")
+E("Übernommen", "Charmed", fr="Charmé", es="Hechizado", ru="Под контролем")
+E("Übernommen (Rand)", "Charmed (Border)", fr="Charmé (bordure)", es="Hechizado (borde)", ru="Под контролем (кайма)")
+E("Übernommen (Fläche)", "Charmed (Fill)", fr="Charmé (surface)", es="Hechizado (relleno)", ru="Под контролем (заливка)")
+E("Totgestellt", "Feigning", fr="Feint la mort", es="Finge muerte", ru="Притворяется")
+E("Neu im Katalog: „Übernommen“ als Rand oder Fläche -- markiert bezauberte Mitspieler lila, die Farbe ist frei wählbar. Der Statustext zeigt „Totgestellt“ statt „Tot“.",
+  'New in the catalog: "Charmed" as a border or fill -- marks mind-controlled group members in purple, with a color of your choice. The status text shows "Feigning" instead of "Dead".',
+  fr="Nouveau dans le catalogue\xa0: «\xa0Charmé\xa0» en bordure ou en surface -- marque en violet les membres du groupe sous contrôle mental, la couleur est libre. Le texte d’état affiche «\xa0Feint la mort\xa0» au lieu de «\xa0Mort\xa0».",
+  es="Nuevo en el catálogo: \"Hechizado\" como borde o relleno -- marca en morado a los miembros del grupo bajo control mental, con el color que elijas. El texto de estado muestra \"Finge muerte\" en lugar de \"Muerto\".",
+  ru="Новое в каталоге: «Под контролем» каймой или заливкой -- помечает фиолетовым участников группы под контролем разума, цвет можно выбрать свой. Текст состояния показывает «Притворяется» вместо «Мертв».")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
