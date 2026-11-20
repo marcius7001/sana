@@ -410,7 +410,7 @@ H["allgemein.bufftracker"] = {
     ["Buff"] =
         "Wählt einen überwachten Buff, um daneben einzugrenzen, für wen er gilt.",
     ["Rolle oder Klasse an/aus"] =
-        "Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. Ohne Auswahl gilt er für alle.",
+        "Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. „Nur ich selbst“ ist für Buffs, die nur auf dich selbst gehen. Ohne Auswahl gilt er für alle.",
     ["Größe von Schrift und Symbolen"] =
         "Wie groß das Fenster des Bufftrackers zeichnet.",
 }

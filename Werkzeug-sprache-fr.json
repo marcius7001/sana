@@ -376,7 +376,7 @@
 "Grau wenn offline": "Gris si hors ligne",
 "Grau wenn tot": "Gris si mort",
 "Grau, klein": "Gris, petit",
-"Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. Ohne Auswahl gilt er für alle.": "Restreint l’amélioration sélectionnée à des rôles ou à des classes, par exemple l’Intelligence aux seules classes à mana. Sans sélection, elle vaut pour tous.",
+"Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. „Nur ich selbst“ ist für Buffs, die nur auf dich selbst gehen. Ohne Auswahl gilt er für alle.": "Restreint l’amélioration sélectionnée à des rôles ou à des classes, par exemple l’Intelligence aux seules classes à mana. « Moi uniquement » sert aux améliorations qui ne se lancent que sur soi. Sans sélection, elle vaut pour tous.",
 "Gruppe": "Groupe",
 "Gruppe allein zeigen": "Afficher le groupe en solo",
 "Gruppe im Schlachtzug": "Groupe en raid",

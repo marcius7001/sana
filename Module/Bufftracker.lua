@@ -224,6 +224,54 @@ local function FuerVon(buff)
     return f
 end
 
+-------------------------------------------------
+-- NUR ICH SELBST (0.163.0)
+--
+-- Gefragt: "beachtet der Bufftracker auch Buffs, die man sich nur
+-- selber geben kann, wie zum Beispiel Inneres Feuer beim Priester".
+-- Bis hierher nicht: geprüft wurde jedes Mitglied, und in der Gruppe
+-- standen alle anderen dauerhaft als "fehlt" da.
+--
+-- VON HAND GEWÄHLT, je Buff, neben Rollen und Klassen. Der Client hat
+-- C_Spell.IsSelfBuff(spellID) ("only applies effects to the player"),
+-- aber was es für Inneres Feuer auf diesem Client sagt, ist nicht
+-- gemessen -- und eine falsche Antwort nähme einen Gruppenbuff still
+-- aus der Liste. Darum entscheidet der Nutzer.
+--
+-- GEPRÜFT WIRD DANN "player" UND SONST NIEMAND, der Knopf zielt auf
+-- "player". Nicht über UnitIsUnit an raid1..n: das kann geheim sein,
+-- und "player" gibt es immer. Rollen und Klassen gelten zusätzlich --
+-- "nur ich, und nur als Katze" bleibt möglich.
+--
+-- Gespeichert als fuer[Buff].selbst = true.
+-------------------------------------------------
+function M.NurSelbst(buff)
+    local f = FuerVon(buff)
+    return f ~= nil and f.selbst == true
+end
+
+local function FuerLeer(f)
+    return f.selbst ~= true
+        and not next(type(f.klassen) == "table" and f.klassen or {})
+        and not next(type(f.rollen) == "table" and f.rollen or {})
+end
+
+-- an == nil schaltet um.
+function M.SelbstStellen(buff, an)
+    local t = Eigen()
+    if type(t) ~= "table" or type(buff) ~= "string" or buff == "" then
+        return false
+    end
+    if type(t["fuer"]) ~= "table" then t["fuer"] = {} end
+    local f = t["fuer"][buff]
+    if type(f) ~= "table" then f = {} t["fuer"][buff] = f end
+    if an == nil then an = f.selbst ~= true end
+    f.selbst = an and true or nil
+    if FuerLeer(f) then t["fuer"][buff] = nil end
+    M.Anstossen()
+    return true
+end
+
 -- Zwei sortierte Listen: die gewählten Klassen und die Rollen.
 function M.Fuer(buff)
     local f = FuerVon(buff)
@@ -383,10 +431,7 @@ function M.FuerStellen(buff, art, wert, an)
     if an == nil then an = not f[feld][wert] end
     f[feld][wert] = an and true or nil
     -- Leer geworden: der Eintrag verschwindet, wie ein abgewählter Buff.
-    if not next(type(f.klassen) == "table" and f.klassen or {})
-        and not next(type(f.rollen) == "table" and f.rollen or {}) then
-        t["fuer"][buff] = nil
-    end
+    if FuerLeer(f) then t["fuer"][buff] = nil end
     M.Anstossen()
     return true
 end
@@ -538,7 +583,11 @@ function M.Pruefen()
 
     -- Je Buff zwei Stapel: erreichbar und zu weit.
     local nah, fern = {}, {}
-    for _, buff in ipairs(gewaehlt) do nah[buff], fern[buff] = {}, {} end
+    local selbst = {}
+    for _, buff in ipairs(gewaehlt) do
+        nah[buff], fern[buff] = {}, {}
+        if M.NurSelbst(buff) then selbst[buff] = true end
+    end
 
     for _, einheit in ipairs(Einheiten()) do
         if Zaehlt(einheit) then
@@ -546,10 +595,25 @@ function M.Pruefen()
             local wer = W.Ruf(UnitName, einheit)
             if menge and W.Lesbar(wer) and type(wer) == "string" then
                 for _, buff in ipairs(gewaehlt) do
-                    if not menge[buff] and Braucht(buff, einheit, menge) then
+                    if not selbst[buff] and not menge[buff]
+                        and Braucht(buff, einheit, menge) then
                         local stapel = ZuWeit(buff, einheit) and fern[buff] or nah[buff]
                         stapel[#stapel + 1] = {wer, einheit}
                     end
+                end
+            end
+        end
+    end
+
+    -- NUR ICH SELBST (0.163.0): "player" und sonst niemand.
+    if next(selbst) and Zaehlt("player") then
+        local menge = Buffnamen("player")
+        local wer = W.Ruf(UnitName, "player")
+        if menge and W.Lesbar(wer) and type(wer) == "string" then
+            for _, buff in ipairs(gewaehlt) do
+                if selbst[buff] and not menge[buff]
+                    and Braucht(buff, "player", menge) then
+                    nah[buff][1] = {wer, "player"}
                 end
             end
         end
@@ -835,6 +899,9 @@ function M.Bericht()
         .. (#gewaehlt > 0 and table.concat(gewaehlt, ", ") or "nichts")
     for _, buff in ipairs(gewaehlt) do
         local klassen, rollen = M.Fuer(buff)
+        if M.NurSelbst(buff) then
+            z[#z + 1] = "  nur ich selbst: " .. buff
+        end
         if #klassen + #rollen > 0 then
             z[#z + 1] = "  nur für " .. buff .. ": "
                 .. table.concat(rollen, ", ")

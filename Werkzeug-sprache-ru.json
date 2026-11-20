@@ -376,7 +376,7 @@
 "Grau wenn offline": "Серый, если не в сети",
 "Grau wenn tot": "Серый, если мертв",
 "Grau, klein": "Серый, мелкий",
-"Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. Ohne Auswahl gilt er für alle.": "Ограничивает выбранный бафф ролями или классами – например, интеллект только для классов с маной. Если ничего не выбрано, он нужен всем.",
+"Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. „Nur ich selbst“ ist für Buffs, die nur auf dich selbst gehen. Ohne Auswahl gilt er für alle.": "Ограничивает выбранный бафф ролями или классами – например, интеллект только для классов с маной. «Только я» – для баффов, которые можно наложить только на себя. Если ничего не выбрано, он нужен всем.",
 "Gruppe": "Группа",
 "Gruppe allein zeigen": "Показывать группу в одиночку",
 "Gruppe im Schlachtzug": "Окно группы в рейде",

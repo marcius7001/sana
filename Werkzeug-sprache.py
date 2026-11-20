@@ -186,6 +186,12 @@ E("Neu im Katalog: „Bedrohung (Prozent)“ -- die Bedrohung als Zahl, an Grupp
   fr="Nouveau dans le catalogue\xa0: «\xa0Menace (pourcentage)\xa0» -- la menace sous forme de nombre, sur les cadres de groupe contre votre cible, sur la cible et les boss la vôtre.",
   es="Nuevo en el catálogo: \"Amenaza (porcentaje)\" -- la amenaza como número, en los marcos de grupo contra tu objetivo, en objetivo y jefes la tuya.",
   ru="Новое в каталоге: «Угроза (проценты)» -- угроза числом: на рамках группы против вашей цели, на цели и боссах ваша собственная.")
+E("Nur ich selbst", "Only Myself", fr="Moi uniquement", es="Solo yo", ru="Только я")
+E("Bufftracker: je Buff lässt sich „Nur ich selbst“ wählen -- für Buffs wie Inneres Feuer, die nur auf den eigenen Charakter gehen.",
+  'Buff Tracker: "Only Myself" can be chosen per buff -- for buffs like Inner Fire that can only be cast on your own character.',
+  fr="Suivi des améliorations\xa0: «\xa0Moi uniquement\xa0» se choisit par amélioration -- pour celles comme Feu intérieur, qui ne se lancent que sur son propre personnage.",
+  es="Rastreador de beneficios: se puede elegir \"Solo yo\" por beneficio -- para beneficios como Fuego interno, que solo se lanzan sobre tu propio personaje.",
+  ru="Отслеживание баффов: для каждого баффа можно выбрать «Только я» -- для таких, как Внутренний огонь, которые накладываются только на своего персонажа.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
@@ -998,7 +1004,7 @@ E("Zeigt außerhalb des Kampfes ein kleines Fenster mit allen, denen ein überwa
 E("Nimmt einen Dauerbuff in die Überwachung auf. Die Liste zeigt Buffs, die Sana schon gesehen hat.", "Adds a long-term buff to the watch list. The list shows buffs Sana has already seen.")
 E("Nimmt einen Buff wieder aus der Überwachung.", "Removes a buff from the watch list.")
 E("Wählt einen überwachten Buff, um daneben einzugrenzen, für wen er gilt.", "Selects a watched buff so you can limit next to it whom it applies to.")
-E("Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. Ohne Auswahl gilt er für alle.", "Limits the selected buff to roles or classes, for example intellect only for mana classes. Without a selection it applies to everyone.")
+E("Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. „Nur ich selbst“ ist für Buffs, die nur auf dich selbst gehen. Ohne Auswahl gilt er für alle.", "Limits the selected buff to roles or classes, for example intellect only for mana classes. \"Only Myself\" is for buffs that can only be cast on yourself. Without a selection it applies to everyone.")
 E("Wie groß das Fenster des Bufftrackers zeichnet.", "How large the buff tracker window is drawn.")
 E("Macht Unitframes durchsichtiger, deren Einheit außerhalb der Reichweite deines Messzaubers steht.", "Makes unit frames more transparent when their unit is out of range of your measuring spell.")
 E("Wie deckend ein Unitframe außerhalb der Reichweite bleibt. 1,00 heißt: nicht abblenden.", "How opaque a unit frame stays when out of range. 1.00 means: do not fade.")

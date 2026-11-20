@@ -16753,3 +16753,22 @@ wie überall, beliebig viele.
 - UNGEMESSEN im Spiel: ob die Zahl auf Forever im Kampf lesbar oder
   geheim kommt und ob `SetFormattedText` einen geheimen Wert mit
   „%.0f“ annimmt (belegt ist es für „%s“).
+
+## 0.163.0 -- Bufftracker: „Nur ich selbst“
+
+Gefragt: „beachtet der Bufftracker auch Buffs, die man sich nur selber
+geben kann, wie zum Beispiel Inneres Feuer beim Priester“.
+
+Bisher nicht: geprüft wurde jedes Mitglied, und in der Gruppe standen
+bei einem solchen Buff alle anderen dauerhaft als „fehlt“ in der Liste.
+
+- **Neu je Buff: „Nur ich selbst“**, in der Liste „Rolle oder Klasse
+  an/aus“ gleich nach „Alle“. Ist es gesetzt, prüft der Bufftracker
+  diesen Buff nur am eigenen Charakter, und der Knopf zielt auf ihn.
+- Rollen und Klassen gelten zusätzlich weiter.
+- `/sana bufftracker` nennt die Buffs, für die es gesetzt ist.
+
+**Von Hand, nicht erkannt.** Der Client hat `C_Spell.IsSelfBuff`, aber
+was es auf diesem Client für Inneres Feuer sagt, ist nicht gemessen.
+
+`/reload` genügt.

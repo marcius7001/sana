@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.163.0", zeilen = {
+        "Bufftracker: je Buff lässt sich „Nur ich selbst“ wählen -- für Buffs wie Inneres Feuer, die nur auf den eigenen Charakter gehen.",
+    }},
     {version = "0.162.0", zeilen = {
         "Neu im Katalog: „Bedrohung (Prozent)“ -- die Bedrohung als Zahl, an Gruppenframes gegen dein Ziel, an Ziel und Boss deine eigene.",
     }},

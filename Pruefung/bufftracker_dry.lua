@@ -24,6 +24,8 @@ Dauerbuffs, als eigene Liste, im Kampf ausgeblendet.
  16. Die Liste gehört dem CHARAKTER: Startwert aus dem Profil, danach
      getrennt; zwei Charaktere im selben Profil stören sich nicht;
      Größe und Lage bleiben im Profil.
+ 17. Nur ich selbst: nur "player" wird geprüft, auch im Schlachtzug;
+     Rollen gelten zusätzlich; "Alle" räumt es.
  15. Der Druide nach der Form, die er JETZT trägt: Kraft, Formaura;
      nichts wird gemerkt, die Form geht vor der Rolle.
 
@@ -657,6 +659,68 @@ do
     konto[zwei] = nil
     profil["buffs"], profil["fuer"] = altBuffs, altFuer
     pruefe("16 der Stand ist nicht wiederhergestellt", table.concat(B.Gewaehlt(), "|"), vorher)
+    B.Auffrischen()
+end
+
+-------------------------------------------------
+-- 17. Nur ich selbst (0.163.0)
+-------------------------------------------------
+do
+    local alt = welt.buffs
+    local BUFF = "Mal der Wildnis"
+    welt.buffs = {player = {}, party1 = {}, party2 = {}}
+    local function Eintrag()
+        for _, x in ipairs(B.Pruefen() or {}) do
+            if x.buff == BUFF then return x end
+        end
+    end
+    local t = B.Eigen()
+    t["fuer"] = nil
+    pruefe("17 ohne Wahl schon nur ich", B.NurSelbst(BUFF), false)
+    pruefe("17 ohne Wahl nicht alle", table.concat(Eintrag().fehlt, ","), "Alda,Bero,Cuno")
+    pruefe("17 lässt sich nicht stellen", B.SelbstStellen(BUFF), true)
+    pruefe("17 nicht gesetzt", B.NurSelbst(BUFF), true)
+    local e = Eintrag()
+    pruefe("17 NUR ICH: die anderen stehen noch da", table.concat(e.fehlt, ","), "Alda")
+    pruefe("17 der Knopf zielt nicht auf player", e.einheiten[1], "player")
+    -- Habe ich ihn, fehlt er niemandem -- auch wenn die anderen ihn nicht haben.
+    welt.buffs.player = {{spellId = MAL1, duration = 1800, name = BUFF}}
+    pruefe("17 ich habe ihn, und doch fehlt er", Eintrag(), nil)
+    welt.buffs.player = {}
+    -- Im Schlachtzug gibt es "player" nicht in der Liste: trotzdem ich, einmal.
+    welt.schlachtzug = true
+    welt.buffs = {player = {}, raid1 = {}, raid2 = {}, raid3 = {}}
+    e = Eintrag()
+    pruefe("17 Schlachtzug: nicht genau ich", e and table.concat(e.fehlt, ","), "Alda")
+    pruefe("17 Schlachtzug: Knopf nicht auf player", e and e.einheiten[1], "player")
+    welt.schlachtzug = nil
+    welt.buffs = {player = {}, party1 = {}, party2 = {}}
+    -- Bin ich tot, fehlt er nicht.
+    lage.tot.player = true
+    pruefe("17 tot und doch gemeldet", Eintrag(), nil)
+    lage.tot.player = nil
+    -- Rollen gelten zusätzlich: ich bin Heiler, verlangt ist Tank.
+    B.FuerStellen(BUFF, "rolle", "TANK", true)
+    pruefe("17 Rolle passt nicht und doch gemeldet", Eintrag(), nil)
+    B.FuerStellen(BUFF, "rolle", "TANK", false)
+    pruefe("17 die Rolle abwählen nahm 'nur ich' mit", B.NurSelbst(BUFF), true)
+    -- Der Bericht nennt es.
+    wahr("17 der Bericht nennt es nicht",
+        table.concat(B.Bericht(), "\n"):find("nur ich selbst: " .. BUFF, 1, true) ~= nil)
+    -- Umschalten räumt den Eintrag.
+    B.SelbstStellen(BUFF)
+    pruefe("17 nicht abgewählt", B.NurSelbst(BUFF), false)
+    pruefe("17 der leere Eintrag bleibt", t["fuer"][BUFF], nil)
+    -- "Alle" räumt auch das.
+    B.SelbstStellen(BUFF, true)
+    B.FuerLeeren(BUFF)
+    pruefe("17 Leeren liess 'nur ich' stehen", B.NurSelbst(BUFF), false)
+    pruefe("17 leerer Buff lässt sich stellen", B.SelbstStellen(""), false)
+    -- Die Seite bietet es an.
+    local fq = io.open(WURZEL .. "/Oberflaeche/Modulseiten.lua", "rb")
+    local q = fq:read("*a") fq:close()
+    wahr("17 die Seite ruft SelbstStellen nicht", q:find("B.SelbstStellen", 1, true) ~= nil)
+    welt.buffs = alt
     B.Auffrischen()
 end
 

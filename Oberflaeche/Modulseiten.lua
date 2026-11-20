@@ -720,10 +720,15 @@ F.Lasche("allgemein", "bufftracker", "Bufftracker",
     local ROLLENNAME = {TANK = "Tank", HEALER = "Heiler", DAMAGER = "Schaden"}
     local MARKE = "|cff40ff40+|r "
     local GESETZT = "gesetzt"
+    -- "Nur ich selbst" (0.163.0): für Buffs, die nur auf den eigenen
+    -- Charakter gehen (Inneres Feuer). Steht in derselben Liste wie
+    -- Rollen und Klassen, als erster Eintrag nach "Alle".
+    local SELBST, SELBST_TEXT = "selbst", "Nur ich selbst"
     -- Für wen ein Buff gilt, in Worten: "Tank, Krieger" oder "".
     local function Wortlaut(buff)
         local klassen, rollen = B.Fuer(buff)
         local teile = {}
+        if B.NurSelbst(buff) then teile[#teile + 1] = L.T(SELBST_TEXT) end
         for _, r in ipairs(rollen) do teile[#teile + 1] = L.T(ROLLENNAME[r] or r) end
         for _, k in ipairs(klassen) do teile[#teile + 1] = B.KlassenName(k) end
         return table.concat(teile, ", ")
@@ -752,11 +757,14 @@ F.Lasche("allgemein", "bufftracker", "Bufftracker",
             -- genau das soll dort stehen. Ihn zu wählen, räumt die
             -- Bedingung. Ist eine gesetzt, zeigt die Liste sie als
             -- gesperrten Eintrag -- nur zum Lesen.
-            local frei = #klassen + #rollen == 0
+            local selbst = B.NurSelbst(buff)
+            local frei = #klassen + #rollen == 0 and not selbst
             local liste = {{wert = KEINER, text = (frei and MARKE or "") .. L.T("Alle")}}
             if not frei then
                 liste[#liste + 1] = {wert = GESETZT, text = Wortlaut(buff), aus = true}
             end
+            liste[#liste + 1] = {wert = SELBST,
+                text = (selbst and MARKE or "") .. L.T(SELBST_TEXT)}
             local an = {}
             for _, r in ipairs(rollen) do an["rolle:" .. r] = true end
             for _, k in ipairs(klassen) do an["klasse:" .. k] = true end
@@ -776,13 +784,15 @@ F.Lasche("allgemein", "bufftracker", "Bufftracker",
             local buff = Bearbeitet()
             if buff == KEINER then return KEINER end
             local klassen, rollen = B.Fuer(buff)
-            return (#klassen + #rollen > 0) and GESETZT or KEINER
+            return (#klassen + #rollen > 0 or B.NurSelbst(buff)) and GESETZT or KEINER
         end,
         function(wert)
             local buff = Bearbeitet()
             if buff == KEINER or wert == GESETZT then return end
             if wert == KEINER then
                 W.Ruf(B.FuerLeeren, buff)
+            elseif wert == SELBST then
+                W.Ruf(B.SelbstStellen, buff)
             else
                 local art, was = string.match(wert, "^(%a+):(.+)$")
                 W.Ruf(B.FuerStellen, buff, art, was)

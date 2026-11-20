@@ -376,7 +376,7 @@
 "Grau wenn offline": "Gris si desconectado",
 "Grau wenn tot": "Gris si muerto",
 "Grau, klein": "Gris, pequeña",
-"Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. Ohne Auswahl gilt er für alle.": "Limita el beneficio seleccionado a funciones o clases, por ejemplo intelecto solo para clases con maná. Sin selección, vale para todos.",
+"Grenzt den gewählten Buff auf Rollen oder Klassen ein, etwa Intelligenz nur für Manaklassen. „Nur ich selbst“ ist für Buffs, die nur auf dich selbst gehen. Ohne Auswahl gilt er für alle.": "Limita el beneficio seleccionado a funciones o clases, por ejemplo intelecto solo para clases con maná. \"Solo yo\" es para beneficios que solo puedes lanzarte a ti. Sin selección, vale para todos.",
 "Gruppe": "Grupo",
 "Gruppe allein zeigen": "Mostrar grupo en solitario",
 "Gruppe im Schlachtzug": "Grupo en banda",
