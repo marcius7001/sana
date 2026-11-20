@@ -437,6 +437,25 @@ M.SCHALTER = {
          end
          return ok
      end},
+    -- DAS TANKFENSTER (0.165.1). Verlangt: "Tankfenster auch auf die
+    -- Schnellknopfliste". Derselbe Schalter wie "Tanks in eigenem
+    -- Fenster zeigen"; für welche Gruppenart es gilt, bleibt auf der
+    -- Seite.
+    {schluessel = "gruppentanks", text = "Tankfenster",
+     lesen = function()
+         local B = S.rahmen and S.rahmen.gruppentanks
+         return type(B) == "table" and W.Bool(W.Ruf(B.An), false)
+     end,
+     setzen = function(an)
+         local B = S.rahmen and S.rahmen.gruppentanks
+         if type(B) ~= "table" or type(B.Stellen) ~= "function" then return false end
+         local ok = W.Ruf(B.Stellen, "an", an) == true
+         if ok and W.Bool(W.Ruf(InCombatLockdown), false) then
+             print("|cff66ccff" .. S.NAME .. "|r "
+                 .. Lz("Wirkt nach dem Kampf."))
+         end
+         return ok
+     end},
     {schluessel = "aktionen", text = "Aktionsliste",
      lesen = function()
          local A = S.module and S.module.aktionen

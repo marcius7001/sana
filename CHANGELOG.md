@@ -16819,3 +16819,13 @@ bei den Auswahllisten des Einstellungsfensters. Fehlt es, bleibt der
 Rechtsklick beim alten Umschalten.
 
 `/reload` genügt.
+
+## 0.165.1 -- Schnellschalter: das Tankfenster
+
+Verlangt: „Tankfenster auch auf die Schnellknopfliste“.
+
+- Vierter Eintrag im Menü am Minimapknopf: **„Tankfenster“**. Es ist
+  derselbe Schalter wie „Tanks in eigenem Fenster zeigen“; für welche
+  Gruppenart das Fenster gilt, bleibt auf der Seite.
+
+`/reload` genügt.

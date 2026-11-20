@@ -736,15 +736,16 @@ if k then
             laeuft("10 Erzeuger", k._erzeuger, k, wurzel)
         end
         pruefe("10 der Titel ist nicht der Name", titel, S.NAME)
-        pruefe("10 nicht drei Schalter", #haken, 3)
+        pruefe("10 nicht vier Schalter", #haken, 4)
         pruefe("10 nicht so viele wie M.SCHALTER", #haken, #M.SCHALTER)
         local Zg, Ak = S.rahmen.gruppenziel, S.module.aktionen
         local MESSEN = {
             function() return V.offen and true or false end,
             function() return Zg.An() end,
+            function() return S.rahmen.gruppentanks.An() end,
             function() return Ak.An() end,
         }
-        local TEXT = {"Unitframes verschieben", "Ziel des Mitglieds", "Aktionsliste"}
+        local TEXT = {"Unitframes verschieben", "Ziel des Mitglieds", "Tankfenster", "Aktionsliste"}
         for i, h in ipairs(haken) do
             pruefe("10 Schalter " .. i .. " heißt anders", h.text, TEXT[i])
             local war = MESSEN[i]()

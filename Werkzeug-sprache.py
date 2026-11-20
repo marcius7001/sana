@@ -209,6 +209,8 @@ E("Rechtsklick auf den Minimapknopf öffnet jetzt Schnellschalter: Unitframes ve
   fr="Un clic droit sur le bouton de la minicarte ouvre désormais des bascules rapides\xa0: déplacer les cadres, cible du membre et journal d’actions.",
   es="El clic derecho en el botón del minimapa abre ahora conmutadores rápidos: mover marcos, objetivo del miembro y registro de acciones.",
   ru="Правый щелчок по кнопке у миникарты теперь открывает быстрые переключатели: перемещение рамок, цель участника и журнал действий.")
+E("Tankfenster", "Tank Window", fr="Fenêtre des tanks", es="Ventana de tanques", ru="Окно танков")
+E("Schnellschalter am Minimapknopf: dazu das Tankfenster.", "Quick toggles on the minimap button: the tank window has been added.", fr="Bascules rapides du bouton de la minicarte\xa0: la fenêtre des tanks s’y ajoute.", es="Conmutadores rápidos del botón del minimapa: se añade la ventana de tanques.", ru="Быстрые переключатели кнопки у миникарты: добавлено окно танков.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.165.1", zeilen = {
+        "Schnellschalter am Minimapknopf: dazu das Tankfenster.",
+    }},
     {version = "0.165.0", zeilen = {
         "Rechtsklick auf den Minimapknopf öffnet jetzt Schnellschalter: Unitframes verschieben, Ziel des Mitglieds und Aktionsliste.",
     }},
