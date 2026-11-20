@@ -224,6 +224,10 @@ H["designer"] = {
         "Nimmt einen eigenen Zauber wieder heraus. Er erscheint dann wie die übrigen Buffs.",
     ["Nur eigene"] =
         "Zeigt nur Buffs, die du selbst gewirkt hast.",
+    ["Füllrichtung"] =
+        "Wohin weitere Symbole und neue Reihen oder Spalten wachsen. Das erste Symbol bleibt an seinem Platz. „Nach links“ füllt von rechts nach links.",
+    ["Umbruch nach (0 = Rand)"] =
+        "Nach so vielen Symbolen beginnt eine neue Reihe, bei „Senkrecht stapeln“ eine neue Spalte. 0 bricht erst am Rand des Unitframes um.",
     ["Höchstzahl (0 = alle)"] =
         "Wie viele Symbole der Indikator höchstens zeigt. 0 setzt keine Grenze.",
     ["Nur Dauerbuffs (ab 5 Minuten)"] =

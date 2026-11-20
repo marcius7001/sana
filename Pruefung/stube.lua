@@ -2458,6 +2458,17 @@ function Stube.Umgebung(welt)
                     assert(achse == 0 or achse == 1, "layoutAxis must be valid.")
                     self._achse = achse
                 end
+                -- Richtung und Ankerpunkt (0.166.0), mit Blizzards
+                -- asserts (Blizzard_AuraContainerFlowLayout.lua:19, :33).
+                c.SetFlowLayoutGrowthDirection = function(self, h, v)
+                    assert(h == 1 or h == -1, "horizontalDirection must be valid.")
+                    assert(v == 1 or v == -1, "verticalDirection must be valid.")
+                    self._richtung = {h, v}
+                end
+                c.SetFlowLayoutAnchorPoint = function(self, punkt)
+                    assert(type(punkt) == "string", "anchorPoint must be a string.")
+                    self._flussanker = punkt
+                end
                 c.SetFlowLayoutMaximumLineSize = function(self, breite)
                     assert(type(breite) == "number",
                         "maximumLineSize must be a number")
@@ -4514,7 +4525,8 @@ function Stube.Umgebung(welt)
 
         -- AnchorUtil.FlowLayoutAxis: Blizzard_SharedXMLBase/AnchorUtil.lua
         -- :465, Horizontal = 0, Vertical = 1.
-        AnchorUtil = {FlowLayoutAxis = {Horizontal = 0, Vertical = 1}},
+        AnchorUtil = {FlowLayoutAxis = {Horizontal = 0, Vertical = 1},
+            FlowDirection = {Left = -1, Right = 1, Up = 1, Down = -1}},
         AuraUtil = {
             AuraFilters = {
                 Helpful = "HELPFUL", Harmful = "HARMFUL", Player = "PLAYER",

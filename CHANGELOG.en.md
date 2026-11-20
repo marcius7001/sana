@@ -291,3 +291,4 @@ Newest version at the bottom.
 | 0.164.0 | Click Casting: new "Stop" checkbox per binding – puts `/stopcasting` in front of the spell, so whatever you are currently casting (e.g. shooting with a wand) is cancelled first |
 | 0.165.0 | Right-clicking the minimap button now opens a quick-toggle menu: Move Unit Frames, Member's Target and Action Log (moving frames used to be the right-click itself) |
 | 0.165.1 | Quick-toggle menu on the minimap button: added "Tank Window" |
+| 0.166.0 | Aura indicators (buffs, debuffs, long-term buffs, boss debuffs, cooldowns): new "Fill Direction" (right/left, down/up) and "Wrap After" (icons per row or column) – e.g. extra columns can now open to the left, and the row length no longer depends on the unit frame size |

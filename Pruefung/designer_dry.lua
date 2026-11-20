@@ -1043,6 +1043,8 @@ local NAMEN = {
     ["einkuerzen"] = {"Einkürzen"},
     -- Die zwoelf Reihen der fuenften Art.
     ["aurenMasse"] = {"Symbolgröße", "Abstand"},
+    -- 0.166.0: Füllrichtung und Umbruch.
+    ["aurenFluss"] = {"Füllrichtung", "Umbruch nach (0 = Rand)"},
     -- 0.115.0: Fläche, Verlauf oder Form statt des Zaubersymbols.
     ["aurenBild"] = {"Darstellung", "Farbe der Darstellung"},
     -- 0.116.0: je Zauber eine eigene Darstellung.
@@ -1170,7 +1172,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 90)  -- 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 91)  -- 91 seit 0.166.0: "aurenFluss"; 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -3676,7 +3678,7 @@ do
         -- nicht verstanden.
         local JE_LASCHE = {
             ["anzeige"] = {"wo", "punkt", "versatz", "aurenMasse",
-                "aurenBild", "aurenUnterZiel", "aurenUnterSuche",
+                "aurenFluss", "aurenBild", "aurenUnterZiel", "aurenUnterSuche",
                 "aurenUnterDazu"},
             ["filter"] = {"aurenFilterKopf", "aurenGrenzen"},
             ["zeit"] = {"aurenZeitKopf", "aurenZeit", "aurenWischer"},

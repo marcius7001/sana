@@ -1944,9 +1944,37 @@ local function Geometrie(b)
     else
         -- a) Der Behälter: ein Punkt, nie SetSize -- er bemisst sich
         -- selbst. ClearAllPoints zuerst, sonst hängt er an zwei Punkten.
+        --
+        -- FUELLRICHTUNG (0.166.0): Rahmen/Indikator, I.AurenFluss. Der
+        -- Client kann es selbst -- SetFlowLayoutGrowthDirection und
+        -- SetFlowLayoutAnchorPoint
+        -- (Blizzard_AuraContainerFlowLayout.lua:19 und :33); der
+        -- Ankerpunkt MUSS mit: die Symbole hängen mit ihm am Behälter
+        -- (AnchorUtil.lua, ApplyElementLayout), und nach links
+        -- gefüllt lägen sie von TOPLEFT aus ausserhalb. Gesetzt wird
+        -- IMMER beides -- eine abgewählte Richtung muss zurück.
+        local g0 = Zahl(eintrag.symbolGroesse,
+            Vorgabe("symbolGroesse", 18), 8, 64)
+        local sx, sy, ecke, je, anders = I.AurenFluss(eintrag)
+        local richtung = type(AnchorUtil) == "table" and AnchorUtil.FlowDirection
+        local kann = type(richtung) == "table"
+            and type(rahmen.SetFlowLayoutGrowthDirection) == "function"
+            and type(rahmen.SetFlowLayoutAnchorPoint) == "function"
+        if not kann then sx, sy, ecke, anders = 1, -1, "TOPLEFT", false end
+        if kann then
+            stand.richtung = W.Gelingt(rahmen.SetFlowLayoutGrowthDirection, rahmen,
+                sx == -1 and richtung.Left or richtung.Right,
+                sy == 1 and richtung.Up or richtung.Down)
+            W.Gelingt(rahmen.SetFlowLayoutAnchorPoint, rahmen, ecke)
+        end
         stand.versatz = W.Gelingt(function()
             rahmen:ClearAllPoints()
-            P.Punkt(rahmen, anker, bezug, anker, x, y)
+            if anders then
+                local dx, dy = I.AurenFlussVersatz(anker, sx, sy, g0)
+                P.Punkt(rahmen, ecke, bezug, anker, x + dx, y + dy)
+            else
+                P.Punkt(rahmen, anker, bezug, anker, x, y)
+            end
         end)
 
         -- SENKRECHT (0.94.0): die Achse der Auslegung. Der Client legt
@@ -1967,7 +1995,15 @@ local function Geometrie(b)
         -- b) Zeilenbreite, damit die Symbole innerhalb des Knopfes
         -- umbrechen. Senkrecht ist die "Zeile" eine Spalte und bricht
         -- an der HÖHE des Knopfes.
+        -- UMBRUCH NACH n SYMBOLEN (0.166.0) statt am Rand: n Symbole
+        -- und n-1 Abstände, und ein halber Punkt Luft -- der Client
+        -- bricht um, sobald die Reihe GRÖSSER wäre (AnchorUtil.lua,
+        -- "nextLinePrimarySize > maximumLineSize").
         local breite = hoch and knopf:GetHeight() or knopf:GetWidth()
+        if je > 0 then
+            local abstand0 = Zahl(eintrag.abstand, Vorgabe("abstand", 2), 0, 20)
+            breite = je * g0 + (je - 1) * abstand0 + 0.5
+        end
         if type(breite) == "number" and breite >= 1
             and type(rahmen.SetFlowLayoutMaximumLineSize) == "function" then
             stand.zeilenbreite = W.Gelingt(rahmen.SetFlowLayoutMaximumLineSize,

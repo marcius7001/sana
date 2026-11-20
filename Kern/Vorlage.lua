@@ -234,6 +234,13 @@ V.FELDER = {
     -- deckt ein Pull mit zwanzig Schwaechungen den halben
     -- Schlachtzugsrahmen zu.
     {name = "maxZahl",     art = "zahl", min = 0, max = 40},
+    -- FUELLRICHTUNG UND UMBRUCH (0.166.0), Module/Auren.Fluss. Der
+    -- erste Wert ist die Vorgabe: nach rechts und nach unten, wie der
+    -- Behälter des Clients von sich aus auslegt. jeLinie 0 heißt
+    -- "bis zum Rand des Unitframes", wie bisher.
+    {name = "wachstum",    art = "auswahl",
+     werte = {"rechtsunten", "linksunten", "rechtsoben", "linksoben"}},
+    {name = "jeLinie",     art = "zahl", min = 0, max = 20},
     -- Nur eigene Stärkungen (Filter "HELPFUL|PLAYER") oder alle
     -- hilfreichen ("HELPFUL"). Nachziehbar über
     -- SetAuraGroupFilterString.
@@ -728,6 +735,7 @@ local function NeuerEintrag(kennung)
         -- Entfernart, die mit false anfängt: Besänftigen ist kein
         -- Entfernen, und die Vorgabe war schon in 0.19.0 aus.
         symbolGroesse = 18, abstand = 2, maxZahl = 0,
+        wachstum = "rechtsunten", jeLinie = 0,
         nurEigene = true,
         laufzeit = true, stapel = true, wischer = true,
         darstellung = "symbol", restBalken = false,

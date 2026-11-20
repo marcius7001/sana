@@ -1506,6 +1506,58 @@ function I.RestBalkenHoehe(groesse)
     return h
 end
 
+-------------------------------------------------
+-- FUELLRICHTUNG UND UMBRUCH (0.166.0)
+--
+-- Gemeldet mit Bild: "bei den Dauerbuffs kann ich die Größe der Box
+-- nicht verändern, und ich hätte gern, dass, wenn mehrere
+-- Reihen/Spalten aufgehen, von rechts nach links gefüllt wird und
+-- nicht wie jetzt von links nach rechts".
+--
+-- EINE RECHNUNG FUER DEN ECHTEN BEHAELTER UND DAS ABBILD, darum hier
+-- und öffentlich. Zurück: sx (1 rechts, -1 links), sy (-1 unten,
+-- 1 oben -- Blizzards Vorzeichen, AnchorUtil.FlowDirection), die Ecke,
+-- von der aus gefüllt wird, und wie viele in eine Reihe gehen (0: bis
+-- zum Rand des Unitframes).
+--
+-- UND DER VERSATZ dx, dy fuer den Fall, dass nicht nach rechts unten
+-- gefüllt wird. Die Regel: DAS ERSTE SYMBOL BLEIBT, WO ES STAND. Der
+-- Behälter hing bisher mit seinem Punkt "anker" am selben Punkt des
+-- Unitframes; mit einem einzelnen Symbol ist er g x g gross. Genau
+-- dieses Feld ist der Ursprung, und der Behälter hängt dann mit der
+-- ECKE daran, von der aus er wächst -- sonst schöbe jede neue Spalte
+-- die erste weiter. Der Punkt am Unitframe bleibt "anker": das
+-- Ziehen im Designer wählt ihn selbst (BesterAnker), die Richtung
+-- darf nicht an ihm hängen.
+-------------------------------------------------
+local WACHSTUM = {
+    rechtsunten = {1, -1}, linksunten = {-1, -1},
+    rechtsoben = {1, 1}, linksoben = {-1, 1},
+}
+function I.AurenFluss(eintrag)
+    local w = WACHSTUM[type(eintrag) == "table" and eintrag.wachstum or ""]
+        or WACHSTUM.rechtsunten
+    local sx, sy = w[1], w[2]
+    local je = math.floor((tonumber(type(eintrag) == "table" and eintrag.jeLinie) or 0) + 0.5)
+    if je < 0 then je = 0 elseif je > 20 then je = 20 end
+    local ecke = (sy == 1 and "BOTTOM" or "TOP") .. (sx == -1 and "RIGHT" or "LEFT")
+    return sx, sy, ecke, je, not (sx == 1 and sy == -1)
+end
+
+-- Um wie viel der Behälter (Punkt "ecke") gegen den Punkt "anker" des
+-- Unitframes versetzt wird, damit das erste Symbol auf dem Ursprung
+-- liegt. g ist die Symbolgröße.
+function I.AurenFlussVersatz(anker, sx, sy, g)
+    anker = type(anker) == "string" and anker or "TOPLEFT"
+    local hf = anker:find("LEFT", 1, true) and 0
+        or (anker:find("RIGHT", 1, true) and 1 or 0.5)
+    local vf = anker:find("TOP", 1, true) and 0
+        or (anker:find("BOTTOM", 1, true) and 1 or 0.5)
+    local dx = (sx == -1) and (1 - hf) * g or -hf * g
+    local dy = (sy == 1) and (vf - 1) * g or vf * g
+    return dx, dy
+end
+
 -- Das Abbild eines Aurenindikators stellen.
 --
 -- Breite und Höhe werden GERECHNET und nicht gelesen: am echten Knopf
@@ -1538,9 +1590,24 @@ local function AurenStellen(teil, eintrag)
         zahl = #unter + ((eintrag.restBuffs ~= false) and 1 or 0)
     end
 
+    -- UMBRUCH UND RICHTUNG (0.166.0), nur bei einer Gruppe. Mit
+    -- "Umbruch nach" n zeigt das Abbild eine volle Reihe und EIN
+    -- Kästchen der nächsten -- so sieht man, wohin sie aufgeht.
+    local sx, sy, ecke, je, anders = 1, -1, "TOPLEFT", 0, false
+    if eintrag.quelle ~= "aurenEntfernbar" then
+        sx, sy, ecke, je, anders = I.AurenFluss(eintrag)
+    end
+    local reihe = zahl
+    if je > 0 then reihe = je zahl = je + 1 end
+
     local hoch = eintrag.senkrecht == true and zahl > 1
-    local lang = zahl * g + (zahl - 1) * abstand
-    if hoch then P.Groesse(region, g, lang) else P.Groesse(region, lang, g) end
+    local lang = reihe * g + (reihe - 1) * abstand
+    if anders then
+        -- Der URSPRUNG: das Feld des ersten Symbols. Alles Weitere
+        -- liegt in Füllrichtung daneben, auch ausserhalb der Region --
+        -- siehe I.AurenFluss.
+        P.Groesse(region, g, g)
+    elseif hoch then P.Groesse(region, g, lang) else P.Groesse(region, lang, g) end
 
     local vorrat = teil.kaestchen
     if type(vorrat) ~= "table" then vorrat = {} teil.kaestchen = vorrat end
@@ -1557,10 +1624,13 @@ local function AurenStellen(teil, eintrag)
             AUREN_GRAU[4])
         I.AurenBild(k, I.AurenUnterEintrag(eintrag, i) or eintrag)
         k:ClearAllPoints()
+        local stelle = (i - 1) % reihe
+        local zeile = math.floor((i - 1) / reihe)
+        local schritt = g + abstand
         if hoch then
-            P.Punkt(k, "TOPLEFT", region, "TOPLEFT", 0, -(i - 1) * (g + abstand))
+            P.Punkt(k, ecke, region, ecke, zeile * schritt * sx, stelle * schritt * sy)
         else
-            P.Punkt(k, "TOPLEFT", region, "TOPLEFT", (i - 1) * (g + abstand), 0)
+            P.Punkt(k, ecke, region, ecke, stelle * schritt * sx, zeile * schritt * sy)
         end
         P.Groesse(k, g, g)
         k:Show()

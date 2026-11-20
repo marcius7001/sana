@@ -211,6 +211,27 @@ E("Rechtsklick auf den Minimapknopf öffnet jetzt Schnellschalter: Unitframes ve
   ru="Правый щелчок по кнопке у миникарты теперь открывает быстрые переключатели: перемещение рамок, цель участника и журнал действий.")
 E("Tankfenster", "Tank Window", fr="Fenêtre des tanks", es="Ventana de tanques", ru="Окно танков")
 E("Schnellschalter am Minimapknopf: dazu das Tankfenster.", "Quick toggles on the minimap button: the tank window has been added.", fr="Bascules rapides du bouton de la minicarte\xa0: la fenêtre des tanks s’y ajoute.", es="Conmutadores rápidos del botón del minimapa: se añade la ventana de tanques.", ru="Быстрые переключатели кнопки у миникарты: добавлено окно танков.")
+E("Füllrichtung", "Fill Direction", fr="Sens de remplissage", es="Dirección de llenado", ru="Направление заполнения")
+E("Umbruch nach (0 = Rand)", "Wrap After (0 = Edge)", fr="Retour après (0 = bord)", es="Salto tras (0 = borde)", ru="Перенос после (0 = край)")
+E("Nach rechts unten", "Right and Down", fr="Vers la droite et le bas", es="Hacia la derecha y abajo", ru="Вправо и вниз")
+E("Nach links unten", "Left and Down", fr="Vers la gauche et le bas", es="Hacia la izquierda y abajo", ru="Влево и вниз")
+E("Nach rechts oben", "Right and Up", fr="Vers la droite et le haut", es="Hacia la derecha y arriba", ru="Вправо и вверх")
+E("Nach links oben", "Left and Up", fr="Vers la gauche et le haut", es="Hacia la izquierda y arriba", ru="Влево и вверх")
+E("Wohin weitere Symbole und neue Reihen oder Spalten wachsen. Das erste Symbol bleibt an seinem Platz. „Nach links“ füllt von rechts nach links.",
+  'Where further icons and new rows or columns grow. The first icon stays in place. "Left" fills from right to left.',
+  fr="Vers où poussent les icônes suivantes et les nouvelles rangées ou colonnes. La première icône reste à sa place. «\xa0Vers la gauche\xa0» remplit de droite à gauche.",
+  es="Hacia dónde crecen los iconos siguientes y las nuevas filas o columnas. El primer icono se queda en su sitio. \"Hacia la izquierda\" llena de derecha a izquierda.",
+  ru="Куда растут следующие значки и новые ряды или столбцы. Первый значок остаётся на месте. «Влево» заполняет справа налево.")
+E("Nach so vielen Symbolen beginnt eine neue Reihe, bei „Senkrecht stapeln“ eine neue Spalte. 0 bricht erst am Rand des Unitframes um.",
+  'After this many icons a new row starts, with "Stack Vertically" a new column. 0 only wraps at the edge of the unit frame.',
+  fr="Après ce nombre d’icônes commence une nouvelle rangée, ou une nouvelle colonne avec «\xa0Empiler verticalement\xa0». 0 ne passe à la suite qu’au bord du cadre.",
+  es="Tras este número de iconos empieza una fila nueva, o una columna nueva con \"Apilar en vertical\". 0 solo salta en el borde del marco.",
+  ru="После стольких значков начинается новый ряд, а при вертикальной укладке – новый столбец. 0 переносит только у края рамки.")
+E("Aurenindikatoren: neu „Füllrichtung“ und „Umbruch nach“ -- Buffs und Debuffs können von rechts nach links oder nach oben wachsen und nach einer festen Zahl umbrechen.",
+  'Aura indicators: new "Fill Direction" and "Wrap After" -- buffs and debuffs can grow from right to left or upwards and wrap after a fixed number.',
+  fr="Indicateurs d’auras\xa0: nouveaux «\xa0Sens de remplissage\xa0» et «\xa0Retour après\xa0» -- améliorations et affaiblissements peuvent pousser de droite à gauche ou vers le haut et passer à la suite après un nombre fixe.",
+  es="Indicadores de auras: nuevos \"Dirección de llenado\" y \"Salto tras\" -- beneficios y perjuicios pueden crecer de derecha a izquierda o hacia arriba y saltar tras un número fijo.",
+  ru="Индикаторы аур: новые «Направление заполнения» и «Перенос после» -- баффы и дебаффы могут расти справа налево или вверх и переноситься после заданного числа.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

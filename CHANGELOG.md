@@ -16829,3 +16829,36 @@ Verlangt: „Tankfenster auch auf die Schnellknopfliste“.
   Gruppenart das Fenster gilt, bleibt auf der Seite.
 
 `/reload` genügt.
+
+## 0.166.0 -- Aurenindikatoren: Füllrichtung und Umbruch
+
+Gemeldet mit Bild: „bei den Dauerbuffs kann ich die Größe der Box nicht
+verändern, und ich hätte gern, dass, wenn mehrere Reihen/Spalten
+aufgehen, von rechts nach links gefüllt wird und nicht wie jetzt von
+links nach rechts“.
+
+Bisher brach eine Reihe (senkrecht: eine Spalte) immer am Rand des
+Unitframes um, und die nächste ging immer rechts bzw. unten auf.
+
+- **„Umbruch nach (0 = Rand)“**: nach so vielen Symbolen beginnt die
+  nächste Reihe oder Spalte. 0 ist das bisherige Verhalten.
+- **„Füllrichtung“**: nach rechts unten (wie bisher), links unten,
+  rechts oben, links oben. Sie gilt für die Symbole in der Reihe UND
+  dafür, wohin neue Reihen oder Spalten aufgehen.
+- **Das erste Symbol bleibt, wo es stand.** Der Behälter hängt dann
+  mit der Ecke am Unitframe, von der aus er wächst; „Punkt“ und
+  Versatz bleiben, was sie sind.
+- **Die Vorschau im Designer** zeigt mit „Umbruch nach“ eine volle
+  Reihe und ein Kästchen der nächsten -- so sieht man, wohin sie
+  aufgeht. Bei einer anderen Richtung als rechts unten liegt der
+  Griff auf dem ersten Symbol.
+- Beides auf der Lasche „Anzeige“, bei Buffs, Debuffs, Dauerbuffs,
+  Boss-Debuffs und Cooldowns; nicht beim einzelnen Platz der bannbaren
+  Debuffs.
+
+Der Client legt selbst aus: `SetFlowLayoutGrowthDirection`,
+`SetFlowLayoutAnchorPoint`, `SetFlowLayoutMaximumLineSize`
+(Blizzard_AuraContainerFlowLayout.lua). Fehlen die Richtungen, bleibt
+es beim Bisherigen.
+
+`/reload` genügt.

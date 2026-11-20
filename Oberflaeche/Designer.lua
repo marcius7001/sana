@@ -475,6 +475,11 @@ local ANKER_NAME = {
     ["BOTTOMLEFT"] = "Unten links", ["BOTTOM"] = "Unten",
     ["BOTTOMRIGHT"] = "Unten rechts",
 }
+-- An D und nicht lokal: die Datei steht an der Grenze von 200 Namen.
+D.WACHSTUM_NAME = {
+    ["rechtsunten"] = "Nach rechts unten", ["linksunten"] = "Nach links unten",
+    ["rechtsoben"] = "Nach rechts oben", ["linksoben"] = "Nach links oben",
+}
 local AUSRICHTUNG_NAME = {
     ["LEFT"] = "Linksbündig", ["CENTER"] = "Zentriert",
     ["RIGHT"] = "Rechtsbündig",
@@ -6356,6 +6361,18 @@ local function RechtsBauen()
         -- Abstand nur bei einer GRUPPE: ein Platz trägt genau eine
         -- Aura, zwischen nichts und nichts ist kein Abstand.
         rechts = ZahlRegler(rechtsFach, "Abstand", "abstand", Halb, 2),
+        rechtsGilt = AurenReihe("anzeige", "aurenBuffs", "aurenDebuffs",
+            "aurenDefensiv", "aurenExtern", "aurenBoss")})
+
+    -- FUELLRICHTUNG UND UMBRUCH (0.166.0), nur bei einer GRUPPE --
+    -- ein einzelner Platz hat weder eine Richtung noch eine Reihe.
+    Reihe("aurenFluss", {hoehe = 46,
+        links = Auswahl(rechtsFach, "Füllrichtung", "wachstum",
+            D.WACHSTUM_NAME, Halb),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs", "aurenDebuffs",
+            "aurenDefensiv", "aurenExtern", "aurenBoss"),
+        rechts = ZahlRegler(rechtsFach, "Umbruch nach (0 = Rand)",
+            "jeLinie", Halb, 0),
         rechtsGilt = AurenReihe("anzeige", "aurenBuffs", "aurenDebuffs",
             "aurenDefensiv", "aurenExtern", "aurenBoss")})
 

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.166.0", zeilen = {
+        "Aurenindikatoren: neu „Füllrichtung“ und „Umbruch nach“ -- Buffs und Debuffs können von rechts nach links oder nach oben wachsen und nach einer festen Zahl umbrechen.",
+    }},
     {version = "0.165.1", zeilen = {
         "Schnellschalter am Minimapknopf: dazu das Tankfenster.",
     }},
