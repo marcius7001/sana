@@ -286,3 +286,4 @@ Newest version at the bottom.
 | 0.159.1 | The 3D portrait now fades together with its unit frame when the target is out of range (and follows the base opacity) |
 | 0.160.0 | "Also Show a Buff from Others" (the exception list to "Own Only") now only takes effect on characters who can cast that buff themselves, so a druid's exception no longer shows on a priest sharing the profile; the bundled preset no longer ships buff lists |
 | 0.161.0 | New indicator source "Charmed" (catalog: Charmed (Border) / Charmed (Fill)) marks mind-controlled group members in purple with a freely selectable color; the status text now shows "Feigning" instead of "Dead" for hunters feigning death, and they keep their health and resource values |
+| 0.162.0 | New text indicator "Threat (Percent)" in the catalog: shows threat as a number – on friendly frames that character's threat on your target, on target/focus/boss frames your own threat on that enemy |

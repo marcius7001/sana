@@ -179,6 +179,13 @@ E("Neu im Katalog: „Übernommen“ als Rand oder Fläche -- markiert bezaubert
   fr="Nouveau dans le catalogue\xa0: «\xa0Charmé\xa0» en bordure ou en surface -- marque en violet les membres du groupe sous contrôle mental, la couleur est libre. Le texte d’état affiche «\xa0Feint la mort\xa0» au lieu de «\xa0Mort\xa0».",
   es="Nuevo en el catálogo: \"Hechizado\" como borde o relleno -- marca en morado a los miembros del grupo bajo control mental, con el color que elijas. El texto de estado muestra \"Finge muerte\" en lugar de \"Muerto\".",
   ru="Новое в каталоге: «Под контролем» каймой или заливкой -- помечает фиолетовым участников группы под контролем разума, цвет можно выбрать свой. Текст состояния показывает «Притворяется» вместо «Мертв».")
+E("Bedrohung in Prozent", "Threat in Percent", fr="Menace en pourcentage", es="Amenaza en porcentaje", ru="Угроза в процентах")
+E("Bedrohung (Prozent)", "Threat (Percent)", fr="Menace (pourcentage)", es="Amenaza (porcentaje)", ru="Угроза (проценты)")
+E("Neu im Katalog: „Bedrohung (Prozent)“ -- die Bedrohung als Zahl, an Gruppenframes gegen dein Ziel, an Ziel und Boss deine eigene.",
+  'New in the catalog: "Threat (Percent)" -- threat as a number, on group frames against your target, on target and boss frames your own.',
+  fr="Nouveau dans le catalogue\xa0: «\xa0Menace (pourcentage)\xa0» -- la menace sous forme de nombre, sur les cadres de groupe contre votre cible, sur la cible et les boss la vôtre.",
+  es="Nuevo en el catálogo: \"Amenaza (porcentaje)\" -- la amenaza como número, en los marcos de grupo contra tu objetivo, en objetivo y jefes la tuya.",
+  ru="Новое в каталоге: «Угроза (проценты)» -- угроза числом: на рамках группы против вашей цели, на цели и боссах ваша собственная.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

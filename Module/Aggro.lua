@@ -842,6 +842,96 @@ M.Anmelden = Anmelden
 Anmelden()
 
 -------------------------------------------------
+-- DIE BEDROHUNG IN PROZENT (0.162.0): die Quelle "aggroprozent"
+--
+-- Verlangt, nach der Auskunft zum Stand der Bedrohungsanzeige: "dann
+-- jetzt die Prozentanzeige auch bereitstellen".
+--
+-- WOHER: UnitDetailedThreatSituation(unit, mob)
+-- (UnitDocumentation.lua:1086) liefert als dritten Wert
+-- scaledPercentage -- 100 heißt: zieht die Aufmerksamkeit des Gegners.
+--
+-- GEGEN WEN: die Funktion braucht einen Gegner.
+--   * An einem FREUNDLICHEN Unitframe (Gruppe, Schlachtzug, Tanks):
+--     die Bedrohung dieses Charakters bei MEINEM ZIEL.
+--   * An einem ANGREIFBAREN (Ziel, Fokus, Boss): MEINE Bedrohung bei
+--     diesem Gegner.
+-- Ohne Ziel, ohne Gegner, ohne Bedrohung liefert sie nichts -- dann
+-- steht der Text leer.
+--
+-- GEHEIM: SecretWhenUnitThreatValuesRestricted. Die Zahl wird darum
+-- nie gerechnet, gerundet oder verglichen, sondern geht ungelesen in
+-- SetFormattedText("%.0f%%") -- das nimmt Geheimwerte und rundet in
+-- der Maschine.
+-------------------------------------------------
+local NAME_PROZENT = "aggroprozent"
+M.NAME_PROZENT = NAME_PROZENT
+local EREIGNISSE_PROZENT = {"UNIT_THREAT_SITUATION_UPDATE",
+    "UNIT_THREAT_LIST_UPDATE", "PLAYER_TARGET_CHANGED"}
+
+-- Wer gegen wen: (unit, mob).
+local function ProzentPaar(charakter)
+    if W.Bool(W.Ruf(UnitCanAttack, "player", charakter), false) then
+        return "player", charakter
+    end
+    return charakter, "target"
+end
+M.ProzentPaar = ProzentPaar
+
+local function ProzentFuellen(teil, eintrag, charakter)
+    local region = teil and teil.region
+    if type(region) ~= "table" then return end
+    local r, g, b, a = EigeneFarbe(eintrag)
+    W.Gelingt(region.SetTextColor, region, r, g, b, a)
+    if charakter == nil then
+        -- Die Vorschau des Designers: ein fester Beispielwert.
+        W.Gelingt(region.SetText, region, "87%")
+        return
+    end
+    local unit, mob = ProzentPaar(charakter)
+    local ok, _, _, prozent = pcall(UnitDetailedThreatSituation, unit, mob)
+    if not ok then
+        W.Gelingt(region.SetText, region, "")
+        return
+    end
+    -- "Nichts geliefert" (kein Ziel, keine Bedrohung) braucht keine
+    -- eigene Frage: SetFormattedText nimmt für "%.0f" kein nil, der
+    -- Aufruf scheitert, und der Text wird leer. Eine Gegenprobe auf
+    -- eine eigene nil-Prüfung schlug nicht an -- darum steht sie nicht da.
+    if not W.Gelingt(region.SetFormattedText, region, "%.0f%%", prozent) then
+        W.Gelingt(region.SetText, region, "")
+    end
+end
+M.ProzentFuellen = ProzentFuellen
+
+do
+    local I = S.rahmen.indikator
+    -- Angemeldet wird IMMER; fehlt die Funktion des Clients, bleibt
+    -- der Text leer (der pcall in ProzentFuellen fängt es).
+    if type(I) == "table" and type(I.QuelleAnmelden) == "function" then
+        local liste = {}
+        local kann = S.kern.kann
+        for _, name in ipairs(EREIGNISSE_PROZENT) do
+            local gilt = true
+            if type(kann) == "table" and type(kann.EreignisGilt) == "function" then
+                gilt = W.Bool(W.Ruf(kann.EreignisGilt, name), false)
+            end
+            if gilt then liste[#liste + 1] = name end
+        end
+        M.prozentAngemeldet = W.Gelingt(I.QuelleAnmelden, NAME_PROZENT, {
+            beispiel = "87%",
+            fuellen = ProzentFuellen,
+            ereignisse = liste,
+            arten = {text = true},
+            -- UNIT_THREAT_LIST_UPDATE trägt den Token des GEGNERS; die
+            -- Zahl ändert sich aber an jedem, der bei ihm auf der Liste
+            -- steht. Darum an alle Knöpfe.
+            alle = true,
+        })
+    end
+end
+
+-------------------------------------------------
 -- Der Vorgabe-Indikator in der Gruppenvorlage
 --
 -- Genau EINMAL. Kern/Vorlage.lua löst dasselbe Problem mit dem Merker

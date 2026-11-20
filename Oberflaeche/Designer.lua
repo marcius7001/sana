@@ -418,6 +418,7 @@ local QUELLE_NAME = {
     -- Bedrohung"); der Client nennt seine Option
     -- "Bedrohungsmarkierung".
     ["klasse"] = "Klassenfarbe", ["aggro"] = "Bedrohung",
+    ["aggroprozent"] = "Bedrohung in Prozent",
     -- Die neun aus Module/Zustand.lua. Sie stehen hier und nicht
     -- dort, aus demselben Grund wie alle anderen: ein Modul kennt
     -- seine Quelle, die Oberfläche kennt ihren deutschen Namen. Was
@@ -750,6 +751,11 @@ local KATALOG = {
     {name = "Bedrohung (Leiste)", vorgabe = {kennung = "aggroleiste",
         art = "kasten", quelle = "aggro", anker = "TOP",
         x = 0, y = 0, breite = 0, hoehe = 3, farbe = {1, 0.1, 0.1, 1}}},
+    -- 0.162.0: die Zahl dazu.
+    {name = "Bedrohung (Prozent)", vorgabe = {kennung = "aggroprozent",
+        art = "text", quelle = "aggroprozent", anker = "TOPRIGHT",
+        x = -2, y = -2, breite = 36, hoehe = 11, ausrichtung = "RIGHT",
+        farbe = {1, 0.35, 0.35, 1}}},
     -- DIE HERVORHEBUNG UNTER DER MAUS (0.71.0). Weiss und
     -- halbdurchsichtig wie im eigenen Vorgänger (Appearance_Defaults.lua:30,
     -- mouseoverColor = {1, 1, 1, 0.6}) -- dort ist es eine feste

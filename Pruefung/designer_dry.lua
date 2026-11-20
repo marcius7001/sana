@@ -3068,7 +3068,7 @@ pruefe("12 der Katalog ist leer", #D.KATALOG > 0, true)
 -- 33 seit 0.75.0: das Erholt-Symbol. 34 seit 0.87.0 (Porträt 3D),
 -- 43 seit 0.88.0 (sechs Zustandsquellen in sieben Einträgen, zwei
 -- defensive Aurengruppen).
-pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 52)  -- 52 seit 0.161.0: Übernommen (Rand, Fläche); 50 seit 0.150.0: Besitzer des Begleiters, Name mit Besitzer; 48 seit 0.145.0: Boss-Debuffs; 47 seit 0.143.0: Manaampel;  -- 46 seit 0.123.0: Gesundheitswarnung
+pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 53)  -- 53 seit 0.162.0: Bedrohung (Prozent); 52 seit 0.161.0: Übernommen (Rand, Fläche); 50 seit 0.150.0: Besitzer des Begleiters, Name mit Besitzer; 48 seit 0.145.0: Boss-Debuffs; 47 seit 0.143.0: Manaampel;  -- 46 seit 0.123.0: Gesundheitswarnung
 
 -- UND DER EINE EINTRAG, AUF DEN ES ANKOMMT (0.51.0): „Auren:
 -- Dauerbuffs“ ist nur dann einer, wenn er nurEigene = false

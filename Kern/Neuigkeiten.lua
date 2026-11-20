@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.162.0", zeilen = {
+        "Neu im Katalog: „Bedrohung (Prozent)“ -- die Bedrohung als Zahl, an Gruppenframes gegen dein Ziel, an Ziel und Boss deine eigene.",
+    }},
     {version = "0.161.0", zeilen = {
         "Neu im Katalog: „Übernommen“ als Rand oder Fläche -- markiert bezauberte Mitspieler lila, die Farbe ist frei wählbar. Der Statustext zeigt „Totgestellt“ statt „Tot“.",
     }},

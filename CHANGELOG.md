@@ -16725,3 +16725,31 @@ wie überall, beliebig viele.
 - UNGEMESSEN im Spiel: ob `UnitIsCharmed` auf Forever für
   Gruppenmitglieder antwortet und ob die drei Ereignisse beim
   Übernehmen feuern; ob `UnitIsFeignDeath` für Gruppenmitglieder gilt.
+
+## 0.162.0 -- Die Bedrohung in Prozent
+
+- Verlangt, nach der Auskunft zum Stand der Bedrohungsanzeige: „dann
+  jetzt die Prozentanzeige auch bereitstellen“.
+- **Neue Textquelle „Bedrohung in Prozent“** (`Module/Aggro.lua`), im
+  Katalog als „Bedrohung (Prozent)“. Zeigt `scaledPercentage` aus
+  `UnitDetailedThreatSituation(unit, mob)` (UnitDocumentation.lua:1086)
+  -- 100 % heißt: zieht die Aufmerksamkeit des Gegners.
+- **Gegen wen:** an einem freundlichen Unitframe (Gruppe, Schlachtzug,
+  Tanks) die Bedrohung dieses Charakters bei DEINEM ZIEL; an einem
+  angreifbaren (Ziel, Fokus, Boss) DEINE Bedrohung bei diesem Gegner.
+  Ohne Ziel oder ohne Bedrohung bleibt der Text leer.
+- Die Zahl kann geheim sein (`SecretWhenUnitThreatValuesRestricted`).
+  Sie wird darum nie gerechnet oder verglichen, sondern geht ungelesen
+  in `SetFormattedText("%.0f%%")`; gerundet wird in der Maschine.
+- Aufgefrischt bei `UNIT_THREAT_SITUATION_UPDATE`,
+  `UNIT_THREAT_LIST_UPDATE` und `PLAYER_TARGET_CHANGED`, immer an ALLEN
+  Unitframes: das Listen-Ereignis trägt den Token des Gegners, die Zahl
+  ändert sich aber an jedem, der bei ihm auf der Liste steht.
+- Farbe, Schrift, Lage wie bei jedem Text im Designer. Anlegen je
+  Template über „Anlegen: aus Katalog“.
+- Fünf Sprachen, Neuigkeit. Neuer Trockenlauf `aggroprozent_dry.lua`,
+  fünf Gegenproben; vier schlagen an, die fünfte (eigene nil-Prüfung)
+  nicht -- die Prüfung war überflüssig und ist entfernt.
+- UNGEMESSEN im Spiel: ob die Zahl auf Forever im Kampf lesbar oder
+  geheim kommt und ob `SetFormattedText` einen geheimen Wert mit
+  „%.0f“ annimmt (belegt ist es für „%s“).
