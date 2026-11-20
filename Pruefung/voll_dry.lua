@@ -4081,7 +4081,8 @@ if klickSeite and klickSeite.inhalt and Zk then
     local haken3 = Sammeln(inh, "haken", {})
     -- ZWEI JE PLATZ SEIT 0.90.0: "Tote" und "Max. Rang".
     -- UND EINER UNTEN seit 0.152.0: "Rang an die Stufe des Ziels anpassen".
-    pruefe("7b3 nicht zwei Haken je Platz und einer unten", #haken3, 2 * PLAETZE + 1)
+    -- DREI JE PLATZ SEIT 0.164.0: dazu "Stopp".
+    pruefe("7b3 nicht drei Haken je Platz und einer unten", #haken3, 3 * PLAETZE + 1)
     local knoepfe3 = Sammeln(inh, "knopf", {})
     -- ZWEI Knöpfe unten statt drei: der Blätterknopf ist weg. Und je
     -- Platz ZWEI statt einem seit 0.69.0: der Erfassungsknopf neben
@@ -4129,7 +4130,7 @@ if klickSeite and klickSeite.inhalt and Zk then
         -- "Zusatz" NICHT MEHR: die Spalte ist weg (0.69.0).
         local gesucht = {["Taste"] = false,
                          ["Art"] = false, ["Zauber oder Makro"] = false,
-                         ["Max. Rang"] = false}
+                         ["Max. Rang"] = false, ["Stopp"] = false}
         for _, b in ipairs(Sammeln(inh, "text", {})) do
             local tx = b.text and b.text._text
             if type(tx) == "string" and gesucht[tx] == false then
@@ -4150,9 +4151,10 @@ if klickSeite and klickSeite.inhalt and Zk then
         local faecher = reihe and reihe._sanaFaecher
         -- FUENF SEIT 0.69.0, SECHS SEIT 0.90.0 (der Haken "Max.
         -- Rang"), und die Wertspalte ist die DRITTE.
+        -- SIEBEN SEIT 0.164.0 (der Haken "Stopp").
         wahr("7b3 die Platzreihe hat keine Fächer",
-            type(faecher) == "table" and #faecher == 6)
-        if type(faecher) == "table" and #faecher == 6 then
+            type(faecher) == "table" and #faecher == 7)
+        if type(faecher) == "table" and #faecher == 7 then
             local wert = faecher[3]:GetWidth()
             for i, fa in ipairs(faecher) do
                 if i ~= 3 and fa:GetWidth() >= wert then

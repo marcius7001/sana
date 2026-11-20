@@ -16772,3 +16772,25 @@ bei einem solchen Buff alle anderen dauerhaft als „fehlt“ in der Liste.
 was es auf diesem Client für Inneres Feuer sagt, ist nicht gemessen.
 
 `/reload` genügt.
+
+## 0.164.0 -- Klickzauber: „Stopp“ je Belegung
+
+Verlangt: „können wir bei Klickzauber noch eine Stopcasting-Option
+einfügen als Checkbox, zum Beispiel wenn man schießt, dass damit
+abgebrochen wird“.
+
+- **Neuer Haken „Stopp“ je Belegung**, in einer eigenen Spalte neben
+  „Max. Rang“. Mit Haken steht `/stopcasting` als erste Zeile im
+  Makrotext der Belegung, vor dem `/cast`.
+- **Je Belegung und nicht für alle:** `/stopcasting` bricht auch einen
+  eigenen laufenden Zauber ab. Auf einer langen Heilung, die man
+  zweimal klickt, will das niemand.
+- Nur für die Art „Zauber“; ein eigener Makrotext bleibt, wie er ist.
+- `/sana klick` nennt die Belegungen „(mit /stopcasting)“.
+- Die Belegungszeile hat jetzt sieben Spalten statt sechs.
+
+**Nicht gemessen:** ob `/stopcasting` auf diesem Client das Schießen
+mit dem Zauberstab abbricht. Den Befehl selbst führt der Client
+(Blizzard_ChatFrameBase/Shared/SlashCommands.lua:390).
+
+`/reload` genügt.

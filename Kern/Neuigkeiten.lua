@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.164.0", zeilen = {
+        "Klickzauber: neuer Haken „Stopp“ je Belegung -- bricht vor dem Zauber ab, was du gerade wirkst, etwa das Schießen mit dem Zauberstab.",
+    }},
     {version = "0.163.0", zeilen = {
         "Bufftracker: je Buff lässt sich „Nur ich selbst“ wählen -- für Buffs wie Inneres Feuer, die nur auf den eigenen Charakter gehen.",
     }},

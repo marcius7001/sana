@@ -7576,7 +7576,10 @@ local KLICK_HINWEIS = 16    -- Hoehe der Zeile unter einer Belegung, wenn sie st
 -- der uebrigen Spalten nichts.
 -- SECHS SEIT 0.90.0: der Haken "Max. Rang" je Zeile. Die Summe bleibt
 -- 22; Taste und Wert geben je eine Einheit ab, "Tote" ebenfalls.
-local KLICK_SPALTEN = {5, 3, 6, 2, 3, 3}
+-- SIEBEN SEIT 0.164.0: der Haken "Stopp" je Zeile. Die Gewichte sind
+-- Anteile (F.Spalten teilt durch die Summe); die Summe ist jetzt 24,
+-- jede alte Spalte gibt also ein Zwölftel ab.
+local KLICK_SPALTEN = {5, 3, 6, 2, 3, 2, 3}
 
 -- Was UNTER dem Rollfach noch steht: die Knopfreihe (32 + 8 Stufe)
 -- und der Seitenhinweis (24 + 8). Das Rollfach bekommt den Rest.
@@ -7839,7 +7842,7 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
     do
         local k = F.Spalten(inhalt, KLICK_SPALTEN)
         local NAMEN = {"Taste", "Art", "Zauber oder Makro", "Tote",
-                       "Max. Rang", ""}
+                       "Max. Rang", "Stopp", ""}
         for n, text in ipairs(NAMEN) do
             if text ~= "" then
                 -- UEBER F.Ueberschrift und nicht mit einem nackten
@@ -7980,7 +7983,12 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
         local rangH = F.Haken(f[5], "Max. Rang",
             function() local z = Zeile(i) return z and z["hoechsterRang"] end,
             function(w) ZeileSetzen(i, "hoechsterRang", w) end)
-        local wegH = F.Knopf(f[6], "entfernen", function()
+        -- /stopcasting DAVOR (0.164.0), je Zuweisung -- siehe
+        -- Klick/Klickzauber, Zaubertext.
+        local stoppH = F.Haken(f[6], "Stopp",
+            function() local z = Zeile(i) return z and z["stopp"] end,
+            function(w) ZeileSetzen(i, "stopp", w) end)
+        local wegH = F.Knopf(f[7], "entfernen", function()
             Z.Entfernen(F.Rahmen(), Nummer(i))
             F.Alles(inhalt)
         end)
@@ -8033,6 +8041,7 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
             local warnung = da and Z.Zeilenwarnung and Z.Zeilenwarnung(z) or nil
             hinweisB:SetShown(HinweisNoetig(i))
             toteH:SetShown(da and z["art"] == "zauber")
+            stoppH:SetShown(da and z["art"] == "zauber")
             -- NUR, WO ES RAENGE GIBT: gefragt wird der Untertitel des
             -- gewaehlten Zaubers ("Rang 4"). Ein Zauber ohne Rang --
             -- und auf einem Client ohne Raenge jeder -- zeigt den

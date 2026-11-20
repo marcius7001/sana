@@ -192,6 +192,17 @@ E("Bufftracker: je Buff lässt sich „Nur ich selbst“ wählen -- für Buffs w
   fr="Suivi des améliorations\xa0: «\xa0Moi uniquement\xa0» se choisit par amélioration -- pour celles comme Feu intérieur, qui ne se lancent que sur son propre personnage.",
   es="Rastreador de beneficios: se puede elegir \"Solo yo\" por beneficio -- para beneficios como Fuego interno, que solo se lanzan sobre tu propio personaje.",
   ru="Отслеживание баффов: для каждого баффа можно выбрать «Только я» -- для таких, как Внутренний огонь, которые накладываются только на своего персонажа.")
+E("Stopp", "Stop", fr="Stop", es="Parar", ru="Стоп")
+E("Bricht vor diesem Zauber ab, was du gerade wirkst (/stopcasting) -- etwa das Schießen mit dem Zauberstab. Auch ein eigener laufender Zauber wird dabei abgebrochen.",
+  "Cancels whatever you are casting before this spell (/stopcasting) -- for example shooting with a wand. A spell of your own that is still being cast is cancelled as well.",
+  fr="Interrompt ce que vous lancez avant ce sort (/stopcasting) -- par exemple le tir à la baguette. Un de vos sorts encore en cours est interrompu lui aussi.",
+  es="Cancela lo que estés lanzando antes de este hechizo (/stopcasting) -- por ejemplo el disparo con varita. Un hechizo tuyo que aún se esté lanzando también se cancela.",
+  ru="Прерывает то, что вы сейчас применяете, перед этим заклинанием (/stopcasting) -- например, стрельбу из жезла. Ваше собственное ещё не завершённое заклинание тоже прерывается.")
+E("Klickzauber: neuer Haken „Stopp“ je Belegung -- bricht vor dem Zauber ab, was du gerade wirkst, etwa das Schießen mit dem Zauberstab.",
+  'Click Casting: new "Stop" checkbox per binding -- cancels whatever you are casting before the spell, for example shooting with a wand.',
+  fr="Click Casting\xa0: nouvelle case «\xa0Stop\xa0» par affectation -- interrompt ce que vous lancez avant le sort, par exemple le tir à la baguette.",
+  es="Click Casting: nueva casilla \"Parar\" por asignación -- cancela lo que estés lanzando antes del hechizo, por ejemplo el disparo con varita.",
+  ru="Click Casting: новая галочка «Стоп» для каждой привязки -- прерывает то, что вы сейчас применяете, перед заклинанием, например стрельбу из жезла.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

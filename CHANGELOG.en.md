@@ -288,3 +288,4 @@ Newest version at the bottom.
 | 0.161.0 | New indicator source "Charmed" (catalog: Charmed (Border) / Charmed (Fill)) marks mind-controlled group members in purple with a freely selectable color; the status text now shows "Feigning" instead of "Dead" for hunters feigning death, and they keep their health and resource values |
 | 0.162.0 | New text indicator "Threat (Percent)" in the catalog: shows threat as a number – on friendly frames that character's threat on your target, on target/focus/boss frames your own threat on that enemy |
 | 0.163.0 | Buff Tracker: new per-buff option "Only Myself" for buffs that can only be cast on yourself (e.g. Inner Fire) – the tracker then checks only your own character instead of listing the whole group as missing |
+| 0.164.0 | Click Casting: new "Stop" checkbox per binding – puts `/stopcasting` in front of the spell, so whatever you are currently casting (e.g. shooting with a wand) is cancelled first |

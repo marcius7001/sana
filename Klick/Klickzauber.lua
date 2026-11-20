@@ -889,8 +889,18 @@ end
 -- Der Makrotext. @mouseover auf beiden Clients (siehe Kopf).
 -- "tot" dreht nodead auf dead um -- damit ein Wiederbelebungszauber
 -- belegbar ist, ohne dass Sana eine Liste solcher Zauber pflegen muss.
-local function Zaubertext(name, tot)
-    return "/cast [@mouseover," .. (tot and "dead" or "nodead") .. "] "
+--
+-- "stopp" (0.164.0) setzt /stopcasting davor. Verlangt: "bei
+-- Klickzauber noch eine Stopcasting-Option als Checkbox, zum Beispiel
+-- wenn man schiesst, dass damit abgebrochen wird". JE ZEILE und nicht
+-- für alle: /stopcasting bricht auch einen eigenen laufenden Zauber
+-- ab -- auf einer langen Heilung, die man zweimal klickt, will das
+-- niemand. Ob es das Schiessen mit dem Zauberstab auf diesem Client
+-- abbricht, ist NICHT GEMESSEN; /stopcasting selbst steht in Blizzards
+-- Befehlsliste (Blizzard_ChatFrameBase/Shared/SlashCommands.lua:390).
+local function Zaubertext(name, tot, stopp)
+    return (stopp and "/stopcasting\n" or "")
+        .. "/cast [@mouseover," .. (tot and "dead" or "nodead") .. "] "
         .. name .. "\n/stopspelltarget"
 end
 Z.Zaubertext = Zaubertext
@@ -1010,7 +1020,8 @@ local function Deuten(zeile, einheit)
         end
         d.name = name
         d.tot = zeile["tot"] and true or false
-        d.makrotext = Zaubertext(name, d.tot)
+        d.stopp = zeile["stopp"] and true or false
+        d.makrotext = Zaubertext(name, d.tot, d.stopp)
     elseif art == "ziel" then
         if not BlizzLaesst(art, vorsatz, taste) then
             d.typ = "macro"
@@ -1677,6 +1688,7 @@ function Z.Bericht(rahmen)
                     if ersatzName then was = was .. " -> " .. ersatzName end
                     if d.tot then was = was .. " (auf Tote)" end
                     if d.hoechsterRang then was = was .. " (höchster Rang)" end
+                    if d.stopp then was = was .. " (mit /stopcasting)" end
                 elseif d.art == "ziel" and d.ueberMakro then
                     was = was .. " (über Makro " .. ZIEL_MAKRO .. ")"
                 elseif d.art == "menue" and d.wirktNicht then
