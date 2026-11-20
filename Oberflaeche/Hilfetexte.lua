@@ -235,7 +235,7 @@ H["designer"] = {
     ["Ausgeblendeten Buff wieder zeigen"] =
         "Nimmt einen Buff aus der Ausblendliste heraus.",
     ["Buff auch von anderen zeigen"] =
-        "Eine Ausnahme von „Nur eigene“: dieser Buff erscheint auch, wenn ihn jemand anderes gewirkt hat.",
+        "Die Erweiterung von „Nur eigene“: zeigt Buffs, die dein Charakter selbst wirken kann, auch wenn sie nicht von ihm stammen -- etwa von einem Klassenkollegen. Wirkt nur bei Charakteren, die den Buff im Zauberbuch haben; sonst ruht der Eintrag.",
     ["Buff wieder nur von mir zeigen"] =
         "Hebt die Ausnahme auf; der Buff erscheint wieder nur, wenn du ihn gewirkt hast.",
     ["Diese Kennungen aus"] =

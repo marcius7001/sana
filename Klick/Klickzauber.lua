@@ -1782,6 +1782,13 @@ do
         if type(B) == "table" and type(B.Anstossen) == "function" then
             pcall(B.Anstossen)
         end
+        -- Die Ausnahmen von "Nur eigene" hängen am Zauberbuch (0.160.0).
+        if ereignis == "SPELLS_CHANGED" then
+            local Au = S.module.auren
+            if type(Au) == "table" and type(Au.EigeneGeaendert) == "function" then
+                pcall(Au.EigeneGeaendert)
+            end
+        end
     end)
 end
 

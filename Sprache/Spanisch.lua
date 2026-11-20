@@ -219,6 +219,7 @@ L.Lade("es", {
     ["Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter."] = "Los huecos de jefe ya no forman parte de la vista previa del grupo. Tienen la suya: \"Vista previa de jefes\" en la pestaña \"Jefes\", con pestaña de título.",
     ["Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze."] = "El ancho en píxeles. En el texto limita la línea; 0 significa sin límite.",
     ["Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen."] = "Las listas de beneficios solo muestran beneficios cuyo nombre esté en el libro de hechizos de este personaje. Para un beneficio ajeno, desmarca la casilla un momento.",
+    ["Die Erweiterung von „Nur eigene“: zeigt Buffs, die dein Charakter selbst wirken kann, auch wenn sie nicht von ihm stammen -- etwa von einem Klassenkollegen. Wirkt nur bei Charakteren, die den Buff im Zauberbuch haben; sonst ruht der Eintrag."] = "La ampliación de \"Solo propios\": muestra beneficios que tu personaje puede lanzar él mismo aunque no procedan de él -- por ejemplo, el mismo beneficio lanzado por otro jugador de tu clase. La entrada solo actúa en personajes que tienen el beneficio en su libro de hechizos; en los demás queda inactiva.",
     ["Die Farbe der Gesundheitsleiste, wenn weder Klassenfarbe noch Reaktionsfarbe noch Farbverlauf gilt."] = "El color de la barra de salud cuando no se aplica ni el color de clase, ni el de reacción, ni el degradado de color.",
     ["Die Farbe der Leiste bei einem gewöhnlichen Zauber."] = "El color de la barra con un hechizo normal.",
     ["Die Farbe der Leiste bei einem kanalisierten Zauber."] = "El color de la barra con un hechizo canalizado.",
@@ -314,7 +315,6 @@ L.Lade("es", {
     ["Ein gezeichneter Schmuckrahmen um das ganze Unitframe. „Keiner“ schaltet ihn ab."] = "Un borde ornamental dibujado alrededor de todo el marco de unidad. \"Ninguno\" lo desactiva.",
     ["Ein schmaler Balken am unteren Rand des Buffs, der mit der Restzeit schrumpft. Er trägt die Farbe der Darstellung."] = "Una barra estrecha en el borde inferior del beneficio que se encoge con el tiempo restante. Usa el color del estilo.",
     ["Ein zweiter Charakter, andere Einstellungen"] = "Un segundo personaje, otra configuración",
-    ["Eine Ausnahme von „Nur eigene“: dieser Buff erscheint auch, wenn ihn jemand anderes gewirkt hat."] = "Una excepción a \"Solo propios\": este beneficio aparece también si lo ha lanzado otro.",
     ["Eine eigene Zeile mit dem Wiederbelebungszauber anlegen und „Tote“ anhaken: sie wirkt dann auf tote Einheiten, und dieselbe Taste kann für Lebende einen Heilzauber tragen."] = "Crea una fila aparte con el hechizo de resurrección y marca \"Muertos\": así actúa sobre unidades muertas, y el mismo botón puede llevar un hechizo de sanación para los vivos.",
     ["Eine helle Kante am Ende der Füllung; sie macht kleine Änderungen der Gesundheit besser sichtbar."] = "Un filo claro al final del relleno; hace más visibles los cambios pequeños de salud.",
     ["Eine technische Einstellung für den Farbverlauf. Bleibt die Leiste trotz Verlauf immer grün, hier auf 0 bis 100 stellen. /sana leben misst, was der Client liefert."] = "Un ajuste técnico para el degradado de color. Si la barra sigue siempre en verde pese al degradado, pon aquí 0 a 100. /sana leben mide lo que entrega el cliente.",
@@ -1036,6 +1036,7 @@ L.Lade("es", {
     ["übernehmen von"] = "copiar de",
     ["Русский"] = "Русский",
     ["„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur."] = "\"Conservar como propio\" termina la herencia y conserva los valores heredados como propios: así una configuración base se convierte en un marco de unidad que sigues editando por separado. Sus valores propios anteriores se pierden. \"propio\" en la lista solo termina la herencia.",
+    ["„Buff auch von anderen zeigen“ wirkt jetzt nur bei Charakteren, die den Buff selbst wirken können. Das mitgelieferte Preset trägt keine Bufflisten mehr."] = "\"Mostrar beneficio también de otros\" solo actúa ahora en personajes que pueden lanzar ellos mismos el beneficio. El preset incluido ya no contiene listas de beneficios.",
     ["„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template."] = "Desmarcar \"Indicador activo\" lo oculta y conserva sus ajustes. \"Quitar\" en la columna izquierda lo elimina de la plantilla.",
 })
 

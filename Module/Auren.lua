@@ -1432,6 +1432,30 @@ local function FremdKennungen(eintrag)
     if NurUnter(eintrag) then return nil end
     local menge = Namensmenge(eintrag.auchFremde)
     if not menge then return nil end
+    -- NUR, WAS DIESER CHARAKTER SELBST WIRKEN KANN (0.160.0).
+    --
+    -- Gemeldet: auf dem Priester stand "Mal der Wildnis" trotz "Nur
+    -- eigene" -- die Ausnahme stammte vom Druiden und steht im
+    -- Template, also im Profil, das beide benutzen. Entschieden:
+    --   "Nur eigene"            was der Charakter selbst gewirkt hat;
+    --   "auch von anderen"      die Erweiterung: Dauerbuffs, die ICH
+    --                           ZAUBERN KANN, müssen nicht von mir sein;
+    --   "Nur eigene" aus        alles, von jedem.
+    -- Eine Ausnahme für einen Buff, den dieser Charakter nicht im
+    -- Zauberbuch hat, RUHT also: sie bleibt gespeichert (der Druide
+    -- braucht sie) und wirkt hier nicht.
+    --
+    -- Ist das Buch nicht zu lesen (EigeneNamen = nil), wird NICHT
+    -- gefiltert -- wie überall, wo nach den eigenen Namen gefragt wird.
+    local eigene = M.EigeneNamen()
+    if eigene then
+        local bleibt, zahl = {}, 0
+        for name in pairs(menge) do
+            if eigene[name] then bleibt[name] = true zahl = zahl + 1 end
+        end
+        if zahl == 0 then return nil end
+        menge = bleibt
+    end
     local ein = {}
     for _, karte in ipairs({BuffKarte() or {}, _G.SanaProfile
         and _G.SanaProfile["dauerbuffs"] or {}}) do
@@ -1442,6 +1466,38 @@ local function FremdKennungen(eintrag)
     return ein
 end
 M.FremdKennungen = FremdKennungen
+
+-- Welche Ausnahmen dieses Indikators RUHEN, weil der Charakter den
+-- Buff nicht wirken kann. Für Bericht und Oberfläche.
+function M.FremdRuhend(eintrag)
+    local ruhend = {}
+    if type(eintrag) ~= "table" then return ruhend end
+    local menge = Namensmenge(eintrag.auchFremde)
+    local eigene = M.EigeneNamen()
+    if not menge or not eigene then return ruhend end
+    for name in pairs(menge) do
+        if not eigene[name] then ruhend[#ruhend + 1] = name end
+    end
+    table.sort(ruhend)
+    return ruhend
+end
+
+-- Hat sich geändert, was der Charakter wirken kann? Dann müssen die
+-- Ausnahmen neu gerechnet werden. Gerufen bei SPELLS_CHANGED; baut nur
+-- neu, wenn sich die Namen wirklich geändert haben -- das Ereignis
+-- kommt beim Anmelden mehrfach.
+local eigeneMerker = nil
+function M.EigeneGeaendert()
+    local eigene = M.EigeneNamen()
+    local namen = {}
+    for name in pairs(eigene or {}) do namen[#namen + 1] = name end
+    table.sort(namen)
+    local jetzt = eigene and table.concat(namen, "\n") or "?"
+    if jetzt == eigeneMerker then return false end
+    eigeneMerker = jetzt
+    M.Anwenden()
+    return true
+end
 
 -- Die gelernten Buffnamen, sortiert. nurDauer: nur die langen.
 -------------------------------------------------

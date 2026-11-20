@@ -219,6 +219,7 @@ L.Lade("ru", {
     ["Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter."] = "Места боссов больше не входят в предпросмотр группы. У них свой: «Предпросмотр боссов» на вкладке «Боссы», с ярлыком-заголовком.",
     ["Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze."] = "Ширина в пикселях. Для текста она ограничивает строку; 0 – без ограничения.",
     ["Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen."] = "В списках баффов есть только баффы, название которых есть в книге заклинаний этого персонажа. Чтобы выбрать чужой бафф, ненадолго снимите флажок.",
+    ["Die Erweiterung von „Nur eigene“: zeigt Buffs, die dein Charakter selbst wirken kann, auch wenn sie nicht von ihm stammen -- etwa von einem Klassenkollegen. Wirkt nur bei Charakteren, die den Buff im Zauberbuch haben; sonst ruht der Eintrag."] = "Расширение «Только свои»: показывает баффы, которые ваш персонаж может накладывать сам, даже если их наложил не он -- например, тот же бафф от другого игрока вашего класса. Запись действует только у персонажей, у которых этот бафф есть в книге заклинаний; у остальных она бездействует.",
     ["Die Farbe der Gesundheitsleiste, wenn weder Klassenfarbe noch Reaktionsfarbe noch Farbverlauf gilt."] = "Цвет полосы здоровья, если не действуют ни цвет класса, ни цвет отношения, ни цветовой градиент.",
     ["Die Farbe der Leiste bei einem gewöhnlichen Zauber."] = "Цвет полосы при обычном заклинании.",
     ["Die Farbe der Leiste bei einem kanalisierten Zauber."] = "Цвет полосы при поддерживаемом заклинании.",
@@ -314,7 +315,6 @@ L.Lade("ru", {
     ["Ein gezeichneter Schmuckrahmen um das ganze Unitframe. „Keiner“ schaltet ihn ab."] = "Рисованный орнамент вокруг всей рамки. «Нет» его отключает.",
     ["Ein schmaler Balken am unteren Rand des Buffs, der mit der Restzeit schrumpft. Er trägt die Farbe der Darstellung."] = "Узкая полоска у нижнего края баффа, которая сокращается вместе с оставшимся временем. Ее цвет – цвет отображения.",
     ["Ein zweiter Charakter, andere Einstellungen"] = "Второй персонаж, другие настройки",
-    ["Eine Ausnahme von „Nur eigene“: dieser Buff erscheint auch, wenn ihn jemand anderes gewirkt hat."] = "Исключение из «Только свои»: этот бафф виден и тогда, когда его наложил кто-то другой.",
     ["Eine eigene Zeile mit dem Wiederbelebungszauber anlegen und „Tote“ anhaken: sie wirkt dann auf tote Einheiten, und dieselbe Taste kann für Lebende einen Heilzauber tragen."] = "Создайте отдельную строку с заклинанием воскрешения и установите флажок «Мертвые»: тогда она действует на мертвых, а на той же кнопке для живых может быть заклинание лечения.",
     ["Eine helle Kante am Ende der Füllung; sie macht kleine Änderungen der Gesundheit besser sichtbar."] = "Яркий блик на конце заполнения; с ним небольшие изменения здоровья заметнее.",
     ["Eine technische Einstellung für den Farbverlauf. Bleibt die Leiste trotz Verlauf immer grün, hier auf 0 bis 100 stellen. /sana leben misst, was der Client liefert."] = "Техническая настройка цветового градиента. Если полоса, несмотря на градиент, всегда зеленая, выберите здесь от 0 до 100. /sana leben показывает, что выдает клиент.",
@@ -1036,6 +1036,7 @@ L.Lade("ru", {
     ["übernehmen von"] = "взять из",
     ["Русский"] = "Русский",
     ["„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur."] = "«Сохранить как свое» отменяет наследование и оставляет унаследованные значения как собственные: так из базовой настройки получается рамка, которую вы дальше настраиваете отдельно. Прежние собственные значения при этом теряются. «свое» в списке только отменяет наследование.",
+    ["„Buff auch von anderen zeigen“ wirkt jetzt nur bei Charakteren, die den Buff selbst wirken können. Das mitgelieferte Preset trägt keine Bufflisten mehr."] = "«Показывать бафф и от других» теперь действует только у персонажей, которые сами могут наложить этот бафф. Встроенный пресет больше не содержит списков баффов.",
     ["„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template."] = "Снятый флажок «Индикатор включен» скрывает индикатор, сохраняя его настройки. «Убрать» в левом столбце удаляет его из шаблона.",
 })
 

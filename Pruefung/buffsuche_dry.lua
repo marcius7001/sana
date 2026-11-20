@@ -76,7 +76,15 @@ do
     if AU.Kann and AU.Kann() then
         pruefe("1 ohne Buch", AU.EigeneNamen(), nil)
         pruefe("2 ohne Buch bleibt die Liste ganz", #AU.BuffNamen(false, true), 5)
-    end
+            -- 0.160.0: ohne Buch ruht keine Ausnahme -- beide gelten.
+        local e0 = {quelle = "aurenBuffs", nurEigene = true,
+            auchFremde = "Verjüngung;Machtwort: Seelenstärke"}
+        local f0 = AU.FremdKennungen(e0) or {}
+        local n0 = 0
+        for _ in pairs(f0) do n0 = n0 + 1 end
+        wahr("9 ohne Buch fehlen Ausnahmen", n0 >= 2)
+        pruefe("9 ohne Buch ruht nichts", #AU.FremdRuhend(e0), 0)
+end
 end
 
 local S = Laden(true)
@@ -147,6 +155,72 @@ do
         pruefe("3 eine Liste holt die Namen noch ungefiltert", roh, 0)
         D.Unter.SucheSetzen("")
     end
+end
+
+-------------------------------------------------
+-- 9. Ausnahmen von "Nur eigene" gelten nur für Buffs, die dieser
+--    Charakter selbst wirken kann (0.160.0).
+--
+-- Gemeldet: auf dem Priester stand "Mal der Wildnis" trotz "Nur
+-- eigene" -- die Ausnahme stammte vom Druiden und steht im Profil.
+-------------------------------------------------
+do
+    local function Namen(menge)
+        local n = {}
+        for id in pairs(menge or {}) do
+            local name = C_Spell and nil
+            n[#n + 1] = id
+        end
+        return n
+    end
+    local eigene = AU.EigeneNamen()
+    wahr("9 das Buch nennt Verjüngung, nicht Seelenstärke",
+        eigene and eigene["Verjüngung"] and not eigene["Machtwort: Seelenstärke"])
+    -- a) Beide auf der Liste: nur die eigene wirkt.
+    local e = {quelle = "aurenBuffs", nurEigene = true,
+        auchFremde = "Verjüngung;Machtwort: Seelenstärke"}
+    local nurV = AU.FremdKennungen({quelle = "aurenBuffs", nurEigene = true,
+        auchFremde = "Verjüngung"})
+    local beide = AU.FremdKennungen(e)
+    wahr("9a keine Kennungen für die eigene Ausnahme", type(nurV) == "table" and next(nurV) ~= nil)
+    local gleich = type(beide) == "table"
+    if gleich then
+        for id in pairs(nurV or {}) do if not beide[id] then gleich = false end end
+        for id in pairs(beide) do if not (nurV or {})[id] then gleich = false end end
+    end
+    wahr("9a die fremde Ausnahme wirkt mit", gleich)
+    pruefe("9a ruhend nicht gemeldet", table.concat(AU.FremdRuhend(e), ";"),
+        "Machtwort: Seelenstärke")
+    -- b) Nur eine fremde: gar keine Ausnahme -- nil, nicht {}.
+    pruefe("9b nur eine fremde Ausnahme wirkt trotzdem",
+        AU.FremdKennungen({quelle = "aurenBuffs", nurEigene = true,
+            auchFremde = "Machtwort: Seelenstärke"}), nil)
+    -- c) Gespeichert bleibt sie: der andere Charakter braucht sie.
+    pruefe("9c die Liste wurde angefasst", e.auchFremde,
+        "Verjüngung;Machtwort: Seelenstärke")
+    -- d) "Nur eigene" aus: keine Ausnahmen, wie bisher.
+    pruefe("9d ohne 'Nur eigene' Ausnahmen",
+        AU.FremdKennungen({quelle = "aurenBuffs", nurEigene = false,
+            auchFremde = "Verjüngung"}), nil)
+    -- e) Das Buch ändert sich: einmal neu bauen, dann nicht wieder.
+    local rufe = 0
+    local alt = AU.Anwenden
+    AU.Anwenden = function(...) rufe = rufe + 1 end
+    AU.EigeneGeaendert()
+    local nachErstem = rufe
+    AU.EigeneGeaendert()
+    AU.EigeneGeaendert()
+    pruefe("9e ohne Änderung neu gebaut", rufe, nachErstem)
+    wahr("9e beim ersten Mal nicht gebaut", nachErstem <= 1)
+    AU.Anwenden = alt
+    -- f) Das mitgelieferte Preset trägt keine Bufflisten.
+    local q = assert(io.open(WURZEL .. "/Kern/Preset.lua", "rb")):read("*a")
+    wahr("9f das Preset trägt Ausnahmen von 'Nur eigene'",
+        q:find('auchFremde = "[^"]') == nil)
+    wahr("9f das Preset trägt eine Ausblendliste", q:find('ausNamen = "[^"]') == nil)
+    local w = assert(io.open(WURZEL .. "/Werkzeug-preset.lua", "rb")):read("*a")
+    wahr("9f das Preset-Werkzeug leert die Listen nicht",
+        w:find('{"auchFremde", "ausNamen"}', 1, true) ~= nil)
 end
 
 if fehler == 0 then print("alles gut") else print(fehler .. " Fehler") os.exit(1) end

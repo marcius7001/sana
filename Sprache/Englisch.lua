@@ -223,6 +223,7 @@ L.Lade("en", {
     ["Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eigene: „Vorschau der Bosse“ auf der Lasche „Bosse“, mit Reiter."] = "The boss slots are no longer part of the group preview. They have their own: \"Boss Preview\" on the \"Bosses\" tab, with a title tab.",
     ["Die Breite in Bildpunkten. Bei Text begrenzt sie die Zeile; 0 heißt keine Grenze."] = "The width in pixels. For text it limits the line; 0 means no limit.",
     ["Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen."] = "The buff lists show only buffs whose name is in this character's spellbook. Untick briefly to pick another class's buff.",
+    ["Die Erweiterung von „Nur eigene“: zeigt Buffs, die dein Charakter selbst wirken kann, auch wenn sie nicht von ihm stammen -- etwa von einem Klassenkollegen. Wirkt nur bei Charakteren, die den Buff im Zauberbuch haben; sonst ruht der Eintrag."] = "The extension of \"Own Only\": shows buffs your character can cast itself even when they do not come from it -- for example the same buff from another player of your class. The entry only takes effect on characters who have the buff in their spellbook; on all others it is dormant.",
     ["Die Farbe der Gesundheitsleiste, wenn weder Klassenfarbe noch Reaktionsfarbe noch Farbverlauf gilt."] = "The color of the health bar when neither class color, reaction color nor gradient applies.",
     ["Die Farbe der Leiste bei einem gewöhnlichen Zauber."] = "The color of the bar for an ordinary cast.",
     ["Die Farbe der Leiste bei einem kanalisierten Zauber."] = "The color of the bar for a channeled spell.",
@@ -318,7 +319,6 @@ L.Lade("en", {
     ["Ein gezeichneter Schmuckrahmen um das ganze Unitframe. „Keiner“ schaltet ihn ab."] = "A drawn ornamental border around the whole unit frame. \"None\" turns it off.",
     ["Ein schmaler Balken am unteren Rand des Buffs, der mit der Restzeit schrumpft. Er trägt die Farbe der Darstellung."] = "A narrow bar at the bottom edge of the buff that shrinks with the remaining time. It uses the display color.",
     ["Ein zweiter Charakter, andere Einstellungen"] = "A Second Character, Different Settings",
-    ["Eine Ausnahme von „Nur eigene“: dieser Buff erscheint auch, wenn ihn jemand anderes gewirkt hat."] = "An exception to \"Own Only\": this buff also appears when someone else cast it.",
     ["Eine eigene Zeile mit dem Wiederbelebungszauber anlegen und „Tote“ anhaken: sie wirkt dann auf tote Einheiten, und dieselbe Taste kann für Lebende einen Heilzauber tragen."] = "Create a separate row with the resurrection spell and tick \"Dead\": it then works on dead units, and the same key can carry a healing spell for the living.",
     ["Eine helle Kante am Ende der Füllung; sie macht kleine Änderungen der Gesundheit besser sichtbar."] = "A bright edge at the end of the fill; it makes small health changes easier to see.",
     ["Eine technische Einstellung für den Farbverlauf. Bleibt die Leiste trotz Verlauf immer grün, hier auf 0 bis 100 stellen. /sana leben misst, was der Client liefert."] = "A technical setting for the gradient. If the bar always stays green despite the gradient, set this to 0 to 100. /sana health measures what the client delivers.",
@@ -1040,6 +1040,7 @@ L.Lade("en", {
     ["übernehmen von"] = "copy from",
     ["Русский"] = "Русский",
     ["„Als eigen übernehmen“ löst die Vererbung und behält die geerbten Werte als eigene: so wird aus einer Grundeinstellung ein Unitframe, das du einzeln weiterbearbeitest. Die bisherigen eigenen Werte gehen dabei verloren. „eigen“ in der Auswahl löst nur."] = "\"Keep as Own\" ends the inheritance and keeps the inherited values as the frame's own: a base setup becomes a unit frame you go on editing by itself. Its previous own values are lost. \"own\" in the list only ends the inheritance.",
+    ["„Buff auch von anderen zeigen“ wirkt jetzt nur bei Charakteren, die den Buff selbst wirken können. Das mitgelieferte Preset trägt keine Bufflisten mehr."] = "\"Also Show a Buff from Others\" now only takes effect on characters who can cast the buff themselves. The bundled preset no longer carries buff lists.",
     ["„Indikator an“ abhaken blendet ihn aus und behält seine Einstellungen. „Entfernen“ in der linken Spalte löscht ihn aus dem Template."] = "Unticking \"Indicator On\" hides it and keeps its settings. \"Remove\" in the left column deletes it from the template.",
 })
 

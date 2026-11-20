@@ -16654,3 +16654,39 @@ wie überall, beliebig viele.
   an, die siebte (fehlende Methode) ist durch `W.Gelingt` doppelt
   gesichert.
 - UNGEMESSEN im Spiel: ob `SetModelAlpha` auf Forever sichtbar wirkt.
+
+## 0.160.0 -- Ausnahmen von „Nur eigene“ gelten je Charakter
+
+- Gemeldet mit Bild: bei den Dauerbuffs ist „Nur eigene“ gewählt, auf
+  dem Priester steht trotzdem „Mal der Wildnis“ -- „eigene Buffs müssen
+  sich immer auf den aktuellen Charakter beziehen“.
+- Gefunden in den gespeicherten Daten: am Indikator stand in „Buff auch
+  von anderen zeigen“ der Eintrag „Mal der Wildnis“. Die Liste steht im
+  Template, also im Profil, und galt für jeden Charakter, der es nutzt.
+  Der Filter „Nur eigene“ (HELPFUL|PLAYER) selbst war richtig.
+- Entschieden, drei Stufen:
+  1. „Nur eigene“: was der Charakter selbst gewirkt hat.
+  2. „Buff auch von anderen zeigen“ ist die Erweiterung: Buffs, die der
+     Charakter ZAUBERN KANN, müssen nicht von ihm stammen.
+  3. „Nur eigene“ aus: alle Buffs, von jedem.
+- **Umsetzung:** eine Ausnahme wirkt nur noch, wenn ihr Name im
+  Zauberbuch des aktuellen Charakters steht (`M.EigeneNamen`, dieselbe
+  Frage wie „Nur Zauber meiner Klasse“). Sonst RUHT sie: sie bleibt
+  gespeichert -- der andere Charakter braucht sie -- und wirkt hier
+  nicht. Ist das Buch nicht zu lesen, wird nicht gefiltert.
+- Ändert sich das Zauberbuch (`SPELLS_CHANGED`), werden die Ausnahmen
+  neu gerechnet -- aber nur, wenn sich die Namen wirklich geändert
+  haben; das Ereignis kommt beim Anmelden mehrfach.
+- **Das mitgelieferte Preset trägt keine Bufflisten mehr.** Mein Fehler
+  aus 0.155.1: es enthielt „Mal der Wildnis“ und „Dornen“ als Ausnahmen
+  in sechs Templates und „Lagervorteile“ als ausgeblendeten Buff -- die
+  Listen eines Druiden für jeden, der das Preset lädt. In
+  `Kern/Preset.lua` geleert; `Werkzeug-preset.lua` leert `auchFremde`
+  und `ausNamen` künftig beim Erzeugen. Wer das Preset schon geladen
+  hat, behält die Einträge im eigenen Profil; mit der neuen Regel ruhen
+  sie bei Charakteren, die den Buff nicht wirken können.
+- Der Tooltip von „Buff auch von anderen zeigen“ sagt das jetzt: Buffs,
+  die der Charakter wirken kann, auch wenn sie nicht von ihm stammen.
+- Hilfetext in fünf Sprachen, Neuigkeit. `buffsuche_dry.lua` Abschnitt
+  9, Gegenproben schlagen an.
+- UNGEMESSEN im Spiel.

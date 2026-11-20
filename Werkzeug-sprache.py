@@ -165,6 +165,11 @@ E("Die Bossplätze stehen nicht mehr in der Gruppenvorschau. Sie haben eine eige
   fr="Les emplacements de boss ne font plus partie de l’aperçu du groupe. Ils ont le leur\xa0: «\xa0Aperçu des boss\xa0» dans l’onglet «\xa0Boss\xa0», avec un onglet de titre.",
   es="Los huecos de jefe ya no forman parte de la vista previa del grupo. Tienen la suya: \"Vista previa de jefes\" en la pestaña \"Jefes\", con pestaña de título.",
   ru="Места боссов больше не входят в предпросмотр группы. У них свой: «Предпросмотр боссов» на вкладке «Боссы», с ярлыком-заголовком.")
+E("„Buff auch von anderen zeigen“ wirkt jetzt nur bei Charakteren, die den Buff selbst wirken können. Das mitgelieferte Preset trägt keine Bufflisten mehr.",
+  '"Also Show a Buff from Others" now only takes effect on characters who can cast the buff themselves. The bundled preset no longer carries buff lists.',
+  fr="«\xa0Afficher aussi celle des autres\xa0» ne s’applique désormais qu’aux personnages qui peuvent lancer eux-mêmes l’amélioration. Le préréglage fourni ne contient plus de listes d’améliorations.",
+  es="\"Mostrar beneficio también de otros\" solo actúa ahora en personajes que pueden lanzar ellos mismos el beneficio. El preset incluido ya no contiene listas de beneficios.",
+  ru="«Показывать бафф и от других» теперь действует только у персонажей, которые сами могут наложить этот бафф. Встроенный пресет больше не содержит списков баффов.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
@@ -1299,7 +1304,7 @@ E("Zeigt nur lang laufende Buffs wie Mal der Wildnis oder Seelenstärke. Sana le
 E("Zauberkennungen, durch Komma getrennt. Ist das Feld gefüllt, zeigt der Indikator nur diese Zauber.", "Spell IDs, separated by commas. If the field is filled, the indicator shows only these spells.")
 E("Dieser Buff erscheint in diesem Indikator nicht mehr. Die Liste zeigt Buffs, die Sana schon gesehen hat.", "This buff no longer appears in this indicator. The list shows buffs Sana has already seen.")
 E("Nimmt einen Buff aus der Ausblendliste heraus.", "Takes a buff off the hide list.")
-E("Eine Ausnahme von „Nur eigene“: dieser Buff erscheint auch, wenn ihn jemand anderes gewirkt hat.", "An exception to \"Own Only\": this buff also appears when someone else cast it.")
+E("Die Erweiterung von „Nur eigene“: zeigt Buffs, die dein Charakter selbst wirken kann, auch wenn sie nicht von ihm stammen -- etwa von einem Klassenkollegen. Wirkt nur bei Charakteren, die den Buff im Zauberbuch haben; sonst ruht der Eintrag.", "The extension of \"Own Only\": shows buffs your character can cast itself even when they do not come from it -- for example the same buff from another player of your class. The entry only takes effect on characters who have the buff in their spellbook; on all others it is dormant.")
 E("Hebt die Ausnahme auf; der Buff erscheint wieder nur, wenn du ihn gewirkt hast.", "Removes the exception; the buff appears again only when you cast it.")
 E("Zauberkennungen, durch Komma getrennt, die dieser Indikator nie zeigt.", "Spell IDs, separated by commas, that this indicator never shows.")
 E("Zeigt entfernbare Magie-Effekte.", "Shows removable magic effects.")

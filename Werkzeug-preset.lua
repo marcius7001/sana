@@ -86,6 +86,24 @@ for _, r in pairs(daten.rahmen or {}) do
     end
 end
 if type(daten.reichweite) == "table" then daten.reichweite.zauber = nil end
+-- DIE BUFFLISTEN JE INDIKATOR BLEIBEN DRAUSSEN (0.160.0). 0.155.1 hat
+-- sie mitgenommen: "Mal der Wildnis" und "Dornen" als Ausnahmen von
+-- "Nur eigene", "Lagervorteile" ausgeblendet -- die Listen eines
+-- Druiden, ausgeliefert an jeden, der das Preset lädt. Welche Buffs
+-- jemand sehen will, hängt an seinem Charakter, nicht am Aussehen.
+local geleert = 0
+local function ListenLeeren(t)
+    if type(t) ~= "table" then return end
+    for _, feld in ipairs({"auchFremde", "ausNamen"}) do
+        if type(t[feld]) == "string" and t[feld] ~= "" then
+            t[feld] = ""
+            geleert = geleert + 1
+        end
+    end
+    for _, v in pairs(t) do ListenLeeren(v) end
+end
+ListenLeeren(daten)
+io.stderr:write("Bufflisten geleert: " .. geleert .. "\n")
 
 local function Zahl(z)
     if z == math.floor(z) and math.abs(z) < 1e15 then
