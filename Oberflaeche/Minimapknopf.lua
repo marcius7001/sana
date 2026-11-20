@@ -342,7 +342,7 @@ local function Tipp(selbst)
     -- Kopfzeile kommt nur über SetText.
     W.Gelingt(t.SetText, t, S.NAME, 0.4, 0.8, 1)
     W.Gelingt(t.AddLine, t, Lz("Links: Einstellungen auf und zu"), 1, 1, 1)
-    W.Gelingt(t.AddLine, t, Lz("Rechts: Unitframes freigeben und festsetzen"), 1, 1, 1)
+    W.Gelingt(t.AddLine, t, Lz("Rechts: Schnellschalter"), 1, 1, 1)
     W.Gelingt(t.AddLine, t, Lz("Ziehen: am Kartenrand entlang"), 0.7, 0.7, 0.7)
     W.Gelingt(t.Show, t)
     return true
@@ -380,15 +380,128 @@ local function Links()
 end
 M.Links = Links
 
-local function Rechts()
+local function Verschieben(an)
     local V = S.kern.verschieben
     if type(V) ~= "table" or type(V.Umschalten) ~= "function" then
         print("|cff66ccff" .. S.NAME .. "|r Verschieben nicht geladen")
         return false
     end
-    local an = V.Umschalten()
+    an = V.Umschalten(an)
     print("|cff66ccff" .. S.NAME .. "|r Verschieben "
         .. (an and "an -- blaue Flächen ziehen" or "aus"))
+    return true
+end
+
+-------------------------------------------------
+-- SCHNELLSCHALTER (0.165.0): Rechtsklick öffnet ein Menü
+--
+-- Verlangt: "wir benötigen noch ein paar Schnelltasten, die man ohne
+-- die Oberfläche von Sana erreicht, zuerst der Button für
+-- Gruppenziele" -- gewählt: am Minimapknopf, "es soll noch was dazu
+-- kommen"; und: "das Aktionsfenster auch gleich mit einbinden".
+--
+-- EINE LISTE, und das Menü zeichnet sie. Ein neuer Schalter ist ein
+-- Eintrag hier: text (Schlüssel der Übersetzung), lesen() -> an?,
+-- setzen(an). Was beim Stellen sonst zu tun ist -- Kampf, Ereignisse
+-- --, weiß das Modul hinter setzen, nicht diese Datei.
+--
+-- DAS MENUE IST BLIZZARDS (MenuUtil.CreateContextMenu, wie die
+-- Auswahllisten in Oberflaeche/Fenster.lua): CreateCheckbox(text,
+-- isSelected, setSelected) zeichnet den Haken und fragt ihn bei jedem
+-- Öffnen neu (Blizzard_Menu/MenuUtil.lua:216). "Verschieben" war bis
+-- 0.164.0 der Rechtsklick selbst und ist jetzt der erste Eintrag.
+--
+-- IM KAMPF: das Ziel des Mitglieds hängt an geschützten Knöpfen.
+-- Z.Stellen schreibt sofort und zieht über Kern/Kampf nach dem Kampf
+-- nach -- hier steht nur die Meldung dazu.
+-------------------------------------------------
+M.SCHALTER = {
+    {schluessel = "verschieben", text = "Unitframes verschieben",
+     lesen = function()
+         local V = S.kern.verschieben
+         return type(V) == "table" and V.offen == true
+     end,
+     setzen = function(an) return Verschieben(an) end},
+    {schluessel = "gruppenziel", text = "Ziel des Mitglieds",
+     lesen = function()
+         local Z = S.rahmen and S.rahmen.gruppenziel
+         return type(Z) == "table" and W.Bool(W.Ruf(Z.An), false)
+     end,
+     setzen = function(an)
+         local Z = S.rahmen and S.rahmen.gruppenziel
+         if type(Z) ~= "table" or type(Z.Stellen) ~= "function" then return false end
+         local ok = W.Ruf(Z.Stellen, "an", an) == true
+         if ok and W.Bool(W.Ruf(InCombatLockdown), false) then
+             print("|cff66ccff" .. S.NAME .. "|r "
+                 .. Lz("Wirkt nach dem Kampf."))
+         end
+         return ok
+     end},
+    {schluessel = "aktionen", text = "Aktionsliste",
+     lesen = function()
+         local A = S.module and S.module.aktionen
+         return type(A) == "table" and W.Bool(W.Ruf(A.An), false)
+     end,
+     setzen = function(an)
+         local A = S.module and S.module.aktionen
+         if type(A) ~= "table" or type(A.Umschalten) ~= "function" then return false end
+         W.Ruf(A.Umschalten, an)
+         return true
+     end},
+}
+
+local function SchalterVon(schluessel)
+    for _, e in ipairs(M.SCHALTER) do
+        if e.schluessel == schluessel then return e end
+    end
+end
+
+function M.SchalterAn(schluessel)
+    local e = SchalterVon(schluessel)
+    return e ~= nil and e.lesen() and true or false
+end
+
+-- an == nil schaltet um.
+function M.Schalten(schluessel, an)
+    local e = SchalterVon(schluessel)
+    if not e then return false end
+    if an == nil then an = not e.lesen() end
+    return e.setzen(an and true or false) and true or false
+end
+
+local function Erzeuger(_, wurzel)
+    W.Gelingt(wurzel.CreateTitle, wurzel, S.NAME)
+    for _, e in ipairs(M.SCHALTER) do
+        local schluessel = e.schluessel
+        W.Gelingt(wurzel.CreateCheckbox, wurzel, Lz(e.text),
+            function() return M.SchalterAn(schluessel) end,
+            function() M.Schalten(schluessel) end)
+    end
+end
+M.Erzeuger = Erzeuger
+
+local menue
+local function Rechts(selbst)
+    if menue then
+        W.Gelingt(menue.Close, menue)
+        menue = nil
+        return true
+    end
+    -- OHNE MENUESYSTEM BLEIBT ES BEIM ALTEN: Rechts schaltet das
+    -- Verschieben um. Blizzard_Menu lädt auf beiden Clients
+    -- bedingungslos; ein Rechtsklick, der NICHTS tut, wäre trotzdem
+    -- das Schlimmste.
+    if type(MenuUtil) ~= "table"
+        or type(MenuUtil.CreateContextMenu) ~= "function"
+        or type(selbst) ~= "table" then
+        return Verschieben()
+    end
+    menue = W.Ruf(MenuUtil.CreateContextMenu, selbst, Erzeuger)
+    if type(menue) ~= "table" then
+        menue = nil
+        return Verschieben()
+    end
+    W.Gelingt(menue.SetClosedCallback, menue, function() menue = nil end)
     return true
 end
 M.Rechts = Rechts
@@ -523,7 +636,7 @@ local function Aufbauen()
     -- beim Drücken frei und nähme es beim Loslassen zurück.
     W.Gelingt(k.RegisterForClicks, k, "AnyUp")
     k:SetScript("OnClick", function(selbst, taste)
-        if taste == "RightButton" then Rechts() else Links() end
+        if taste == "RightButton" then Rechts(selbst) else Links() end
     end)
 
     k:SetScript("OnEnter", function(selbst) Tipp(selbst) end)

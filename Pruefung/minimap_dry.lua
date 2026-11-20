@@ -714,13 +714,71 @@ if k then
         -- Rechts: Verschieben umschalten. Gemessen wird der ZUSTAND,
         -- nicht der Aufruf -- ein Rückruf, der ins Leere greift,
         -- wäre sonst grün.
+        --
+        -- SEIT 0.165.0 OEFFNET RECHTS EIN MENUE mit Schnellschaltern;
+        -- "Verschieben" ist der erste. Der zweite Klick schließt es.
         local vorher = V.offen and true or false
+        k._erzeuger, k._offen = nil, nil
         laeuft("10 Rechtsklick", klick, k, "RightButton")
-        pruefe("10 Rechtsklick schaltet das Verschieben nicht um",
-            V.offen and true or false, not vorher)
-        laeuft("10 Rechtsklick zum zweiten Mal", klick, k, "RightButton")
-        pruefe("10 Rechtsklick schaltet nicht zurück",
+        pruefe("10 Rechtsklick schaltet das Verschieben schon um",
             V.offen and true or false, vorher)
+        wahr("10 Rechtsklick öffnet kein Menü",
+            k._offen == true and type(k._erzeuger) == "function")
+        -- Das Menü zeichnen lassen: eine Wurzel, die mitschreibt.
+        local titel, haken = nil, {}
+        local wurzel = {
+            CreateTitle = function(_, text) titel = text end,
+            CreateCheckbox = function(_, text, lesen, setzen)
+                haken[#haken + 1] = {text = text, lesen = lesen, setzen = setzen}
+            end,
+        }
+        if type(k._erzeuger) == "function" then
+            laeuft("10 Erzeuger", k._erzeuger, k, wurzel)
+        end
+        pruefe("10 der Titel ist nicht der Name", titel, S.NAME)
+        pruefe("10 nicht drei Schalter", #haken, 3)
+        pruefe("10 nicht so viele wie M.SCHALTER", #haken, #M.SCHALTER)
+        local Zg, Ak = S.rahmen.gruppenziel, S.module.aktionen
+        local MESSEN = {
+            function() return V.offen and true or false end,
+            function() return Zg.An() end,
+            function() return Ak.An() end,
+        }
+        local TEXT = {"Unitframes verschieben", "Ziel des Mitglieds", "Aktionsliste"}
+        for i, h in ipairs(haken) do
+            pruefe("10 Schalter " .. i .. " heißt anders", h.text, TEXT[i])
+            local war = MESSEN[i]()
+            pruefe("10 Schalter " .. i .. ": der Haken sagt etwas anderes", h.lesen(), war)
+            laeuft("10 Schalter " .. i .. " klicken", h.setzen)
+            pruefe("10 Schalter " .. i .. " schaltet nicht um", MESSEN[i](), not war)
+            pruefe("10 Schalter " .. i .. ": der Haken zieht nicht mit", h.lesen(), not war)
+            -- NUR DIESER: die anderen bleiben, wo sie waren.
+            for j = 1, #haken do
+                if j ~= i and MESSEN[j]() ~= haken[j].lesen() then
+                    melde("10 Schalter " .. i .. " verstellt Haken " .. j)
+                end
+            end
+            laeuft("10 Schalter " .. i .. " zurück", h.setzen)
+            pruefe("10 Schalter " .. i .. " schaltet nicht zurück", MESSEN[i](), war)
+        end
+        laeuft("10 Rechtsklick zum zweiten Mal", klick, k, "RightButton")
+        pruefe("10 der zweite Rechtsklick schließt das Menü nicht", k._offen, false)
+        pruefe("10 das Schließen schaltet das Verschieben um",
+            V.offen and true or false, vorher)
+        -- M.Schalten von außen, mit festem Wert und unbekanntem Schlüssel.
+        pruefe("10 M.Schalten(aktionen, true)", M.Schalten("aktionen", true), true)
+        pruefe("10 M.SchalterAn(aktionen)", M.SchalterAn("aktionen"), true)
+        M.Schalten("aktionen", false)
+        pruefe("10 M.SchalterAn(aktionen) nach aus", M.SchalterAn("aktionen"), false)
+        pruefe("10 unbekannter Schalter lässt sich stellen", M.Schalten("gibtesnicht"), false)
+        -- OHNE MENUESYSTEM bleibt es beim alten Rechtsklick.
+        local merk = u.MenuUtil
+        u.MenuUtil = nil
+        laeuft("10 Rechtsklick ohne MenuUtil", klick, k, "RightButton")
+        pruefe("10 ohne MenuUtil schaltet Rechts das Verschieben nicht um",
+            V.offen and true or false, not vorher)
+        laeuft("10 Rechtsklick ohne MenuUtil, zweiter", klick, k, "RightButton")
+        u.MenuUtil = merk
     end
 end
 

@@ -16794,3 +16794,28 @@ mit dem Zauberstab abbricht. Den Befehl selbst führt der Client
 (Blizzard_ChatFrameBase/Shared/SlashCommands.lua:390).
 
 `/reload` genügt.
+
+## 0.165.0 -- Schnellschalter am Minimapknopf
+
+Verlangt: „wir benötigen noch ein paar Schnelltasten, die man ohne die
+Oberfläche von Sana erreicht, zuerst der Button für Gruppenziele“ --
+gewählt: am Minimapknopf, „es soll noch was dazu kommen“; und: „das
+Aktionsfenster auch gleich mit einbinden als Schnellknopf“.
+
+- **Rechtsklick auf den Minimapknopf öffnet ein Menü** mit Haken:
+  „Unitframes verschieben“, „Ziel des Mitglieds“, „Aktionsliste“.
+  Ein zweiter Rechtsklick schließt es.
+- **„Verschieben“ ist umgezogen:** bis 0.164.0 schaltete der
+  Rechtsklick selbst das Verschieben um, jetzt ist es der erste
+  Eintrag des Menüs.
+- **Im Kampf** wird „Ziel des Mitglieds“ gemerkt und nach dem Kampf
+  wirksam; der Chat sagt es.
+- Die Schalter stehen in EINER Liste (`M.SCHALTER` in
+  Oberflaeche/Minimapknopf.lua); ein weiterer ist ein Eintrag dort.
+- Der Hinweis am Knopf nennt „Rechts: Schnellschalter“.
+
+Das Menü ist Blizzards Kontextmenü (`MenuUtil.CreateContextMenu`), wie
+bei den Auswahllisten des Einstellungsfensters. Fehlt es, bleibt der
+Rechtsklick beim alten Umschalten.
+
+`/reload` genügt.

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.165.0", zeilen = {
+        "Rechtsklick auf den Minimapknopf öffnet jetzt Schnellschalter: Unitframes verschieben, Ziel des Mitglieds und Aktionsliste.",
+    }},
     {version = "0.164.0", zeilen = {
         "Klickzauber: neuer Haken „Stopp“ je Belegung -- bricht vor dem Zauber ab, was du gerade wirkst, etwa das Schießen mit dem Zauberstab.",
     }},

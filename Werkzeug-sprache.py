@@ -101,7 +101,7 @@ E("Knopf an der Minimap", "Minimap Button")
 E("Knopf an der Minimap zeigen", "Show Minimap Button")
 E("Linksklick öffnet und schließt dieses Fenster, Rechtsklick gibt die Unitframes frei. Mit der Maus lässt sich der Knopf am Kartenrand entlang ziehen.", "Left-click opens and closes this window, right-click unlocks the unit frames. The button can be dragged along the edge of the map.")
 E("Links: Einstellungen auf und zu", "Left: open and close settings")
-E("Rechts: Unitframes freigeben und festsetzen", "Right: unlock and lock unit frames")
+E("Rechts: Schnellschalter", "Right: Quick Toggles", fr="Clic droit : bascules rapides", es="Clic derecho: conmutadores rápidos", ru="ПКМ: быстрые переключатели")
 E("Ziehen: am Kartenrand entlang", "Drag: along the edge of the map")
 
 # ---------------------------------------------------------------- Profile
@@ -203,6 +203,12 @@ E("Klickzauber: neuer Haken „Stopp“ je Belegung -- bricht vor dem Zauber ab,
   fr="Click Casting\xa0: nouvelle case «\xa0Stop\xa0» par affectation -- interrompt ce que vous lancez avant le sort, par exemple le tir à la baguette.",
   es="Click Casting: nueva casilla \"Parar\" por asignación -- cancela lo que estés lanzando antes del hechizo, por ejemplo el disparo con varita.",
   ru="Click Casting: новая галочка «Стоп» для каждой привязки -- прерывает то, что вы сейчас применяете, перед заклинанием, например стрельбу из жезла.")
+E("Wirkt nach dem Kampf.", "Takes effect after combat.", fr="Prend effet après le combat.", es="Surte efecto tras el combate.", ru="Вступит в силу после боя.")
+E("Rechtsklick auf den Minimapknopf öffnet jetzt Schnellschalter: Unitframes verschieben, Ziel des Mitglieds und Aktionsliste.",
+  "Right-clicking the minimap button now opens quick toggles: Move Unit Frames, Member's Target and Action Log.",
+  fr="Un clic droit sur le bouton de la minicarte ouvre désormais des bascules rapides\xa0: déplacer les cadres, cible du membre et journal d’actions.",
+  es="El clic derecho en el botón del minimapa abre ahora conmutadores rápidos: mover marcos, objetivo del miembro y registro de acciones.",
+  ru="Правый щелчок по кнопке у миникарты теперь открывает быстрые переключатели: перемещение рамок, цель участника и журнал действий.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
