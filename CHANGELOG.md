@@ -16960,3 +16960,22 @@ Nicht an Textindikatoren mit eigenem Modul (Statustext,
 Gesundheitstext mit Schwellenfarben): die färben selbst.
 
 `/reload` genügt.
+
+## 0.168.1 -- Klickzauber: Magiebannung fehlte in der Liste
+
+Gemeldet mit Bild: „wieso wird Magiebannung nicht in der Liste
+angezeigt?“
+
+Die kurze Liste (Gruppe, Spieler, Begleiter, eigene Fenster) zeigte
+nur, was der Client „hilfreich“ nennt. **Gemessen im Spiel:** für
+Magiebannung sind `C_Spell.IsSpellHelpful(527)` UND
+`C_Spell.IsSpellHarmful(527)` beide false -- ein Zauber auf Freund und
+Feind ist für den Client keins von beiden.
+
+- **Neue Regel:** aus der kurzen Liste fällt nur, was der Client
+  ausdrücklich schädlich nennt. Hilfreiche Zauber und solche, die
+  weder noch sind, stehen drin.
+- Ohne `IsSpellHarmful` oder bei unlesbarer Antwort gilt die alte
+  Regel.
+
+`/reload` genügt.

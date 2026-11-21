@@ -296,3 +296,4 @@ Newest version at the bottom.
 | 0.167.1 | Fixed: dragging a window by its blue handle in combat triggered a blocked-action message – moving is now cleanly refused in combat. Diagnostics: Sana now records when the client denies a unit frame its secure access on mouseover |
 | 0.167.2 | Click Casting page: the "Match Rank to Target Level" checkbox moved from the bottom right up into the heading line, above the per-binding checkboxes it belongs to |
 | 0.168.0 | Name text and other plain text indicators: new "Text Color per Class" – give individual classes their own text color (e.g. dark text for priests on the light class-colored health bar); takes priority over color and class color, players only |
+| 0.168.1 | Click Casting: the spell list for group frames now also shows spells that work on friend and foe (e.g. Dispel Magic) – only spells the client marks as harmful are left out |

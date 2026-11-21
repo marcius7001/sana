@@ -2958,6 +2958,17 @@ function Stube.Umgebung(welt)
                 local f = welt.freundlich or {}
                 return f[kennung] and true or false
             end or nil,
+            -- IsSpellHarmful (0.168.1), SpellDocumentation.lua gleich
+            -- davor. Was nicht freundlich ist, ist hier SCHÄDLICH --
+            -- ausser welt.weder[kennung]: gemessen im Spiel gibt es
+            -- Zauber, für die BEIDE Fragen false sind (Magiebannung,
+            -- 527). welt.schaedlichGeheim macht die Antwort unlesbar,
+            -- welt.ohneHarmful nimmt die Funktion weg.
+            IsSpellHarmful = (not welt.ohneHarmful) and function(kennung)
+                if welt.schaedlichGeheim then return "GEHEIM" end
+                if (welt.weder or {})[kennung] then return false end
+                return not ((welt.freundlich or {})[kennung])
+            end or nil,
             -------------------------------------------------
             -- SpellHasRange(spellIdentifier) -> hasRange
             --

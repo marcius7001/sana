@@ -466,13 +466,28 @@ end
 -- Wirkt dieser Zauber auf einen Verbündeten? Fehlt die Funktion, ist
 -- die Antwort NEIN und nicht "nehmen wir mal an": eine Liste, die
 -- ohne Filter alles zeigt, wäre genau das Gegenteil des Verlangten.
+--
+-- UND WAS WEDER NOCH IST, GEHÖRT DAZU (0.168.1). Gemeldet mit Bild:
+-- "wieso wird Magiebannung nicht in der Liste angezeigt?" -- gemessen
+-- im Spiel: C_Spell.IsSpellHelpful(527) = false UND
+-- C_Spell.IsSpellHarmful(527) = false. Ein Zauber, der auf Freund und
+-- Feind geht, ist für den Client keins von beiden, und die Frage
+-- "hilfreich?" allein warf ihn hinaus. Die Regel ist darum: heraus
+-- fällt nur, was der Client AUSDRÜCKLICH schädlich nennt.
+--
+-- Unlesbares und ein Client ohne IsSpellHarmful: die alte Antwort.
+-- Dann fehlt lieber ein Zauber in der kurzen Liste (er bleibt über
+-- "Kennung eintippen" erreichbar), als dass sie alles zeigt.
 local function Freundlich(kennung)
     if type(C_Spell) ~= "table"
         or type(C_Spell.IsSpellHelpful) ~= "function"
     then
         return false
     end
-    return W.Ruf(C_Spell.IsSpellHelpful, kennung) and true or false
+    if W.Ruf(C_Spell.IsSpellHelpful, kennung) then return true end
+    if type(C_Spell.IsSpellHarmful) ~= "function" then return false end
+    local schaedlich = W.Ruf(C_Spell.IsSpellHarmful, kennung)
+    return W.Lesbar(schaedlich) and schaedlich == false
 end
 Z.Freundlich = Freundlich
 
