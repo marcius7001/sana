@@ -38,6 +38,35 @@ V.offen = false
 -- Bauart wie V.Nachtragen gleich unten.
 --
 -- Lückenlose Liste, ipairs bricht am ersten nil ab.
+-------------------------------------------------
+-- DARF JETZT GEZOGEN WERDEN? (0.167.1)
+--
+-- Im Kampf nicht: StartMoving an einem geschützten Fenster meldet der
+-- Client als gesperrte Handlung. EINE Stelle für Griff und Reiter.
+-- melden: einmal sagen, warum nichts geschieht -- höchstens alle fünf
+-- Sekunden, ein Ziehen feuert sonst je Versuch.
+-------------------------------------------------
+local zuletztGemeldet = nil
+function V.ZiehenFrei(melden)
+    local Kampf = S.kern.kampf
+    local frei = true
+    if type(Kampf) == "table" and type(Kampf.Frei) == "function" then
+        frei = Kampf.Frei() and true or false
+    elseif type(InCombatLockdown) == "function" then
+        frei = not InCombatLockdown()
+    end
+    if frei or not melden then return frei end
+    local jetzt = type(GetTime) == "function" and GetTime() or 0
+    if not zuletztGemeldet or jetzt - zuletztGemeldet >= 5 then
+        zuletztGemeldet = jetzt
+        local L = S.kern.sprache
+        local text = "Im Kampf lassen sich Unitframes nicht verschieben."
+        if L and L.T then text = L.T(text) end
+        print("|cff66ccff" .. S.NAME .. "|r " .. text)
+    end
+    return false
+end
+
 local anmeldungen = {}
 V.anmeldungen = anmeldungen
 
@@ -130,8 +159,18 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     ziel:SetMovable(true)
     ziel:SetClampedToScreen(true)
 
+    -- IM KAMPF WIRD NICHT GEZOGEN (0.167.1). Aufgezeichnet von der
+    -- eigenen Diagnose (/sana riegel): ADDON_ACTION_BLOCKED
+    -- SanaGruppentanks:StartMoving(), kampf=true -- ein geschütztes
+    -- Fenster darf im Kampf nicht bewegt werden, und der Griff fragte
+    -- nicht. Der Reiter weiter unten fragte schon; jetzt dieselbe
+    -- Frage an EINER Stelle (V.ZiehenFrei) für beide.
     griff:RegisterForDrag("LeftButton")
+    -- griff und nicht das Argument: der Merker hängt an DIESEM Griff,
+    -- gleich, wer das Skript ruft.
     griff:SetScript("OnDragStart", function()
+        if not V.ZiehenFrei(true) then return end
+        griff.sanaZieht = true
         ziel:StartMoving()
     end)
     -- DER SPEICHER KANN WECHSELN (0.147.0, Profilwechsel ohne /reload).
@@ -149,6 +188,9 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
         eintrag.speicher = gespeichert
     end
     griff:SetScript("OnDragStop", function()
+        -- Nur beenden, was hier begonnen hat: im Kampf begann nichts.
+        if not griff.sanaZieht then return end
+        griff.sanaZieht = nil
         ziel:StopMovingOrSizing()
         V.LageMerken(ziel)
     end)
@@ -224,14 +266,7 @@ function V.Reiter(ziel, an, text)
         r:EnableMouse(true)
         r:RegisterForDrag("LeftButton")
         r:SetScript("OnDragStart", function(selbst)
-            local Kampf = S.kern.kampf
-            local frei = true
-            if type(Kampf) == "table" and type(Kampf.Frei) == "function" then
-                frei = Kampf.Frei()
-            elseif type(InCombatLockdown) == "function" then
-                frei = not InCombatLockdown()
-            end
-            if not frei then return end
+            if not V.ZiehenFrei(true) then return end
             selbst.sanaZieht = true
             ziel:StartMoving()
         end)

@@ -16896,3 +16896,29 @@ Ein Debuff-Indikator kann also nicht „diesen einen Debuff in dieser
 Farbe“ zeigen.
 
 `/reload` genügt.
+
+## 0.167.1 -- Ziehen im Kampf, und die Diagnose sieht den verweigerten Zugriff
+
+Beides aus dem Fehlerspeicher und der eigenen Aufzeichnung.
+
+- **Behoben: Verschieben im Kampf.** Aufgezeichnet:
+  `ADDON_ACTION_BLOCKED SanaGruppentanks:StartMoving()`, kampf=true.
+  Der blaue Griff im Verschieben-Modus fragte nicht nach dem Kampf
+  (der Titelreiter schon). Jetzt eine Stelle für beide
+  (`V.ZiehenFrei`); im Kampf geschieht nichts, und der Chat sagt
+  einmal, warum.
+- **Diagnose: der Puls.** Am 21.11. wieder 45-mal „Invalid 'self'
+  frame handle“ aus dem OnEnter eines Gruppenknopfes -- der Client gab
+  dem Knopf keinen sicheren Zugriff. Die Diagnose schrieb bisher nur
+  bei den Verboten-Meldungen des Clients mit und hatte von diesem Fall
+  nichts. Jetzt zählt das `_onenter` jedes Knopfes mit
+  (Attribut `sanaherz`), und zweimal je Sekunde prüft Sana am Knopf
+  unter der Maus, ob der Zähler weiterging. Blieb er stehen, wird der
+  Stand festgehalten: Kampf, Einschränkungen, die Marken des Knopfes,
+  seiner Ebenen, Eltern und Anker. Zu lesen mit `/sana riegel` und in
+  `SanaProfile.riegel`.
+
+Die URSACHE des verweigerten Zugriffs ist weiter unbekannt; die
+Diagnose misst, sie behebt nichts.
+
+`/reload` genügt.

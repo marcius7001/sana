@@ -489,6 +489,7 @@ L.Lade("es", {
     ["Im Designer oben das Template wählen, etwa „Gruppe“. Dann links „Anlegen: aus Katalog“ öffnen und einen Eintrag wählen. Er erscheint in der Vorschau und lässt sich dort mit der Maus an seinen Platz ziehen; rechts stehen seine Einstellungen."] = "En el diseñador, elige arriba la plantilla, por ejemplo \"Grupo\". Luego abre \"Añadir: del catálogo\" a la izquierda y elige una entrada. Aparece en la vista previa, donde puedes arrastrarla a su sitio con el ratón; a la derecha están sus ajustes.",
     ["Im Gleichtakt"] = "Sincronizado",
     ["Im Kampf"] = "En combate",
+    ["Im Kampf lassen sich Unitframes nicht verschieben."] = "Los marcos de unidad no se pueden mover en combate.",
     ["Immer sichtbar"] = "Siempre visible",
     ["Importieren"] = "Importar",
     ["In Dungeons und Schlachtzügen"] = "En mazmorras y bandas",

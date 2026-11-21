@@ -263,6 +263,7 @@ E("Designer: „Aussehen je Zauber“ ist jetzt ein Ablauf in zwei Schritten -- 
   fr="Concepteur\xa0: «\xa0Apparence par sort\xa0» est désormais un parcours en deux étapes -- choisir le sort, puis régler style et couleur. Une liste au lieu de deux, et une ligne montre ce qui est déjà configuré.",
   es="Diseñador: \"Apariencia por hechizo\" es ahora un flujo en dos pasos -- elegir el hechizo y luego ajustar estilo y color. Una lista en lugar de dos, y una línea muestra lo ya configurado.",
   ru="Конструктор: «Вид для каждого заклинания» теперь проходит в два шага -- выбрать заклинание, затем задать отображение и цвет. Один список вместо двух, и строка показывает, что уже настроено.")
+E("Im Kampf lassen sich Unitframes nicht verschieben.", "Unit frames cannot be moved in combat.", fr="Les cadres d’unité ne peuvent pas être déplacés en combat.", es="Los marcos de unidad no se pueden mover en combate.", ru="В бою рамки перемещать нельзя.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

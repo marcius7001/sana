@@ -511,6 +511,7 @@ do
     -- läuft die Probe durch den Weg, den der Nutzer nimmt.
     V.Umschalten(true)
     local griff = V.griffe[1].griff
+    griff._skripte["OnDragStart"]()
     griff._skripte["OnDragStop"]()
     V.Umschalten(false)
     pruefe("5 Position nicht über den Griff gespeichert",

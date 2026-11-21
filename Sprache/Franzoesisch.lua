@@ -489,6 +489,7 @@ L.Lade("fr", {
     ["Im Designer oben das Template wählen, etwa „Gruppe“. Dann links „Anlegen: aus Katalog“ öffnen und einen Eintrag wählen. Er erscheint in der Vorschau und lässt sich dort mit der Maus an seinen Platz ziehen; rechts stehen seine Einstellungen."] = "Dans le Concepteur, choisissez le modèle en haut, par exemple « Groupe ». Ouvrez ensuite « Ajouter : depuis le catalogue » à gauche et choisissez une entrée. Elle apparaît dans l’aperçu, où vous la placez à la souris ; ses réglages sont à droite.",
     ["Im Gleichtakt"] = "Synchronisé",
     ["Im Kampf"] = "En combat",
+    ["Im Kampf lassen sich Unitframes nicht verschieben."] = "Les cadres d’unité ne peuvent pas être déplacés en combat.",
     ["Immer sichtbar"] = "Toujours visible",
     ["Importieren"] = "Importer",
     ["In Dungeons und Schlachtzügen"] = "En donjon et en raid",

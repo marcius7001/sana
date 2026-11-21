@@ -1161,7 +1161,15 @@ Z.Schnipsel = Schnipsel
 -- Beide setzen seit 0.106.0 auch den Rastenzähler des Mausrads zurück
 -- (siehe RAD_VOR): eine halb gezählte Folge soll nicht über das
 -- Verlassen des Knopfes hinaus gelten.
+--
+-- DER HERZSCHLAG (0.167.1): die erste Zeile zählt, dass dieser
+-- Schnipsel LIEF. Zweimal im Fehlerspeicher: "Invalid 'self' frame
+-- handle" aus dem OnEnter eines Knopfes -- der Client gab dem Knopf
+-- keinen sicheren Zugriff, der Schnipsel lief gar nicht, und warum,
+-- steht in keiner Meldung. Rahmen/Knopf (R.RiegelPuls) sieht am
+-- stehengebliebenen Zähler, DASS es geschah, und hält den Stand fest.
 local ONENTER = [=[
+    self:SetAttribute("sanaherz", (self:GetAttribute("sanaherz") or 0) + 1)
     self:ClearBindings()
     self:SetAttribute("radzahl", 0)
     self:SetAttribute("radunten", nil)

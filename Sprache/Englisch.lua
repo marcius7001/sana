@@ -493,6 +493,7 @@ L.Lade("en", {
     ["Im Designer oben das Template wählen, etwa „Gruppe“. Dann links „Anlegen: aus Katalog“ öffnen und einen Eintrag wählen. Er erscheint in der Vorschau und lässt sich dort mit der Maus an seinen Platz ziehen; rechts stehen seine Einstellungen."] = "In the designer pick the template at the top, for example \"Group\". Then open \"Add: from catalog\" on the left and pick an entry. It appears in the preview, where you can drag it into place with the mouse; its settings are on the right.",
     ["Im Gleichtakt"] = "In Sync",
     ["Im Kampf"] = "In Combat",
+    ["Im Kampf lassen sich Unitframes nicht verschieben."] = "Unit frames cannot be moved in combat.",
     ["Immer sichtbar"] = "Always Visible",
     ["Importieren"] = "Import",
     ["In Dungeons und Schlachtzügen"] = "In Dungeons and Raids",

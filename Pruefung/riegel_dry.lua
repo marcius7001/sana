@@ -117,13 +117,13 @@ wahr("4 Zeit, Ereignis, Funktion", v:find("13:14:00 ADDON_ACTION_FORBIDDEN RunMa
 wahr("4 Knopf unter der Maus mit Marke", v:find("maus: " .. k1:GetName(), 1, true)
     and v:find("UntrustedLayoutScriptExecution", 1, true))
 wahr("4 Zahl der auffälligen", v:find("insgesamt: 1", 1, true))
-for i = 1, 7 do Feuern("ADDON_ACTION_BLOCKED", "Sana", "F" .. i .. "()") end
-pruefe("4 höchstens fünf", #R.riegelVorfaelle, 5)
-wahr("4 neuester zuerst", R.riegelVorfaelle[1][1]:find("F7()", 1, true))
+for i = 1, 10 do Feuern("ADDON_ACTION_BLOCKED", "Sana", "F" .. i .. "()") end
+pruefe("4 höchstens acht", #R.riegelVorfaelle, 8)
+wahr("4 neuester zuerst", R.riegelVorfaelle[1][1]:find("F10()", 1, true))
 wahr("4 kontoweit mitgeschrieben", type(u.SanaProfile.riegel) == "table"
     and #u.SanaProfile.riegel > 5)
 b = table.concat(R.RiegelBericht(), "\n")
-wahr("4 Bericht nennt die Vorfälle", b:find("5 festgehaltene Vorfaelle", 1, true))
+wahr("4 Bericht nennt die Vorfälle", b:find("8 festgehaltene Vorfaelle", 1, true))
 
 -- 5. Ändert nichts
 local d = assert(io.open(WURZEL .. "/Rahmen/Knopf.lua", "rb"))
@@ -132,6 +132,124 @@ local ab = assert(ganz:find("-- Die Riegel-Diagnose (0.155.2)", 1, true))
 local teil = ganz:sub(ab)
 for _, wort in ipairs({"SetAttribute", ":Show(", ":Hide(", "SetPoint", "SetScale", "SetAlpha"}) do
     wahr("5 Diagnose ruft kein " .. wort, not teil:find(wort, 1, true))
+end
+
+-- 7. Der Puls (0.167.1): lief das _onenter des Knopfes unter der Maus?
+if type(k1:GetAttribute("_onenter")) ~= "string" then
+    -- EINE WELT OHNE SCHNIPSEL (der Client führt keine aus): dann trägt
+    -- kein Knopf ein _onenter, und der Puls hat nichts zu prüfen -- er
+    -- darf dort auch nichts melden.
+    welt.mausfoci = {}
+    R.RiegelPuls()
+    welt.mausfoci = {k1}
+    pruefe("7 ohne Schnipsel ein Vorfall", R.RiegelPuls(), false)
+    welt.mausfoci = {}
+    R.RiegelPuls()
+else
+    local Z = S.klick.klickzauber
+    wahr("7 das _onenter zählt nicht mit",
+        tostring(k1:GetAttribute("_onenter")):find('SetAttribute("sanaherz"', 1, true) ~= nil)
+    wahr("7 der Zähler steht nicht in der ERSTEN Zeile",
+        tostring(k1:GetAttribute("_onenter")):find("^%s*self:SetAttribute%(\"sanaherz\"") ~= nil)
+    local function Vorfaelle() return #R.riegelVorfaelle end
+    local function Erster() return table.concat(R.riegelVorfaelle[1], "\n") end
+    Stellen(k1, nil) Stellen(k2, nil)
+    welt.zeit = 5000
+    -- Maus auf nichts: kein Vorfall, und der Ausgangsstand.
+    welt.mausfoci = {}
+    pruefe("7 ohne Knopf ein Vorfall", R.RiegelPuls(), false)
+    local vorher = Vorfaelle()
+    -- GESUND: die Maus kommt auf k1, das _onenter lief (Zähler + 1).
+    k1:SetAttribute("sanaherz", (k1:GetAttribute("sanaherz") or 0) + 1)
+    welt.mausfoci = {k1}
+    pruefe("7 gesund und doch ein Vorfall", R.RiegelPuls(), false)
+    pruefe("7 derselbe Knopf wird wieder geprüft", R.RiegelPuls(), false)
+    welt.mausfoci = {}
+    R.RiegelPuls()
+    -- KRANK: die Maus kommt wieder auf k1, der Zähler blieb stehen.
+    welt.mausfoci = {k1}
+    pruefe("7 DER STEHENDE ZÄHLER IST KEIN VORFALL", R.RiegelPuls(), true)
+    pruefe("7 nicht festgehalten", Vorfaelle() >= math.min(vorher + 1, 8), true)
+    local v7 = Erster()
+    wahr("7 Überschrift: " .. v7, v7:find("KEIN ZUGRIFF: _onenter lief nicht", 1, true) ~= nil)
+    wahr("7 der Knopf fehlt", v7:find(k1:GetName(), 1, true) ~= nil)
+    wahr("7 die Lage fehlt", v7:find("kampf=", 1, true) ~= nil)
+    wahr("7 die Einheit fehlt", v7:find("einheit=", 1, true) ~= nil)
+    wahr("7 die Zahl der auffälligen fehlt", v7:find("insgesamt:", 1, true) ~= nil)
+    wahr("7 kontoweit nicht mitgeschrieben",
+        table.concat(u.SanaProfile.riegel, "\n"):find("KEIN ZUGRIFF", 1, true) ~= nil)
+    -- Dieselbe Minute: nicht noch einmal.
+    welt.mausfoci = {} R.RiegelPuls()
+    welt.mausfoci = {k1}
+    pruefe("7 in derselben Minute zweimal gemeldet", R.RiegelPuls(), false)
+    -- Nach der Minute wieder.
+    welt.zeit = 5000 + 61
+    welt.mausfoci = {} R.RiegelPuls()
+    welt.mausfoci = {k1}
+    pruefe("7 nach der Minute nicht wieder", R.RiegelPuls(), true)
+    -- Von Knopf zu Knopf, ohne Lücke: k2 ist gesund.
+    k2:SetAttribute("sanaherz", (k2:GetAttribute("sanaherz") or 0) + 1)
+    welt.mausfoci = {k2}
+    pruefe("7 der gesunde Nachbar gilt als krank", R.RiegelPuls(), false)
+    -- OHNE _onenter gibt es nichts zu prüfen.
+    welt.mausfoci = {} R.RiegelPuls()
+    local merk = k2:GetAttribute("_onenter")
+    k2:SetAttribute("_onenter", nil)
+    welt.mausfoci = {k2}
+    pruefe("7 ohne _onenter ein Vorfall", R.RiegelPuls(), false)
+    k2:SetAttribute("_onenter", merk)
+    -- Ein fremder Rahmen unter der Maus ist kein Knopf.
+    welt.mausfoci = {u.CreateFrame("Frame")}
+    pruefe("7 ein fremder Rahmen", R.RiegelPuls(), false)
+    welt.mausfoci = {}
+    -- Der Takt hängt am Lauscher.
+    local hat = false
+    for _, f in ipairs(welt.rahmen or {}) do
+        if f._ereignisse and f._ereignisse["ADDON_ACTION_FORBIDDEN"]
+            and f._skripte and f._skripte.OnUpdate then hat = true end
+    end
+    wahr("7 kein Takt am Lauscher", hat)
+end
+
+-- 8. Ziehen im Kampf (0.167.1)
+do
+    local V = S.kern.verschieben
+    local Kampf = S.kern.kampf
+    wahr("8 INSTRUMENT: keine Griffe", type(V.griffe) == "table" and #V.griffe > 0)
+    local e = V.griffe[1]
+    local griff, ziel = e.griff, e.ziel
+    local bewegt, gestoppt = 0, 0
+    ziel.StartMoving = function() bewegt = bewegt + 1 end
+    ziel.StopMovingOrSizing = function() gestoppt = gestoppt + 1 end
+    local gesagt = {}
+    u.print = function(...) gesagt[#gesagt + 1] = table.concat({...}, " ") end
+    pruefe("8 außerhalb des Kampfes gesperrt", V.ZiehenFrei(true), true)
+    griff._skripte.OnDragStart(griff)
+    griff._skripte.OnDragStop(griff)
+    pruefe("8 außerhalb des Kampfes nicht gezogen", bewegt, 1)
+    pruefe("8 außerhalb des Kampfes nicht beendet", gestoppt, 1)
+    pruefe("8 außerhalb des Kampfes etwas gesagt", #gesagt, 0)
+    welt.kampf = true
+    pruefe("8 im Kampf frei", V.ZiehenFrei(false), false)
+    pruefe("8 ohne 'melden' etwas gesagt", #gesagt, 0)
+    griff._skripte.OnDragStart(griff)
+    griff._skripte.OnDragStop(griff)
+    pruefe("8 IM KAMPF GEZOGEN", bewegt, 1)
+    pruefe("8 im Kampf beendet, was nie begann", gestoppt, 1)
+    pruefe("8 im Kampf nichts gesagt", #gesagt, 1)
+    wahr("8 die Meldung nennt den Kampf nicht: " .. tostring(gesagt[1]),
+        tostring(gesagt[1]):find("Im Kampf lassen sich Unitframes nicht verschieben.", 1, true) ~= nil)
+    griff._skripte.OnDragStart(griff)
+    pruefe("8 zweimal in fünf Sekunden gesagt", #gesagt, 1)
+    welt.zeit = (welt.zeit or 1000) + 6
+    griff._skripte.OnDragStart(griff)
+    pruefe("8 nach fünf Sekunden nicht wieder gesagt", #gesagt, 2)
+    pruefe("8 im Kampf doch gezogen", bewegt, 1)
+    welt.kampf = false
+    griff._skripte.OnDragStart(griff)
+    griff._skripte.OnDragStop(griff)
+    pruefe("8 nach dem Kampf nicht wieder ziehbar", bewegt, 2)
+    pruefe("8 nach dem Kampf nicht beendet", gestoppt, 2)
 end
 
 -- 6. Befehl

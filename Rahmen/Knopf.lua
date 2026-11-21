@@ -491,7 +491,7 @@ end
 
 local vorfaelle = {}        -- die letzten fünf, neueste zuerst
 R.riegelVorfaelle = vorfaelle
-local VORFAELLE_MAX = 5
+local VORFAELLE_MAX = 8      -- acht seit 0.167.1: zwei Wege schreiben mit
 
 local function Lage()
     local einschr = {}
@@ -547,6 +547,22 @@ function R.RiegelBericht()
     return z
 end
 
+-- Einen Vorfall ablegen: vorn in die Liste, und kontoweit
+-- mitschreiben, damit der Stand ein /reload übersteht und außerhalb
+-- des Spiels lesbar ist. Für beide Wege -- die Meldung des Clients
+-- (R.RiegelVorfall) und den Puls (R.RiegelPuls, 0.167.1).
+function R.RiegelMerken(v)
+    table.insert(vorfaelle, 1, v)
+    while #vorfaelle > VORFAELLE_MAX do vorfaelle[#vorfaelle] = nil end
+    if type(_G.SanaProfile) == "table" then
+        local flach = {}
+        for _, vv in ipairs(vorfaelle) do
+            for _, zeile in ipairs(vv) do flach[#flach + 1] = zeile end
+        end
+        _G.SanaProfile.riegel = flach
+    end
+end
+
 -- Ein Vorfall: der Client meldet eine verbotene oder gesperrte
 -- Handlung und nennt Sana. Festgehalten wird der Stand JETZT -- nach
 -- dem Kampf sieht er anders aus.
@@ -571,21 +587,98 @@ function R.RiegelVorfall(ereignis, addon, funktion)
         if a then schlecht = schlecht + 1 end
     end
     v[#v + 1] = "   auffaellige Knoepfe insgesamt: " .. schlecht
-    table.insert(vorfaelle, 1, v)
-    while #vorfaelle > VORFAELLE_MAX do vorfaelle[#vorfaelle] = nil end
-    -- Kontoweit mitschreiben, damit der Stand ein /reload übersteht
-    -- und außerhalb des Spiels lesbar ist.
-    if type(_G.SanaProfile) == "table" then
-        local flach = {}
-        for _, vv in ipairs(vorfaelle) do
-            for _, zeile in ipairs(vv) do flach[#flach + 1] = zeile end
+    R.RiegelMerken(v)
+    return true
+end
+
+-------------------------------------------------
+-- DER PULS (0.167.1): lief das _onenter des Knopfes unter der Maus?
+--
+-- Der Fehler "Invalid 'self' frame handle" kommt aus Blizzards
+-- Handler, VOR Sanas Schnipsel; kein Ereignis nennt ihn, und ein
+-- angehängtes OnEnter liefe nach dem Wurf nicht mehr. Darum von der
+-- Seite: zweimal je Sekunde der Rahmen unter der Maus. Ist es ein
+-- Knopf von Sana MIT _onenter, und steht sein Zähler "sanaherz" noch
+-- da, wo er stand, als die Maus zuletzt NICHT auf ihm war, dann lief
+-- der Schnipsel nicht -- das ist der Vorfall.
+--
+-- GEPRÜFT WIRD NUR DER WECHSEL auf einen Knopf, einmal. Und je Knopf
+-- höchstens ein Vorfall in der Minute: der Fehler kam 45-mal in
+-- wenigen Minuten, fünf gleiche Aufzeichnungen sagten nicht mehr als
+-- eine.
+--
+-- Liest nur (GetAttribute, GetMouseFoci, die Marken) und ändert nichts.
+-------------------------------------------------
+local pulsUnter = nil           -- der Knopf, auf dem die Maus zuletzt war
+local pulsStand = {}            -- Knopf -> Zähler, als die Maus ihn verließ
+setmetatable(pulsStand, {__mode = "k"})
+local pulsGemeldet = {}
+setmetatable(pulsGemeldet, {__mode = "k"})
+local PULS_SPERRE = 60
+
+local function Anker(f)
+    local z = {}
+    local n = W.Zahl(W.Ruf(f.GetNumPoints, f)) or 0
+    for i = 1, math.min(n, 4) do
+        local ok, punkt, an = pcall(f.GetPoint, f, i)
+        if ok and type(an) == "table" then
+            z[#z + 1] = "   anker " .. Wert(punkt) .. " -> " .. (R.RiegelZeile(an))
         end
-        _G.SanaProfile.riegel = flach
     end
+    return z
+end
+
+function R.RiegelPuls()
+    local foci = W.Ruf(GetMouseFoci)
+    local k = nil
+    if type(foci) == "table" then
+        for i = 1, math.min(#foci, 3) do
+            if type(foci[i]) == "table" and alleKnoepfe[foci[i]] then k = foci[i] break end
+        end
+    end
+    if k == pulsUnter then return false end
+    -- Verlassen: den Stand merken, gegen den das nächste Betreten zählt.
+    if pulsUnter then
+        pulsStand[pulsUnter] = W.Zahl(W.Ruf(pulsUnter.GetAttribute, pulsUnter, "sanaherz")) or 0
+    end
+    pulsUnter = k
+    if not k then return false end
+    -- Ohne _onenter gibt es nichts, das hätte laufen müssen.
+    local schnipsel = W.Ruf(k.GetAttribute, k, "_onenter")
+    if type(schnipsel) ~= "string" or schnipsel == "" then return false end
+    local herz = W.Zahl(W.Ruf(k.GetAttribute, k, "sanaherz")) or 0
+    if herz > (pulsStand[k] or 0) then return false end
+    local jetzt = W.Zahl(W.Ruf(GetTime)) or 0
+    if pulsGemeldet[k] and jetzt - pulsGemeldet[k] < PULS_SPERRE then return false end
+    pulsGemeldet[k] = jetzt
+
+    local v = {"-- " .. (W.Ruf(date, "%H:%M:%S") or "?")
+        .. " KEIN ZUGRIFF: _onenter lief nicht (herz=" .. herz .. ")  " .. Lage()}
+    for _, zeile in ipairs((Kette(k))) do v[#v + 1] = "   " .. zeile end
+    v[#v + 1] = "   einheit=" .. Wert(W.Ruf(k.GetAttribute, k, "unit"))
+        .. " sichtbar=" .. Wert(W.Ruf(k.IsVisible, k))
+        .. " rahmen=" .. Wert(k.rahmen)
+    for _, zeile in ipairs(Anker(k)) do v[#v + 1] = zeile end
+    local schlecht = 0
+    for knopf in pairs(alleKnoepfe) do
+        local _, a = R.RiegelZeile(knopf)
+        if a then schlecht = schlecht + 1 end
+    end
+    v[#v + 1] = "   auffaellige Knoepfe insgesamt: " .. schlecht
+    R.RiegelMerken(v)
     return true
 end
 
 local riegelLauscher = CreateFrame("Frame")
+do
+    local seit = 0
+    W.Gelingt(riegelLauscher.SetScript, riegelLauscher, "OnUpdate", function(_, vergangen)
+        seit = seit + (W.Zahl(vergangen) or 0)
+        if seit < 0.5 then return end
+        seit = 0
+        pcall(R.RiegelPuls)
+    end)
+end
 for _, e in ipairs({"ADDON_ACTION_FORBIDDEN", "ADDON_ACTION_BLOCKED"}) do
     W.Gelingt(riegelLauscher.RegisterEvent, riegelLauscher, e)
 end

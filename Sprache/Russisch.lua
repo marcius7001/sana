@@ -489,6 +489,7 @@ L.Lade("ru", {
     ["Im Designer oben das Template wählen, etwa „Gruppe“. Dann links „Anlegen: aus Katalog“ öffnen und einen Eintrag wählen. Er erscheint in der Vorschau und lässt sich dort mit der Maus an seinen Platz ziehen; rechts stehen seine Einstellungen."] = "В конструкторе выберите вверху шаблон, например «Группа». Затем откройте слева «Добавить: из каталога» и выберите элемент. Он появится в предпросмотре, где его можно перетащить мышью на место; его настройки – справа.",
     ["Im Gleichtakt"] = "Синхронно",
     ["Im Kampf"] = "В бою",
+    ["Im Kampf lassen sich Unitframes nicht verschieben."] = "В бою рамки перемещать нельзя.",
     ["Immer sichtbar"] = "Всегда виден",
     ["Importieren"] = "Импорт",
     ["In Dungeons und Schlachtzügen"] = "В подземельях и рейдах",

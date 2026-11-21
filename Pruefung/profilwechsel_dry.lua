@@ -469,6 +469,10 @@ do
     Bild(SX, wX)
     -- Jeder Griff einmal gezogen: die Lage gehört ins NEUE Profil.
     for _, e in ipairs(SX.kern.verschieben.griffe) do
+        -- ERST ANFANGEN (0.167.1): OnDragStop beendet nur, was
+        -- OnDragStart begonnen hat.
+        local an = e.griff._skripte and e.griff._skripte.OnDragStart
+        if an then pcall(an, e.griff) end
         local fn = e.griff._skripte and e.griff._skripte.OnDragStop
         if fn then pcall(fn, e.griff) end
     end
@@ -605,7 +609,10 @@ do
     -- Ziehen schreibt nach Leer, nicht nach A.
     local altA = u4._G.SanaProfile.profile["Standard"]
     for _, e in ipairs(S4.kern.verschieben.griffe) do
-        if e.ziel == gruppe then e.griff._skripte.OnDragStop(e.griff) end
+        if e.ziel == gruppe then
+            e.griff._skripte.OnDragStart(e.griff)
+            e.griff._skripte.OnDragStop(e.griff)
+        end
     end
     wahr("4 das Ziehen hat nichts gespeichert",
         type(Sp4.Teil("gruppe").position) == "table")

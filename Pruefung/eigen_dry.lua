@@ -812,6 +812,7 @@ do
         -- Der Griff des Bearbeitungsmodus schreibt über dieselbe Stelle.
         halter:ClearAllPoints()
         halter:SetPoint("CENTER", u.UIParent, "CENTER", 7, 8)
+        E.bau[k].griff._skripte.OnDragStart(E.bau[k].griff)
         E.bau[k].griff._skripte.OnDragStop(E.bau[k].griff)
         pruefe("18 der Griff merkt nicht mehr", E.Finden(k)["position"][3], 7)
         pruefe("18 V.LageMerken auf einem fremden Rahmen", Vs.LageMerken({}), false)
