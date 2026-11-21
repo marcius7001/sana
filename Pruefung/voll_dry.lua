@@ -4082,7 +4082,15 @@ if klickSeite and klickSeite.inhalt and Zk then
     -- ZWEI JE PLATZ SEIT 0.90.0: "Tote" und "Max. Rang".
     -- UND EINER UNTEN seit 0.152.0: "Rang an die Stufe des Ziels anpassen".
     -- DREI JE PLATZ SEIT 0.164.0: dazu "Stopp".
-    pruefe("7b3 nicht drei Haken je Platz und einer unten", #haken3, 3 * PLAETZE + 1)
+    pruefe("7b3 nicht drei Haken je Platz und einer oben", #haken3, 3 * PLAETZE + 1)
+    -- DER EINE STEHT SEIT 0.167.2 OBEN, in der Zeile der Überschrift,
+    -- und kommt beim Sammeln darum ZUERST. Die Proben weiter unten
+    -- meinen mit haken3[1] den ersten Haken der ersten ZEILE ("Tote"):
+    -- den oberen hier herausnehmen, statt jede Stelle umzuzählen.
+    pruefe("7b3 der erste Haken ist nicht der Rang nach Stufe",
+        haken3[1] and haken3[1].text and haken3[1].text:GetText(),
+        "Rang an die Stufe des Ziels anpassen")
+    table.remove(haken3, 1)
     local knoepfe3 = Sammeln(inh, "knopf", {})
     -- ZWEI Knöpfe unten statt drei: der Blätterknopf ist weg. Und je
     -- Platz ZWEI statt einem seit 0.69.0: der Erfassungsknopf neben

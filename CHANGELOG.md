@@ -16922,3 +16922,16 @@ Die URSACHE des verweigerten Zugriffs ist weiter unbekannt; die
 Diagnose misst, sie behebt nichts.
 
 `/reload` genügt.
+
+## 0.167.2 -- Klickzauber: der Haken für den Rang steht oben
+
+Gemeldet mit Bild: „die Checkbox für die automatische Ranganpassung ist
+etwas unglücklich platziert“.
+
+- „Rang an die Stufe des Ziels anpassen“ stand ganz unten rechts neben
+  dem Regler für das Mausrad. Jetzt in der Zeile der Überschrift
+  „Belegung“, bündig über den Haken der Zeilen -- bei der Spalte
+  „Max. Rang“, zu der er gehört.
+- Der Regler für das Mausrad steht unten allein.
+
+`/reload` genügt.

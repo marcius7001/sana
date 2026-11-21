@@ -294,3 +294,4 @@ Newest version at the bottom.
 | 0.166.0 | Aura indicators (buffs, debuffs, long-term buffs, boss debuffs, cooldowns): new "Fill Direction" (right/left, down/up) and "Wrap After" (icons per row or column) – e.g. extra columns can now open to the left, and the row length no longer depends on the unit frame size |
 | 0.167.0 | Designer: "Appearance per Spell" for buff and long-buff indicators is now a guided two-step flow – one list to choose or add a spell, then display and color for exactly that spell, plus a line showing what is already configured |
 | 0.167.1 | Fixed: dragging a window by its blue handle in combat triggered a blocked-action message – moving is now cleanly refused in combat. Diagnostics: Sana now records when the client denies a unit frame its secure access on mouseover |
+| 0.167.2 | Click Casting page: the "Match Rank to Target Level" checkbox moved from the bottom right up into the heading line, above the per-binding checkboxes it belongs to |
