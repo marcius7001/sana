@@ -264,6 +264,24 @@ E("Designer: „Aussehen je Zauber“ ist jetzt ein Ablauf in zwei Schritten -- 
   es="Diseñador: \"Apariencia por hechizo\" es ahora un flujo en dos pasos -- elegir el hechizo y luego ajustar estilo y color. Una lista en lugar de dos, y una línea muestra lo ya configurado.",
   ru="Конструктор: «Вид для каждого заклинания» теперь проходит в два шага -- выбрать заклинание, затем задать отображение и цвет. Один список вместо двух, и строка показывает, что уже настроено.")
 E("Im Kampf lassen sich Unitframes nicht verschieben.", "Unit frames cannot be moved in combat.", fr="Les cadres d’unité ne peuvent pas être déplacés en combat.", es="Los marcos de unidad no se pueden mover en combate.", ru="В бою рамки перемещать нельзя.")
+E("Schriftfarbe je Klasse", "Text Color per Class", fr="Couleur du texte par classe", es="Color de texto por clase", ru="Цвет текста по классам")
+E("Farbe dieser Klasse", "Color for This Class", fr="Couleur de cette classe", es="Color de esta clase", ru="Цвет этого класса")
+E("Eigene Farbe dieser Klasse entfernen", "Remove This Class's Color", fr="Retirer la couleur de cette classe", es="Quitar el color de esta clase", ru="Убрать цвет этого класса")
+E("Eine eigene Schriftfarbe für einzelne Klassen, etwa dunkle Schrift für Priester auf dem hellen Balken. Sie hat Vorrang vor Farbe und Klassenfarbe und gilt nur für Spieler. Erst die Klasse wählen, dann rechts die Farbe.",
+  "A custom text color for individual classes, for example dark text for priests on the light bar. It takes priority over color and class color and applies to players only. Choose the class first, then the color on the right.",
+  fr="Une couleur de texte propre à certaines classes, par exemple un texte sombre pour les prêtres sur la barre claire. Elle prime sur la couleur et la couleur de classe et ne vaut que pour les joueurs. Choisissez d’abord la classe, puis la couleur à droite.",
+  es="Un color de texto propio para clases concretas, por ejemplo texto oscuro para sacerdotes sobre la barra clara. Tiene prioridad sobre el color y el color de clase y solo vale para jugadores. Elige primero la clase y luego el color a la derecha.",
+  ru="Свой цвет текста для отдельных классов – например, тёмный текст для жрецов на светлой полосе. Он важнее обычного цвета и цвета класса и действует только для игроков. Сначала выберите класс, затем цвет справа.")
+E("Die eigene Schriftfarbe der links gewählten Klasse. Ohne eigene Farbe zeigt das Feld die Farbe des Indikators.",
+  "The custom text color of the class selected on the left. Without a custom color the field shows the indicator's color.",
+  fr="La couleur de texte propre à la classe choisie à gauche. Sans couleur propre, le champ montre la couleur de l’indicateur.",
+  es="El color de texto propio de la clase elegida a la izquierda. Sin color propio, el campo muestra el color del indicador.",
+  ru="Свой цвет текста для класса, выбранного слева. Без своего цвета поле показывает цвет индикатора.")
+E("Namenstext und andere Textindikatoren: eigene Schriftfarbe je Klasse -- zum Beispiel dunkle Schrift für Priester auf dem hellen Klassenbalken.",
+  "Name text and other text indicators: custom text color per class -- for example dark text for priests on the light class-colored bar.",
+  fr="Texte du nom et autres indicateurs de texte\xa0: couleur de texte propre à chaque classe -- par exemple un texte sombre pour les prêtres sur la barre claire aux couleurs de la classe.",
+  es="Texto del nombre y otros indicadores de texto: color de texto propio por clase -- por ejemplo texto oscuro para sacerdotes sobre la barra clara con color de clase.",
+  ru="Текст имени и другие текстовые индикаторы: свой цвет текста для каждого класса -- например, тёмный текст для жрецов на светлой полосе в цвете класса.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
@@ -1575,6 +1593,9 @@ L.Muster("en", {
     {"^2  Aussehen für: (.+)$", function(a)
         return "2  Appearance For: " .. (a == "Übrige Buffs" and T(a) or a) end},
     {"^Eingerichtet:  (.+)$", "Configured:  %1"},
+    -- Ein Farbfeld vor einem Namen vom Client (Designer, Schriftfarbe
+    -- je Klasse): nichts zu übersetzen.
+    {"^(|T[^|]+|t .+)$", "%1"},
     {"^Belegung %-%- (%d+) Zeilen(.*)$", "Bindings -- %1 rows%2"},
     {"^Was (.-) übernimmt$", function(a) return "What " .. T(a) .. " inherits" end},
     {"^Zeigt: (.*)$", "Shows: %1"},

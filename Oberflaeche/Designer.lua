@@ -5399,6 +5399,125 @@ function D.Unter.Belegt()
 end
 
 -------------------------------------------------
+-- EIGENE SCHRIFTFARBE JE KLASSE (0.168.0)
+--
+-- Rahmen/Indikator, I.KlassenFarben. Hier nur die Bedienung: EINE
+-- Liste mit den Klassen, daneben der Farbwähler der gewählten. Eine
+-- Klasse, die schon eine eigene Farbe hat, trägt ein GROSSES Farbfeld
+-- in der Liste, die anderen ein kleines in der Farbe des Indikators
+-- -- so sieht man den Stand, ohne eine Zeile dafür.
+--
+-- Die Wahl der Klasse ist ein Stand des DESIGNERS, nicht der Vorlage:
+-- sie sagt nur, welche Klasse der Farbwähler gerade meint. Am Anfang
+-- die eigene -- wer den Priester spielt, sieht das Problem am
+-- eigenen Balken zuerst.
+--
+-- An D gehängt (D.Kf) und nicht lokal: die 200 Namen.
+-------------------------------------------------
+D.Kf = {ziel = nil}
+function D.Kf.Tabelle()
+    local e = Eintrag()
+    return (e and I.KlassenFarben(e)) or {}
+end
+function D.Kf.Alle()
+    local t = CLASS_SORT_ORDER
+    if type(t) == "table" and #t > 0 then return t end
+    -- Ohne die Liste des Clients: was RAID_CLASS_COLORS kennt, sortiert.
+    local liste = {}
+    for klasse in pairs(type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS or {}) do
+        if type(klasse) == "string" then liste[#liste + 1] = klasse end
+    end
+    table.sort(liste)
+    return liste
+end
+function D.Kf.Name(klasse)
+    local t = LOCALIZED_CLASS_NAMES_MALE
+    local n = type(t) == "table" and t[klasse]
+    if type(n) == "string" and n ~= "" then return n end
+    return klasse
+end
+function D.Kf.Ziel()
+    local alle = D.Kf.Alle()
+    for _, k in ipairs(alle) do
+        if k == D.Kf.ziel then return k end
+    end
+    local eigene = S.kern.werte.Ruf(UnitClassBase, "player")
+    if S.kern.werte.Lesbar(eigene) then
+        for _, k in ipairs(alle) do
+            if k == eigene then return k end
+        end
+    end
+    return alle[1]
+end
+function D.Kf.Waehlen(klasse)
+    D.Kf.ziel = klasse
+    F.Alles(rechtsFach)
+end
+function D.Kf.Klassen()
+    -- JEDE KLASSE TRÄGT EIN FARBFELD: ein grosses in ihrer EIGENEN
+    -- Farbe, sonst ein kleines in der Farbe des Indikators -- die
+    -- Liste zeigt, in welcher Farbe der Text jeder Klasse steht.
+    --
+    -- Und es hat einen zweiten Grund: der Klassenname kommt vom Client
+    -- und steht in keiner Sprachdatei. Ein nackter Name liefe durch
+    -- L.T und gälte dort als fehlende Übersetzung; mit dem Farbfeld
+    -- davor trifft ihn das Muster "ein Farbfeld vor einem Namen"
+    -- (Werkzeug-sprache.py) und er bleibt, wie er ist.
+    local hat = D.Kf.Tabelle()
+    local e = Eintrag()
+    local g = e and e.farbe
+    if type(g) ~= "table" then g = {1, 1, 1} end
+    local liste = {}
+    for _, k in ipairs(D.Kf.Alle()) do
+        local f = hat[k]
+        local kante = f and 10 or 6
+        f = f or g
+        liste[#liste + 1] = {wert = k, text = string.format(
+            "|T%s:%d:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t %s",
+            S.kern.aussehen.WEISS, kante, kante,
+            math.floor(Zahl(f[1], 1) * 255 + 0.5),
+            math.floor(Zahl(f[2], 1) * 255 + 0.5),
+            math.floor(Zahl(f[3], 1) * 255 + 0.5), D.Kf.Name(k))}
+    end
+    return liste
+end
+function D.Kf.Hat()
+    local k = D.Kf.Ziel()
+    return k ~= nil and D.Kf.Tabelle()[k] ~= nil
+end
+-- Ohne eigene Farbe zeigt der Wähler die Farbe des Indikators: von
+-- ihr aus wird man die eigene wählen.
+function D.Kf.Farbe()
+    local f = D.Kf.Tabelle()[D.Kf.Ziel() or ""]
+    if f then return f[1], f[2], f[3], 1 end
+    local e = Eintrag()
+    local g = e and e.farbe
+    if type(g) ~= "table" then return 1, 1, 1, 1 end
+    return Zahl(g[1], 1), Zahl(g[2], 1), Zahl(g[3], 1), 1
+end
+function D.Kf.Schreiben(tabelle)
+    local ok = Schreiben("klassenFarben", I.KlassenFarbenText(tabelle))
+    -- Die Liste trägt die Farbfelder und der Knopf hängt am Stand.
+    F.Alles(rechtsFach)
+    return ok
+end
+function D.Kf.Setzen(r, g, b)
+    local k = D.Kf.Ziel()
+    if not k then return false end
+    local t = D.Kf.Tabelle()
+    t[k] = {Zahl(r, 1), Zahl(g, 1), Zahl(b, 1)}
+    return D.Kf.Schreiben(t)
+end
+function D.Kf.Weg()
+    local k = D.Kf.Ziel()
+    if not k then return false end
+    local t = D.Kf.Tabelle()
+    if not t[k] then return false end
+    t[k] = nil
+    return D.Kf.Schreiben(t)
+end
+
+-------------------------------------------------
 -- DER ABLAUF (0.167.0)
 --
 -- Gemeldet mit Bild: unter "Einstellen für" stand nur "Übrige Buffs"
@@ -5771,6 +5890,26 @@ local function RechtsBauen()
         links = HakenFeld(rechtsFach, "Reaktionsfarbe (NPC)",
             "reaktionsfarbe", Halb),
         linksGilt = KlassenhakenGilt, anVorige = "farbe"})
+
+    -- EIGENE SCHRIFTFARBE JE KLASSE (0.168.0), nur am Text, und nur,
+    -- wo I.Fuellen seinen eigenen Farbblock erreicht (ein Text mit
+    -- eigenem Modul färbt selbst). Siehe D.Kf.
+    Reihe("klassenFarben", {hoehe = 24,
+        links = F.Liste(rechtsFach, "Schriftfarbe je Klasse", D.Kf.Klassen,
+            D.Kf.Ziel, D.Kf.Waehlen, Halb),
+        linksGilt = Und(IstArt("text"), NimmtEinheitenfarbe),
+        rechts = F.Farbe(rechtsFach, "Farbe dieser Klasse",
+            D.Kf.Farbe, function(r, g, b) D.Kf.Setzen(r, g, b) end, Halb),
+        rechtsGilt = Und(IstArt("text"), NimmtEinheitenfarbe)})
+
+    -- Der Knopf steht unter dem Farbwähler und nur, wenn die gewählte
+    -- Klasse eine eigene Farbe HAT.
+    Reihe("klassenFarbenWeg", {hoehe = 24,
+        rechts = F.Knopf(rechtsFach, "Eigene Farbe dieser Klasse entfernen",
+            D.Kf.Weg, Halb),
+        rechtsGilt = function()
+            return IstArt("text")() and NimmtEinheitenfarbe() and D.Kf.Hat()
+        end})
 
     -- WOFUER DIESER HAKEN GUT IST (0.55.0). Gemeldet war "bei den
     -- Gruppenzielen funktioniert die Klassenfarbe nicht" -- und das

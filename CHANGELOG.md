@@ -16935,3 +16935,28 @@ etwas unglücklich platziert“.
 - Der Regler für das Mausrad steht unten allein.
 
 `/reload` genügt.
+
+## 0.168.0 -- Eigene Schriftfarbe je Klasse
+
+Verlangt: „wir hatten [im Vorgänger] eine klassenbezogene Schriftfarbe, da
+heller Namenstext bei einem Priester, wo der Lebensbalken in
+Klassenfarbe ist, ungünstig ist -- das bitte in unseren Indikator für
+den Namen einbauen“.
+
+- **Neu am Namenstext** (und an jedem anderen einfachen
+  Textindikator): **„Schriftfarbe je Klasse“**. Links die Klasse
+  wählen, rechts ihre Farbe. Eine Klasse mit eigener Farbe trägt ihr
+  Farbfeld in der Liste; darunter „Eigene Farbe dieser Klasse
+  entfernen“.
+- **Sie hat Vorrang** vor der Farbe des Indikators, vor „Klassenfarbe“
+  und vor „Reaktionsfarbe“.
+- **Nur für Spieler.** Ein NPC hat zwar eine Klasse, aber die sagt
+  nichts; sein Name wird nicht umgefärbt.
+- Am Anfang ist die eigene Klasse gewählt.
+- Gespeichert je Template im Feld `klassenFarben`
+  („PRIEST=0.10,0.10,0.10;…“).
+
+Nicht an Textindikatoren mit eigenem Modul (Statustext,
+Gesundheitstext mit Schwellenfarben): die färben selbst.
+
+`/reload` genügt.

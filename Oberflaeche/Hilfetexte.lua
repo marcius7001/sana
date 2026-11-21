@@ -224,6 +224,10 @@ H["designer"] = {
         "Wohin weitere Symbole und neue Reihen oder Spalten wachsen. Das erste Symbol bleibt an seinem Platz. „Nach links“ füllt von rechts nach links.",
     ["Umbruch nach (0 = Rand)"] =
         "Nach so vielen Symbolen beginnt eine neue Reihe, bei „Senkrecht stapeln“ eine neue Spalte. 0 bricht erst am Rand des Unitframes um.",
+    ["Schriftfarbe je Klasse"] =
+        "Eine eigene Schriftfarbe für einzelne Klassen, etwa dunkle Schrift für Priester auf dem hellen Balken. Sie hat Vorrang vor Farbe und Klassenfarbe und gilt nur für Spieler. Erst die Klasse wählen, dann rechts die Farbe.",
+    ["Farbe dieser Klasse"] =
+        "Die eigene Schriftfarbe der links gewählten Klasse. Ohne eigene Farbe zeigt das Feld die Farbe des Indikators.",
     ["Höchstzahl (0 = alle)"] =
         "Wie viele Symbole der Indikator höchstens zeigt. 0 setzt keine Grenze.",
     ["Nur Dauerbuffs (ab 5 Minuten)"] =

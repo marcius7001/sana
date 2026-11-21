@@ -167,6 +167,11 @@ V.FELDER = {
     -- Eigenes Feld statt Quelle "klasse": nur so kann ein Textindikator
     -- den Namen zeigen UND klassenfarben sein.
     {name = "klassenfarbe", art = "auswahl", werte = {true, false}},
+    -- EIGENE SCHRIFTFARBE JE KLASSE (0.168.0), nur Textindikatoren:
+    -- "PRIEST=0.10,0.10,0.10;MAGE=..." -- Rahmen/Indikator,
+    -- I.KlassenFarben. Als Text wie unterBuffs: ein Feld, das eine
+    -- Tabelle trüge, kennt die Vorlage nicht. Leer heißt: keine.
+    {name = "klassenFarben", art = "text"},
     -- REAKTIONSFARBE, seit 0.46.0. Was Blizzard in den eigenen
     -- Gruppenrahmen tut (CompactUnitFrame_UpdateName): ein NPC wird
     -- nach seiner Gesinnung gefärbt -- freundlich grün, neutral
@@ -707,6 +712,7 @@ local function NeuerEintrag(kennung)
         schrift = "GameFontHighlightSmall", schriftGroesse = 0,
         ausrichtung = "LEFT",
         farbe = {1, 1, 1, 1}, klassenfarbe = false,
+        klassenFarben = "",
         einkuerzen = false,
         zierrahmen = "",
         randZier = "",

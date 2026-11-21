@@ -68,6 +68,7 @@
     {"^2  Aussehen für: (.+)$", function(a)
         return "2  Вид для: " .. (a == "Übrige Buffs" and T(a) or a) end},
     {"^Eingerichtet:  (.+)$", "Настроены:  %1"},
+    {"^(|T[^|]+|t .+)$", "%1"},
     -- ZULETZT, weil es am meisten trifft: eine Farbe um einen Text.
     {"^(|c%x%x%x%x%x%x%x%x)([^|]+)(|r)$", function(a, b, c)
         return a .. T(b) .. c end},

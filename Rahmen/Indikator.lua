@@ -735,6 +735,72 @@ local function Klassenfarbe(charakter)
 end
 I.Klassenfarbe = Klassenfarbe
 
+-------------------------------------------------
+-- EIGENE SCHRIFTFARBE JE KLASSE (0.168.0)
+--
+-- Verlangt: "wir hatten [im Vorgänger] eine klassenbezogene Schriftfarbe, da
+-- heller Namenstext bei einem Priester, wo der Lebensbalken in
+-- Klassenfarbe ist, ungünstig ist -- das bitte in unseren Indikator
+-- für den Namen einbauen".
+--
+-- Je Klasse EINE eigene Schriftfarbe, und sie geht VOR allem anderen
+-- (Farbe, Klassenfarbe, Reaktionsfarbe) -- sie ist die Ausnahme, die
+-- jemand von Hand gesetzt hat. NUR FÜR SPIELER: ein NPC hat zwar
+-- eine Klasse (ein Mob ist "WARRIOR" oder "PALADIN"), aber die sagt
+-- nichts, und sein Name soll nicht dunkel werden, weil er zufällig
+-- "PRIEST" ist.
+--
+-- Gespeichert als Text im Feld klassenFarben:
+-- "PRIEST=0.10,0.10,0.10;MAGE=1.00,1.00,1.00" -- nach der Klasse
+-- sortiert, damit derselbe Stand derselbe Text ist.
+-------------------------------------------------
+function I.KlassenFarben(eintrag)
+    local t = {}
+    local text = type(eintrag) == "table" and eintrag.klassenFarben
+    if type(text) ~= "string" or text == "" then return t end
+    for klasse, r, g, b in text:gmatch("(%u+)=([%d%.]+),([%d%.]+),([%d%.]+)") do
+        r, g, b = tonumber(r), tonumber(g), tonumber(b)
+        if r and g and b then
+            t[klasse] = {math.min(r, 1), math.min(g, 1), math.min(b, 1)}
+        end
+    end
+    return t
+end
+
+function I.KlassenFarbenText(tabelle)
+    local namen = {}
+    for klasse, f in pairs(type(tabelle) == "table" and tabelle or {}) do
+        if type(klasse) == "string" and klasse:find("^%u+$") and type(f) == "table" then
+            namen[#namen + 1] = klasse
+        end
+    end
+    table.sort(namen)
+    local teile = {}
+    for _, klasse in ipairs(namen) do
+        local f = tabelle[klasse]
+        teile[#teile + 1] = string.format("%s=%.2f,%.2f,%.2f", klasse,
+            tonumber(f[1]) or 1, tonumber(f[2]) or 1, tonumber(f[3]) or 1)
+    end
+    return table.concat(teile, ";")
+end
+
+-- Die eigene Farbe für DIESEN Charakter, oder nil. Unlesbares (eine
+-- geheime Klasse, ein geheimes "ist Spieler") heißt nil -- dann gilt,
+-- was sonst gälte.
+function I.EigeneKlassenfarbe(eintrag, charakter)
+    if type(eintrag) ~= "table" or type(eintrag.klassenFarben) ~= "string"
+        or eintrag.klassenFarben == "" or not charakter then
+        return nil
+    end
+    local spieler = W.Ruf(UnitIsPlayer, charakter)
+    if not W.Lesbar(spieler) or spieler ~= true then return nil end
+    local klasse = W.Ruf(UnitClassBase, charakter)
+    if not W.Lesbar(klasse) or type(klasse) ~= "string" then return nil end
+    local f = I.KlassenFarben(eintrag)[klasse]
+    if not f then return nil end
+    return f[1], f[2], f[3]
+end
+
 -- REAKTIONSFARBE, seit 0.46.0: die Gesinnung einer Einheit als Farbe.
 --
 -- NICHTS DAVON IST NACHGEBAUT. UnitSelectionColor ist das, was
@@ -2396,6 +2462,23 @@ function I.Fuellen(teil, eintrag, charakter, rahmen)
         if r then
             Faerben(teil, r, g, b, f[4])
         else
+            Faerben(teil, f[1], f[2], f[3], f[4])
+        end
+    end
+
+    -- DIE EIGENE SCHRIFTFARBE JE KLASSE GEHT VOR (0.168.0) und steht
+    -- darum HINTER den zwei Blöcken darüber: wer zuletzt färbt,
+    -- gewinnt. Und sie muss auch ZURÜCK: derselbe Knopf zeigt nach
+    -- einem Gruppenwechsel einen anderen Charakter, und ohne die
+    -- Haken darüber färbt sonst niemand -- der Krieger behielte das
+    -- Dunkel des Priesters, der vor ihm dort stand.
+    if teil.art == "text" and type(eintrag.klassenFarben) == "string"
+        and eintrag.klassenFarben ~= "" then
+        local r, g, b = I.EigeneKlassenfarbe(eintrag, charakter)
+        if r then
+            Faerben(teil, r, g, b, f[4])
+        elseif not (eintrag.klassenfarbe or eintrag.reaktionsfarbe
+            or quelle == "klasse") then
             Faerben(teil, f[1], f[2], f[3], f[4])
         end
     end

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.0", zeilen = {
+        "Namenstext und andere Textindikatoren: eigene Schriftfarbe je Klasse -- zum Beispiel dunkle Schrift für Priester auf dem hellen Klassenbalken.",
+    }},
     {version = "0.167.0", zeilen = {
         "Designer: „Aussehen je Zauber“ ist jetzt ein Ablauf in zwei Schritten -- Zauber wählen, Darstellung und Farbe festlegen. Eine Liste statt zwei, und eine Zeile zeigt, was schon eingerichtet ist.",
     }},
