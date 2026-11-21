@@ -292,3 +292,4 @@ Newest version at the bottom.
 | 0.165.0 | Right-clicking the minimap button now opens a quick-toggle menu: Move Unit Frames, Member's Target and Action Log (moving frames used to be the right-click itself) |
 | 0.165.1 | Quick-toggle menu on the minimap button: added "Tank Window" |
 | 0.166.0 | Aura indicators (buffs, debuffs, long-term buffs, boss debuffs, cooldowns): new "Fill Direction" (right/left, down/up) and "Wrap After" (icons per row or column) – e.g. extra columns can now open to the left, and the row length no longer depends on the unit frame size |
+| 0.167.0 | Designer: "Appearance per Spell" for buff and long-buff indicators is now a guided two-step flow – one list to choose or add a spell, then display and color for exactly that spell, plus a line showing what is already configured |

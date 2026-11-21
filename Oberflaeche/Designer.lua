@@ -5398,9 +5398,82 @@ function D.Unter.Belegt()
     return liste
 end
 
+-------------------------------------------------
+-- DER ABLAUF (0.167.0)
+--
+-- Gemeldet mit Bild: unter "Einstellen für" stand nur "Übrige Buffs"
+-- -- das Hinzufügen lag zwei Zeilen tiefer in einer zweiten Liste.
+-- Verlangt: "das sollten wir überarbeiten und eine Art Workflow
+-- abbilden, der das Ganze nachvollziehbar macht".
+--
+-- EINE LISTE STATT ZWEI: oben "Übrige Buffs", dann die eingerichteten
+-- Zauber, dann alle, die noch frei sind. Ein freier wird beim Wählen
+-- aufgenommen UND ist das Ziel (D.Unter.Dazu tat das schon). Die Werte
+-- sagen, was gemeint ist: eine ZAHL ist ein Ziel (0 = die übrigen),
+-- ein TEXT ist ein Name zum Aufnehmen.
+--
+-- Entfernt wird der GEWÄHLTE, mit einem Knopf neben seinem Namen --
+-- keine zweite Liste, die fragt "welchen?".
+-------------------------------------------------
+function D.Unter.Auswahl()
+    local liste = {{wert = 0, text = "Übrige Buffs"}}
+    local eigene = D.Unter.Liste()
+    if #eigene > 0 then
+        liste[#liste + 1] = {kopf = "Eingerichtet"}
+        for i, u in ipairs(eigene) do
+            liste[#liste + 1] = {wert = i, text = u.name}
+        end
+    end
+    -- Voll ist voll: dann stünden hier Einträge, die nichts tun.
+    if #eigene < I.UNTER_MAX then
+        local frei = D.Unter.Frei()
+        if #frei > 0 then
+            liste[#liste + 1] = {kopf = "Neu einrichten"}
+            for _, e in ipairs(frei) do liste[#liste + 1] = e end
+        end
+    end
+    return liste
+end
+function D.Unter.Nehmen(wert)
+    if type(wert) == "string" then return D.Unter.Dazu(wert) end
+    D.Unter.Waehlen(wert)
+end
+function D.Unter.Gewaehlt()
+    return D.Unter.Liste()[D.Unter.Ziel()]
+end
+function D.Unter.ZielWeg()
+    local u = D.Unter.Gewaehlt()
+    if u then D.Unter.Weg(u.name) end
+end
+-- "2  Aussehen für: Mal der Wildnis". DEUTSCH ZUSAMMENGESETZT, wie
+-- jeder Text hier: übersetzt wird er beim Setzen, über ein MUSTER
+-- (Werkzeug-sprache.py, "^2  Aussehen für: "). Hier schon übersetzen
+-- hieße, dass der fertige Satz noch einmal durch L.T liefe und dort
+-- als fehlend gälte.
+function D.Unter.FuerText()
+    local u = D.Unter.Gewaehlt()
+    return "2  Aussehen für: " .. (u and u.name or "Übrige Buffs")
+end
+-- "Eingerichtet:  [Farbe] Name   [Farbe] Name". Das Farbfeld ist eine
+-- Textur im Text (|T...|t mit Farbwerten 0-255), kein Schriftzeichen:
+-- ein Kästchen-Zeichen fehlt in den Schriften des Clients. Der Pfad
+-- kommt aus Kern/Aussehen (A.WEISS) und wird nicht abgeschrieben.
+function D.Unter.StandText()
+    local teile = {}
+    local weiss = S.kern.aussehen.WEISS
+    for _, u in ipairs(D.Unter.Liste()) do
+        local f = type(u.farbe) == "table" and u.farbe or {1, 1, 1}
+        teile[#teile + 1] = string.format(
+            "|T%s:10:10:0:0:8:8:0:8:0:8:%d:%d:%d|t %s", weiss,
+            math.floor(Zahl(f[1], 1) * 255 + 0.5),
+            math.floor(Zahl(f[2], 1) * 255 + 0.5),
+            math.floor(Zahl(f[3], 1) * 255 + 0.5), u.name)
+    end
+    if #teile == 0 then return "Noch kein Zauber eingerichtet." end
+    return "Eingerichtet:  " .. table.concat(teile, "   ")
+end
+
 D.INFO_OHNE_MARKE = {
-    aurenUnterDazu = {links = "Eigenen Zauber hinzufügen",
-                      rechts = "Eigenen Zauber entfernen"},
     aurenBlocken = {links = "Buff ausblenden"},
     aurenFreigeben = {links = "Ausgeblendeten Buff wieder zeigen"},
     aurenFremdDazu = {links = "Buff auch von anderen zeigen"},
@@ -6392,6 +6465,47 @@ local function RechtsBauen()
     --
     -- An D.Unter und nicht als Lokale: diese Datei steht an der
     -- 200-Lokale-Grenze.
+    -- JE ZAUBER EIN EIGENES AUSSEHEN, ALS ABLAUF (0.167.0) -- siehe
+    -- D.Unter.Auswahl. Von oben nach unten: 1 wählen, 2 gestalten,
+    -- darunter der Stand. Die Reihen heißen wie vorher, wo sie
+    -- dasselbe tragen ("aurenUnterZiel", "aurenUnterSuche",
+    -- "aurenBild"); "aurenUnterDazu" mit den zwei Listen ist weg.
+    Reihe("aurenUnterKopf", {hoehe = 20,
+        links = F.Ueberschrift(rechtsFach, "Aussehen je Zauber"),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs")})
+
+    Reihe("aurenUnterZiel", {hoehe = 24,
+        links = F.Liste(rechtsFach, "1  Zauber wählen", D.Unter.Auswahl,
+            D.Unter.Ziel, D.Unter.Nehmen, Halb),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
+        rechts = F.Haken(rechtsFach, "Nur Zauber meiner Klasse",
+            D.Unter.KlasseLesen, D.Unter.KlasseSetzen, Halb),
+        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
+
+    -- Suche und Klassenfilter kürzen die Liste darüber (0.116.1). Auf
+    -- der Lasche "Filter" stehen dieselben zwei noch einmal -- EIN
+    -- Stand, zwei Stellen, weil eine Reihe nur auf einer Lasche steht.
+    Reihe("aurenUnterSuche", {hoehe = 24,
+        links = F.Feld(rechtsFach, "Buff suchen", D.Unter.SucheLesen,
+            D.Unter.SucheSetzen, nil, Halb),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
+        rechts = HakenFeld(rechtsFach, "Übrige Buffs zeigen", "restBuffs",
+            Halb),
+        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
+
+    -- WOFÜR SCHRITT 2 GILT, steht da -- und daneben der Knopf, der
+    -- genau diesen Zauber wieder herausnimmt (nur, wenn einer gewählt
+    -- ist: die übrigen Buffs lassen sich nicht entfernen).
+    Reihe("aurenBildFuer", {hoehe = 24,
+        links = F.Ueberschrift(rechtsFach, D.Unter.FuerText, "GameFontNormal"),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
+        rechts = F.Knopf(rechtsFach, "Diesen Zauber entfernen",
+            D.Unter.ZielWeg, Halb),
+        rechtsGilt = function()
+            return AurenReihe("anzeige", "aurenBuffs")()
+                and D.Unter.Gewaehlt() ~= nil
+        end})
+
     Reihe("aurenBild", {hoehe = 24,
         links = F.Liste(rechtsFach, "Darstellung", D.Unter.Werte,
             function() return D.Unter.Lesen("darstellung") end,
@@ -6404,35 +6518,10 @@ local function RechtsBauen()
             Halb),
         rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
 
-    Reihe("aurenUnterZiel", {hoehe = 24,
-        links = F.Liste(rechtsFach, "Einstellen für", D.Unter.Ziele,
-            D.Unter.Ziel, D.Unter.Waehlen, Halb),
-        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
-        rechts = HakenFeld(rechtsFach, "Übrige Buffs zeigen", "restBuffs",
-            Halb),
-        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
-
-    -- Suche und Klassenfilter für die Liste darunter (0.116.1). Auf der
-    -- Lasche "Filter" stehen dieselben zwei noch einmal -- EIN Stand,
-    -- zwei Stellen, weil eine Reihe nur auf einer Lasche steht.
-    Reihe("aurenUnterSuche", {hoehe = 24,
-        links = F.Feld(rechtsFach, "Buff suchen", D.Unter.SucheLesen,
-            D.Unter.SucheSetzen, nil, Halb),
-        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
-        rechts = F.Haken(rechtsFach, "Nur Zauber meiner Klasse",
-            D.Unter.KlasseLesen, D.Unter.KlasseSetzen, Halb),
-        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
-
-    -- Dazu und weg wie bei der Blockliste: die Namen LERNT Sana.
-    Reihe("aurenUnterDazu", {hoehe = 24,
-        links = F.Liste(rechtsFach, nil, D.Unter.Frei,
-            function() return "Eigenen Zauber hinzufügen" end,
-            D.Unter.Dazu, Halb),
-        linksGilt = AurenReihe("anzeige", "aurenBuffs"),
-        rechts = F.Liste(rechtsFach, nil, D.Unter.Belegt,
-            function() return "Eigenen Zauber entfernen" end,
-            D.Unter.Weg, Halb),
-        rechtsGilt = AurenReihe("anzeige", "aurenBuffs")})
+    -- DER STAND: was schon eingerichtet ist, mit Farbfeld.
+    Reihe("aurenUnterStand", {hoehe = 34,
+        links = F.Hinweis(rechtsFach, D.Unter.StandText),
+        linksGilt = AurenReihe("anzeige", "aurenBuffs")})
 
     -- Die Hinweiszeile "aurenBildHinweis" ist seit 0.120.0 weg: was sie sagte,
     -- steht im Info-Symbol des Feldes daneben (Oberflaeche/Hilfetexte).

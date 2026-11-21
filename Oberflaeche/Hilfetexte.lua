@@ -207,21 +207,17 @@ H["designer"] = {
     ["Abstand"] =
         "Der Zwischenraum zwischen zwei Symbolen, in Bildpunkten.",
     ["Darstellung"] =
-        "Wie ein Buff erscheint: als Zaubersymbol, Farbfläche, Farbverlauf oder Form. Gilt für das, was unter „Einstellen für“ gewählt ist.",
+        "Wie ein Buff erscheint: als Zaubersymbol, Farbfläche, Farbverlauf oder Form. Gilt für das, was in Schritt 1 gewählt ist.",
     ["Farbe der Darstellung"] =
-        "Die Farbe von Fläche, Verlauf, Form und Laufzeit-Balken. Gilt für das, was unter „Einstellen für“ gewählt ist.",
-    ["Einstellen für"] =
-        "Wessen Darstellung und Farbe die zwei Felder darüber zeigen und ändern: die eines eigenen Zaubers oder die der übrigen Buffs.",
+        "Die Farbe von Fläche, Verlauf, Form und Laufzeit-Balken. Gilt für das, was in Schritt 1 gewählt ist.",
+    ["1  Zauber wählen"] =
+        "Wessen Aussehen Schritt 2 zeigt und ändert. Ein Buff unter „Neu einrichten“ wird aufgenommen und steht dann vorn in der Reihe; höchstens acht je Indikator. Die Liste zeigt Buffs, die Sana schon gesehen hat.",
     ["Übrige Buffs zeigen"] =
         "Buffs ohne eigenen Eintrag erscheinen hinter den eigenen Zaubern. Ohne Haken zeigt der Indikator nur die eigenen Zauber.",
     ["Buff suchen"] =
         "Kürzt die Buff-Listen auf Namen, die dieses Wort enthalten. Mit Enter bestätigen; leeren zeigt wieder alle.",
     ["Nur Zauber meiner Klasse"] =
         "Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen.",
-    ["Eigenen Zauber hinzufügen"] =
-        "Gibt einem Buff eine eigene Form und Farbe. Er steht dann vorn in der Reihe; höchstens acht je Indikator. Die Liste zeigt Buffs, die Sana schon gesehen hat.",
-    ["Eigenen Zauber entfernen"] =
-        "Nimmt einen eigenen Zauber wieder heraus. Er erscheint dann wie die übrigen Buffs.",
     ["Nur eigene"] =
         "Zeigt nur Buffs, die du selbst gewirkt hast.",
     ["Füllrichtung"] =

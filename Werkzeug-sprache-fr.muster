@@ -65,6 +65,9 @@
         "|cffff4040En combat.|r Les cadres d’unité protégés ne peuvent pas être déplacés maintenant – ce qui est lancé ici, %1 le rattrape après le combat."},
     {"^|cffffd100%.%.%. (%d+) weitere Zeilen %-%- ganz in |r|cff66ccff(.-)|r$",
         "|cffffd100... %1 lignes de plus – le tout dans |r|cff66ccff%2|r"},
+    {"^2  Aussehen für: (.+)$", function(a)
+        return "2  Apparence pour : " .. (a == "Übrige Buffs" and T(a) or a) end},
+    {"^Eingerichtet:  (.+)$", "Configurés :  %1"},
     -- ZULETZT, weil es am meisten trifft: eine Farbe um einen Text.
     {"^(|c%x%x%x%x%x%x%x%x)([^|]+)(|r)$", function(a, b, c)
         return a .. T(b) .. c end},

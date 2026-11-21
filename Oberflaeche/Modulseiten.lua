@@ -1432,7 +1432,7 @@ end)
 
 F.Lasche("start", "buffs", "Buffs und Debuffs", function(inhalt)
     Aufgabe(inhalt, "Eigene HoTs als farbige Formen", "designer",
-        "Im Designer den Indikator „Buffs“ wählen, Lasche „Anzeige“. Unter „Eigenen Zauber hinzufügen“ den Zauber wählen, dann Darstellung und Farbe einstellen. Für jeden weiteren Zauber wiederholen. Ohne den Haken „Übrige Buffs zeigen“ erscheinen nur diese.")
+        "Im Designer den Indikator „Buffs“ oder „Dauerbuffs“ wählen, Lasche „Anzeige“. Bei „1  Zauber wählen“ den Zauber unter „Neu einrichten“ nehmen, dann bei 2 Darstellung und Farbe einstellen. Für jeden weiteren Zauber wiederholen. Ohne den Haken „Übrige Buffs zeigen“ erscheinen nur diese.")
     Aufgabe(inhalt, "Einen störenden Buff ausblenden", "designer",
         "Am Indikator „Buffs“ auf der Lasche „Filter“ unter „Buff ausblenden“ den Buff wählen. Die Liste zeigt, was Sana schon gesehen hat; „Buff suchen“ kürzt sie.")
     Aufgabe(inhalt, "Sehen, wem ein Dauerbuff fehlt", "bufftracker",

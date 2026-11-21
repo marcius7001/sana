@@ -65,6 +65,9 @@
         "|cffff4040В бою.|r Защищенные рамки сейчас нельзя перемещать – то, что начато здесь, %1 выполнит после боя."},
     {"^|cffffd100%.%.%. (%d+) weitere Zeilen %-%- ganz in |r|cff66ccff(.-)|r$",
         "|cffffd100... еще строк: %1 – полностью в |r|cff66ccff%2|r"},
+    {"^2  Aussehen für: (.+)$", function(a)
+        return "2  Вид для: " .. (a == "Übrige Buffs" and T(a) or a) end},
+    {"^Eingerichtet:  (.+)$", "Настроены:  %1"},
     -- ZULETZT, weil es am meisten trifft: eine Farbe um einen Text.
     {"^(|c%x%x%x%x%x%x%x%x)([^|]+)(|r)$", function(a, b, c)
         return a .. T(b) .. c end},

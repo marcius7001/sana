@@ -16862,3 +16862,37 @@ Der Client legt selbst aus: `SetFlowLayoutGrowthDirection`,
 es beim Bisherigen.
 
 `/reload` genügt.
+
+## 0.167.0 -- Designer: „Aussehen je Zauber“ als Ablauf
+
+Gemeldet mit Bild: unter „Einstellen für“ stand nur „Übrige Buffs“ --
+das Hinzufügen lag zwei Zeilen tiefer in einer zweiten Liste. Verlangt:
+„das sollten wir überarbeiten und eine Art Workflow abbilden, der das
+Ganze nachvollziehbar macht“.
+
+Die Funktion gibt es seit 0.116.0; neu ist nur, wie man hinkommt.
+
+- **Eigener Abschnitt „Aussehen je Zauber“**, von oben nach unten:
+  - **1  Zauber wählen** -- EINE Liste: „Übrige Buffs“, darunter
+    „Eingerichtet“ und „Neu einrichten“. Ein Zauber unter „Neu
+    einrichten“ wird beim Wählen aufgenommen und ist sofort gewählt.
+    Suche und „Nur Zauber meiner Klasse“ stehen direkt daneben.
+  - **2  Aussehen für: <Zauber>** -- die Überschrift nennt, wofür
+    Darstellung und Farbe gelten. Daneben „Diesen Zauber entfernen“
+    (nur, wenn ein Zauber gewählt ist).
+  - **Der Stand** -- eine Zeile nennt alle eingerichteten Zauber mit
+    ihrem Farbfeld.
+- Weg sind „Einstellen für“ und die zwei Listen „Eigenen Zauber
+  hinzufügen“ / „entfernen“.
+- Gilt wie bisher für Buff- und Dauerbuff-Indikatoren. Gespeicherte
+  Einstellungen bleiben gültig.
+- „Erste Schritte“ und die Hilfetexte nennen den neuen Weg.
+
+**Nicht für Debuffs, und das liegt am Client:** der Aurenbehälter
+verweigert eine Einschlussliste nach Zauberkennung für
+Schwächungszauber auf Verbündeten (Blizzard_AuraContainerUtil.lua,
+DoesAuraPassCandidateFilters; siehe den Kopf von Module/Auren.lua).
+Ein Debuff-Indikator kann also nicht „diesen einen Debuff in dieser
+Farbe“ zeigen.
+
+`/reload` genügt.

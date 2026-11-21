@@ -65,6 +65,9 @@
         "|cffff4040En combate.|r Los marcos de unidad protegidos no se pueden mover ahora -- lo que inicies aquí, %1 lo completa tras el combate."},
     {"^|cffffd100%.%.%. (%d+) weitere Zeilen %-%- ganz in |r|cff66ccff(.-)|r$",
         "|cffffd100... %1 filas más -- todo en |r|cff66ccff%2|r"},
+    {"^2  Aussehen für: (.+)$", function(a)
+        return "2  Apariencia de: " .. (a == "Übrige Buffs" and T(a) or a) end},
+    {"^Eingerichtet:  (.+)$", "Configurados:  %1"},
     -- ZULETZT, weil es am meisten trifft: eine Farbe um einen Text.
     {"^(|c%x%x%x%x%x%x%x%x)([^|]+)(|r)$", function(a, b, c)
         return a .. T(b) .. c end},

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.167.0", zeilen = {
+        "Designer: „Aussehen je Zauber“ ist jetzt ein Ablauf in zwei Schritten -- Zauber wählen, Darstellung und Farbe festlegen. Eine Liste statt zwei, und eine Zeile zeigt, was schon eingerichtet ist.",
+    }},
     {version = "0.166.0", zeilen = {
         "Aurenindikatoren: neu „Füllrichtung“ und „Umbruch nach“ -- Buffs und Debuffs können von rechts nach links oder nach oben wachsen und nach einer festen Zahl umbrechen.",
     }},

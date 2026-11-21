@@ -287,8 +287,93 @@ do
         pruefe("6 der andere blieb", I.AurenUnter(E())[1].name, "Nachwachsen")
         pruefe("6 das Ziel fällt zurück", D.Unter.Ziel(), 0)
 
+        -------------------------------------------------
+        -- 6b. DER ABLAUF (0.167.0): eine Liste statt zwei.
+        --
+        -- Gemeldet mit Bild: unter "Einstellen für" stand nur "Übrige
+        -- Buffs", das Hinzufügen lag in einer zweiten Liste darunter.
+        -------------------------------------------------
+        D.Unter.Weg("Nachwachsen")
+        pruefe("6b leer: keiner eingerichtet", #I.AurenUnter(E()), 0)
+        local function Teile()
+            local werte, koepfe = {}, {}
+            for _, e in ipairs(D.Unter.Auswahl()) do
+                if e.kopf ~= nil then koepfe[#koepfe + 1] = e.kopf
+                else werte[#werte + 1] = e.wert end
+            end
+            return werte, koepfe
+        end
+        local werte, koepfe = Teile()
+        pruefe("6b leer: der erste ist nicht 'Übrige Buffs'",
+            D.Unter.Auswahl()[1].text, "Übrige Buffs")
+        pruefe("6b leer: der erste Wert", werte[1], 0)
+        pruefe("6b leer: schon 'Eingerichtet'", table.concat(koepfe, "|"), "Neu einrichten")
+        wahr("6b leer: DIE FREIEN FEHLEN IN DER LISTE", #werte > 1)
+        local hat = false
+        for _, w in ipairs(werte) do if w == "Mal der Wildnis" then hat = true end end
+        wahr("6b leer: Mal der Wildnis wird nicht angeboten", hat)
+        pruefe("6b leer: Überschrift", D.Unter.FuerText(), "2  Aussehen für: Übrige Buffs")
+        pruefe("6b leer: Stand", D.Unter.StandText(), "Noch kein Zauber eingerichtet.")
+        pruefe("6b leer: schon einer gewählt", D.Unter.Gewaehlt(), nil)
+
+        -- EIN FREIER WIRD BEIM WÄHLEN AUFGENOMMEN UND IST DAS ZIEL.
+        D.Unter.Nehmen("Mal der Wildnis")
+        pruefe("6b nehmen legt nicht an", #I.AurenUnter(E()), 1)
+        pruefe("6b nehmen: der neue ist nicht das Ziel", D.Unter.Ziel(), 1)
+        pruefe("6b nehmen: Überschrift", D.Unter.FuerText(),
+            "2  Aussehen für: Mal der Wildnis")
+        pruefe("6b nehmen: gewählt", D.Unter.Gewaehlt() and D.Unter.Gewaehlt().name,
+            "Mal der Wildnis")
+        werte, koepfe = Teile()
+        pruefe("6b danach: die Überschriften", table.concat(koepfe, "|"),
+            "Eingerichtet|Neu einrichten")
+        pruefe("6b danach: der eingerichtete ist nicht Ziel 1", werte[2], 1)
+        for _, w in ipairs(werte) do
+            if w == "Mal der Wildnis" then melde("6b danach: steht noch bei den freien") end
+        end
+        -- Der Stand nennt ihn, mit seinem Farbfeld (0-255).
+        D.Unter.Schreiben("farbe", {1, 0, 0.5, 1})
+        local stand = D.Unter.StandText()
+        wahr("6b Stand ohne Namen: " .. stand, stand:find("Mal der Wildnis", 1, true) ~= nil)
+        wahr("6b Stand ohne 'Eingerichtet:'", stand:find("^Eingerichtet:") ~= nil)
+        wahr("6b Stand ohne Farbfeld: " .. stand, stand:find(":255:0:128|t", 1, true) ~= nil)
+
+        -- Eine Zahl wählt nur.
+        D.Unter.Nehmen("Nachwachsen")
+        pruefe("6b zweiter angelegt", #I.AurenUnter(E()), 2)
+        D.Unter.Nehmen(1)
+        pruefe("6b eine Zahl legt an", #I.AurenUnter(E()), 2)
+        pruefe("6b eine Zahl wählt nicht", D.Unter.Ziel(), 1)
+        D.Unter.Nehmen(0)
+        pruefe("6b 0 wählt nicht die übrigen", D.Unter.Ziel(), 0)
+        -- Entfernen nimmt den GEWÄHLTEN; bei den übrigen tut es nichts.
+        D.Unter.ZielWeg()
+        pruefe("6b ZielWeg bei den übrigen entfernt etwas", #I.AurenUnter(E()), 2)
+        D.Unter.Nehmen(2)
+        D.Unter.ZielWeg()
+        pruefe("6b ZielWeg entfernt nicht", #I.AurenUnter(E()), 1)
+        pruefe("6b ZielWeg nahm den falschen", I.AurenUnter(E())[1].name, "Mal der Wildnis")
+        pruefe("6b nach dem Entfernen nicht bei den übrigen", D.Unter.Ziel(), 0)
+
+        -- Die Reihen: der Knopf nur, wenn einer gewählt ist.
+        local r = D.ReiheMit("aurenBildFuer")
+        wahr("6b keine Reihe aurenBildFuer", type(r) == "table" and r.rechtsGilt ~= nil)
+        if type(r) == "table" and r.rechtsGilt then
+            pruefe("6b Knopf bei den übrigen sichtbar", r.rechtsGilt() and true or false, false)
+            D.Unter.Nehmen(1)
+            pruefe("6b Knopf bei einem Zauber fehlt", r.rechtsGilt() and true or false, true)
+        end
+        pruefe("6b die alte Reihe gibt es noch", D.ReiheMit("aurenUnterDazu"), nil)
+        local z = D.ReiheMit("aurenUnterZiel")
+        wahr("6b die Liste bietet nicht D.Unter.Auswahl an",
+            type(z) == "table" and type(z.links) == "table")
+
         for i = 1, 12 do D.Unter.Dazu("Z" .. i) end
         pruefe("6 höchstens acht", #I.AurenUnter(E()), I.UNTER_MAX)
+        -- VOLL: keine Einträge mehr, die nichts tun.
+        werte, koepfe = Teile()
+        pruefe("6b voll: es wird noch angeboten", table.concat(koepfe, "|"), "Eingerichtet")
+        pruefe("6b voll: nicht Rest und acht", #werte, 1 + I.UNTER_MAX)
     end
 end
 

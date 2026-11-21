@@ -232,6 +232,37 @@ E("Aurenindikatoren: neu „Füllrichtung“ und „Umbruch nach“ -- Buffs und
   fr="Indicateurs d’auras\xa0: nouveaux «\xa0Sens de remplissage\xa0» et «\xa0Retour après\xa0» -- améliorations et affaiblissements peuvent pousser de droite à gauche ou vers le haut et passer à la suite après un nombre fixe.",
   es="Indicadores de auras: nuevos \"Dirección de llenado\" y \"Salto tras\" -- beneficios y perjuicios pueden crecer de derecha a izquierda o hacia arriba y saltar tras un número fijo.",
   ru="Индикаторы аур: новые «Направление заполнения» и «Перенос после» -- баффы и дебаффы могут расти справа налево или вверх и переноситься после заданного числа.")
+E("Aussehen je Zauber", "Appearance per Spell", fr="Apparence par sort", es="Apariencia por hechizo", ru="Вид для каждого заклинания")
+E("1  Zauber wählen", "1  Choose Spell", fr="1  Choisir le sort", es="1  Elegir hechizo", ru="1  Выбрать заклинание")
+E("Eingerichtet", "Configured", fr="Configurés", es="Configurados", ru="Настроены")
+E("Neu einrichten", "Set Up New", fr="Configurer un nouveau", es="Configurar nuevo", ru="Настроить новое")
+E("Noch kein Zauber eingerichtet.", "No spell configured yet.", fr="Aucun sort configuré pour l’instant.", es="Aún no hay ningún hechizo configurado.", ru="Пока не настроено ни одного заклинания.")
+E("Diesen Zauber entfernen", "Remove This Spell", fr="Retirer ce sort", es="Quitar este hechizo", ru="Убрать это заклинание")
+E("Wie ein Buff erscheint: als Zaubersymbol, Farbfläche, Farbverlauf oder Form. Gilt für das, was in Schritt 1 gewählt ist.",
+  "How a buff appears: as spell icon, color area, color gradient or shape. Applies to whatever is selected in step 1.",
+  fr="Comment une amélioration apparaît\xa0: icône du sort, aplat de couleur, dégradé ou forme. Vaut pour ce qui est choisi à l’étape 1.",
+  es="Cómo aparece un beneficio: como icono del hechizo, área de color, degradado o forma. Vale para lo elegido en el paso 1.",
+  ru="Как выглядит бафф: значок заклинания, цветная заливка, градиент или фигура. Действует для того, что выбрано на шаге 1.")
+E("Die Farbe von Fläche, Verlauf, Form und Laufzeit-Balken. Gilt für das, was in Schritt 1 gewählt ist.",
+  "The color of area, gradient, shape and duration bar. Applies to whatever is selected in step 1.",
+  fr="La couleur de l’aplat, du dégradé, de la forme et de la barre de durée. Vaut pour ce qui est choisi à l’étape 1.",
+  es="El color del área, el degradado, la forma y la barra de duración. Vale para lo elegido en el paso 1.",
+  ru="Цвет заливки, градиента, фигуры и полосы длительности. Действует для того, что выбрано на шаге 1.")
+E("Wessen Aussehen Schritt 2 zeigt und ändert. Ein Buff unter „Neu einrichten“ wird aufgenommen und steht dann vorn in der Reihe; höchstens acht je Indikator. Die Liste zeigt Buffs, die Sana schon gesehen hat.",
+  'Whose appearance step 2 shows and changes. A buff under "Set Up New" is added and then comes first in the row; at most eight per indicator. The list shows buffs Sana has already seen.',
+  fr="L’apparence de qui l’étape 2 montre et modifie. Une amélioration sous «\xa0Configurer un nouveau\xa0» est ajoutée et passe en tête de rangée\xa0; huit au plus par indicateur. La liste montre les améliorations que Sana a déjà vues.",
+  es="De quién es la apariencia que el paso 2 muestra y cambia. Un beneficio bajo \"Configurar nuevo\" se añade y pasa al principio de la fila; ocho como máximo por indicador. La lista muestra los beneficios que Sana ya ha visto.",
+  ru="Чей вид показывает и меняет шаг 2. Бафф из раздела «Настроить новое» добавляется и встаёт в начало ряда; не больше восьми на индикатор. В списке – баффы, которые Sana уже видела.")
+E("Im Designer den Indikator „Buffs“ oder „Dauerbuffs“ wählen, Lasche „Anzeige“. Bei „1  Zauber wählen“ den Zauber unter „Neu einrichten“ nehmen, dann bei 2 Darstellung und Farbe einstellen. Für jeden weiteren Zauber wiederholen. Ohne den Haken „Übrige Buffs zeigen“ erscheinen nur diese.",
+  'In the designer pick the "Buffs" or "Long Buffs" indicator, "Display" tab. At "1  Choose Spell" take the spell under "Set Up New", then set display and color at 2. Repeat for each further spell. Without the "Show Other Buffs" tick only these appear.',
+  fr="Dans le Concepteur, choisissez l’indicateur «\xa0Améliorations\xa0» ou «\xa0Améliorations longues\xa0», onglet «\xa0Affichage\xa0». À «\xa01  Choisir le sort\xa0», prenez le sort sous «\xa0Configurer un nouveau\xa0», puis réglez le style et la couleur à l’étape 2. Répétez pour chaque autre sort. Sans la case «\xa0Afficher les autres\xa0», seuls ceux-ci apparaissent.",
+  es="En el diseñador, elige el indicador \"Beneficios\" o \"Beneficios largos\", pestaña \"Visualización\". En \"1  Elegir hechizo\" toma el hechizo bajo \"Configurar nuevo\" y luego ajusta estilo y color en el paso 2. Repite para cada hechizo adicional. Sin la casilla \"Mostrar otros beneficios\" solo aparecen estos.",
+  ru="В конструкторе выберите индикатор «Баффы» или «Долгие баффы», вкладка «Вид». В списке «1  Выбрать заклинание» возьмите заклинание из раздела «Настроить новое», затем на шаге 2 задайте отображение и цвет. Повторите для каждого следующего заклинания. Без флажка показа остальных баффов появятся только они.")
+E("Designer: „Aussehen je Zauber“ ist jetzt ein Ablauf in zwei Schritten -- Zauber wählen, Darstellung und Farbe festlegen. Eine Liste statt zwei, und eine Zeile zeigt, was schon eingerichtet ist.",
+  'Designer: "Appearance per Spell" is now a two-step flow -- choose the spell, then set display and color. One list instead of two, and a line shows what is already configured.',
+  fr="Concepteur\xa0: «\xa0Apparence par sort\xa0» est désormais un parcours en deux étapes -- choisir le sort, puis régler style et couleur. Une liste au lieu de deux, et une ligne montre ce qui est déjà configuré.",
+  es="Diseñador: \"Apariencia por hechizo\" es ahora un flujo en dos pasos -- elegir el hechizo y luego ajustar estilo y color. Una lista en lugar de dos, y una línea muestra lo ya configurado.",
+  ru="Конструктор: «Вид для каждого заклинания» теперь проходит в два шага -- выбрать заклинание, затем задать отображение и цвет. Один список вместо двух, и строка показывает, что уже настроено.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
@@ -951,11 +982,8 @@ E("Stern", "Star")
 E("Laufzeit-Balken", "Duration Bar")
 E("Buff (Farbform)", "Buff (Color Shape)")
 E("Eigene Zauber stehen vorn, jeder in seiner Form und Farbe.", "Custom spells come first, each in its own shape and color.")
-E("Einstellen für", "Settings For")
 E("Übrige Buffs", "Other Buffs")
 E("Übrige Buffs zeigen", "Show Other Buffs")
-E("Eigenen Zauber hinzufügen", "Add a Custom Spell")
-E("Eigenen Zauber entfernen", "Remove a Custom Spell")
 E("Buff suchen", "Search Buffs")
 # ---------------------------------------------------------------- 0.120.0: Dauer, Update-Hinweis, Erste Schritte
 E("Dauer zeigen", "Show Duration")
@@ -989,7 +1017,6 @@ E("Einen störenden Buff ausblenden", "Hiding an Unwanted Buff")
 E("Sehen, wem ein Dauerbuff fehlt", "Seeing Who Lacks a Long-Term Buff")
 E("Bannbares deutlich zeigen", "Making Dispellable Debuffs Stand Out")
 E("Sehen, wie lange jemand tot oder offline ist", "Seeing How Long Someone Has Been Dead or Offline")
-E("Im Designer den Indikator „Buffs“ wählen, Lasche „Anzeige“. Unter „Eigenen Zauber hinzufügen“ den Zauber wählen, dann Darstellung und Farbe einstellen. Für jeden weiteren Zauber wiederholen. Ohne den Haken „Übrige Buffs zeigen“ erscheinen nur diese.", "In the designer pick the \"Buffs\" indicator, \"Display\" tab. Choose the spell under \"Add a Custom Spell\", then set display and color. Repeat for each further spell. Without the \"Show Other Buffs\" tick only these appear.")
 E("Am Indikator „Buffs“ auf der Lasche „Filter“ unter „Buff ausblenden“ den Buff wählen. Die Liste zeigt, was Sana schon gesehen hat; „Buff suchen“ kürzt sie.", "On the \"Buffs\" indicator, \"Filter\" tab, choose the buff under \"Hide a Buff\". The list shows what Sana has already seen; \"Search Buffs\" shortens it.")
 E("Seite „Allgemein“, Lasche „Bufftracker“: unter „Buff überwachen“ die Buffs wählen. Außerhalb des Kampfes zeigt ein kleines Fenster, wem einer fehlt.", "\"General\" page, \"Buff Tracker\" tab: choose the buffs under \"Track Buff\". Outside of combat a small window shows who lacks one.")
 E("Der Indikator „Bannbare Debuffs“ zeigt, was du entfernen kannst. Mit „Unitframe einfärben“ färbt sich zusätzlich das ganze Unitframe in der Farbe der Art.", "The \"Dispellable Debuffs\" indicator shows what you can remove. With \"Tint Unit Frame\" the whole unit frame is also tinted in the type's color.")
@@ -1352,14 +1379,9 @@ E("Zeigt die verbleibende Wirkzeit als Zahl.", "Shows the remaining cast time as
 E("Wechselt auf die Farbe „Nicht unterbrechbar“, wenn der Zauber nicht unterbrochen werden kann.", "Switches to the \"Not Interruptible\" color when the spell cannot be interrupted.")
 E("Die Kantenlänge eines Aurensymbols in Bildpunkten.", "The edge length of one aura icon in pixels.")
 E("Der Zwischenraum zwischen zwei Symbolen, in Bildpunkten.", "The gap between two icons, in pixels.")
-E("Wie ein Buff erscheint: als Zaubersymbol, Farbfläche, Farbverlauf oder Form. Gilt für das, was unter „Einstellen für“ gewählt ist.", "How a buff appears: as spell icon, color area, color gradient or shape. Applies to whatever is selected under \"Settings For\".")
-E("Die Farbe von Fläche, Verlauf, Form und Laufzeit-Balken. Gilt für das, was unter „Einstellen für“ gewählt ist.", "The color of area, gradient, shape and duration bar. Applies to whatever is selected under \"Settings For\".")
-E("Wessen Darstellung und Farbe die zwei Felder darüber zeigen und ändern: die eines eigenen Zaubers oder die der übrigen Buffs.", "Whose display and color the two fields above show and change: a custom spell's or the other buffs'.")
 E("Buffs ohne eigenen Eintrag erscheinen hinter den eigenen Zaubern. Ohne Haken zeigt der Indikator nur die eigenen Zauber.", "Buffs without a custom entry appear behind the custom spells. Without the tick the indicator shows only the custom spells.")
 E("Kürzt die Buff-Listen auf Namen, die dieses Wort enthalten. Mit Enter bestätigen; leeren zeigt wieder alle.", "Shortens the buff lists to names containing this word. Confirm with Enter; clearing it shows all again.")
 E("Die Buff-Listen zeigen nur Buffs, deren Name im Zauberbuch dieses Charakters steht. Für einen fremden Buff den Haken kurz lösen.", "The buff lists show only buffs whose name is in this character's spellbook. Untick briefly to pick another class's buff.")
-E("Gibt einem Buff eine eigene Form und Farbe. Er steht dann vorn in der Reihe; höchstens acht je Indikator. Die Liste zeigt Buffs, die Sana schon gesehen hat.", "Gives a buff its own shape and color. It then comes first in the row; at most eight per indicator. The list shows buffs Sana has already seen.")
-E("Nimmt einen eigenen Zauber wieder heraus. Er erscheint dann wie die übrigen Buffs.", "Removes a custom spell again. It then appears like the other buffs.")
 E("Zeigt nur Buffs, die du selbst gewirkt hast.", "Shows only buffs you cast yourself.")
 E("Wie viele Symbole der Indikator höchstens zeigt. 0 setzt keine Grenze.", "The most icons the indicator will show. 0 sets no limit.")
 E("Zeigt nur lang laufende Buffs wie Mal der Wildnis oder Seelenstärke. Sana lernt sie außerhalb des Kampfes von selbst.", "Shows only long-running buffs such as Mark of the Wild or Fortitude. Sana learns them by itself outside of combat.")
@@ -1547,6 +1569,11 @@ L.Muster("en", {
     {"^Installiert: ([%d%.]+)%. Von einer neueren Version ist bisher nichts bekannt%.$",
         "Installed: %1. No newer version is known so far."},
     {"^Empfohlen: (.+)$", "Recommended: %1"},
+    -- Designer, "Aussehen je Zauber" (0.167.0). Der Zaubername kommt
+    -- vom Client und bleibt; nur "Übrige Buffs" ist ein Text von Sana.
+    {"^2  Aussehen für: (.+)$", function(a)
+        return "2  Appearance For: " .. (a == "Übrige Buffs" and T(a) or a) end},
+    {"^Eingerichtet:  (.+)$", "Configured:  %1"},
     {"^Belegung %-%- (%d+) Zeilen(.*)$", "Bindings -- %1 rows%2"},
     {"^Was (.-) übernimmt$", function(a) return "What " .. T(a) .. " inherits" end},
     {"^Zeigt: (.*)$", "Shows: %1"},

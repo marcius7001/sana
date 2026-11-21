@@ -1048,14 +1048,17 @@ local NAMEN = {
     -- 0.115.0: Fläche, Verlauf oder Form statt des Zaubersymbols.
     ["aurenBild"] = {"Darstellung", "Farbe der Darstellung"},
     -- 0.116.0: je Zauber eine eigene Darstellung.
-    ["aurenUnterZiel"] = {"Einstellen für", "Übrige Buffs zeigen"},
-    ["aurenUnterDazu"] = {"Eigenen Zauber hinzufügen", "Eigenen Zauber entfernen"},
+    -- 0.167.0: der Ablauf -- Überschrift, 1 wählen, 2 gestalten, Stand.
+    ["aurenUnterKopf"] = {"Aussehen je Zauber"},
+    ["aurenUnterZiel"] = {"1  Zauber wählen", "Nur Zauber meiner Klasse"},
+    ["aurenBildFuer"] = {"2  Aussehen für: Übrige Buffs", "Diesen Zauber entfernen"},
+    ["aurenUnterStand"] = {"Noch kein Zauber eingerichtet."},
     -- 0.120.0: die Dauer am Statustext. Fünf Hinweiszeilen sind dafür
     -- weg (reaktion, leben, heil, aurenBild, aurenKennungen): was sie
     -- sagten, steht im Info-Symbol des Feldes daneben.
     ["zustandDauer"] = {"Dauer zeigen", nil},
     -- 0.116.1: Suche und Klassenfilter, je Lasche einmal.
-    ["aurenUnterSuche"] = {"Buff suchen", "Nur Zauber meiner Klasse"},
+    ["aurenUnterSuche"] = {"Buff suchen", "Übrige Buffs zeigen"},
     ["aurenNamenSuche"] = {"Buff suchen (Filter)", "Nur Zauber meiner Klasse (Filter)"},
     ["aurenFilterKopf"] = {"Überschrift Filter", nil},
     ["aurenGrenzen"] = {"Nur eigene", "Höchstzahl"},
@@ -1172,7 +1175,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 91)  -- 91 seit 0.166.0: "aurenFluss"; 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 93)  -- 93 seit 0.167.0: Ablauf "Aussehen je Zauber" (drei Reihen dazu, "aurenUnterDazu" weg); 91 seit 0.166.0: "aurenFluss"; 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -3678,8 +3681,9 @@ do
         -- nicht verstanden.
         local JE_LASCHE = {
             ["anzeige"] = {"wo", "punkt", "versatz", "aurenMasse",
-                "aurenFluss", "aurenBild", "aurenUnterZiel", "aurenUnterSuche",
-                "aurenUnterDazu"},
+                "aurenFluss", "aurenUnterKopf", "aurenUnterZiel",
+                "aurenUnterSuche", "aurenBildFuer", "aurenBild",
+                "aurenUnterStand"},
             ["filter"] = {"aurenFilterKopf", "aurenGrenzen"},
             ["zeit"] = {"aurenZeitKopf", "aurenZeit", "aurenWischer"},
         }
