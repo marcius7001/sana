@@ -187,6 +187,17 @@ do
     end
 end
 
+-- OHNE BEHAELTER IST DER LAUF ROT (0.168.10, Revision 7.3). Der
+-- Ausstieg darunter war für eine Welt ohne AuraContainer gedacht --
+-- gemessen stellt dieser Lauf eine solche Welt nie her (weder KARG
+-- noch KEINEAUREN nehmen ihm die Behälter). "Keine Behälter" heißt
+-- hier also immer: die Auren sind kaputt, und das meldete er grün.
+if not (type(S.module.auren) == "table" and S.module.auren.Kann
+    and S.module.auren.Kann())
+then
+    print("FEHLER: 0 keine Aurenbehälter -- der Lauf prüfte nichts")
+    os.exit(1)
+end
 if not (type(A) == "table" and A.Kann and A.Kann()) then
     print("---- aurenfluss_dry" .. (KARG and " (karg)" or "") .. ": "
         .. (fehler == 0 and "alles gut (keine Behälter)" or (fehler .. " Fehler")))

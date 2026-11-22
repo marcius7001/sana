@@ -578,7 +578,9 @@ do
     if type(M) ~= "table" or type(M.Kann) ~= "function" or not M.Kann() then
         -- Eine Welt ohne Aurenbehälter (KARG, KEINEAUREN): hier ist
         -- nichts zu messen, und das ist kein Fehler.
-        print("   12 ohne Aurenbehaelter -- uebersprungen")
+        -- 0.168.10: gemessen stellt dieser Lauf eine solche Welt nie
+        -- her; ohne Behälter ist hier also etwas kaputt.
+        melde("12 keine Aurenbehälter -- Abschnitt 12 prüfte nichts")
     else
         local k = G.knoepfe and G.knoepfe[1]
         wahr("12 kein Knopf", type(k) == "table")

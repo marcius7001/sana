@@ -126,6 +126,17 @@ Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
 pruefe("3 dazu der Haupttank, in Gruppenfolge", Belegt(), "raid3,raid7,raid9")
 pruefe("3 der Assistent ist kein Tank", T.IstTank("raid2", 2), false)
 
+-- ROLE_CHANGED_INFORM (0.168.10, Revision 7.1): die Anmeldung ließ
+-- sich streichen, ohne dass ein Lauf es merkte.
+welt.rollen.raid5 = "TANK"
+Feuern("ROLE_CHANGED_INFORM"); Kampf.Nachholen()
+pruefe("3 nach ROLE_CHANGED_INFORM fehlt der neue Tank", Belegt(),
+    "raid3,raid5,raid7,raid9")
+welt.rollen.raid5 = "HEALER"
+Feuern("ROLE_CHANGED_INFORM"); Kampf.Nachholen()
+pruefe("3 nach ROLE_CHANGED_INFORM steht der Heiler noch da", Belegt(),
+    "raid3,raid7,raid9")
+
 -- Geheime Rolle: kein Tank, kein Fehler.
 welt.rollenGeheim = {raid3 = true}
 Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()

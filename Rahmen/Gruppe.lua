@@ -999,17 +999,6 @@ function G.StufenWort(n)
         .. " " .. T("Mitglieder")
 end
 
-function G.StufeLoeschen(n)
-    local t = StufenTabelle(false)
-    if t then t[tostring(n)] = nil end
-    local Vorl = S.kern.vorlage
-    if type(Vorl) == "table" and type(Vorl.StufeLoeschen) == "function" then
-        Vorl.StufeLoeschen(n)
-    end
-    StufeAnwenden()
-    return true
-end
-
 function G.Aufbauen()
     local charaktere = G.Charaktere()
     local h = Halter()

@@ -294,6 +294,17 @@ end
 -------------------------------------------------
 -- 7. Die Aurenbehälter sind aus
 -------------------------------------------------
+-- OHNE BEHAELTER IST DER LAUF ROT (0.168.10, Revision 7.3). Der
+-- Ausstieg darunter war für eine Welt ohne AuraContainer gedacht --
+-- gemessen stellt dieser Lauf eine solche Welt nie her (weder KARG
+-- noch KEINEAUREN nehmen ihm die Behälter). "Keine Behälter" heißt
+-- hier also immer: die Auren sind kaputt, und das meldete er grün.
+if not (type(S.module.auren) == "table" and S.module.auren.Kann
+    and S.module.auren.Kann())
+then
+    print("FEHLER: 0 keine Aurenbehälter -- der Lauf prüfte nichts")
+    os.exit(1)
+end
 if A.Kann and A.Kann() then
     local satz = A.behaelter[k2]
     wahr("7 INSTRUMENT: keine Behälter am Knopf", satz and next(satz) ~= nil)
@@ -471,7 +482,20 @@ do
         local alt = b3.SetMinMaxValues
         b3.SetMinMaxValues = function(...) gerufen = gerufen + 1 return alt(...) end
         s3.hiebAb = 0
+        -- DER WUERFEL STEHT FUER DIESEN EINEN TAKT (0.168.10). Der Samen
+        -- oben reicht nicht: wie oft bis hierher gewürfelt wurde, hängt
+        -- an der Reihenfolge von pairs über Rahmen, und die an
+        -- Speicheradressen. In einer von einigen hundert Welten fiel
+        -- der Hieb darum tödlich aus -- so gesehen in 0.168.10
+        -- (Camelot, karg), sechzig Wiederholungen danach grün.
+        local wuerfel = Gp.Zufall
+        Gp.Zufall = function(a, b)
+            if a and b then return math.floor((a + b) / 2) end
+            if a then return math.ceil(a / 2) end
+            return 0.5
+        end
         Gp.Takt(0.1, true)
+        Gp.Zufall = wuerfel
         wahr("12b INSTRUMENT: der Hieb hat das Leben nicht bewegt", s3.leben ~= 100)
         wahr("12b INSTRUMENT: der Hieb hat getötet", not s3.tot)
         pruefe("12b DER LEICHTE STRICH SETZT DIE GRENZEN NEU", gerufen, 0)

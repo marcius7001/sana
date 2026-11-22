@@ -519,7 +519,36 @@ function Stube.Attrappe(art, name)
         EinfachesEreignis = function(self, name)
             return SchnipselLauf(self, self._attribute[name])
         end,
-        SetScript = function(self, k, f) self._skripte[k] = f end,
+        -- EIN OnEvent, DAS WIRFT, MACHT DEN LAUF ROT (0.168.10, Revision
+        -- 7.3.3). 55 Helfer in den Läufen feuern Ereignisse hinter einem
+        -- pcall und sehen nicht hin; ein Handler, der bei JEDEM Ereignis
+        -- warf, ließ lebensbalken_dry grün. Der Wurf wird darum hier
+        -- mitgeschrieben -- in dieselbe Datei wie ein angefasster
+        -- Geheimwert -- und dann weitergereicht, wie er war. Ein Lauf,
+        -- der den Wurf bestellt, setzt Stube.wurfErwartet.
+        SetScript = function(self, k, f)
+            if k == "OnEvent" and type(f) == "function" then
+                local roh = f
+                f = function(...)
+                    local ok, wie = pcall(roh, ...)
+                    if ok then return end
+                    Stube.handlerWuerfe = (Stube.handlerWuerfe or 0) + 1
+                    if not Stube.wurfErwartet then
+                        local ziel = os.getenv("SANA_GEHEIM_LOG")
+                        if ziel and ziel ~= "" then
+                            local d = io.open(ziel, "a")
+                            if d then
+                                d:write("OnEvent wirft\t" .. tostring(arg and arg[0]) .. "\t"
+                                    .. tostring(wie):sub(1, 300) .. "\n")
+                                d:close()
+                            end
+                        end
+                    end
+                    error(wie, 0)
+                end
+            end
+            self._skripte[k] = f
+        end,
         GetScript = function(self, k) return self._skripte[k] end,
         HookScript = function(self, k, f) self._skripte[k .. "_haken"] = f end,
         RegisterEvent = function(self, e) self._ereignisse[e] = true end,

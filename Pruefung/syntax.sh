@@ -8,13 +8,19 @@
 WURZEL="${SANA:-$(cd "$(dirname "$0")/.." && pwd)}"
 fehler=0
 
+# NUR LUA 5.1 (0.168.10, Revision 7.3.6): das Spiel spricht 5.1. Ein
+# luac 5.4 nimmt goto, Ganzzahldivision und <const> hin, die im Client
+# ein Ladefehler sind -- und ohne luac war die Prüfung bis dahin grün.
 LUAC=""
-for k in luac5.1 luac5.4 luac; do
-    if command -v "$k" >/dev/null 2>&1; then LUAC="$k"; break; fi
+for k in luac5.1 luac; do
+    if command -v "$k" >/dev/null 2>&1 && "$k" -v 2>&1 | grep -q "Lua 5\.1"; then
+        LUAC="$k"; break
+    fi
 done
 
 if [ -z "$LUAC" ]; then
-    echo "syntax: kein luac gefunden, Lua-Pruefung uebersprungen"
+    echo "syntax: FEHLER -- kein luac 5.1 gefunden, die Lua-Dateien sind UNGEPRUEFT"
+    fehler=$((fehler+1))
 else
     n=0
     for f in $(find "$WURZEL" -name "*.lua" -not -path "*/.git/*" | sort); do

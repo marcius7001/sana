@@ -84,6 +84,13 @@ local function Laden(zusatz)
 end
 
 local S, u = Laden()
+-- OHNE BEHAELTER IST DER LAUF ROT (0.168.10, Revision 7.3).
+if not (type(S.module.auren) == "table" and S.module.auren.Kann
+    and S.module.auren.Kann())
+then
+    print("FEHLER: 0 keine Aurenbehälter -- der Lauf prüfte nichts")
+    os.exit(1)
+end
 if not S then
     print("---- dispel_dry: " .. fehler .. " Fehler")
     os.exit(1)

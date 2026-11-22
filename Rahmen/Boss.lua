@@ -224,10 +224,6 @@ local function Aufbauen()
 end
 B.Aufbauen = Aufbauen
 
-function B.Anwenden()
-    return Aufbauen()
-end
-
 -- Die Vorschau schalten. Wirkt nur, wenn die Bossrahmen AN sind; der
 -- Wunsch bleibt aber stehen und greift, sobald sie es werden.
 function B.VorschauStellen(an)

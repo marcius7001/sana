@@ -17326,3 +17326,56 @@ gezeigt, dass eine Vorlagenänderung auf das „groesse“ des Auslegens
 angewiesen ist -- darum spart nur der Ereignisweg.
 
 `/reload` genügt.
+
+## 0.168.10 -- Prüfgerüst: die Reste der Revision
+
+Aus der Revision von 0.168.1, Abschnitt 7. Am Addon selbst ändert sich
+nur, dass fünf Funktionen ohne Aufrufer fort sind und ein Kommentar
+stimmt.
+
+**Prüfgerüst**
+
+- **Leere Aurenläufe** (7.3.1, 7.3.2): neun Läufe (`aurenmass`,
+  `aurenziel`, `blockliste`, `buffsuche`, `unterbuffs`, `aurenfluss`,
+  `gruppenprobe`, `dispel`, `dispelprobe`) stiegen grün aus oder
+  übersprangen ihren Kern, wenn es keine Aurenbehälter gab. Gemessen
+  stellt keiner dieser Läufe eine solche Welt her -- „keine Behälter“
+  heißt dort immer „Auren kaputt“. Jetzt ist das rot. Gegenprobe:
+  `M.Kann` liefert falsch, alle neun schlagen an.
+- **Werfende Ereignis-Handler** (7.3.3): 55 Helfer feuern Ereignisse
+  hinter einem `pcall` und sehen nicht hin. Statt 55 Stellen zu ändern,
+  schreibt die Attrappe jeden Wurf aus einem `OnEvent` in die
+  Mitschrift, die `lauf.sh` rot macht. Gegenprobe: ein Lebens-Handler,
+  der immer wirft -- zehn Läufe sehen ihn, zwei davon waren ohne
+  Mitschrift grün.
+- **Syntaxprüfung** (7.3.6): nur noch mit luac 5.1; ohne ist der Lauf
+  rot statt „übersprungen“. Ein luac 5.4 nähme Sprachmittel hin, die
+  im Client ein Ladefehler sind.
+- **Zeitgrenze** (7.3.7): jeder Lauf höchstens 300 s (`SANA_ZEIT`).
+- **Unbemerkte Fehlerproben** (7.1): neu `Pruefung/luecken_dry.lua` --
+  Versionsmeldung über `CHAT_MSG_ADDON`, `UNIT_MAXPOWER`, Lernen der
+  Dauerbuffs über `UNIT_AURA` und Kampfende, die Grenze von 300 s, die
+  Drossel von einer Sekunde, die Grunddeckkraft nicht unter 0,20, die
+  erste Behälterprobe im Kampf. Dazu `reichweite_dry` 14
+  (`SPELLS_CHANGED`) und `gruppentanks_dry` 3 (`ROLE_CHANGED_INFORM`).
+  Zehn Gegenproben schlagen an. Nachgemessen: der Aurenneubau ohne
+  Aufschieben (zwei Stellen) wird seit 0.168.4 von `kampfschutz_dry`
+  bemerkt, der fehlende Geheimwert-Schutz in `Aggro.GeheimJetzt` seit
+  0.168.5 vom geänderten Interpreter.
+
+**Addon**
+
+- Entfernt, weil ohne Aufrufer (7.4): `G.StufeLoeschen`,
+  `V.StufeLoeschen`, `B.Anwenden` in Boss, Gruppenbegleiter und
+  Gruppentanks. `R.Groesse` bleibt -- zwei Läufe benutzen es als Hebel.
+- `Kern/Faehigkeiten.lua` (6.9): der Kommentar nannte das Fehlen von
+  `loadstring_untainted` einen Beleg. Die Globale fehlt auf jedem
+  Client (Blizzard entfernt sie, `EnvironmentCleanup.lua:279`).
+- `M.taktgeber` am Bufftracker ist seit 0.168.9 für die Prüfung offen.
+
+Weiter offen aus 7.1: die geringen Proben und die umgedrehten Antworten
+bei unlesbarem Wert in Reichweite und Zustand; aus 7.2 die Attrappe,
+die für jede Einheit dasselbe Leben liefert; aus 7.4 die 161
+unbetretenen Funktionen der Oberfläche.
+
+100 Durchläufe. `/reload` genügt.

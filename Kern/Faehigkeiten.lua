@@ -100,10 +100,15 @@ K.klickbindungen = type(C_ClickBindings) == "table"
 -- HANDLE:SetBindingClick).
 --
 -- WARUM DAS GEMESSEN WIRD UND NICHT AUS DER VERSION GESCHLOSSEN:
--- auf Forever fehlt loadstring_untainted
--- (RestrictedExecution.lua:22), Schnipsel werden klaglos ANGENOMMEN
--- und tun nichts. Ein Addon, das sich darauf verlaesst, hat dann
--- eine Funktion, die aussieht wie eingestellt und nie ausloest.
+-- ein Client kann Schnipsel klaglos ANNEHMEN und nichts tun. Ein
+-- Addon, das sich darauf verlaesst, hat dann eine Funktion, die
+-- aussieht wie eingestellt und nie ausloest.
+--
+-- KEIN BELEG IST loadstring_untainted (berichtigt 0.168.10): die
+-- Globale fehlt auf JEDEM Client -- Blizzard bindet sie lokal
+-- (RestrictedExecution.lua:22) und entfernt sie danach aus der
+-- Addon-Umgebung (EnvironmentCleanup.lua). Ihr Fehlen sagt nichts
+-- darüber, ob Schnipsel laufen; darum die Messung.
 --
 -- DER EIGENE VORGÄNGER MISST GENAU DAS, an einer Stelle
 -- (F.SnippetsMoeglich), und schaltet Rad und

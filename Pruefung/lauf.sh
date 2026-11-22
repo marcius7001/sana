@@ -27,8 +27,17 @@ else
     echo "#### OHNE GEHEIMWERT-PRUEFUNG: geheimlua/lua5.1-geheim fehlt (sh geheimlua/bau.sh)"
 fi
 
+# ZEITGRENZE JE LAUF (0.168.10, Revision 7.3.7): ein Lauf in einer
+# Endlosschleife hielt bis dahin alles an, ohne dass etwas rot wurde.
+# Der längste Lauf braucht unter einer Minute; SANA_ZEIT stellt um.
+GRENZE=""
+if command -v timeout >/dev/null 2>&1; then GRENZE="timeout ${SANA_ZEIT:-300}"; fi
+
 for f in *_dry.lua; do
-    if ! SANA="$WURZEL" SANA_GEHEIM_LOG="$WUERFE" "$LUA" "$f"; then fehler=$((fehler+1)); fi
+    SANA="$WURZEL" SANA_GEHEIM_LOG="$WUERFE" $GRENZE "$LUA" "$f"
+    aus=$?
+    if [ "$aus" -eq 124 ]; then echo "FEHLER: $f laeuft laenger als ${SANA_ZEIT:-300} s -- abgebrochen"; fi
+    if [ "$aus" -ne 0 ]; then fehler=$((fehler+1)); fi
 done
 
 # Kern/Probe.lua ist keine Datei des Addons: unter dem Namen prüft

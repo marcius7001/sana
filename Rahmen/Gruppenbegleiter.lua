@@ -272,10 +272,6 @@ local function Aufbauen()
 end
 B.Aufbauen = Aufbauen
 
-function B.Anwenden()
-    return Aufbauen()
-end
-
 local ERLAUBT = {
     ["an"] = "boolean", ["inGruppe"] = "boolean", ["imRaid"] = "boolean",
     ["allein"] = "boolean", ["titel"] = "boolean",

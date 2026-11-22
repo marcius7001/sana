@@ -1025,14 +1025,6 @@ function V.StufeAnlegen(n)
     return true
 end
 
-function V.StufeLoeschen(n)
-    local v = Vorlagen()
-    if not v or type(v[StufenSchluessel(n)]) ~= "table" then return false end
-    v[StufenSchluessel(n)] = nil
-    if stufe == n then stufe = nil end
-    return true
-end
-
 function V.Holen(art)
     if not MASSE[art] then return nil end
     -- AB HIER IST art DIE QUELLE. Das ist die eine Stelle, an der

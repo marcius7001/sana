@@ -1193,6 +1193,33 @@ do
     end
 end
 
+-------------------------------------------------
+-- 14. SPELLS_CHANGED sucht neu (0.168.10, Revision 7.1)
+--
+-- Die Anmeldung ließ sich streichen, ohne dass ein Lauf es merkte:
+-- wer seinen Heilzauber erst nach dem Anmelden lernt, hätte bis zum
+-- nächsten Ladebildschirm keine Reichweitenanzeige.
+-------------------------------------------------
+do
+    local S14, w14 = NeueWelt({zauberBekannt = {}, zauberImBuch = {}})
+    local R14 = S14.module.reichweite
+    local function Kennt()
+        return tostring(R14.Grund("freund")):find("bekannt", 1, true) == nil
+    end
+    pruefe("14 ohne Zauber ist schon einer gewählt", Kennt(), false)
+    w14.zauberBekannt[HEIL] = true
+    pruefe("14 der Grund rechnet selbst neu -- der Fall prüft nichts", Kennt(), false)
+    for _, f in ipairs(w14.rahmen or {}) do
+        if f._ereignisse and f._ereignisse["SPELLS_CHANGED"] and f._skripte
+            and f._skripte.OnEvent then
+            pcall(f._skripte.OnEvent, f, "SPELLS_CHANGED")
+        end
+    end
+    S14.kern.kampf.Nachholen()
+    pruefe("14 nach SPELLS_CHANGED ist der gelernte Zauber nicht gewählt",
+        Kennt(), true)
+end
+
 print("---- reichweite_dry: " .. (fehler == 0 and "alles gut"
     or (fehler .. " Fehler")))
 os.exit(fehler > 0 and 1 or 0)
