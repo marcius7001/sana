@@ -563,11 +563,19 @@ if TEIL.status then
         pruefe("5 Erfrischung", Text("status"), "Trinkt")
         pruefe("5 der Bericht kennt nicht beide Namen", #Z.Trinknamen(), 2)
 
-        -- AFK GEHT VOR.
+        -- TRINKT GEHT VOR AFK, seit 0.168.3 (bis dahin umgekehrt):
+        -- das Trinken hebt den AFK-Status nicht auf.
         lage.afk = true
         Feuern("UNIT_AURA", "player")
-        pruefe("5 Trinkt schlägt AFK", Text("status"), "AFK")
+        pruefe("5 AFK schlägt Trinkt", Text("status"), "Trinkt")
+        -- Das Trinken endet, AFK gilt noch.
+        local merk = auren["Erfrischung"]
+        auren["Erfrischung"] = nil
+        Feuern("UNIT_AURA", "player")
+        pruefe("5 nach dem Trinken wieder AFK", Text("status"), "AFK")
+        auren["Erfrischung"] = merk
         lage.afk = false
+        Feuern("UNIT_AURA", "player")
 
         -- EINE GEHEIME ANTWORT IST KEINE.
         auren["Erfrischung"] = GEHEIME_AURA

@@ -228,13 +228,14 @@ local function HilfeEnglisch()
     print(b .. "profiles       -- settings profiles, import and export; also: page")
     print(b .. "preset         -- the starter profile; also: write, discard")
     print(b .. "clickprofile   -- click bindings per character;"
-        .. " |cff66ccff/" .. S.BEFEHL .. " clickprofile <name>|r switches at once")
+        .. " |cff66ccff/" .. S.BEFEHL .. " clickprofile <name>|r switches at once; also: page")
     print(b .. "minimap        -- minimap button; also: on, off")
     print(b .. "range          -- which spell measures range; also: on, off, page")
     print(b .. "buffs          -- buff tracker: who is missing a long buff; also: on, off, page")
     print(b .. "simulate       -- living group preview: health, buffs, curse, poison, death; also: on, off, a number")
     print(b .. "opacity        -- fading; also a number in seconds (0 = hard)")
-    print(b .. "dispel         -- dispel types; also: style, test")
+    print(b .. "dispel         -- dispel types; also: style, test, page")
+    print(b .. "warning        -- low health warning: what it watches; also: test")
     print("  Reports (in German): can, blizz, fonts, texts, textures,")
     print("    modulepages, highlight, threat, inheritance, templates (also: repair),")
     print("    indicators, state, roleslots, portrait, click, round, roles,")
@@ -243,7 +244,7 @@ local function HilfeEnglisch()
     print("    grouppets (also: on, off, new)")
     print("    grouptanks (also: on, off, new)")
     print("    mana  -- healer mana light: which path is in use")
-    print("    bosses (also: on, off, new)")
+    print("    bosses (also: on, off, new, preview)")
     print("    place (also: page, new)  -- profile by place, hidden windows")
     print("    rank (also: on, off)  -- which spell rank each group member gets")
     print("    locks  -- access marks on the unit buttons and recorded forbidden actions")
@@ -282,6 +283,9 @@ local function Hilfe(sprache)
     print("  /" .. S.BEFEHL .. " texturen     -- welche Leistentexturen dieser Client traegt")
     print("  /" .. S.BEFEHL .. " minimap      -- Knopf an der Minimap; dazu: an, aus")
     print("  /" .. S.BEFEHL .. " modulseiten  -- Zustand der Modulseiten")
+    print("  /" .. S.BEFEHL .. " hervorheben  -- Hervorhebung von Ziel und Maus")
+    print("  /" .. S.BEFEHL .. " warnung      -- Gesundheitswarnung: worauf sie achtet;"
+        .. " dazu: probe")
     print("  /" .. S.BEFEHL .. " aggro        -- Bedrohungsanzeige: Weg, Stufe, Indikator")
     print("                        (ressourcen, auren, aggro, leben, rund:")
     print("                         dazu \"seite\" oder ein Unitframe, z.B.")
@@ -331,16 +335,16 @@ local function Hilfe(sprache)
         .. " eingefaerbter Flaeche umschalten (nur zur Laufzeit)")
     print("  /" .. S.BEFEHL .. " dispel       -- Entfernarten: was gilt,"
         .. " welche Farbe; |cff66ccff/" .. S.BEFEHL
-        .. " dispel probe|r zeigt sie auf dem Unitframe")
+        .. " dispel probe|r zeigt sie auf dem Unitframe; dazu: seite")
     print("  /" .. S.BEFEHL .. " klickprofil  -- Klickbelegung je"
         .. " Charakter; |cff66ccff/" .. S.BEFEHL
-        .. " klickprofil <Name>|r wechselt sofort")
+        .. " klickprofil <Name>|r wechselt sofort; dazu: seite")
     print("  /" .. S.BEFEHL .. " profile      -- Einstellungssätze,"
         .. " Import und Export; dazu: seite")
     print("  /" .. S.BEFEHL .. " preset       -- das Anfangsprofil;"
         .. " dazu: schreiben, verwerfen")
     print("  /" .. S.BEFEHL .. " charaktere    -- Einzelrahmen;"
-        .. " dazu: seite, neu, zurück")
+        .. " dazu: seite, neu, zurueck")
     print("  /" .. S.BEFEHL .. " gruppenziel  -- Ziel des Mitglieds je"
         .. " Gruppenknopf; dazu: neu")
     print("  /" .. S.BEFEHL .. " gruppenbegleiter  -- Begleiter der Gruppe"
@@ -354,7 +358,7 @@ local function Hilfe(sprache)
     print("  /" .. S.BEFEHL .. " ort  -- Profil nach Ort und ausgeblendete Fenster (auch: seite, neu)")
     print("  /" .. S.BEFEHL .. " rang  -- welchen Zauberrang jedes Gruppenmitglied bekommt (auch: an, aus)")
     print("  /" .. S.BEFEHL .. " boss  -- Bossrahmen;"
-        .. " dazu: an, aus, neu")
+        .. " dazu: an, aus, neu, vorschau")
     print("  /" .. S.BEFEHL .. " eigen  -- eigene Fenster;"
         .. " dazu: seite, neu")
     print("  /" .. S.BEFEHL .. " update  -- Hinweis auf eine neuere"
@@ -390,7 +394,10 @@ local BEFEHL_EN = {
     healprediction = "heilvorschau", grouptarget = "gruppenziel",
     grouppets = "gruppenbegleiter", grouptanks = "gruppentanks",
     windows = "eigen", bosses = "boss", place = "ort", rank = "rang",
-    locks = "riegel",
+    locks = "riegel", warning = "warnung",
+    -- MIT UMLAUT GETIPPT (0.168.3): die Hilfe schrieb jahrelang
+    -- "zurück", verglichen wird mit "zurueck". Beides geht.
+    ["zurück"] = "zurueck",
     whatsnew = "neuigkeiten", welcome = "willkommen",
     profiles = "profile", clickprofile = "klickprofil",
     clickprofiles = "klickprofil", characters = "charaktere",
@@ -402,7 +409,7 @@ local WORT_EN = {
     on = "an", off = "aus", report = "bericht", recommended = "empfohlen",
     new = "neu", test = "probe", repair = "richten", write = "schreiben",
     page = "seite", style = "stil", discard = "verwerfen", reset = "zurueck",
-    clear = "leeren", preview = "vorschau",
+    clear = "leeren", preview = "vorschau", ["zurück"] = "zurueck",
     -- die sieben Unitframes
     player = "spieler", target = "ziel", targettarget = "zielziel",
     focus = "fokus", pet = "begleiter", group = "gruppe",

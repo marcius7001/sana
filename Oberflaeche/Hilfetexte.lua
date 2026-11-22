@@ -53,7 +53,7 @@ H["designer"] = {
     ["Inhalt"] =
         "Was der Indikator zeigt, zum Beispiel Name, Gesundheit, Bedrohung oder Buffs. Die Auswahl hängt von der Art ab.",
     ["Text"] =
-        "Der feste Text, den der Indikator zeigt. Gilt nur beim Inhalt „Fester Text“.",
+        "Der feste Text, den der Indikator zeigt.",
     ["Schrift"] =
         "Die Schriftart des Textes. „Wählen“ öffnet eine Liste mit Vorschau; ohne Auswahl gilt die Schrift des Spiels.",
     ["Ausrichtung"] =
@@ -181,7 +181,7 @@ H["designer"] = {
     ["Heilabsorption"] =
         "Die Farbe für Effekte, die eintreffende Heilung schlucken.",
     ["Eigene getrennt färben"] =
-        "Zeigt deine Heilung und die der anderen in zwei Farben. Ohne Haken haben beide die Farbe „Fremde Heilung“.",
+        "Zeigt deine Heilung und die der anderen in zwei Farben. Ohne Haken haben beide die Farbe „Eigene Heilung“.",
     ["Schild zeigen"] =
         "Zeigt Schilde als eigenes Stück hinter der Gesundheit.",
     ["Heilabsorption zeigen"] =
@@ -264,8 +264,6 @@ H["designer"] = {
         "Ob die Farbe als gleichmäßige Fläche oder als auslaufender Verlauf über dem Unitframe liegt.",
     ["Reichweite"] =
         "Wie weit der Verlauf von unten nach oben reicht. Gilt nur bei der Einfärbung „Verlauf“.",
-    ["Randfarbe"] =
-        "Die Farbe des Rahmens um ein Debuff-Symbol. Hat die Art des Debuffs eine eigene Farbe, geht die vor.",
     ["Laufzeit"] =
         "Zeigt die verbleibende Zeit als Zahl auf dem Symbol.",
     ["Stapelzahl"] =

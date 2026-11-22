@@ -6749,10 +6749,10 @@ F.Lasche("allgemein", "gruppe", "Gruppe", function(inhalt)
         end,
         function() return Zg.Seite() end,
         function(wert) Zg.Stellen("seite", wert) end)
-    F.Regler(z2[2], "Versatz waagerecht", -60, 60, 1,
+    F.Regler(z2[2], "Versatz waagerecht", -(Zg.VERSATZ_MAX or 200), Zg.VERSATZ_MAX or 200, 1,
         function() return Zg.Einstellung()["versatzX"] or 0 end,
         function(w) Zg.Stellen("versatzX", w) end)
-    F.Regler(z2[3], "Versatz senkrecht", -60, 60, 1,
+    F.Regler(z2[3], "Versatz senkrecht", -(Zg.VERSATZ_MAX or 200), Zg.VERSATZ_MAX or 200, 1,
         function() return Zg.Einstellung()["versatzY"] or 0 end,
         function(w) Zg.Stellen("versatzY", w) end)
 

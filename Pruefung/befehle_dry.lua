@@ -73,7 +73,7 @@ f:close()
 -- 1. Vollständig
 -------------------------------------------------
 -- Was in beiden Sprachen gleich heißt.
-local GLEICH = {update = true, mana = true, warnung = true, blizz = true, designer = true, aggro = true, minimap = true,
+local GLEICH = {update = true, mana = true, blizz = true, designer = true, aggro = true, minimap = true,
     portrait = true, preset = true, dispel = true, profile = true,
     -- deutsche Nebenformen desselben Befehls
     profil = true, klickprofile = true, dispels = true}
@@ -218,7 +218,9 @@ do
     pruefe("6 Unbekanntes auf deutschem Client", Sagt(u, "gibtesnicht"), de)
     -- JEDES englische Wort steht in der englischen Hilfe.
     for wort in pairs(BEFEHL_EN) do
-        if wort ~= "help" and wort ~= "clickprofiles" then
+        -- "zurück" ist kein englisches Wort, sondern die Schreibweise
+        -- mit Umlaut (0.168.3) -- sie steht in keiner Hilfe.
+        if wort ~= "help" and wort ~= "clickprofiles" and wort ~= "zurück" then
             wahr("6 die englische Hilfe nennt nicht: " .. wort,
                 en:find("[^%a]" .. wort .. "[^%a]") ~= nil)
         end
@@ -228,6 +230,50 @@ do
         wahr("6 die englische Hilfe nennt nicht: " .. wort,
             en:find("[^%a]" .. wort .. "[^%a]") ~= nil)
     end
+    -- JEDER BEHANDELTE BEFEHL STEHT IN BEIDEN HILFEN (0.168.3). Bis
+    -- dahin prüfte dieser Lauf nur die englischen Wörter gegen die
+    -- englische Hilfe -- "warnung" und "hervorheben" wurden behandelt
+    -- und nirgends genannt (Revision, Fund 5.3 bis 5.5).
+    local NEBENFORM = {profil = true, klickprofile = true, dispels = true, hilfe = true}
+    local enVon = {}
+    for e, d in pairs(BEFEHL_EN) do if e ~= "zurück" and e ~= "clickprofiles" then enVon[d] = e end end
+    local geprueft = 0
+    for wort in pairs(deutsch) do
+        if not NEBENFORM[wort] then
+            geprueft = geprueft + 1
+            wahr("6 die deutsche Hilfe nennt nicht: " .. wort,
+                de:find("[^%a]" .. wort .. "[^%a]") ~= nil)
+            local e = enVon[wort] or wort
+            wahr("6 die englische Hilfe nennt nicht: " .. e .. " (" .. wort .. ")",
+                en:find("[^%a]" .. e .. "[^%a]") ~= nil)
+        end
+    end
+    wahr("6 keine Befehle geprüft", geprueft > 40)
+    -- Die vier Zusatzwörter, die fehlten.
+    local function Zeile(text, anfang)
+        for z in (text .. "\n"):gmatch("(.-)\n") do
+            if z:find(anfang, 1, true) then return z end
+        end
+        return ""
+    end
+    wahr("6 boss: vorschau fehlt", Zeile(de, "/sana boss "):find("vorschau", 1, true))
+    wahr("6 bosses: preview fehlt", Zeile(en, "bosses ("):find("preview", 1, true))
+    wahr("6 dispel: seite fehlt", Zeile(de, "dispel probe"):find("seite", 1, true))
+    wahr("6 dispel: page fehlt", Zeile(en, "/sana dispel "):find("page", 1, true))
+    wahr("6 klickprofil: seite fehlt", Zeile(de, "klickprofil <Name>"):find("seite", 1, true))
+    wahr("6 clickprofile: page fehlt", Zeile(en, "clickprofile <name>"):find("page", 1, true))
+    wahr("6 warnung: probe fehlt", Zeile(de, "/sana warnung "):find("probe", 1, true))
+    wahr("6 warning: test fehlt", Zeile(en, "/sana warning "):find("test", 1, true))
+    -- Die Hilfe nennt das Wort, das der Befehl versteht -- und die
+    -- Schreibweise mit Umlaut geht trotzdem.
+    wahr("6 die Hilfe schreibt zurück mit Umlaut", de:find("zurück", 1, true) == nil)
+    pruefe("6 charaktere zurück", Sagt(u, "charaktere zurück"), Sagt(u, "charaktere zurueck"))
+    wahr("6 charaktere zurück setzt nicht zurück",
+        Sagt(u, "charaktere zurück"):find("Anfangsanordnung", 1, true))
+    pruefe("6 /sana zurück", Sagt(u, "zurück"), Sagt(u, "zurueck"))
+    wahr("6 warning ist ein Bericht", Sagt(u, "warning") == Sagt(u, "warnung")
+        and Sagt(u, "warning") ~= de)
+
     -- Ein englischer Client: ohne Wort die englische, "hilfe" bleibt deutsch.
     local S2, u2 = Welt("enUS")
     pruefe("6 Unbekanntes auf englischem Client", Sagt(u2, "gibtesnicht"), Sagt(u2, "help"))

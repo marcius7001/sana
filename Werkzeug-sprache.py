@@ -287,6 +287,16 @@ E("Aggroanzeige: der Rahmen bleibt im Kampf nicht mehr stehen, wenn das Ziel wec
   fr="Affichage de la menace\xa0: la bordure ne reste plus figée en combat quand la cible change ou disparaît, et un nouveau profil l'a dès le départ. Beaucoup moins de calcul par évènement de menace en raid.",
   es="Indicador de amenaza: el borde ya no se queda fijo en combate cuando el objetivo cambia o desaparece, y un perfil nuevo lo tiene desde el principio. Mucho menos trabajo por evento de amenaza en banda.",
   ru="Индикатор угрозы: рамка больше не застывает в бою, когда цель меняется или пропадает, а новый профиль получает её сразу. В рейде намного меньше работы на каждое событие угрозы.")
+E("Designer aufgeräumt: Felder stehen nur noch dort, wo sie wirken (Text, Texturpfad, Senkrecht stapeln); die wirkungslose „Randfarbe“ bei Debuffs ist weg. Die Hilfe nennt jetzt alle Befehle.",
+  "Designer tidied up: fields now only appear where they have an effect (Text, Texture Path, Stack Vertically); the ineffective \"Border Color\" for debuffs is gone. The help now lists every command.",
+  fr="Designer rangé\xa0: les champs n'apparaissent plus que là où ils agissent (Texte, Chemin de texture, Empiler verticalement)\xa0; la «\xa0Couleur de bordure\xa0» sans effet des affaiblissements a disparu. L'aide cite désormais toutes les commandes.",
+  es="Diseñador ordenado: los campos solo aparecen donde tienen efecto (Texto, Ruta de textura, Apilar en vertical); el \"Color del borde\" sin efecto de los perjuicios ya no está. La ayuda nombra ahora todos los comandos.",
+  ru="Дизайнер приведён в порядок: поля показываются только там, где они действуют (Текст, Путь к текстуре, В столбик); бездействующий «Цвет каймы» у дебаффов убран. Справка теперь называет все команды.")
+E("Statustext: „Trinkt“ geht jetzt vor „AFK“ -- wer trinkt, ohne den AFK-Status zu verlassen, wird als trinkend gezeigt.",
+  "Status text: \"Drinking\" now takes precedence over \"AFK\" -- someone drinking without leaving AFK is shown as drinking.",
+  fr="Texte d'état\xa0: «\xa0Boit\xa0» passe désormais avant «\xa0AFK\xa0» -- qui boit sans quitter l'état AFK est affiché comme buvant.",
+  es="Texto de estado: \"Bebiendo\" va ahora antes que \"AFK\" -- quien bebe sin salir del estado AFK se muestra bebiendo.",
+  ru="Текст состояния: «Пьет» теперь важнее «AFK» -- кто пьет, не выходя из AFK, показывается как пьющий.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
@@ -866,7 +876,6 @@ E("Grau wenn offline", "Gray When Offline")
 E("Fläche", "Fill")
 E("Rand", "Border")
 E("Dicke des Randes", "Border Width")
-E("Randfarbe", "Border Color")
 E("Farbe des Randes", "Border Color")
 E("Rundung", "Rounding")
 E("Schatten", "Shadow")
@@ -1332,7 +1341,7 @@ E("Gilt für den Knopf „Bündig ausrichten“: Kanten von Leisten und Flächen
 E("Schaltet diesen Indikator ein oder aus. Ausgeschaltet bleibt er mit allen Einstellungen in der Vorlage, wird aber nicht gezeigt.", "Turns this indicator on or off. When off, it stays in the template with all its settings but is not shown.")
 E("Die Bauart des Indikators: Text, Symbol, Fläche, Rahmen, eine Leiste oder Auren. Sie bestimmt, welche Einstellungen darunter erscheinen.", "The kind of indicator: text, icon, area, border, a bar or auras. It decides which settings appear below.")
 E("Was der Indikator zeigt, zum Beispiel Name, Gesundheit, Bedrohung oder Buffs. Die Auswahl hängt von der Art ab.", "What the indicator shows, for example name, health, threat or buffs. The choices depend on the kind.")
-E("Der feste Text, den der Indikator zeigt. Gilt nur beim Inhalt „Fester Text“.", "The fixed text the indicator shows. Only applies to the content \"Fixed Text\".")
+E("Der feste Text, den der Indikator zeigt.", "The fixed text the indicator shows.")
 E("Ob der Text links, mittig oder rechts an seinem Punkt steht.", "Whether the text is left-aligned, centered or right-aligned at its anchor point.")
 E("Die Größe in Bildpunkten. Bei Schrift ist es die Schriftgröße, bei Symbolen die Kantenlänge.", "The size in pixels. For fonts it is the font size, for icons the edge length.")
 E("Die Grafik der Leiste oder des Symbols: aus der Liste wählen oder einen eigenen Pfad eintragen. Bleibt die Vorschau daneben leer, stimmt der Pfad nicht.", "The graphic of the bar or icon: pick one from the list or enter your own path. If the preview next to it stays empty, the path is wrong.")
@@ -1390,7 +1399,7 @@ E("Die Farbe für Heilung, die du selbst gerade wirkst.", "The color for healing
 E("Die Farbe für Heilung, die andere gerade wirken.", "The color for healing others are casting.")
 E("Die Farbe für Schilde, die Schaden abfangen.", "The color for shields that absorb damage.")
 E("Die Farbe für Effekte, die eintreffende Heilung schlucken.", "The color for effects that absorb incoming healing.")
-E("Zeigt deine Heilung und die der anderen in zwei Farben. Ohne Haken haben beide die Farbe „Fremde Heilung“.", "Shows your healing and that of others in two colors. Without the tick both use the \"Others' Heals\" color.")
+E("Zeigt deine Heilung und die der anderen in zwei Farben. Ohne Haken haben beide die Farbe „Eigene Heilung“.", "Shows your healing and that of others in two colors. Without the tick both use the \"Own Heals\" color.")
 E("Zeigt Schilde als eigenes Stück hinter der Gesundheit.", "Shows shields as a separate segment behind the health.")
 E("Zeigt, wie viel der nächsten Heilung geschluckt wird.", "Shows how much of the next healing will be absorbed.")
 E("Färbt die eintreffende Heilung in der Klassenfarbe der Einheit. Schild und Heilabsorption behalten ihre Farben.", "Colors incoming healing in the unit's class color. Shield and heal absorption keep their colors.")
@@ -1425,7 +1434,6 @@ E("Färbt das ganze Unitframe in der Farbe der Art, solange ein entfernbarer Deb
 E("Wie deckend die Einfärbung ist.", "How opaque the tint is.")
 E("Ob die Farbe als gleichmäßige Fläche oder als auslaufender Verlauf über dem Unitframe liegt.", "Whether the color lies on the unit frame as an even area or as a fading gradient.")
 E("Wie weit der Verlauf von unten nach oben reicht. Gilt nur bei der Einfärbung „Verlauf“.", "How far the gradient reaches from the bottom upward. Only applies to the \"Gradient\" tint.")
-E("Die Farbe des Rahmens um ein Debuff-Symbol. Hat die Art des Debuffs eine eigene Farbe, geht die vor.", "The color of the border around a debuff icon. If the debuff's type has its own color, that takes precedence.")
 E("Zeigt die verbleibende Zeit als Zahl auf dem Symbol.", "Shows the remaining time as a number on the icon.")
 E("Zeigt die Zahl der Stapel auf dem Symbol.", "Shows the number of stacks on the icon.")
 E("Ein dunkler Zeiger, der im Uhrzeigersinn über das Symbol läuft und die verbleibende Zeit zeigt.", "A dark sweep that runs clockwise over the icon and shows the remaining time.")

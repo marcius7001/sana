@@ -1104,7 +1104,6 @@ local NAMEN = {
     -- Beschriftung, die sich mit dem Zustand ändert -- geprüft wird
     -- der RUHEZUSTAND, denn die Probe läuft beim Aufbau nicht.
     ["aurenDispelProbe"] = {"Probe auf dem Rahmen", nil},
-    ["aurenRandfarbe"] = {"Randfarbe", nil},
     ["aurenDispelFarbhinweis"] = {"Hinweis Artfarbe", nil},
     ["aurenZeitKopf"] = {"Überschrift Zeit", nil},
     ["aurenZeit"] = {"Laufzeit", "Stapelzahl"},
@@ -1178,7 +1177,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 95)  -- 95 seit 0.168.0: Schriftfarbe je Klasse (zwei Reihen); 93 seit 0.167.0: Ablauf "Aussehen je Zauber" (drei Reihen dazu, "aurenUnterDazu" weg); 91 seit 0.166.0: "aurenFluss"; 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 94)  -- 94 seit 0.168.3: "aurenRandfarbe" weg (wirkte nie); 95 seit 0.168.0: Schriftfarbe je Klasse (zwei Reihen); 93 seit 0.167.0: Ablauf "Aussehen je Zauber" (drei Reihen dazu, "aurenUnterDazu" weg); 91 seit 0.166.0: "aurenFluss"; 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -1473,7 +1472,7 @@ Pruefe("text", {["Hinweis"] = false, ["Art"] = true, ["Inhalt"] = true,
     -- DIE LASCHEN SIND BEI DEN VIER ALTEN ARTEN WEG, und darum bleiben
     -- ihre gemessenen Höhen auf den Punkt gleich.
     ["Laschen"] = false, ["Symbolgröße"] = false, ["Laufzeit"] = false,
-    ["Magie"] = false, ["Randfarbe"] = false,
+    ["Magie"] = false,
     -- Die zwei Reihen der Dispelprobe (0.39.0) gehören zur fuenften
     -- Art wie die Entfernarten selbst.
     ["Probe auf dem Rahmen"] = false, ["Hinweis Artfarbe"] = false,
@@ -1721,7 +1720,7 @@ Pruefe("faehigkeiten", {
     ["Laufzeit zeigen"] = true, ["Unterbrechbarkeit zeigen"] = true,
     -- Nichts von der fuenften Art.
     ["Laschen"] = false, ["Symbolgröße"] = false, ["Laufzeit"] = false,
-    ["Magie"] = false, ["Randfarbe"] = false,
+    ["Magie"] = false,
     ["Unitframe einfärben"] = false, ["Stärke"] = false,
     ["Probe auf dem Rahmen"] = false, ["Hinweis Artfarbe"] = false})
 
@@ -1832,7 +1831,7 @@ local RESS_SOLL = {
     ["Krankheit"] = false, ["Gift"] = false,
     ["Blutung"] = false, ["Raserei"] = false,
     ["Unitframe einfärben"] = false, ["Stärke"] = false,
-    ["Probe auf dem Rahmen"] = false, ["Randfarbe"] = false,
+    ["Probe auf dem Rahmen"] = false,
     ["Hinweis Artfarbe"] = false,
     ["Überschrift Zeit"] = false,
     ["Laufzeit"] = false, ["Stapelzahl"] = false,

@@ -497,7 +497,7 @@ end
 -- DIE RANGFOLGE: Offline, Geist, Tot -- und wer tot ist und gerade
 -- wiederbelebt wird, zeigt das statt "Tot" (für einen Heiler heißt
 -- es: hier nicht noch einmal wirken). Danach Beschwörung, andere
--- Gruppe, AFK, Trinkt. Die leichten kommen nur, wenn kein schwerer
+-- Gruppe, Trinkt, AFK. Die leichten kommen nur, wenn kein schwerer
 -- gilt.
 local function StatusWort(charakter)
     local wort = Schwer(charakter)
@@ -516,8 +516,13 @@ local function StatusWort(charakter)
     if W.Bool(W.Ruf(UnitInOtherParty, charakter), false) then
         return ANDERSWO, false
     end
-    if W.Bool(W.Ruf(UnitIsAFK, charakter), false) then return AFK, false end
+    -- TRINKT VOR AFK, seit 0.168.3. Gemeldet: "beim Statustext kein
+    -- Wechsel von AFK zu Trinkt" -- das Trinken hebt den AFK-Status
+    -- auf Forever nicht von selbst auf, und AFK stand davor. Für den
+    -- Heiler ist "trinkt gerade" die nützlichere Auskunft; endet das
+    -- Trinken und gilt AFK noch, steht wieder AFK da.
     if Trinkt(charakter) then return TRINKT, false end
+    if W.Bool(W.Ruf(UnitIsAFK, charakter), false) then return AFK, false end
     return "", false
 end
 M.StatusWort = StatusWort
@@ -634,6 +639,20 @@ Ticken = function()
     TaktStellen()
 end
 M.Ticken = Ticken
+
+-- ZURUECK IN DEN VORRAT RAEUMT AUCH DIE UHR (0.168.3). Bis dahin
+-- blieb das Teil in zeitTeile stehen: wurde es danach für einen
+-- anderen Text verwendet -- den Namen etwa --, schrieb der Takt weiter
+-- jede Sekunde "Tot 0:05" hinein. Nur zu sehen, wenn bei laufender Uhr
+-- die Indikatoren neu aufgebaut wurden. Gefunden in der Revision.
+local function StatusLoesen(teil)
+    Loesen(teil)
+    if zeitTeile[teil] ~= nil then
+        zeitTeile[teil] = nil
+        TaktStellen()
+    end
+end
+M.StatusLoesen = StatusLoesen
 function M.ZeitTeile()
     local n = 0
     for _ in pairs(zeitTeile) do n = n + 1 end
@@ -767,6 +786,11 @@ local function RolleFuellen(teil, eintrag, charakter)
         return
     end
 
+    -- DIE FARBE AUCH IM SPIEL, seit 0.168.3: bis dahin färbte nur die
+    -- Vorschau. Ein Teil aus dem Vorrat behielt darum die Farbe seines
+    -- Vorgängers, und was der Designer zeigte, galt im Spiel nicht.
+    local r, g, b, a = Farbe(eintrag)
+    Faerben(teil, r, g, b, a)
     local info = RolleInfo(charakter)
     if not info then return end            -- Client ohne die API
     Atlas(teil, info.roleIconTexture)
@@ -1776,7 +1800,8 @@ local function Anmelden()
                 arten = ARTEN[name],
                 -- "erholt" räumt mehr als das Alpha: sein Zzz ist ein
                 -- eigenes Bild neben der Region (die Vorratsfalle).
-                loesen = (name == "erholt") and ErholtLoesen or Loesen,
+                loesen = (name == "erholt") and ErholtLoesen
+                    or ((name == "status") and StatusLoesen or Loesen),
             }
             -- NUR zielzahl führt eine Karte, also trägt nur sie den
             -- Haken. Ein Haken an jeder Quelle wäre neun Aufrufe je

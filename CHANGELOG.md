@@ -17014,3 +17014,62 @@ im Vergleichsweg, nil im Maschinenweg), und sein Feuern meldet einen
 Wurf des Handlers.
 
 `/reload` genügt.
+
+## 0.168.3 -- Einstellungen und Hilfe: zwölf Funde der Revision
+
+Zweiter Block aus der Revision von 0.168.1 („Einstellung und Wirkung
+passen nicht zusammen“). Kein Fund ist im Spiel gemeldet worden.
+
+**Designer**
+- Die Reihe **„Randfarbe“** bei Debuffs und beim Platz „Entfernbar“
+  ist weg. Sie wirkte nie: die Farben je Entfernart aus
+  Module/Dispelbilder gehen vor, und das Modul ist immer geladen.
+- Das Feld **„Text“** steht nur noch bei den Inhalten „Fester Text“
+  und „Klassenfarbe“ -- nur dort wird es gelesen.
+- **„Texturpfad“** steht nicht mehr bei den Symbolen Rolle,
+  Bereitschaft, PvP und Status: sie setzen immer das Bild des Clients.
+- Das **Rollensymbol** nimmt die eingestellte Farbe jetzt auch im
+  Spiel, nicht nur in der Vorschau.
+- **„Senkrecht stapeln“** steht bei Auren nur noch in der Lasche
+  „Anzeige“.
+- **Manaampel:** liegt „Gelb ab“ nicht unter „Grün ab“, wird der
+  wirksame Wert geschrieben und angezeigt (bisher still geklemmt).
+- **„Dicke des Akzentrands“** wirkt an Leisten bis 8 wie der Regler
+  (bisher höchstens 4).
+
+**Fenster**
+- „Begleiter je Reihe“ und „Tanks je Reihe“ gehen bis 40 wie bei den
+  eigenen Fenstern; der Versatz der Gruppenziele bis zur Grenze des
+  Moduls (200 statt 60).
+
+**Hilfe und Befehle**
+- Hilfetext „Eigene getrennt färben“ nannte die falsche Farbe: ohne
+  Haken gilt „Eigene Heilung“.
+- `/sana warnung` (englisch `warning`) und `/sana hervorheben` stehen
+  in der Hilfe; ebenso die Zusatzwörter `boss vorschau`, `dispel seite`
+  und `klickprofil seite`.
+- Die Hilfe schrieb „zurück“, der Befehl verstand nur „zurueck“. Die
+  Hilfe nennt jetzt „zurueck“, und die Schreibweise mit Umlaut geht
+  auch.
+
+**Statustext**
+- Gemeldet: „beim Statustext kein Wechsel von AFK zu Trinkt“. Das
+  Trinken hebt den AFK-Status auf Forever nicht auf, und AFK stand in
+  der Rangfolge davor. **„Trinkt“ geht jetzt vor AFK**; endet das
+  Trinken und gilt AFK noch, steht wieder AFK da (mit „Dauer zeigen“
+  beginnt dessen Uhr dann neu).
+- Revision, Fund 3.1: ein Statustext mit laufender Uhr, der in den
+  Vorrat zurückging, blieb im Sekundentakt -- wurde das Teil danach
+  als Namenstext gebraucht, stand dort „Tot 0:05“. Nur beim Umbau der
+  Indikatoren bei laufender Uhr. Das Zurückgeben räumt die Uhr jetzt.
+
+**Nicht geändert:** das Rückfallbild des 3D-Porträts (Form und Zoom
+ohne eigenes Bedienelement) -- ein Bedienelement, das nur im seltenen
+Rückfall wirkt, wäre selbst eine Einstellung ohne sichtbare Wirkung.
+Die toten Schlüssel der Aggroanzeige sind seit 0.168.2 erledigt.
+
+Neu: `Pruefung/einstellungen_dry.lua`; `befehle_dry` verlangt jetzt
+jeden behandelten Befehl in beiden Hilfen; `akzent_dry` misst die
+Dicke 8. Fünfzehn Gegenproben schlagen an.
+
+`/reload` genügt.

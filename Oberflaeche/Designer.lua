@@ -4815,9 +4815,13 @@ end
 
 -- Zwei Arten tragen gar keinen Inhalt: Fläche und Rahmen zeigen nur
 -- Farbe. Für sie ist "wert" bedeutungslos -- siehe I.Stellen.
+-- NUR WO DER TEXT GELESEN WIRD, seit 0.168.3: Rahmen/Indikator nimmt
+-- "wert" allein bei den Quellen "fest" und "klasse". Bei Name, Leben
+-- und allen anderen stand das Feld da und tat nichts.
 local function TraegtText()
     local e = Eintrag()
     return e ~= nil and e.art == "text"
+        and (e.quelle == "fest" or e.quelle == "klasse")
 end
 
 -- einträge (freiwillig) ersetzt die Werteliste aus V.FELDER. Genau
@@ -5797,8 +5801,11 @@ local function RechtsBauen()
     -- lässt sich nicht stapeln.
     local function IstAurenGruppe()
         local e = Eintrag()
+        -- NUR IN DER LASCHE "ANZEIGE", seit 0.168.3: der Haken stand
+        -- auch über "Filter" und "Zeit" -- als einzige Aurenreihe,
+        -- die nicht nach der Lasche fragte.
         return e ~= nil and e.art == "auren"
-            and e.quelle ~= "aurenEntfernbar"
+            and e.quelle ~= "aurenEntfernbar" and lasche == "anzeige"
     end
     Reihe("senkrecht", {hoehe = 24,
         links = HakenFeld(rechtsFach, "Senkrecht stapeln", "senkrecht",
@@ -5984,6 +5991,11 @@ local function RechtsBauen()
         rechtsGilt = Und(Oder(Oder(IstRessourcenart, IstFaehigkeiten),
             IstLebensbalken), function() return Lesen("randZier", "") == "" end)})
 
+    D.OHNE_PFAD = {status = true, rolle = true, bereit = true, pvp = true}
+    function D.SymbolMitPfad()
+        local e = Eintrag()
+        return e ~= nil and e.art == "symbol" and not D.OHNE_PFAD[e.quelle]
+    end
     Reihe("textur", {hoehe = 52,
         links = F.Textur(rechtsFach, "Texturpfad",
             function() return Lesen("wert", "") end,
@@ -5995,7 +6007,10 @@ local function RechtsBauen()
         -- hinzu". Leer heisst bei ihnen "wie bisher" -- glatt bei den
         -- Ressourcen, die Textur des Lebensbalkens bei den anderen
         -- beiden.
-        linksGilt = Oder(Oder(IstArt("symbol"), IstLebensbalken),
+        -- NICHT BEI VIER SYMBOLQUELLEN, seit 0.168.3 (D.OHNE_PFAD):
+        -- Rolle, Bereitschaft, PvP und Status setzen immer das Bild
+        -- des Clients -- ein eingetragener Pfad änderte dort nichts.
+        linksGilt = Oder(Oder(D.SymbolMitPfad, IstLebensbalken),
             Oder(IstRessourcenart, Oder(IstFaehigkeiten, IstHeilvorschau)))})
 
     -- Kein Textfeld mehr: die Schrift wird gewählt, und im
@@ -6116,16 +6131,28 @@ local function RechtsBauen()
         end})
 
     -- DIE GRENZEN DER MANAAMPEL (0.143.1).
+    -- GELB BLEIBT UNTER GRUEN, UND MAN SIEHT ES (0.168.3). Das Modul
+    -- zog Gelb schon immer still unter Grün (M.Grenzen) -- der Regler
+    -- zeigte aber weiter den eingetippten Wert, etwa 50 bei wirksamen
+    -- 39. Jetzt wird der wirksame Wert geschrieben.
+    function D.AmpelNachziehen()
+        local g = Zahl(Lesen("ampelGruen", 80), 80)
+        local y = Zahl(Lesen("ampelGelb", 30), 30)
+        if y < g then return false end
+        Schreiben("ampelGelb", math.max(1, g - 1))
+        F.Alles(rechtsFach)
+        return true
+    end
     Reihe("ampelGruen", {hoehe = 46,
         links = ZahlRegler(rechtsFach, "Grün ab (% Mana)", "ampelGruen",
-            Halb, 80),
+            Halb, 80, D.AmpelNachziehen),
         linksGilt = function()
             local e = Eintrag()
             return e ~= nil and e.quelle == "manaampel"
         end})
     Reihe("ampelGelb", {hoehe = 46,
         links = ZahlRegler(rechtsFach, "Gelb ab (% Mana)", "ampelGelb",
-            Halb, 30),
+            Halb, 30, D.AmpelNachziehen),
         linksGilt = function()
             local e = Eintrag()
             return e ~= nil and e.quelle == "manaampel"
@@ -6938,15 +6965,12 @@ local function RechtsBauen()
             end, Halb),
         linksGilt = nurEntfernbar})
 
-    -- EIN ZWEITES Bedienelement auf dem Feld "farbe", und das ist
-    -- dieselbe Entscheidung wie bei wertFeld und F.Textur: eine
-    -- Beschriftung lässt sich nicht wechseln, und "Farbe" neben dem
-    -- Klassenhaken heißt etwas anderes als "Randfarbe" neben den
-    -- Entfernarten. Sie tonnt customDispelColorMap -- liefert
-    -- Module/Dispelbilder.lua eigene Farben je Art, gehen die vor.
-    Reihe("aurenRandfarbe", {hoehe = 24,
-        links = FarbFeld(rechtsFach, "Randfarbe", "farbe", Halb),
-        linksGilt = AurenReihe("filter", "aurenDebuffs", "aurenEntfernbar")})
+    -- DIE REIHE "Randfarbe" IST SEIT 0.168.3 WEG. Sie stand bei Debuffs
+    -- und beim Platz "Entfernbar" auf dem Feld "farbe" -- und wirkte
+    -- nie: Module/Auren nimmt die Farben des Dispelbilder-Moduls
+    -- (eine je Art), und das ist immer geladen. Eine Aura ohne
+    -- Entfernart bekommt gar keinen Rand. Der Rückfall auf "farbe" in
+    -- Module/Auren bleibt für einen Client ohne das Modul.
 
     -- WELCHE FARBE GEWINNT (0.39.0). Der vierte gemeldete Grund: das
     -- Zusammenspiel von Haken, Randfarbe und Grafik war unklar. KURZ

@@ -36,6 +36,10 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.3", zeilen = {
+        "Designer aufgeräumt: Felder stehen nur noch dort, wo sie wirken (Text, Texturpfad, Senkrecht stapeln); die wirkungslose „Randfarbe“ bei Debuffs ist weg. Die Hilfe nennt jetzt alle Befehle.",
+        "Statustext: „Trinkt“ geht jetzt vor „AFK“ -- wer trinkt, ohne den AFK-Status zu verlassen, wird als trinkend gezeigt.",
+    }},
     {version = "0.168.2", zeilen = {
         "Aggroanzeige: der Rahmen bleibt im Kampf nicht mehr stehen, wenn das Ziel wechselt oder wegfällt. Ein neues Profil hat ihn von Anfang an, und im Schlachtzug fällt viel Rechenarbeit weg.",
     }},

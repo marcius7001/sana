@@ -153,6 +153,28 @@ do
     welt.zeit = 2000
     Fuellen()
     pruefe("1 zweiter Tod beginnt bei null", mit.region._text, "Tot 0:00")
+
+    -- ZURUECK IN DEN VORRAT RAEUMT DIE UHR (0.168.3). Das Teil wird
+    -- danach als Namenstext gebraucht -- der Takt darf es nicht mehr
+    -- kennen (Revision, Fund 3.1).
+    pruefe("1 vor dem Lösen im Takt", (Z.ZeitTeile()), 1)
+    I.Loesen(mit)
+    local nL, laeuftL = Z.ZeitTeile()
+    pruefe("1 nach dem Lösen noch im Takt", nL, 0)
+    pruefe("1 nach dem Lösen läuft der Takt", laeuftL, false)
+    local eName = {kennung = "tName", art = "text", quelle = "name",
+        anker = "CENTER", x = 0, y = 0, breite = 60, hoehe = 12,
+        farbe = {1, 1, 1, 1}, an = true}
+    local alsName = I.Anlegen(eltern, eName)
+    I.Stellen(alsName, eName, eltern)
+    pruefe("1 INSTRUMENT: der Vorrat gibt dasselbe Teil", alsName == mit, true)
+    I.Fuellen(alsName, eName, "player", "gruppe")
+    local name = alsName.region._text
+    wahr("1 INSTRUMENT: kein Name", name ~= nil and name ~= "")
+    welt.zeit = 2005
+    Z.Ticken()
+    pruefe("1 der Takt schreibt in den Namenstext", alsName.region._text, name)
+    I.Loesen(alsName)
     welt.tot = false
     Fuellen()
 

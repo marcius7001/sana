@@ -497,7 +497,7 @@ do
     pruefe("8 Klickzauber", L8.T("Klickzauber"), "Click Casting")
     pruefe("8 Bearbeitungsmodus", L8.T("Bearbeitungsmodus"), "Edit Mode")
     pruefe("8 Gesundheitsleiste", L8.T("Gesundheitsleiste"), "Health Bar")
-    pruefe("8 Randfarbe amerikanisch", L8.T("Randfarbe"), "Border Color")
+    pruefe("8 Farbe amerikanisch", L8.T("Farbe des Akzentrands"), "Accent Border Color")
     -- Ein Satz bleibt ein Satz.
     wahr("8 ein Satz steht in Title Case",
         L8.T("Die Sprache wechselt nach /reload."):find("The language changes", 1, true) ~= nil)

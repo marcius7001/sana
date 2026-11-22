@@ -1208,7 +1208,10 @@ local function Akzent(traeger, eintrag, nurBild)
         for i = 1, 4 do k[i]:Hide() end
     else
         local d = W.Zahl(eintrag.randDicke) or 1
-        if d < 1 then d = 1 elseif d > 4 then d = 4 end
+        -- BIS 8, seit 0.168.3 -- wie das Feld (Kern/Vorlage) und wie
+        -- bei der Art "rahmen". Bis dahin 4: der Regler lief bis 8,
+        -- und zwischen 5 und 8 änderte sich an einer Leiste nichts.
+        if d < 1 then d = 1 elseif d > 8 then d = 8 end
         local f = Farbe(eintrag.randFarbe)
         k[1]:ClearAllPoints()
         P.Punkt(k[1], "TOPLEFT", a, "TOPLEFT", 0, 0)

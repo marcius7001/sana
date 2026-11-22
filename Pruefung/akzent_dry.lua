@@ -122,6 +122,16 @@ if b then
         wahr("2 die linke Linie ist nicht 2 dick (" .. tostring(a.kanten[3]._breite) .. ")",
             math.abs((a.kanten[3]._breite or 0) - 2) < 0.3)
         wahr("2 mit der Linie steht auch das Bild", not a.bild:IsShown())
+        -- BIS 8, seit 0.168.3: der Regler lief schon immer bis 8,
+        -- gezeichnet wurde höchstens 4 (Revision, Fund 5.7).
+        V.Setzen("gruppe", "akzentprobe", "randDicke", 8)
+        b = Frisch()
+        a = b.sanaAkzent
+        wahr("2 die obere Linie ist nicht 8 dick (" .. tostring(a.kanten[1]._hoehe) .. ")",
+            math.abs((a.kanten[1]._hoehe or 0) - 8) < 0.6)
+        V.Setzen("gruppe", "akzentprobe", "randDicke", 2)
+        b = Frisch()
+        a = b.sanaAkzent
 
         -- DAS BAND.
         pruefe("2 randZier lässt sich nicht setzen",
