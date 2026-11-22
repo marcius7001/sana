@@ -869,7 +869,13 @@ do
     -- Ein Rahmen, den es noch nicht gibt, muss entstehen können.
     local neu = Sp.Rahmenteil("siebter", "aggro")
     wahr("R neuer Rahmen entsteht nicht", type(neu) == "table")
-    pruefe("R neuer Rahmen ohne Vorgabe", neu.abStufe, 2)
+    -- AM ECKRADIUS GEMESSEN, seit 0.168.2: bis dahin an
+    -- aggro.abStufe, und den Schlüssel gibt es in den Vorgaben nicht
+    -- mehr (er gehört seit 0.67.0 dem Indikator).
+    pruefe("R neuer Rahmen ohne Vorgabe",
+        Sp.Rahmenteil("siebter", "aussehen").radius, 4)
+    pruefe("R aggro.abStufe steht wieder in den Vorgaben", neu.abStufe, nil)
+    pruefe("R aggro.statusFarbe steht wieder in den Vorgaben", neu.statusFarbe, nil)
 
     -- Ein Bereich, den es nicht gibt, gibt nil -- kein stilles Anlegen.
     pruefe("R erfundener Bereich angelegt", Sp.Rahmenteil("gruppe", "gibtsnicht"), nil)

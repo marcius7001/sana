@@ -50,7 +50,12 @@ local KENNUNG = "aggro"         -- Kennung des Vorgabe-Indikators
 local ABSCHNITT = "aggro"       -- SanaDB["rahmen"][<rahmen>]["aggro"]
 local BEISPIEL = "Aggro"        -- feste Vorschau, nie aus dem Spiel
 
-local EREIGNISSE = {"UNIT_THREAT_SITUATION_UPDATE", "UNIT_THREAT_LIST_UPDATE"}
+-- PLAYER_TARGET_CHANGED SEIT 0.168.2: der Maschinenweg fragt "tankt
+-- dieser Charakter MEIN ZIEL?" -- wechselt das Ziel, ist die Antwort
+-- eine andere, und kein Bedrohungsereignis muss das begleiten. Das
+-- Ereignis trägt keine Nutzlast, geht also von selbst an jeden Knopf.
+local EREIGNISSE = {"UNIT_THREAT_SITUATION_UPDATE", "UNIT_THREAT_LIST_UPDATE",
+    "PLAYER_TARGET_CHANGED"}
 
 -- Notvorgabe. Sie gilt, solange Kern/Speicher.lua den Abschnitt nicht
 -- mitbringt -- wie in Module/Grund.lua, damit die Datei allein
@@ -62,10 +67,14 @@ local EREIGNISSE = {"UNIT_THREAT_SITUATION_UPDATE", "UNIT_THREAT_LIST_UPDATE"}
 -- und Kern/Speicher (AggroFarbeWandern) truege sie beim naechsten
 -- Laden erneut in die Indikatoren -- die dort gewaehlte Farbe waere
 -- jedes Mal ueberschrieben.
-local VORGABE = {
-    abStufe = 2,
-    statusFarbe = false,
-}
+-- LEER SEIT 0.168.2: "abStufe" und "statusFarbe" standen hier noch,
+-- obwohl beide seit 0.67.0 am Eintrag gelesen werden. Die Tabelle
+-- bleibt als Rückfall von Einstellung() -- der Abschnitt trägt noch
+-- den Merker "gelegt".
+local VORGABE = {}
+-- Ab welcher Stufe gefärbt wird, wenn der Eintrag nichts sagt.
+-- 2 = tankend.
+local AB_STUFE_VORGABE = 2
 -- Was gilt, wenn ein Eintrag keine brauchbare Farbe traegt.
 local FARBE_VORGABE = {1, 0.1, 0.1, 1}
 
@@ -115,7 +124,7 @@ end
 -- Sache an zwei Orten, und niemand wuesste, welches gilt (Regel 11).
 local function AbStufe(eintrag)
     local n = W.Zahl(type(eintrag) == "table" and eintrag.aggroAbStufe or nil)
-    if not n then return VORGABE.abStufe end
+    if not n then return AB_STUFE_VORGABE end
     if n < 1 then return 1 end
     if n > 3 then return 3 end
     return n
@@ -348,7 +357,19 @@ local function MaschinenWeg(teil, eintrag, charakter)
     local wahr = W.Ruf(UnitDetailedThreatSituation, charakter, "target")
     -- MayReturnNothing: nichts geliefert heißt nichts zu färben. Der
     -- Vergleich mit nil ist nur erlaubt, WEIL er hinter W.Lesbar steht.
-    if W.Lesbar(wahr) and wahr == nil then return false end
+    --
+    -- UND DANN UNSICHTBAR, SEIT 0.168.2 -- nicht "false". Mit false
+    -- fiel Fuellen auf "nichts tun", und die letzte Farbe blieb
+    -- stehen: wer im Kampf sein Ziel verlor oder wechselte, behielt
+    -- den Rahmen des alten Ziels. Lesbar nichts geliefert IST eine
+    -- Antwort: kein Ziel oder nicht auf dessen Liste, also kein Aggro.
+    -- Dieselbe Art wie im Vergleichsweg: die Farbe mit Alpha 0.
+    if W.Lesbar(wahr) and wahr == nil then
+        ScheitelLoesen(teil)
+        local r, g, b = EigeneFarbe(eintrag)
+        Faerben(teil, r, g, b, 0)
+        return true
+    end
 
     -- Erst die Grundfarbe, dann die Maschine darüber. statusFarbe
     -- bleibt hier ohne Wirkung: die Stufe ist nicht lesbar.
@@ -926,7 +947,11 @@ do
             -- UNIT_THREAT_LIST_UPDATE trägt den Token des GEGNERS; die
             -- Zahl ändert sich aber an jedem, der bei ihm auf der Liste
             -- steht. Darum an alle Knöpfe.
-            alle = true,
+            -- NUR BEI DIESEM EINEN EREIGNIS, seit 0.168.2:
+            -- UNIT_THREAT_SITUATION_UPDATE trägt den Betroffenen
+            -- selbst, und PLAYER_TARGET_CHANGED trägt nichts und geht
+            -- darum ohnehin an jeden.
+            alle = {UNIT_THREAT_LIST_UPDATE = true},
         })
     end
 end

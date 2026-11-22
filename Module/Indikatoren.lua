@@ -612,28 +612,14 @@ lauscher:SetScript("OnEvent", function(_, ereignis, charakter)
     -- das. UNIT_TARGET trägt den Token dessen, der SEIN Ziel gewechselt
     -- hat; geändert hat sich aber die Zahl an dem, der angezielt wird.
     local kennToken = type(charakter) == "string" and charakter ~= ""
-    local jeden = not kennToken
 
     for i = 1, #quellen do
-        local quelle = quellen[i]
         -- EINMAL JE EREIGNIS, nicht je Knopf: eine Quelle, die über
         -- die ganze Gruppe rechnet, soll das nicht vierzigmal tun.
         if type(I.QuelleVorher) == "function" then
-            local vorher = I.QuelleVorher(quelle)
+            local vorher = I.QuelleVorher(quellen[i])
             if vorher then W.Gelingt(vorher) end
         end
-        if type(I.QuelleAlle) == "function" and I.QuelleAlle(quelle) then
-            jeden = true
-        end
-    end
-
-    if jeden then
-        for knopf in pairs(K.alle) do
-            for i = 1, #quellen do
-                Auffrischen(knopf, knopf.zustand.charakter, quellen[i])
-            end
-        end
-        return
     end
 
     -- JEDER Knopf dieses Charakters: in einer Gruppe zeigen der
@@ -645,11 +631,31 @@ lauscher:SetScript("OnEvent", function(_, ereignis, charakter)
     -- Lebensbalken und Namenstext haben ihre eigenen Lauscher. Jedes
     -- Modul noch einmal durchzulaufen wäre doppelte Arbeit. Darum hier
     -- die Liste selbst und nicht K.EinheitAuffrischen.
-    local liste = K.AlleZuEinheit(charakter)
-    for i = 1, #liste do
-        local knopf = liste[i]
-        for j = 1, #quellen do
-            Auffrischen(knopf, knopf.zustand.charakter, quellen[j])
+    --
+    -- JE QUELLE ENTSCHIEDEN, SEIT 0.168.2, und nicht je Ereignis. Bis
+    -- dahin reichte EINE Quelle mit "alle", und jede andere Quelle
+    -- desselben Ereignisses ging mit an jeden Knopf: seit der
+    -- Prozentanzeige (0.162.0) füllte jedes Bedrohungsereignis den
+    -- Aggrorahmen an allen vierzig Knöpfen statt an einem -- auch bei
+    -- dem, der die Prozentanzeige gar nicht benutzt. Gefunden in der
+    -- Revision, nicht im Spiel.
+    local liste = nil
+    for j = 1, #quellen do
+        local quelle = quellen[j]
+        local jeden = not kennToken
+        if not jeden and type(I.QuelleAlle) == "function" then
+            jeden = I.QuelleAlle(quelle, ereignis)
+        end
+        if jeden then
+            for knopf in pairs(K.alle) do
+                Auffrischen(knopf, knopf.zustand.charakter, quelle)
+            end
+        else
+            liste = liste or K.AlleZuEinheit(charakter)
+            for i = 1, #liste do
+                local knopf = liste[i]
+                Auffrischen(knopf, knopf.zustand.charakter, quelle)
+            end
         end
     end
 end)

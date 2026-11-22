@@ -34,6 +34,7 @@ L.Lade("ru", {
     ["Abstand der Tanks"] = "Отступ между танками",
     ["Abstand senkrecht"] = "Отступ по вертикали",
     ["Abstand waagerecht"] = "Отступ по горизонтали",
+    ["Aggroanzeige: der Rahmen bleibt im Kampf nicht mehr stehen, wenn das Ziel wechselt oder wegfällt. Ein neues Profil hat ihn von Anfang an, und im Schlachtzug fällt viel Rechenarbeit weg."] = "Индикатор угрозы: рамка больше не застывает в бою, когда цель меняется или пропадает, а новый профиль получает её сразу. В рейде намного меньше работы на каждое событие угрозы.",
     ["Aktionsliste"] = "Журнал действий",
     ["Aktionsliste anzeigen"] = "Показывать журнал действий",
     ["Aktionsliste leeren"] = "Очистить журнал действий",

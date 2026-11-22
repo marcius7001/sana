@@ -96,6 +96,12 @@ if S.kern.profil and S.kern.profil.BeiWechsel then
         -- 5. Module mit eigenem Anwenden.
         Ruf("leben", S.module.leben, "Anwenden")
         Ruf("ressourcen", S.module.ressourcen, "Anwenden")
+        -- DER VORGABE-INDIKATOR, seit 0.168.2: bis dahin legte ihn
+        -- nur das Anmelden. Wer in ein neues, leeres Profil
+        -- wechselte, hatte dort keinen Aggrorahmen. Der Merker
+        -- "gelegt" liegt im Profil -- wer ihn dort gelöscht hat,
+        -- bekommt ihn nicht zurück.
+        Ruf("aggro.vorgabe", S.module.aggro, "VorgabeLegen")
         Ruf("aggro", S.module.aggro, "Anwenden")
         Ruf("auren", S.module.auren, "Anwenden")
         Ruf("reichweite", S.module.reichweite, "Anwenden")
@@ -163,6 +169,11 @@ start:SetScript("OnEvent", function()
             end
         end
         Noch(S.kern.vorlage, "Laden")
+        -- NACH der Vorlage (0.168.2): der Vorgabe-Indikator geht in
+        -- die Gruppenvorlage DIESES Profils. Der eigene Hörer von
+        -- Module/Aggro lief davor -- mit dem Profil des Charakters
+        -- davor.
+        Noch(S.module.aggro, "VorgabeLegen")
         Noch(S.module.indikatoren, "LauscherStellen")
         Noch(S.oberflaeche and S.oberflaeche.schriftwahl, "Anmelden")
         Noch(S.oberflaeche and S.oberflaeche.minimapknopf, "Anwenden")

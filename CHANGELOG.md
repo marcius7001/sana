@@ -16979,3 +16979,38 @@ Feind ist für den Client keins von beiden.
   Regel.
 
 `/reload` genügt.
+
+## 0.168.2 -- Aggroauswertung: fünf Funde der Revision
+
+Erster Block aus der Revision von 0.168.1. Kein Fund ist im Spiel
+gemeldet worden; alle stammen aus gelesenem Code und Trockenläufen.
+
+- **Last (Fehler aus 0.162.0):** der Verteiler in Module/Indikatoren
+  entschied je EREIGNIS, ob alle Knöpfe aufgefrischt werden. Die
+  Prozentanzeige verlangte „alle“ -- und damit ging auch der
+  Aggrorahmen bei jedem Bedrohungsereignis an jeden Knopf, 40 statt 1,
+  auch ohne Prozentanzeige. Jetzt je QUELLE, und „alle“ darf auf
+  einzelne Ereignisse beschränkt sein (`alle = {EREIGNIS = true}`).
+  Die Prozentanzeige geht nur noch bei `UNIT_THREAT_LIST_UPDATE` und
+  beim Zielwechsel an alle.
+- **Rahmen blieb stehen:** sind die Bedrohungswerte geheim, fragt Sana
+  „tankt dieser Charakter mein Ziel?“. Lieferte der Client darauf
+  lesbar nichts (kein Ziel, Ziel tot), blieb die letzte Farbe stehen.
+  Jetzt wird der Rahmen unsichtbar.
+- **Zielwechsel:** der Aggrorahmen hört auf `PLAYER_TARGET_CHANGED`.
+- **Neues Profil:** der Vorgabe-Indikator wird auch beim Profilwechsel
+  und beim Anmelden NACH dem Einhängen des Profils gelegt. Der Merker
+  „gelegt“ liegt im Profil; wer den Indikator dort löscht, bekommt ihn
+  nicht zurück.
+- **Tote Vorgaben:** `rahmen.<r>.aggro.abStufe` und `.statusFarbe`
+  stehen nicht mehr in den Vorgaben (gelesen wird seit 0.67.0 am
+  Indikator). Gespeichertes bleibt liegen. Kern/Preset.lua ist erzeugt
+  und trägt die zwei Zeilen noch, ohne Wirkung.
+
+Neu: `Pruefung/aggroverteiler_dry.lua` (neun Abschnitte, neun
+Gegenproben schlagen an). Es deckt auch die drei Fehlerproben der
+Revision ab, die bisher kein Lauf bemerkte (Prädikat unlesbar, Schutz
+im Vergleichsweg, nil im Maschinenweg), und sein Feuern meldet einen
+Wurf des Handlers.
+
+`/reload` genügt.

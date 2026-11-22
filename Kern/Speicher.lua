@@ -233,17 +233,17 @@ local JE_RAHMEN = {
         -- weiter unten), nicht liegengelassen.
     },
     ["aggro"] = {
-        -- 2 = tankend. Ab dieser Stufe färbt der Aggrorahmen.
-        ["abStufe"] = 2,
+        -- "abStufe" UND "statusFarbe" STEHEN HIER SEIT 0.168.2 NICHT
+        -- MEHR. Beide gehören seit 0.67.0 dem INDIKATOR
+        -- (aggroAbStufe, aggroStatusFarbe); der Abschnitt wurde nicht
+        -- mehr gefragt, die Vorgaben legten die zwei Schlüssel aber
+        -- bei jedem Laden wieder an. Was gespeichert ist, bleibt
+        -- liegen -- es liest niemand.
         -- "farbe" STEHT HIER SEIT 0.80.0 NICHT MEHR: die Aggrofarbe
         -- ist die Farbe des INDIKATORS. Was hier gespeichert war,
         -- traegt AggroFarbeWandern einmalig hinueber. In den Vorgaben
         -- wuerde Auffuellen den Schluessel bei jedem Laden wieder
         -- anlegen -- und die Wanderung liefe jedes Mal.
-        -- GetThreatStatusColor statt der eigenen Farbe. Wirkt nur, wenn
-        -- die Bedrohungsstufe lesbar ist -- ohne sie gibt es keine
-        -- Statusfarbe.
-        ["statusFarbe"] = false,
         -- "gelegt" steht hier ABSICHTLICH nicht: das ist Zustand, keine
         -- Einstellung. In den Vorgaben würde Auffüllen den Merker bei
         -- jedem Laden anlegen, und ein gelöschter Aggro-Indikator käme

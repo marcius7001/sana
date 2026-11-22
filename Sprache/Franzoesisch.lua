@@ -34,6 +34,7 @@ L.Lade("fr", {
     ["Abstand der Tanks"] = "Espacement des tanks",
     ["Abstand senkrecht"] = "Espacement vertical",
     ["Abstand waagerecht"] = "Espacement horizontal",
+    ["Aggroanzeige: der Rahmen bleibt im Kampf nicht mehr stehen, wenn das Ziel wechselt oder wegfällt. Ein neues Profil hat ihn von Anfang an, und im Schlachtzug fällt viel Rechenarbeit weg."] = "Affichage de la menace : la bordure ne reste plus figée en combat quand la cible change ou disparaît, et un nouveau profil l'a dès le départ. Beaucoup moins de calcul par évènement de menace en raid.",
     ["Aktionsliste"] = "Journal d’actions",
     ["Aktionsliste anzeigen"] = "Afficher le journal d’actions",
     ["Aktionsliste leeren"] = "Vider le journal d’actions",

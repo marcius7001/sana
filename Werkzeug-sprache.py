@@ -282,6 +282,11 @@ E("Namenstext und andere Textindikatoren: eigene Schriftfarbe je Klasse -- zum B
   fr="Texte du nom et autres indicateurs de texte\xa0: couleur de texte propre à chaque classe -- par exemple un texte sombre pour les prêtres sur la barre claire aux couleurs de la classe.",
   es="Texto del nombre y otros indicadores de texto: color de texto propio por clase -- por ejemplo texto oscuro para sacerdotes sobre la barra clara con color de clase.",
   ru="Текст имени и другие текстовые индикаторы: свой цвет текста для каждого класса -- например, тёмный текст для жрецов на светлой полосе в цвете класса.")
+E("Aggroanzeige: der Rahmen bleibt im Kampf nicht mehr stehen, wenn das Ziel wechselt oder wegfällt. Ein neues Profil hat ihn von Anfang an, und im Schlachtzug fällt viel Rechenarbeit weg.",
+  "Threat display: the border no longer gets stuck in combat when your target changes or is lost, and a new profile has it from the start. Far less work per threat event in raids.",
+  fr="Affichage de la menace\xa0: la bordure ne reste plus figée en combat quand la cible change ou disparaît, et un nouveau profil l'a dès le départ. Beaucoup moins de calcul par évènement de menace en raid.",
+  es="Indicador de amenaza: el borde ya no se queda fijo en combate cuando el objetivo cambia o desaparece, y un perfil nuevo lo tiene desde el principio. Mucho menos trabajo por evento de amenaza en banda.",
+  ru="Индикатор угрозы: рамка больше не застывает в бою, когда цель меняется или пропадает, а новый профиль получает её сразу. В рейде намного меньше работы на каждое событие угрозы.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

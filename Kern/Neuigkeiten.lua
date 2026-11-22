@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.2", zeilen = {
+        "Aggroanzeige: der Rahmen bleibt im Kampf nicht mehr stehen, wenn das Ziel wechselt oder wegfällt. Ein neues Profil hat ihn von Anfang an, und im Schlachtzug fällt viel Rechenarbeit weg.",
+    }},
     {version = "0.168.0", zeilen = {
         "Namenstext und andere Textindikatoren: eigene Schriftfarbe je Klasse -- zum Beispiel dunkle Schrift für Priester auf dem hellen Klassenbalken.",
     }},

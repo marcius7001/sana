@@ -509,7 +509,8 @@ end
 --           Schlachtzug vierzigmal dasselbe. Mit dem Haken erklärt
 --           sie ihre Rechnung für veraltet und baut sie beim ersten
 --           Nachschlagen neu: O(n) je Ereignis statt O(n*n).
---   alle    Dieses Ereignis betrifft JEDEN Knopf, nicht nur den des
+--   alle    (true, oder {EREIGNIS = true} für einzelne Ereignisse)
+--           Dieses Ereignis betrifft JEDEN Knopf, nicht nur den des
 --           Charaktertokens aus der Nutzlast. UNIT_TARGET trägt den
 --           Token dessen, der sein Ziel gewechselt hat -- geändert hat
 --           sich aber die Zahl an dem, der ANGEZIELT wird, und der
@@ -585,9 +586,18 @@ function I.QuelleVorher(name)
     return b.vorher
 end
 
-function I.QuelleAlle(name)
+-- JE EREIGNIS, SEIT 0.168.2. "alle" darf eine Tabelle sein
+-- ({EREIGNIS = true}): dann gilt es nur für die genannten Ereignisse.
+-- Der Grund ist die Prozentanzeige der Bedrohung: bei
+-- UNIT_THREAT_LIST_UPDATE steht der GEGNER in der Nutzlast, bei
+-- UNIT_THREAT_SITUATION_UPDATE der Betroffene selbst -- nur das erste
+-- muss an jeden Knopf.
+function I.QuelleAlle(name, ereignis)
     local b = quellen[name]
     if type(b) ~= "table" then return false end
+    if type(b.alle) == "table" then
+        return (ereignis ~= nil and b.alle[ereignis]) and true or false
+    end
     return b.alle and true or false
 end
 

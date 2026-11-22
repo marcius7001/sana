@@ -38,6 +38,7 @@ L.Lade("en", {
     ["Abstand der Tanks"] = "Tank Spacing",
     ["Abstand senkrecht"] = "Vertical Spacing",
     ["Abstand waagerecht"] = "Horizontal Spacing",
+    ["Aggroanzeige: der Rahmen bleibt im Kampf nicht mehr stehen, wenn das Ziel wechselt oder wegfällt. Ein neues Profil hat ihn von Anfang an, und im Schlachtzug fällt viel Rechenarbeit weg."] = "Threat display: the border no longer gets stuck in combat when your target changes or is lost, and a new profile has it from the start. Far less work per threat event in raids.",
     ["Aktionsliste"] = "Action Log",
     ["Aktionsliste anzeigen"] = "Show Action Log",
     ["Aktionsliste leeren"] = "Clear Action Log",

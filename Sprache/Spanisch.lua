@@ -34,6 +34,7 @@ L.Lade("es", {
     ["Abstand der Tanks"] = "Espaciado de los tanques",
     ["Abstand senkrecht"] = "Espaciado vertical",
     ["Abstand waagerecht"] = "Espaciado horizontal",
+    ["Aggroanzeige: der Rahmen bleibt im Kampf nicht mehr stehen, wenn das Ziel wechselt oder wegfällt. Ein neues Profil hat ihn von Anfang an, und im Schlachtzug fällt viel Rechenarbeit weg."] = "Indicador de amenaza: el borde ya no se queda fijo en combate cuando el objetivo cambia o desaparece, y un perfil nuevo lo tiene desde el principio. Mucho menos trabajo por evento de amenaza en banda.",
     ["Aktionsliste"] = "Registro de acciones",
     ["Aktionsliste anzeigen"] = "Mostrar el registro de acciones",
     ["Aktionsliste leeren"] = "Vaciar el registro de acciones",
