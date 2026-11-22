@@ -189,7 +189,7 @@ M.liste = liste
 
 -- Lesbar UND von dieser Art -- nur dann darf verglichen werden.
 local function Klar(wert, art)
-    return wert ~= nil and W.Lesbar(wert) and type(wert) == art
+    return W.Lesbar(wert) and wert ~= nil and type(wert) == art
 end
 
 local function Uhrzeit()
@@ -200,10 +200,10 @@ end
 -- nur durchgereicht; was der Client daraus macht, steht dann da.
 local function Zauber(kennung)
     local sp = C_Spell
-    if type(sp) ~= "table" or kennung == nil then return "?", FRAGEZEICHEN end
+    if type(sp) ~= "table" or W.Nichts(kennung) then return "?", FRAGEZEICHEN end
     local name = W.Ruf(sp.GetSpellName, kennung)
     local bild = W.Ruf(sp.GetSpellTexture, kennung)
-    if name == nil then name = "?" end
+    if W.Nichts(name) then name = "?" end
     if Klar(name, "string") and Klar(kennung, "number") then
         local rang = W.Ruf(sp.GetSpellSubtext, kennung)
         if Klar(rang, "string") and rang ~= "" then
@@ -561,7 +561,7 @@ local function ReiheStellen(r, e)
     r.zeit:SetText(e.zeit)
     -- Name, Ziel und Bild können geheim sein: nur durchreichen.
     if not W.Gelingt(r.name.SetText, r.name, e.name) then r.name:SetText("?") end
-    if e.ziel == nil or not W.Gelingt(r.ziel.SetText, r.ziel, e.ziel) then
+    if W.Nichts(e.ziel) or not W.Gelingt(r.ziel.SetText, r.ziel, e.ziel) then
         r.ziel:SetText("")
     end
     if not W.Gelingt(r.bild.SetTexture, r.bild, e.bild) then
@@ -717,7 +717,7 @@ function M.Bericht()
     for i = 1, math.min(#liste, 10) do
         local e = liste[i]
         local name = Klar(e.name, "string") and e.name or "GEHEIM"
-        local ziel = e.ziel == nil and "-"
+        local ziel = W.Nichts(e.ziel) and "-"
             or (Klar(e.ziel, "string") and e.ziel or "GEHEIM")
         z[#z + 1] = "  " .. e.zeit .. "  " .. name .. " -> " .. ziel .. "  "
             .. e.ausgang .. (e.mal > 1 and (" x" .. e.mal) or "")

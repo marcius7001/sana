@@ -454,7 +454,7 @@ local function Fuellen(knopf, charakter)
     end
 
     local hoechstes = W.Ruf(rechner.GetMaximumHealth, rechner)
-    if hoechstes == nil then Leeren(eigener) return end
+    if W.Nichts(hoechstes) then Leeren(eigener) return end
 
     local alles, vomHeiler, vonAnderen = W.Ruf(rechner.GetIncomingHeals,
         rechner)

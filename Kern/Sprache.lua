@@ -176,11 +176,12 @@ end
 
 -- DER KERN: ein Text, wie er im Deutschen steht -> wie er gezeigt wird.
 function L.T(text)
-    if type(text) ~= "string" or text == "" then return text end
+    -- Ein geheimer Text ist kein Schluessel: als Index wuerfe er -- und
+    -- schon der Vergleich mit "" ist einer (0.168.5: die Lesbarkeit
+    -- steht darum VOR ihm, nicht drei Zeilen dahinter).
+    if type(text) ~= "string" or not W.Lesbar(text) or text == "" then return text end
     local jetzt = aktiv or L.Client()
     if jetzt == L.DE then return text end
-    -- Ein geheimer Text ist kein Schluessel: als Index wuerfe er.
-    if not W.Lesbar(text) then return text end
     local t = tabellen[jetzt]
     local hit = t and t[text]
     if hit then return hit end

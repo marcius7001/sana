@@ -71,12 +71,22 @@ function W.Clienttext(schluessel, ersatz)
     return text
 end
 
+-- OHNE "wert == nil" DAVOR, seit 0.168.5. Bis dahin stand das als
+-- erste Zeile hier -- ein Vergleich mit einem Wert, von dem diese
+-- Funktion erst feststellen soll, ob er verglichen werden darf.
+-- issecretvalue(nil) ist false, das Ergebnis also dasselbe.
 function W.Lesbar(wert)
-    if wert == nil then return true end          -- nil ist lesbar
     if not issecretvalue then return true end    -- Client ohne Geheimwerte
     local ok, geheim = pcall(issecretvalue, wert)
     if not ok then return false end
     return not geheim
+end
+
+-- LESBAR UND NIL (0.168.5): "ist da nichts?" -- die Frage, die bisher
+-- an vielen Stellen als nacktes "wert == nil" stand, VOR jeder
+-- Lesbarkeitsprüfung. Ein Geheimwert ist nie "nichts".
+function W.Nichts(wert)
+    return W.Lesbar(wert) and wert == nil
 end
 
 -------------------------------------------------

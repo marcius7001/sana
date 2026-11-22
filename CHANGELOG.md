@@ -17119,3 +17119,54 @@ zum Wurf bringen; es braucht einen geänderten Interpreter für die
 Läufe. Er folgt mit 0.168.5.
 
 `/reload` genügt.
+
+## 0.168.5 -- Geheimwerte: erst lesbar, dann vergleichen
+
+Vierter Block aus der Revision von 0.168.1 (Geheimwerte, und Lücke 2
+des Prüfgerüsts).
+
+**Der Interpreter der Läufe (Pruefung/geheimlua/)**
+- Die Attrappe stellt einen Geheimwert als die Zeichenkette "GEHEIM"
+  dar; gewöhnliches Lua vergleicht sie klaglos. Für die Läufe gibt es
+  jetzt ein Lua 5.1.5 mit einer Änderung (geheim.patch, rund 60 Zeilen
+  in lvm.c): in ADDON-Code wirft es, sobald "GEHEIM" verglichen, auf
+  wahr geprüft oder als Tabellenschlüssel benutzt wird. Durchreichen,
+  Speichern und type() bleiben erlaubt; Attrappe und Läufe dürfen die
+  Marke ansehen.
+- `sh Pruefung/geheimlua/bau.sh` baut es (Quelltext von GitHub,
+  LuaDist/lua 5.1.5). Das Ergebnis wird nicht eingecheckt.
+- `lauf.sh` nimmt es, wenn es da ist, und sagt es laut, wenn nicht.
+  Jeder Wurf wird mitgeschrieben -- auch der, den ein pcall im Addon
+  schluckt -- und macht den Lauf rot.
+- **Belegt** ist der Wurf beim Indizieren mit einem Geheimwert
+  (Blizzard_ScriptErrorsFrame.lua:103-104). Der Wurf bei Vergleich und
+  Wahrheitstest ist die Arbeitsannahme dieses Projekts und im Spiel
+  noch zu messen. Was der Interpreter findet, ist in jedem Fall
+  harmlos zu beheben.
+
+**Funde, behoben**
+- `W.Lesbar` begann selbst mit `wert == nil` -- ein Vergleich mit dem
+  Wert, dessen Vergleichbarkeit die Funktion erst feststellen soll.
+  Die Zeile ist weg (issecretvalue(nil) ist false).
+- Neu `W.Nichts(wert)`: lesbar UND nil. Ersetzt das nackte
+  `wert == nil` vor der Lesbarkeitsprüfung.
+- Kern/Sprache: `L.T` verglich einen Text mit "" bevor es die
+  Lesbarkeit prüfte (16 Würfe in den Läufen).
+- Zauberbalken: `fest ~= nil` (nicht unterbrechbar) und
+  `dauer ~= nil` (Revision 1.1, 1.2).
+- Aktionsliste: vier Stellen (Name, Ziel, Kennung, Bericht).
+- Name mit Besitzer: `wer and W.Name(wer) or nil` war ein
+  Wahrheitstest auf dem Namen.
+- Heilvorschau (Höchstgesundheit), Gruppennummer, Diagnosehelfer am
+  Knopf (Revision 1.3, 1.4, 1.5).
+
+Neu: `Pruefung/geheimlauf_dry.lua`. Zwölf Gegenproben; zehn schlagen
+an. Zwei Korrekturen sind nur gelesen und von keinem Lauf belegt:
+`dauer ~= nil` am Zauberbalken und die Höchstgesundheit der
+Heilvorschau.
+
+Nicht angefasst (Revision 1.6): die Aura-Tabellen in Bufftracker und
+Auren -- dort wird ein Feld einer Tabelle gelesen, kein Geheimwert
+verglichen; der Interpreter meldet nichts.
+
+`/reload` genügt.

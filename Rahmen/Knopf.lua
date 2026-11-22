@@ -409,8 +409,8 @@ end
 -- Rahmen unter der Maus. Sie ändert nichts.
 -------------------------------------------------
 local function Wert(v)
-    if v == nil then return "nil" end
     if not W.Lesbar(v) then return "GEHEIM" end
+    if v == nil then return "nil" end
     return tostring(v)
 end
 

@@ -1,0 +1,161 @@
+--- lvm.c	2026-11-22 13:21:30.449720794 +0100
++++ lvm.c	2026-11-22 13:47:14.766243902 +0100
+@@ -374,7 +374,54 @@
+ 
+ 
+ 
++/*
++** SANA: Geheimwerte. Die Attrappe (Pruefung/stube.lua) stellt einen
++** Geheimwert des Clients als die Zeichenkette "GEHEIM" dar. Im Client
++** wirft ein Vergleich, ein Wahrheitstest und ein Tabellenzugriff mit
++** einem Geheimwert; gewoehnliches Lua tut das nicht. Dieser
++** Interpreter wirft an denselben Stellen -- aber nur in ADDON-Code.
++** Die Attrappe und die Laeufe selbst (stube.lua, *_dry.lua) muessen
++** die Marke ansehen duerfen.
++*/
++static int sana_geheim (const TValue *o) {
++  return ttisstring(o) && tsvalue(o)->len == 6 &&
++         memcmp(svalue(o), "GEHEIM", 6) == 0;
++}
++
++static int sana_wach (Proto *p) {
++  if (p->sana_wach == 0) {
++    const char *s = p->source ? getstr(p->source) : "";
++    if (s[0] != '@' || strstr(s, "_dry.lua") != NULL ||
++        strstr(s, "stube.lua") != NULL || getenv("SANA_GEHEIM_AUS") != NULL)
++      p->sana_wach = 2;
++    else
++      p->sana_wach = 1;
++  }
++  return p->sana_wach == 1;
++}
++
++/* SANA_GEHEIM_LOG=<Datei>: jeden Wurf mit Fundstelle mitschreiben --
++** auch den, den ein pcall im Addon verschluckt. */
++static void sana_wurf (lua_State *L, const char *msg) {
++  const char *ziel = getenv("SANA_GEHEIM_LOG");
++  if (ziel != NULL && ziel[0] != '\0') {
++    lua_Debug ar;
++    if (lua_getstack(L, 0, &ar) && lua_getinfo(L, "Sl", &ar)) {
++      FILE *o = fopen(ziel, "a");
++      if (o != NULL) {
++        fprintf(o, "%s:%d\t%s\n", ar.short_src, ar.currentline, msg);
++        fclose(o);
++      }
++    }
++  }
++  luaG_runerror(L, "%s", msg);
++}
++
++#define sana_pruef(cond,msg) \
++  { if (wach && (cond)) { Protect(sana_wurf(L, msg)); } }
++
+ void luaV_execute (lua_State *L, int nexeccalls) {
++  int wach;
+   LClosure *cl;
+   StkId base;
+   TValue *k;
+@@ -385,6 +432,7 @@
+   cl = &clvalue(L->ci->func)->l;
+   base = L->base;
+   k = cl->p->k;
++  wach = sana_wach(cl->p);
+   /* main loop of interpreter */
+   for (;;) {
+     const Instruction i = *pc++;
+@@ -438,6 +486,8 @@
+         continue;
+       }
+       case OP_GETTABLE: {
++        sana_pruef(sana_geheim(RKC(i)), "attempt to index a table with a secret value (Geheimwert als Schluessel)");
++        sana_pruef(sana_geheim(RB(i)), "attempt to index a secret value (Geheimwert indiziert)");
+         Protect(luaV_gettable(L, RB(i), RKC(i), ra));
+         continue;
+       }
+@@ -455,6 +505,7 @@
+         continue;
+       }
+       case OP_SETTABLE: {
++        sana_pruef(sana_geheim(RKB(i)), "attempt to index a table with a secret value (Geheimwert als Schluessel)");
+         Protect(luaV_settable(L, ra, RKB(i), RKC(i)));
+         continue;
+       }
+@@ -467,6 +518,7 @@
+       }
+       case OP_SELF: {
+         StkId rb = RB(i);
++        sana_pruef(sana_geheim(rb), "attempt to index a secret value (Geheimwert indiziert)");
+         setobjs2s(L, ra+1, rb);
+         Protect(luaV_gettable(L, rb, RKC(i), ra));
+         continue;
+@@ -507,7 +559,9 @@
+         continue;
+       }
+       case OP_NOT: {
+-        int res = l_isfalse(RB(i));  /* next assignment may change this value */
++        int res;
++        sana_pruef(sana_geheim(RB(i)), "attempt to perform boolean test on a secret value (Wahrheitstest auf Geheimwert)");
++        res = l_isfalse(RB(i));  /* next assignment may change this value */
+         setbvalue(ra, res);
+         continue;
+       }
+@@ -545,6 +599,7 @@
+       case OP_EQ: {
+         TValue *rb = RKB(i);
+         TValue *rc = RKC(i);
++        sana_pruef(sana_geheim(rb) || sana_geheim(rc), "attempt to compare a secret value (Vergleich mit Geheimwert)");
+         Protect(
+           if (equalobj(L, rb, rc) == GETARG_A(i))
+             dojump(L, pc, GETARG_sBx(*pc));
+@@ -553,6 +608,7 @@
+         continue;
+       }
+       case OP_LT: {
++        sana_pruef(sana_geheim(RKB(i)) || sana_geheim(RKC(i)), "attempt to compare a secret value (Vergleich mit Geheimwert)");
+         Protect(
+           if (luaV_lessthan(L, RKB(i), RKC(i)) == GETARG_A(i))
+             dojump(L, pc, GETARG_sBx(*pc));
+@@ -561,6 +617,7 @@
+         continue;
+       }
+       case OP_LE: {
++        sana_pruef(sana_geheim(RKB(i)) || sana_geheim(RKC(i)), "attempt to compare a secret value (Vergleich mit Geheimwert)");
+         Protect(
+           if (lessequal(L, RKB(i), RKC(i)) == GETARG_A(i))
+             dojump(L, pc, GETARG_sBx(*pc));
+@@ -569,6 +626,7 @@
+         continue;
+       }
+       case OP_TEST: {
++        sana_pruef(sana_geheim(ra), "attempt to perform boolean test on a secret value (Wahrheitstest auf Geheimwert)");
+         if (l_isfalse(ra) != GETARG_C(i))
+           dojump(L, pc, GETARG_sBx(*pc));
+         pc++;
+@@ -576,6 +634,7 @@
+       }
+       case OP_TESTSET: {
+         TValue *rb = RB(i);
++        sana_pruef(sana_geheim(rb), "attempt to perform boolean test on a secret value (Wahrheitstest auf Geheimwert)");
+         if (l_isfalse(rb) != GETARG_C(i)) {
+           setobjs2s(L, ra, rb);
+           dojump(L, pc, GETARG_sBx(*pc));
+--- lobject.h	2026-11-22 13:21:30.451925062 +0100
++++ lobject.h	2026-11-22 13:21:30.512907310 +0100
+@@ -250,6 +250,7 @@
+   lu_byte numparams;
+   lu_byte is_vararg;
+   lu_byte maxstacksize;
++  lu_byte sana_wach;  /* 0 unbekannt, 1 Addon-Code, 2 Pruefcode */
+ } Proto;
+ 
+ 
+--- lfunc.c	2026-11-22 13:21:30.453902170 +0100
++++ lfunc.c	2026-11-22 13:21:30.513241352 +0100
+@@ -127,6 +127,7 @@
+   f->upvalues = NULL;
+   f->numparams = 0;
+   f->is_vararg = 0;
++  f->sana_wach = 0;
+   f->maxstacksize = 0;
+   f->lineinfo = NULL;
+   f->sizelocvars = 0;

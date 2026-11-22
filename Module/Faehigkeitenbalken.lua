@@ -409,7 +409,7 @@ local function Einfaerben(b, charakter)
     local fest = b.lauf and b.lauf.fest
     local tex = b.leiste:GetStatusBarTexture()
 
-    if b.festAn and fest ~= nil and tex and tex.SetVertexColorFromBoolean then
+    if b.festAn and not W.Nichts(fest) and tex and tex.SetVertexColorFromBoolean then
         -- "nicht unterbrechbar" kann geheim sein: der Client
         -- entscheidet über die Farbe, ohne dass der Wert gelesen wird.
         -- Die Grundfarbe muss dafür auf Weiß stehen -- die
@@ -510,7 +510,7 @@ local function Starten(b, charakter, kanal, erzwingen)
     -- UnitChannelDuration rueckwaerts -- deshalb hier kein
     -- SetReverseFill (so hält es auch Platynator, dessen Castbar auf
     -- diesem Weg läuft).
-    if b.lauf.dauer ~= nil and b.leiste.SetTimerDuration then
+    if not W.Nichts(b.lauf.dauer) and b.leiste.SetTimerDuration then
         b.leiste:SetReverseFill(false)
         if pcall(b.leiste.SetTimerDuration, b.leiste, b.lauf.dauer) then
             b.lauf.engine = true

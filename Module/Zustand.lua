@@ -1652,7 +1652,7 @@ local function GruppennummerFuellen(teil, eintrag, charakter)
     local platz = Raidplatz(charakter)
     if not platz then Setzen(teil, "") return end
     local _, _, gruppe = W.Ruf(GetRaidRosterInfo, platz)
-    if gruppe == nil then Setzen(teil, "") return end
+    if W.Nichts(gruppe) then Setzen(teil, "") return end
     Setzen(teil, gruppe)
 end
 
@@ -1716,7 +1716,10 @@ local function NameBesitzerFuellen(teil, eintrag, charakter)
     local region = teil.region
     local name = W.Name(charakter)
     local wer = BesitzerVon(charakter)
-    local besitzer = wer and W.Name(wer) or nil
+    -- OHNE "wer and W.Name(wer) or nil" (0.168.5): das "or" dahinter
+    -- wäre ein Wahrheitstest auf dem Namen, und der darf geheim sein.
+    local besitzer = nil
+    if wer ~= nil then besitzer = W.Name(wer) end
     if wer == nil or Namenlos(besitzer) or Namenlos(name) then
         -- Kein Begleiter, oder einer der beiden Namen fehlt: der Name
         -- allein -- roh, wie die Quelle "name".
