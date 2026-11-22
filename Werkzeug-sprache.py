@@ -317,6 +317,16 @@ E('Schlachtzug: weniger Arbeit bei Gruppenereignissen. Wer schon auf seinem Unit
   fr="Raid\xa0: moins de travail lors des événements de groupe. Qui est déjà sur son cadre d'unité n'est plus reconstruit à chaque changement. Les cibles du groupe n'actualisent que ce qu'elles affichent.",
   es='Banda: menos trabajo en los eventos de grupo. Quien ya está en su marco de unidad no se reconstruye con cada cambio del grupo. Los objetivos del grupo solo actualizan lo que muestran.',
   ru='Рейд: меньше работы при событиях группы. Тот, кто уже стоит на своей рамке, больше не перестраивается при каждом изменении группы. Цели группы обновляют только то, что показывают.')
+E('Wählt die angeklickte Einheit zusätzlich als Ziel an (/target), bevor der Zauber gewirkt wird. Das Ziel wechselt auch dann, wenn der Zauber nicht gelingt.',
+  'Also targets the clicked unit (/target) before the spell is cast. Your target changes even if the spell fails.',
+  fr="Cible aussi l'unité cliquée (/target) avant de lancer le sort. Votre cible change même si le sort échoue.",
+  es='Además selecciona como objetivo la unidad pulsada (/target) antes de lanzar el hechizo. Tu objetivo cambia aunque el hechizo falle.',
+  ru='Дополнительно выбирает нажатую единицу целью (/target) перед применением заклинания. Цель меняется, даже если заклинание не удалось.')
+E('Klickzauber: neuer Haken „Ziel“ je Belegung -- wählt die angeklickte Einheit zusätzlich als Ziel an, bevor der Zauber gewirkt wird.',
+  'Click Casting: new "Target" checkbox per binding -- also targets the clicked unit before the spell is cast.',
+  fr="Click Casting\xa0: nouvelle case «\xa0Cible\xa0» par affectation -- cible aussi l'unité cliquée avant de lancer le sort.",
+  es='Click Casting: nueva casilla "Objetivo" por asignación -- además selecciona como objetivo la unidad pulsada antes de lanzar el hechizo.',
+  ru='Click Casting: новая галочка «Цель» для каждой привязки -- дополнительно выбирает нажатую единицу целью перед применением заклинания.')
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

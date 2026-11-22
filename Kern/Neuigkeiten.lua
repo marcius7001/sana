@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.11", zeilen = {
+        "Klickzauber: neuer Haken „Ziel“ je Belegung -- wählt die angeklickte Einheit zusätzlich als Ziel an, bevor der Zauber gewirkt wird.",
+    }},
     {version = "0.168.9", zeilen = {
         "Schlachtzug: weniger Arbeit bei Gruppenereignissen. Wer schon auf seinem Unitframe steht, wird nicht mehr bei jeder Änderung der Gruppe neu aufgebaut. Gruppenziele frischen nur auf, was sie zeigen.",
     }},

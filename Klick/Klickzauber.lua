@@ -913,8 +913,19 @@ end
 -- niemand. Ob es das Schiessen mit dem Zauberstab auf diesem Client
 -- abbricht, ist NICHT GEMESSEN; /stopcasting selbst steht in Blizzards
 -- Befehlsliste (Blizzard_ChatFrameBase/Shared/SlashCommands.lua:390).
-local function Zaubertext(name, tot, stopp)
+--
+-- "zielen" (0.168.11) setzt "/target [@mouseover]" davor. Verlangt:
+-- "bei Klickzauber noch eine Checkbox, dass man auch gleich damit das
+-- Target setzt". JE ZEILE wie "Stopp": auf der einen Heilung will man
+-- das Ziel behalten (den Boss), auf einer anderen wechseln. Es ist
+-- dasselbe Makro, mit dem "Charakter wählen" auf jeder Taste außer dem
+-- bloßen Linksklick schon arbeitet (ZIEL_MAKRO, unten) -- dort ist
+-- auch belegt, dass Blizzard es durchlässt. Gewählt wird VOR dem
+-- Zauber und unabhängig davon, ob er gelingt: wer außer Reichweite
+-- klickt, hat danach trotzdem das Ziel.
+local function Zaubertext(name, tot, stopp, zielen)
     return (stopp and "/stopcasting\n" or "")
+        .. (zielen and "/target [@mouseover]\n" or "")
         .. "/cast [@mouseover," .. (tot and "dead" or "nodead") .. "] "
         .. name .. "\n/stopspelltarget"
 end
@@ -1036,7 +1047,8 @@ local function Deuten(zeile, einheit)
         d.name = name
         d.tot = zeile["tot"] and true or false
         d.stopp = zeile["stopp"] and true or false
-        d.makrotext = Zaubertext(name, d.tot, d.stopp)
+        d.zielen = zeile["zielen"] and true or false
+        d.makrotext = Zaubertext(name, d.tot, d.stopp, d.zielen)
     elseif art == "ziel" then
         if not BlizzLaesst(art, vorsatz, taste) then
             d.typ = "macro"
@@ -1712,6 +1724,7 @@ function Z.Bericht(rahmen)
                     if d.tot then was = was .. " (auf Tote)" end
                     if d.hoechsterRang then was = was .. " (höchster Rang)" end
                     if d.stopp then was = was .. " (mit /stopcasting)" end
+                    if d.zielen then was = was .. " (wählt das Ziel an)" end
                 elseif d.art == "ziel" and d.ueberMakro then
                     was = was .. " (über Makro " .. ZIEL_MAKRO .. ")"
                 elseif d.art == "menue" and d.wirktNicht then

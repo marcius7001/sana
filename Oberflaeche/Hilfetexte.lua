@@ -461,6 +461,8 @@ H["klick"] = {
         "Gilt für Zeilen mit „Max. Rang“: ein Gruppenmitglied, dessen Stufe für den höchsten Rang zu niedrig ist, bekommt den höchsten Rang, den es annimmt. Gilt nicht für Ziel und Fokus.",
     ["Stopp"] =
         "Bricht vor diesem Zauber ab, was du gerade wirkst (/stopcasting) -- etwa das Schießen mit dem Zauberstab. Auch ein eigener laufender Zauber wird dabei abgebrochen.",
+    ["Ziel"] =
+        "Wählt die angeklickte Einheit zusätzlich als Ziel an (/target), bevor der Zauber gewirkt wird. Das Ziel wechselt auch dann, wenn der Zauber nicht gelingt.",
     ["Max. Rang"] =
         "Wirkt immer den höchsten Rang, den du kennst, auch nach dem Lernen eines neuen.",
     ["Mausrad: Rasten bis zum Auslösen (1 = sofort)"] =

@@ -7579,7 +7579,8 @@ local KLICK_HINWEIS = 16    -- Hoehe der Zeile unter einer Belegung, wenn sie st
 -- SIEBEN SEIT 0.164.0: der Haken "Stopp" je Zeile. Die Gewichte sind
 -- Anteile (F.Spalten teilt durch die Summe); die Summe ist jetzt 24,
 -- jede alte Spalte gibt also ein Zwölftel ab.
-local KLICK_SPALTEN = {5, 3, 6, 2, 3, 2, 3}
+-- ACHT SEIT 0.168.11: der Haken "Ziel" je Zeile. Die Summe ist 26.
+local KLICK_SPALTEN = {5, 3, 6, 2, 3, 2, 2, 3}
 
 -- Was UNTER dem Rollfach noch steht: die Knopfreihe (32 + 8 Stufe)
 -- und der Seitenhinweis (24 + 8). Das Rollfach bekommt den Rest.
@@ -7828,10 +7829,10 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
     -- Ranganpassung ist etwas unglücklich platziert" -- sie stand ganz
     -- unten rechts neben dem Regler für das Mausrad, weit weg von der
     -- Spalte "Max. Rang", zu der sie gehört. Jetzt in der Zeile der
-    -- Überschrift, und zwar ab der Spalte "Tote": 14 von 24 Anteilen
+    -- Überschrift, und zwar ab der Spalte "Tote": 14 von 26 Anteilen
     -- sind Taste + Art + Zauber (KLICK_SPALTEN 5 + 3 + 6), der Haken
     -- beginnt also bündig über den Haken der Zeilen.
-    local kopfzeile = F.Spalten(inhalt, {14, 10})
+    local kopfzeile = F.Spalten(inhalt, {14, 12})
     if type(Z.RangNachStufe) == "function" then
         F.KeineSperre(F.Haken(kopfzeile[2], "Rang an die Stufe des Ziels anpassen",
             function() return Z.RangNachStufe() end,
@@ -7857,7 +7858,7 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
     do
         local k = F.Spalten(inhalt, KLICK_SPALTEN)
         local NAMEN = {"Taste", "Art", "Zauber oder Makro", "Tote",
-                       "Max. Rang", "Stopp", ""}
+                       "Max. Rang", "Stopp", "Ziel", ""}
         for n, text in ipairs(NAMEN) do
             if text ~= "" then
                 -- UEBER F.Ueberschrift und nicht mit einem nackten
@@ -8003,7 +8004,12 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
         local stoppH = F.Haken(f[6], "Stopp",
             function() local z = Zeile(i) return z and z["stopp"] end,
             function(w) ZeileSetzen(i, "stopp", w) end)
-        local wegH = F.Knopf(f[7], "entfernen", function()
+        -- DAS ZIEL MIT ANWAEHLEN (0.168.11), je Zuweisung -- siehe
+        -- Klick/Klickzauber, Zaubertext.
+        local zielH = F.Haken(f[7], "Ziel",
+            function() local z = Zeile(i) return z and z["zielen"] end,
+            function(w) ZeileSetzen(i, "zielen", w) end)
+        local wegH = F.Knopf(f[8], "entfernen", function()
             Z.Entfernen(F.Rahmen(), Nummer(i))
             F.Alles(inhalt)
         end)
@@ -8057,6 +8063,7 @@ F.Seite("klick", "Klickzauber", "Welcher Klick auf ein Unitframe"
             hinweisB:SetShown(HinweisNoetig(i))
             toteH:SetShown(da and z["art"] == "zauber")
             stoppH:SetShown(da and z["art"] == "zauber")
+            zielH:SetShown(da and z["art"] == "zauber")
             -- NUR, WO ES RAENGE GIBT: gefragt wird der Untertitel des
             -- gewaehlten Zaubers ("Rang 4"). Ein Zauber ohne Rang --
             -- und auf einem Client ohne Raenge jeder -- zeigt den

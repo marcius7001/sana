@@ -4082,7 +4082,8 @@ if klickSeite and klickSeite.inhalt and Zk then
     -- ZWEI JE PLATZ SEIT 0.90.0: "Tote" und "Max. Rang".
     -- UND EINER UNTEN seit 0.152.0: "Rang an die Stufe des Ziels anpassen".
     -- DREI JE PLATZ SEIT 0.164.0: dazu "Stopp".
-    pruefe("7b3 nicht drei Haken je Platz und einer oben", #haken3, 3 * PLAETZE + 1)
+    -- VIER JE PLATZ SEIT 0.168.11: dazu "Ziel".
+    pruefe("7b3 nicht vier Haken je Platz und einer oben", #haken3, 4 * PLAETZE + 1)
     -- DER EINE STEHT SEIT 0.167.2 OBEN, in der Zeile der Überschrift,
     -- und kommt beim Sammeln darum ZUERST. Die Proben weiter unten
     -- meinen mit haken3[1] den ersten Haken der ersten ZEILE ("Tote"):
@@ -4160,9 +4161,10 @@ if klickSeite and klickSeite.inhalt and Zk then
         -- FUENF SEIT 0.69.0, SECHS SEIT 0.90.0 (der Haken "Max.
         -- Rang"), und die Wertspalte ist die DRITTE.
         -- SIEBEN SEIT 0.164.0 (der Haken "Stopp").
+        -- ACHT SEIT 0.168.11 (der Haken "Ziel").
         wahr("7b3 die Platzreihe hat keine Fächer",
-            type(faecher) == "table" and #faecher == 7)
-        if type(faecher) == "table" and #faecher == 7 then
+            type(faecher) == "table" and #faecher == 8)
+        if type(faecher) == "table" and #faecher == 8 then
             local wert = faecher[3]:GetWidth()
             for i, fa in ipairs(faecher) do
                 if i ~= 3 and fa:GetWidth() >= wert then

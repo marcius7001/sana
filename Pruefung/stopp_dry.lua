@@ -138,13 +138,13 @@ do
     local sp = q:match("local KLICK_SPALTEN = (%b{})")
     local n = 0
     for _ in tostring(sp):gmatch("%d+") do n = n + 1 end
-    pruefe("5 nicht sieben Spalten", n, 7)
+    pruefe("5 nicht acht Spalten", n, 8)
     local kopf = q:match('local NAMEN = (%b{})')
     local k = 0
     for _ in tostring(kopf):gmatch('"[^"]*"') do k = k + 1 end
-    pruefe("5 die Kopfzeile hat nicht sieben Namen", k, 7)
+    pruefe("5 die Kopfzeile hat nicht acht Namen", k, 8)
     wahr("5 kein Haken Stopp", q:find('F.Haken(f[6], "Stopp"', 1, true) ~= nil)
-    wahr("5 entfernen nicht in Spalte 7", q:find('F.Knopf(f[7], "entfernen"', 1, true) ~= nil)
+    wahr("5 entfernen nicht in Spalte 8", q:find('F.Knopf(f[8], "entfernen"', 1, true) ~= nil)
     local h = Lies("Oberflaeche/Hilfetexte.lua")
     local hilfe = h:match('%["Stopp"%] =%s*"([^"]+)"')
     wahr("5 kein Hilfetext", hilfe ~= nil)

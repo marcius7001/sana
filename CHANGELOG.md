@@ -17379,3 +17379,27 @@ die für jede Einheit dasselbe Leben liefert; aus 7.4 die 161
 unbetretenen Funktionen der Oberfläche.
 
 100 Durchläufe. `/reload` genügt.
+
+## 0.168.11 -- Klickzauber: Ziel mit anwählen
+
+Verlangt: „bei Klickzauber noch eine Checkbox, dass man auch gleich
+damit das Target setzt“.
+
+- Neuer Haken **„Ziel“** je Belegung (nur bei der Art „Zauber“), neben
+  „Stopp“. Gesetzt, bekommt der Makrotext die Zeile
+  `/target [@mouseover]` vor `/cast` (und nach `/stopcasting`). Es ist
+  dasselbe Makro, mit dem „Charakter wählen“ auf einer anderen Taste
+  als dem bloßen Linksklick seit 0.90.3 arbeitet.
+- Je Zeile und nicht für alle: auf der einen Heilung will man das Ziel
+  behalten, auf einer anderen wechseln.
+- Das Ziel wechselt vor dem Zauber und auch dann, wenn er nicht gelingt
+  (außer Reichweite, kein Mana). Das steht im Hilfetext.
+- Die Zeile hat jetzt acht Spalten (Gewichte 5, 3, 6, 2, 3, 2, 2, 3);
+  die Zeile der Überschrift teilt 14 : 12, damit „Rang an die Stufe des
+  Ziels anpassen“ weiter bündig über „Tote“ beginnt.
+- `/sana klick` nennt die Zeile mit „(wählt das Ziel an)“.
+
+Neu: `Pruefung/klickziel_dry.lua` (101 Durchläufe), vier Gegenproben
+schlagen an. `stopp_dry` 5 zählt acht Spalten.
+
+`/reload` genügt.
