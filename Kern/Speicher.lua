@@ -1043,6 +1043,10 @@ local VORGABEN = {
     -- 0.106.0: nach wie vielen Rasten das Mausrad einen Klickzauber
     -- auslöst (1 = sofort). Eine Einstellung für alle Unitframes.
     ["klickrad"] = {["rasten"] = 1},
+    -- 0.168.14: welche Unitframes im Bearbeitungsmodus des Spiels
+    -- KEINEN Auswahlrahmen zeigen, nach dem Namen ihres Griffs
+    -- (Oberflaeche/Bearbeitungsmodus.lua). Leer heißt: alle zu sehen.
+    ["bearbeitungsmodus"] = {["aus"] = {}},
     ["minimap"] = {
         -- Der Knopf an der Minimap. winkel in Grad, gegen den
         -- Uhrzeiger gezählt, 0 ist rechts. "an" steht hier

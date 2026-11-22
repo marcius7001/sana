@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.14", zeilen = {
+        "Bearbeitungsmodus: neben dem Fenster des Spiels steht jetzt ein Feld mit einem Haken je Unitframe -- ohne Haken zeigt es dort keinen Auswahlrahmen.",
+    }},
     {version = "0.168.13", zeilen = {
         "Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen wie die Elemente des Spiels -- blau, angeklickt gelb mit Namen -- und lassen sich daran ziehen.",
     }},

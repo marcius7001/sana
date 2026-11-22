@@ -5,6 +5,14 @@
 -- geprüft wird, ist damit immer der echte Stand.
 local Stube = {}
 
+-- Ein Klick auf einen Haken aus EditModeManagerSettingCheckButtonTemplate:
+-- der CheckButton kippt selbst, dann meldet OnClick an den Rückruf, mit
+-- vomNutzer = true (ResizeCheckButtonMixin:OnCheckButtonClick).
+function Stube.HakenKlick(cb)
+    cb.Button:SetChecked(not cb.Button:GetChecked())
+    cb.onBoxToggled(cb:IsControlChecked(), true)
+end
+
 local function Aufzeichnen(obj, name, ...)
     obj._rufe[#obj._rufe + 1] = {name = name, n = select("#", ...), ...}
 end
@@ -2085,8 +2093,41 @@ function Stube.Umgebung(welt)
             -- WERFEN darum an einem fremden Rahmen -- wer sie nicht
             -- ersetzt, fällt hier auf. welt.ohneAuswahl: ein Client
             -- ohne die Vorlage.
+            -- EditModeManagerSettingCheckButtonTemplate (0.168.14):
+            -- Button (ein CheckButton), Label, und aus
+            -- ResizeCheckButtonMixin SetLabelText, SetCallback,
+            -- SetControlChecked, IsControlChecked. SetControlChecked
+            -- RUFT DEN RUECKRUF, mit vomNutzer = false, und nur wenn
+            -- sich etwas ändert (SharedUIPanelTemplates.lua:1160-1172)
+            -- -- wer dort schreibt, schreibt beim bloßen Öffnen.
+            -- Der Klick: Stube.HakenKlick(cb).
+            if vorlage == "EditModeManagerSettingCheckButtonTemplate"
+                or vorlage == "DialogBorderTranslucentTemplate" then
+                -- keineVorlagen (KARG): ein Client ohne Blizzards
+                -- Vorlagen kennt auch diese nicht.
+                if welt.ohneAuswahl or welt.keineVorlagen then
+                    error("CreateFrame: unbekannte Vorlage " .. vorlage)
+                end
+            end
+            if vorlage == "EditModeManagerSettingCheckButtonTemplate" then
+                local r = Stube.Attrappe(art, name)
+                r._eltern, r._vorlage = eltern, vorlage
+                r.Button = Stube.Attrappe("CheckButton")
+                r.Label = Stube.Attrappe("FontString")
+                r.onBoxToggled = function() end
+                r.SetLabelText = function(self, t) self.labelText = t; self.Label:SetText(t) end
+                r.SetCallback = function(self, fn) self.onBoxToggled = fn end
+                r.IsControlChecked = function(self) return self.Button:GetChecked() end
+                r.SetControlChecked = function(self, an, vomNutzer)
+                    an = an and true or false
+                    if self:IsControlChecked() == an then return end
+                    self.Button:SetChecked(an)
+                    self.onBoxToggled(self:IsControlChecked(), not not vomNutzer)
+                end
+                return r
+            end
             if vorlage == "EditModeSystemSelectionTemplate" then
-                if welt.ohneAuswahl then
+                if welt.ohneAuswahl or welt.keineVorlagen then
                     error("CreateFrame: unbekannte Vorlage EditModeSystemSelectionTemplate")
                 end
                 local r = Stube.Attrappe(art, name)
@@ -2871,11 +2912,16 @@ function Stube.Umgebung(welt)
         -- EditModeManagerFrame (0.168.13): nur die zwei Methoden, die
         -- Kern/Verschieben.lua anfasst. Gezählt wird, wie oft Sana die
         -- Auswahl des Spiels löst.
-        EditModeManagerFrame = (not welt.ohneRegistry) and {
-            _geloest = 0,
-            ClearSelectedSystem = function(self) self._geloest = self._geloest + 1 end,
-            SelectSystem = function(self, system) self._gewaehlt = system end,
-        } or nil,
+        EditModeManagerFrame = (not welt.ohneRegistry) and (function()
+            -- Ein Rahmen (0.168.14: das Feld dockt daran an), rechts
+            -- im Bild wie im Spiel; welt.managerLinks stellt ihn um.
+            local m = Stube.Attrappe("Frame", "EditModeManagerFrame")
+            m._links, m._breite, m._hoehe = welt.managerLinks or 1200, 600, 700
+            m._geloest = 0
+            m.ClearSelectedSystem = function(self) self._geloest = self._geloest + 1 end
+            m.SelectSystem = function(self, system) self._gewaehlt = system end
+            return m
+        end)() or nil,
         EventRegistry = (not welt.ohneRegistry) and {
             _hoerer = {},
             RegisterCallback = function(self, ereignis, fn, besitzer)

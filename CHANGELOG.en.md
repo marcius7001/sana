@@ -309,3 +309,4 @@ Newest version at the bottom.
 | 0.168.11 | Click Casting: new "Target" checkbox per binding -- also targets the clicked unit (/target [@mouseover]) before the spell is cast |
 | 0.168.12 | Moving: opening the game's Edit Mode now also shows Sana's blue drag handles, closing it hides them again; if you had moving switched on before, it stays on |
 | 0.168.13 | Edit Mode: Sana's unit frames now use the game's own selection frame there (blue on hover, yellow with the frame's name once clicked) and are dragged by it; outside Edit Mode the blue handles stay as before |
+| 0.168.14 | Edit Mode: new panel next to the game's Edit Mode window with one checkbox per Sana unit frame; an unchecked frame shows no selection frame in Edit Mode (requires a client restart, new file) |

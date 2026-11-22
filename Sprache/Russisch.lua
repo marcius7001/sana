@@ -105,6 +105,7 @@ L.Lade("ru", {
     ["Bannbares deutlich zeigen"] = "Выделить то, что можно рассеять",
     ["Bearbeitungsmodus"] = "Редактировать",
     ["Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen wie die Elemente des Spiels -- blau, angeklickt gelb mit Namen -- und lassen sich daran ziehen."] = "Режим редактирования: эти рамки теперь получают там ту же рамку выделения, что и элементы игры -- синюю, после щелчка жёлтую с названием -- и перетаскиваются за неё.",
+    ["Bearbeitungsmodus: neben dem Fenster des Spiels steht jetzt ein Feld mit einem Haken je Unitframe -- ohne Haken zeigt es dort keinen Auswahlrahmen."] = "Режим редактирования: рядом с окном игры теперь есть панель с галочкой для каждой рамки -- без галочки рамка не показывает там рамку выделения.",
     ["Bedrohung"] = "Угроза",
     ["Bedrohung (Leiste)"] = "Угроза (полоса)",
     ["Bedrohung (Prozent)"] = "Угроза (проценты)",

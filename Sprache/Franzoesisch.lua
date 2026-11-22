@@ -105,6 +105,7 @@ L.Lade("fr", {
     ["Bannbares deutlich zeigen"] = "Faire ressortir le dissipable",
     ["Bearbeitungsmodus"] = "Mode Édition",
     ["Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen wie die Elemente des Spiels -- blau, angeklickt gelb mit Namen -- und lassen sich daran ziehen."] = "Mode Édition : ces cadres d'unité y portent désormais le même cadre de sélection que les éléments du jeu -- bleu, jaune avec leur nom après un clic -- et se déplacent par lui.",
+    ["Bearbeitungsmodus: neben dem Fenster des Spiels steht jetzt ein Feld mit einem Haken je Unitframe -- ohne Haken zeigt es dort keinen Auswahlrahmen."] = "Mode Édition : à côté de la fenêtre du jeu se trouve désormais un panneau avec une case par cadre d'unité -- décochée, ce cadre n'y affiche pas de cadre de sélection.",
     ["Bedrohung"] = "Menace",
     ["Bedrohung (Leiste)"] = "Menace (barre)",
     ["Bedrohung (Prozent)"] = "Menace (pourcentage)",

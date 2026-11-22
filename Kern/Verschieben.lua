@@ -585,6 +585,14 @@ function V.Aussehen(art)
     for _, eintrag in ipairs(griffe) do
         local griff = eintrag.griff
         local sel = (art == "spiel") and V.AuswahlBauen(eintrag) or nil
+        -- AUSGEBLENDET IM BEARBEITUNGSMODUS (0.168.14): der Nutzer hat
+        -- den Haken dieses Unitframes herausgenommen
+        -- (Oberflaeche/Bearbeitungsmodus.lua setzt V.verborgen). Dann
+        -- steht dort gar kein Griff -- auch keine blaue Fläche.
+        local weg = (art == "spiel") and type(V.verborgen) == "function"
+            and V.verborgen(eintrag.name) and true or false
+        griff:SetShown(V.offen and not weg)
+        if weg and gewaehlt == eintrag then gewaehlt = nil end
         if sel then
             n = n + 1
             if griff.sanaFlaeche then griff.sanaFlaeche:Hide() end

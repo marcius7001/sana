@@ -337,6 +337,11 @@ E('Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen
   fr="Mode Édition\xa0: ces cadres d'unité y portent désormais le même cadre de sélection que les éléments du jeu -- bleu, jaune avec leur nom après un clic -- et se déplacent par lui.",
   es='Modo de edición: estos marcos de unidad llevan ahí el mismo marco de selección que los elementos del juego -- azul, amarillo con su nombre al pulsarlos -- y se arrastran por él.',
   ru='Режим редактирования: эти рамки теперь получают там ту же рамку выделения, что и элементы игры -- синюю, после щелчка жёлтую с названием -- и перетаскиваются за неё.')
+E('Bearbeitungsmodus: neben dem Fenster des Spiels steht jetzt ein Feld mit einem Haken je Unitframe -- ohne Haken zeigt es dort keinen Auswahlrahmen.',
+  "Edit Mode: next to the game's window there is now a panel with one checkbox per unit frame -- unchecked, that frame shows no selection frame there.",
+  fr="Mode Édition\xa0: à côté de la fenêtre du jeu se trouve désormais un panneau avec une case par cadre d'unité -- décochée, ce cadre n'y affiche pas de cadre de sélection.",
+  es='Modo de edición: junto a la ventana del juego hay ahora un panel con una casilla por marco de unidad -- sin marcar, ese marco no muestra ahí marco de selección.',
+  ru='Режим редактирования: рядом с окном игры теперь есть панель с галочкой для каждой рамки -- без галочки рамка не показывает там рамку выделения.')
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

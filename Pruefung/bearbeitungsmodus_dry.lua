@@ -13,6 +13,8 @@ Bearbeitungsmodus mit anbieten".
   6. Im Bearbeitungsmodus trägt jeder Griff den Auswahlrahmen des
      Spiels: blau, angeklickt gelb mit Namen, am Rahmen ziehbar.
   7. Ein Client ohne die Vorlage behält die blaue Fläche.
+  8. Das Feld neben dem Fenster des Spiels: ein Haken je Unitframe,
+     ausgeblendet heißt kein Griff, gemerkt wird nur der Klick.
 
 WAS DIE ATTRAPPE NICHT KANN: den Bearbeitungsmodus öffnen. Dass er
 genau diese beiden Ereignisse meldet, steht in
@@ -68,10 +70,11 @@ do
     R:TriggerEvent("EditMode.Exit")
     pruefe("1 nach dem Bearbeitungsmodus ist das Verschieben noch an", V.offen, false)
     pruefe("1 nach dem Bearbeitungsmodus stehen noch Griffe", Sichtbar(), 0)
-    -- Genau ein Hörer je Ereignis: ein zweites Betreten zählt nicht doppelt.
+    -- Je Besitzer EIN Hörer: Kern/Verschieben und, seit 0.168.14,
+    -- Oberflaeche/Bearbeitungsmodus.
     local n = 0
     for _ in pairs(R._hoerer["EditMode.Enter"] or {}) do n = n + 1 end
-    pruefe("1 nicht genau ein Hörer", n, 1)
+    pruefe("1 nicht genau zwei Hörer", n, 2)
 end
 
 -- 2.
@@ -130,8 +133,12 @@ end
 
 -------------------------------------------------
 -- 6. Der Auswahlrahmen des Spiels (0.168.13)
+--
+-- NICHT IN DER KARGEN WELT: die stellt einen Client ohne Blizzards
+-- Vorlagen, und dort gibt es weder Rahmen noch Feld -- das prüfen 7
+-- und 8c, in jeder Welt.
 -------------------------------------------------
-do
+if not KARG then
     local M = u.EditModeManagerFrame
     wahr("6 die Attrappe hat kein EditModeManagerFrame", type(M) == "table")
     R:TriggerEvent("EditMode.Enter")
@@ -235,6 +242,106 @@ do
     end
     u7.EventRegistry:TriggerEvent("EditMode.Exit")
     pruefe("7 ohne Vorlage: nach dem Schließen noch an", V7.offen, false)
+end
+
+-------------------------------------------------
+-- 8. Das Feld mit den Haken (0.168.14)
+-------------------------------------------------
+if not KARG then
+    local B = S.oberflaeche.bearbeitungsmodus
+    local Sp = S.kern.speicher
+    wahr("8 Oberflaeche/Bearbeitungsmodus.lua nicht geladen", type(B) == "table")
+    for _, toc in ipairs({"Sana.toc", "Sana_Camelot.toc"}) do
+        local f = assert(io.open(WURZEL .. "/" .. toc, "rb"))
+        local t = f:read("*a") f:close()
+        wahr("8 die Datei steht nicht in " .. toc,
+            t:find("Oberflaeche\\Bearbeitungsmodus.lua", 1, true) ~= nil)
+    end
+    -- Die Abschnitte davor haben den Modus schon geöffnet und
+    -- geschlossen: das Feld gibt es, und es ist zu.
+    pruefe("8 außerhalb des Bearbeitungsmodus steht das Feld",
+        B.Feld() and B.Feld():IsShown() or false, false)
+    R:TriggerEvent("EditMode.Enter")
+    local feld = B.Feld()
+    wahr("8 kein Feld", type(feld) == "table")
+    wahr("8 das Feld ist nicht zu sehen", feld and feld:IsShown())
+    -- EIN HAKEN JE GRIFF, beschriftet wie der Griff, alle gesetzt.
+    local n = 0
+    for _, e in ipairs(V.griffe) do
+        local cb = B.haken[e.name]
+        wahr("8 kein Haken für " .. tostring(e.name), type(cb) == "table")
+        if cb then
+            n = n + 1
+            pruefe("8 der Haken heißt nicht wie der Griff", cb.labelText, e.griff.sanaText:GetText())
+            pruefe("8 der Haken ist nicht gesetzt", cb:IsControlChecked(), true)
+            wahr("8 der Haken ist nicht zu sehen", cb:IsShown())
+        end
+    end
+    pruefe("8 nicht ein Haken je Griff", n, #V.griffe)
+    -- DAS BLOSSE OEFFNEN MERKT NICHTS.
+    local aus = Sp.Teil("bearbeitungsmodus")["aus"]
+    pruefe("8 das Öffnen hat etwas gemerkt", next(aus), nil)
+    -- Die Maße: zwei Spalten, Zeilen nach Bedarf.
+    pruefe("8 die Breite", feld._breite, 2 * 16 + B.SPALTEN * B.SPALTE)
+    pruefe("8 die Höhe", feld._hoehe, 2 * 16 + 26 + math.ceil(n / B.SPALTEN) * B.ZEILE)
+    -- LINKS neben dem Fenster des Spiels (dort ist in dieser Welt Platz).
+    pruefe("8 das Feld hängt nicht links", feld.sanaSeite, "links")
+
+    -- EIN KLICK: der Griff verschwindet, gemerkt wird der Name.
+    local e1, e2 = V.griffe[1], V.griffe[2]
+    e1.auswahl._skripte.OnMouseDown(e1.auswahl)     -- erst gewählt ...
+    Stube.HakenKlick(B.haken[e1.name])              -- ... dann ausgeblendet
+    pruefe("8 ausgeblendet und nicht gemerkt", aus[e1.name], true)
+    pruefe("8 ausgeblendet: der Griff steht noch", e1.griff:IsShown(), false)
+    pruefe("8 ausgeblendet: noch gewählt", V.Gewaehlt(), nil)
+    if e2 then pruefe("8 der Nachbar ist mit verschwunden", e2.griff:IsShown(), true) end
+    pruefe("8 B.Gezeigt sagt ja", B.Gezeigt(e1.name), false)
+    -- Schließen und wieder öffnen: der Haken ist aus, der Griff bleibt weg.
+    R:TriggerEvent("EditMode.Exit")
+    pruefe("8 nach dem Schließen steht das Feld noch", feld:IsShown(), false)
+    R:TriggerEvent("EditMode.Enter")
+    pruefe("8 der Haken ist nach dem Wiederöffnen gesetzt",
+        B.haken[e1.name]:IsControlChecked(), false)
+    pruefe("8 der Griff ist nach dem Wiederöffnen da", e1.griff:IsShown(), false)
+    -- /sana frei AUSSERHALB des Bearbeitungsmodus zeigt ihn weiter:
+    -- der Haken gilt nur dort.
+    R:TriggerEvent("EditMode.Exit")
+    V.Umschalten(true)
+    pruefe("8 /sana frei zeigt das ausgeblendete Unitframe nicht", e1.griff:IsShown(), true)
+    V.Umschalten(false)
+    -- Wer VORHER schon verschob: nach dem Schließen ist auch der
+    -- ausgeblendete Griff wieder da, blau.
+    V.Umschalten(true)
+    R:TriggerEvent("EditMode.Enter")
+    pruefe("8 vorher an: im Modus steht der ausgeblendete Griff", e1.griff:IsShown(), false)
+    R:TriggerEvent("EditMode.Exit")
+    pruefe("8 vorher an: nach dem Schließen fehlt der ausgeblendete Griff",
+        e1.griff:IsShown(), true)
+    V.Umschalten(false)
+    -- Wieder einblenden: der Schlüssel ist WEG, nicht false.
+    R:TriggerEvent("EditMode.Enter")
+    Stube.HakenKlick(B.haken[e1.name])
+    pruefe("8 eingeblendet und noch gemerkt", aus[e1.name], nil)
+    pruefe("8 eingeblendet: der Griff fehlt", e1.griff:IsShown(), true)
+    pruefe("8 eingeblendet: kein Rahmen des Spiels", e1.auswahl:IsShown(), true)
+    R:TriggerEvent("EditMode.Exit")
+end
+
+-- 8b. Kein Platz links: rechts daneben.
+if not KARG then
+    local S8, u8 = Welt({managerLinks = 100})
+    u8.EventRegistry:TriggerEvent("EditMode.Enter")
+    local f8 = S8.oberflaeche.bearbeitungsmodus.Feld()
+    pruefe("8b ohne Platz links hängt das Feld nicht rechts", f8 and f8.sanaSeite, "rechts")
+end
+
+-- 8c. Ohne die Vorlagen: kein Feld, kein Fehler.
+do
+    local S8, u8 = Welt({ohneAuswahl = true})
+    local vorher = #(Stube.gemeldet or {})
+    u8.EventRegistry:TriggerEvent("EditMode.Enter")
+    pruefe("8c ohne Vorlagen gibt es ein Feld", S8.oberflaeche.bearbeitungsmodus.Feld(), nil)
+    pruefe("8c ohne Vorlagen wirft das Öffnen", #(Stube.gemeldet or {}) - vorher, 0)
 end
 
 print("---- bearbeitungsmodus_dry" .. (KARG and " (karg)" or "") .. ": "

@@ -17459,3 +17459,33 @@ Attrappe: die Vorlage (ihre Skripte werfen an einem fremden Rahmen) und
 Gegenproben schlagen an.
 
 `/reload` genügt.
+
+## 0.168.14 -- Bearbeitungsmodus, Stufe 2: das Feld mit den Haken
+
+- Neue Datei `Oberflaeche/Bearbeitungsmodus.lua` (in beiden TOC).
+- Im Bearbeitungsmodus des Spiels steht neben dessen Fenster ein Feld
+  mit einem Haken je Sana-Unitframe, aus
+  `EditModeManagerSettingCheckButtonTemplate` und
+  `DialogBorderTranslucentTemplate` (forever). Ohne Haken zeigt das
+  Unitframe dort keinen Auswahlrahmen und keinen Griff.
+- LINKS neben dem Fenster, oben bündig; rechts, wenn links kein Platz
+  ist. Nicht darunter: dort hängt schon das Feld eines anderen Addons.
+- Gemerkt werden nur die ausgeblendeten, unter dem Namen des Griffs, in
+  `SanaDB["bearbeitungsmodus"]["aus"]` -- ein neues Unitframe ist ohne
+  Zutun zu sehen. Geschrieben wird nur beim Klick des Nutzers
+  (`SetControlChecked` ruft den Rückruf auch).
+- Der Haken gilt nur im Bearbeitungsmodus: `/sana frei` zeigt weiter
+  alle Griffe.
+- Die Haken werden bei jedem Öffnen auf den Stand der Griffe gebracht
+  (Tanks und Bosse kommen später dazu, ein eigenes Fenster kann anders
+  heißen).
+- Fehlt eine der Vorlagen, gibt es kein Feld; sonst ändert sich nichts.
+
+Attrappe: die Haken-Vorlage, `EditModeManagerFrame` als Rahmen,
+`Stube.HakenKlick`. `bearbeitungsmodus_dry` 8, 8b, 8c; neun
+Gegenproben schlagen an. Eine zehnte (Schreiben auch ohne Klick) ist
+gleichwertig und bleibt grün: der Rückruf beim Öffnen schreibt, was
+schon dasteht.
+
+Neue Datei: der Client muss NEU GESTARTET werden, `/reload` genügt
+nicht.
