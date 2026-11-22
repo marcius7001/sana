@@ -312,6 +312,11 @@ E("Anzeige: der Farbverlauf des Lebensbalkens folgt jetzt dem Leben. Rückt im K
   fr="Affichage\xa0: le dégradé de couleur de la barre de vie suit désormais la vie. Quand quelqu'un remonte dans le groupe en combat, le nom et la couleur sont justes aussitôt. Le portrait gris suit la mort et la résurrection.",
   es="Visualización: el degradado de color de la barra de salud sigue ahora a la salud. Cuando alguien sube de puesto en el grupo en combate, nombre y color son correctos al instante. El retrato gris sigue a la muerte y la resurrección.",
   ru="Отображение: градиент цвета полосы здоровья теперь следует за здоровьем. Когда в бою кто-то сдвигается в группе, имя и цвет сразу верны. Серый портрет следует за смертью и воскрешением.")
+E('Schlachtzug: weniger Arbeit bei Gruppenereignissen. Wer schon auf seinem Unitframe steht, wird nicht mehr bei jeder Änderung der Gruppe neu aufgebaut. Gruppenziele frischen nur auf, was sie zeigen.',
+  'Raid: less work on group events. Whoever already sits on their unit frame is no longer rebuilt on every group change. Group targets refresh only what they show.',
+  fr="Raid\xa0: moins de travail lors des événements de groupe. Qui est déjà sur son cadre d'unité n'est plus reconstruit à chaque changement. Les cibles du groupe n'actualisent que ce qu'elles affichent.",
+  es='Banda: menos trabajo en los eventos de grupo. Quien ya está en su marco de unidad no se reconstruye con cada cambio del grupo. Los objetivos del grupo solo actualizan lo que muestran.',
+  ru='Рейд: меньше работы при событиях группы. Тот, кто уже стоит на своей рамке, больше не перестраивается при каждом изменении группы. Цели группы обновляют только то, что показывают.')
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

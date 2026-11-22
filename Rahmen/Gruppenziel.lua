@@ -424,6 +424,32 @@ Z.TAKT_FEST = TAKT_FEST
 
 local taktTeile, taktStand = nil, -1
 
+-- NUR QUELLEN, DIE DIE VORLAGE BENUTZT (0.168.9, Revision Fund 4.3).
+-- Bis dahin frischte der Takt je Zielknopf JEDE Quelle auf, die
+-- überhaupt Ereignisse hat -- 29 Stück, im 40er-Schlachtzug rund
+-- 55 000 Modulrufe je Sekunde, von denen fast alle sofort umkehrten.
+-- Gefragt wird die Vorlage, die der Rahmen wirklich zeigt (V.Quelle:
+-- eine geerbte zählt mit ihrer Quelle). Verworfen wird das Gemerkte,
+-- wenn sich eine Vorlage ändert (V.Horchen, unten).
+local function Benutzte()
+    local Vl = S.kern.vorlage
+    local da = {}
+    if type(Vl) ~= "table" or type(Vl.Indikatoren) ~= "function" then return nil end
+    local art = RAHMEN
+    if type(Vl.Quelle) == "function" then
+        local q = W.Ruf(Vl.Quelle, RAHMEN)
+        if type(q) == "string" and q ~= "" then art = q end
+    end
+    local liste = W.Ruf(Vl.Indikatoren, art)
+    if type(liste) ~= "table" then return nil end
+    for _, e in ipairs(liste) do
+        if type(e) == "table" and e.an ~= false and type(e.quelle) == "string" then
+            da[e.quelle] = true
+        end
+    end
+    return da
+end
+
 local function TaktTeile()
     local I = S.rahmen.indikator
     local stand = (type(I) == "table" and type(I.QUELLEN) == "table")
@@ -435,11 +461,15 @@ local function TaktTeile()
         liste[#liste + 1] = TAKT_FEST[i]
         da[TAKT_FEST[i]] = true
     end
+    -- Ist die Vorlage nicht zu lesen, bleibt es bei allen: lieber zu
+    -- viel auffrischen als ein Ziel mit altem Stand.
+    local benutzt = Benutzte()
     if type(I) == "table" and type(I.quellen) == "table" then
         for name, b in pairs(I.quellen) do
             if not da[name] and type(name) == "string"
                 and type(b) == "table" and type(b.ereignisse) == "table"
                 and #b.ereignisse > 0
+                and (benutzt == nil or benutzt[name])
             then
                 liste[#liste + 1] = name
                 da[name] = true
@@ -451,6 +481,13 @@ local function TaktTeile()
     return liste
 end
 Z.TaktTeile = TaktTeile
+function Z.TaktVergessen() taktTeile, taktStand = nil, -1 end
+do
+    local Vl = S.kern.vorlage
+    if type(Vl) == "table" and type(Vl.Horchen) == "function" then
+        Vl.Horchen(function() Z.TaktVergessen() end)
+    end
+end
 
 -------------------------------------------------
 -- Der Takt

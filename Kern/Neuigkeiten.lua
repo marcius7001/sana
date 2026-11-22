@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.9", zeilen = {
+        "Schlachtzug: weniger Arbeit bei Gruppenereignissen. Wer schon auf seinem Unitframe steht, wird nicht mehr bei jeder Änderung der Gruppe neu aufgebaut. Gruppenziele frischen nur auf, was sie zeigen.",
+    }},
     {version = "0.168.8", zeilen = {
         "Anzeige: der Farbverlauf des Lebensbalkens folgt jetzt dem Leben. Rückt im Kampf jemand in der Gruppe nach, stimmen Name und Farbe sofort. Das graue Portrait folgt Tod und Belebung.",
     }},

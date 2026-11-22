@@ -731,6 +731,7 @@ L.Lade("en", {
     ["Schildgitter"] = "Shield Overlay",
     ["Schlachtfeld"] = "Battleground",
     ["Schlachtzug"] = "Raid",
+    ["Schlachtzug: weniger Arbeit bei Gruppenereignissen. Wer schon auf seinem Unitframe steht, wird nicht mehr bei jeder Änderung der Gruppe neu aufgebaut. Gruppenziele frischen nur auf, was sie zeigen."] = "Raid: less work on group events. Whoever already sits on their unit frame is no longer rebuilt on every group change. Group targets refresh only what they show.",
     ["Schlachtzugsgruppen (leer = alle)"] = "Raid Groups (Empty = All)",
     ["Schließen"] = "Close",
     ["Schneidet das Bild rundum an und holt es so näher heran, in Prozent je Seite. Gilt für das Bild der Einheit, nicht für das Klassensymbol."] = "Crops the image all around and so brings it closer, in percent per side. Applies to the unit's picture, not to the class icon.",

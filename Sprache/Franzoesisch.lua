@@ -727,6 +727,7 @@ L.Lade("fr", {
     ["Schildgitter"] = "Trame de bouclier",
     ["Schlachtfeld"] = "Champ de bataille",
     ["Schlachtzug"] = "Raid",
+    ["Schlachtzug: weniger Arbeit bei Gruppenereignissen. Wer schon auf seinem Unitframe steht, wird nicht mehr bei jeder Änderung der Gruppe neu aufgebaut. Gruppenziele frischen nur auf, was sie zeigen."] = "Raid : moins de travail lors des événements de groupe. Qui est déjà sur son cadre d'unité n'est plus reconstruit à chaque changement. Les cibles du groupe n'actualisent que ce qu'elles affichent.",
     ["Schlachtzugsgruppen (leer = alle)"] = "Groupes de raid (vide = tous)",
     ["Schließen"] = "Fermer",
     ["Schneidet das Bild rundum an und holt es so näher heran, in Prozent je Seite. Gilt für das Bild der Einheit, nicht für das Klassensymbol."] = "Rogne l’image sur tout le pourtour pour la rapprocher, en pourcentage par côté. Vaut pour l’image de l’unité, pas pour l’icône de classe.",

@@ -727,6 +727,7 @@ L.Lade("es", {
     ["Schildgitter"] = "Trama de escudo",
     ["Schlachtfeld"] = "Campo de batalla",
     ["Schlachtzug"] = "Banda",
+    ["Schlachtzug: weniger Arbeit bei Gruppenereignissen. Wer schon auf seinem Unitframe steht, wird nicht mehr bei jeder Änderung der Gruppe neu aufgebaut. Gruppenziele frischen nur auf, was sie zeigen."] = "Banda: menos trabajo en los eventos de grupo. Quien ya está en su marco de unidad no se reconstruye con cada cambio del grupo. Los objetivos del grupo solo actualizan lo que muestran.",
     ["Schlachtzugsgruppen (leer = alle)"] = "Grupos de banda (vacío = todos)",
     ["Schließen"] = "Cerrar",
     ["Schneidet das Bild rundum an und holt es so näher heran, in Prozent je Seite. Gilt für das Bild der Einheit, nicht für das Klassensymbol."] = "Recorta la imagen por todos los lados y así la acerca, en porcentaje por lado. Se aplica a la imagen de la unidad, no al icono de clase.",

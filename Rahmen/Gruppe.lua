@@ -630,6 +630,29 @@ end
 --               Titel über jeder Spalte.
 --   waagerecht: die Gruppen stehen als Zeilen untereinander, der
 --               Titel über jeder Zeile.
+-- "groesse" NUR, WENN SICH DIE GROESSE GEAENDERT HAT (0.168.9,
+-- Revision Fund 4.2). Das Auslegen läuft bei jeder Gruppenänderung,
+-- und "groesse" geht in Module/Auren den ganzen Weg über Aufbauen und
+-- Geometrie -- bei 40 Knöpfen 400 Setzer an den Aurenbehältern je
+-- Ereignis, obwohl jeder Knopf so groß war wie vorher. Gemerkt wird
+-- am Knopf, was zuletzt gemeldet wurde.
+--
+-- GESPART WIRD NUR AUF DEM WEG DER GRUPPENEREIGNISSE (sparsam). Jeder
+-- andere Aufruf meldet wie bisher: ändert der Designer die Vorlage,
+-- bauen Heilvorschau, Fähigkeitenbalken und Auren auf genau dieses
+-- "groesse" hin neu, auch wenn die Größe dieselbe ist.
+local sparsam = false
+local function GroesseMelden(knopf, breite, hoehe)
+    local z = knopf.zustand
+    if type(z) == "table" then
+        if sparsam and z.gemeldetB == breite and z.gemeldetH == hoehe then return false end
+        z.gemeldetB, z.gemeldetH = breite, hoehe
+    end
+    K.Auffrischen(knopf, "groesse")
+    return true
+end
+G.GroesseMelden = GroesseMelden
+
 local function AuslegenMitTiteln(a, h, breite, hoehe)
     local laengste = 1
     for bi, block in ipairs(bloecke) do
@@ -665,7 +688,7 @@ local function AuslegenMitTiteln(a, h, breite, hoehe)
                 knopf:ClearAllPoints()
                 P.Punkt(knopf, "TOPLEFT", h, "TOPLEFT", x, y)
                 P.Groesse(knopf, breite, hoehe)
-                K.Auffrischen(knopf, "groesse")
+                GroesseMelden(knopf, breite, hoehe)
             end
         end
     end
@@ -744,7 +767,7 @@ local function AuslegenJetzt()
         -- sonst schob jeder Knopf einzeln auf, was die Gruppe schon
         -- aufgeschoben hat. Das Auffrischen muss dann aber von Hand
         -- kommen, sonst zieht kein Modul seine Breite nach.
-        K.Auffrischen(knopf, "groesse")
+        GroesseMelden(knopf, breite, hoehe)
     end
 
     local gezaehlt = math.max(1, belegte)
@@ -1068,7 +1091,13 @@ G.Anmelden = Anmelden
 Anmelden("PLAYER_ENTERING_WORLD")
 Anmelden("GROUP_ROSTER_UPDATE")
 Anmelden("PLAYER_ROLES_ASSIGNED")
-lauscher:SetScript("OnEvent", function() G.Aufbauen() end)
+lauscher:SetScript("OnEvent", function()
+    -- Wirft der Aufbau, darf der Merker nicht stehenbleiben.
+    sparsam = true
+    local ok, wie = pcall(G.Aufbauen)
+    sparsam = false
+    if not ok then geterrorhandler()(wie) end
+end)
 
 -- Ändert der Designer die Vorlage "gruppe", muss neu ausgelegt werden.
 -- Der Hörer ist die Stelle, die das anstößt -- nicht V.Geaendert

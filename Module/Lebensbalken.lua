@@ -985,6 +985,14 @@ lauscher:SetScript("OnEvent", function(_, _, charakter)
     -- JEDER Knopf dieses Charakters, nicht einer: in einer Gruppe
     -- zeigen der Gruppenrahmen und der Spielerrahmen denselben Token
     -- "player". Die Begründung steht ausführlich in Rahmen/Knopf.lua.
+    -- NUR, WAS SANA ZEIGT (0.168.9, Revision Fund 4.11): diese
+    -- Ereignisse feuern für jede Einheit in Sichtweite -- jede
+    -- Namensplakette im Kampf, jeder Fremde in der Stadt. Die
+    -- Tot-Frage darunter kostete zwei Client-Aufrufe je Ereignis, auch
+    -- wenn kein Knopf die Einheit trägt, und der Merker füllte sich
+    -- mit fremden Token.
+    local traeger = K.AlleZuEinheit(charakter)
+    if type(traeger) ~= "table" or #traeger == 0 then return end
     K.EinheitAuffrischen(charakter, "leben")
     -- STIRBT ODER LEBT WIEDER (0.157.1): dann müssen auch der
     -- Ressourcenbalken und der Ressourcentext neu -- für die kommt beim

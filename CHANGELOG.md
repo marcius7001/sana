@@ -17283,3 +17283,46 @@ Neu: `Pruefung/anzeige_dry.lua`. Zehn Gegenproben schlagen an; der
 Zauberbalken ist nur am Quelltext geprüft.
 
 `/reload` genügt.
+
+## 0.168.9 -- Last im Schlachtzug
+
+Aus der Revision von 0.168.1, Block 4. Nichts davon ändert, was zu
+sehen ist; es geht um Arbeit, die niemand brauchte.
+
+- **Gruppenereignis ohne Änderung** (4.2): `GROUP_ROSTER_UPDATE` und
+  `PLAYER_ROLES_ASSIGNED` wiesen jedem Knopf seinen Token neu zu, und
+  jede Zuweisung frischte den Knopf voll auf und meldete seine Größe --
+  im 40er-Schlachtzug rund 480 Moduldurchläufe und 400 Setzer an den
+  Aurenbehältern je Ereignis, und diese Ereignisse kommen in Salven.
+  Der Knopf merkt sich jetzt, wer auf ihm steht (GUID). Ist es derselbe
+  Token und derselbe Charakter, geschieht nichts. Als „derselbe“ gilt
+  nur, wessen GUID lesbar und wessen Klasse bekannt ist; sonst wird
+  aufgefrischt wie bisher. Die Größe meldet das Auslegen auf dem Weg
+  der Gruppenereignisse nur noch, wenn sie sich geändert hat -- eine
+  Vorlagenänderung meldet weiter immer.
+- **Takt der Gruppenziele** (4.3): frischte je Zielknopf viermal je
+  Sekunde jede Quelle auf, die irgendein Ereignis hat (29 Stück). Jetzt
+  nur Leben, Ressource, Kraft und die Quellen, die die Vorlage der
+  Gruppenziele wirklich benutzt; neu gerechnet wird, wenn sich eine
+  Vorlage ändert.
+- **Bufftracker** (4.10): hörte `UNIT_AURA` für jede Einheit, auch für
+  Namensplaketten und ausgeschaltet. Jetzt nur für Spieler, Gruppe und
+  Schlachtzug, und nur, wenn er an ist.
+- **Lebensbalken** (4.11): `UNIT_HEALTH` und `UNIT_MAXHEALTH` für
+  Einheiten, die kein Unitframe zeigt, kehren sofort um.
+
+Nicht geändert, mit Grund:
+
+- Aurenbehälter wiederverwenden (4.8): ob Blizzards Behälter einen
+  Wechsel der Einheit ohne Neuaufbau verträgt, ist ungemessen.
+- Gelernte Buffs ohne Obergrenze (4.9): eine Grenze würde Einträge aus
+  den Auswahllisten nehmen, die jemand benutzt.
+- Zauberbalken läuft je Bild (4.12): gewollt, sonst ruckt der Balken;
+  in der Vorgabe hat kein Gruppenframe einen.
+
+Neu: `Pruefung/last_dry.lua` (99 Durchläufe). Neun Gegenproben schlagen
+an. `heilvorschau_dry` und `faehigkeiten_dry` haben beim ersten Versuch
+gezeigt, dass eine Vorlagenänderung auf das „groesse“ des Auslegens
+angewiesen ist -- darum spart nur der Ereignisweg.
+
+`/reload` genügt.

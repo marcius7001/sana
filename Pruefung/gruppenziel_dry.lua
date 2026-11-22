@@ -682,8 +682,47 @@ do
     -- UND die Quellen, die Module angemeldet haben -- abgeleitet und
     -- nicht abgeschrieben. Module/Aggro.lua meldet "aggro" mit einem
     -- Ereignis an, das einen Zielknopf nie findet.
-    wahr("7 der Takt frischt die angemeldete Quelle \"aggro\" nicht auf",
-        teile["aggro"])
+    -- SEIT 0.168.9 NUR, WENN DIE VORLAGE SIE BENUTZT (Revision Fund
+    -- 4.3): vorher lief jede der rund dreißig Quellen je Zielknopf
+    -- viermal je Sekunde durch alle Module.
+    do
+        local Vl = S.kern.vorlage
+        local liste = Vl.Indikatoren("gruppenziel")
+        local hat = false
+        for _, e in ipairs(liste) do
+            if e.quelle == "aggro" and e.an ~= false then hat = true end
+        end
+        pruefe("7 der Takt und die Vorlage sind sich über \"aggro\" uneins",
+            teile["aggro"] == true, hat)
+        -- Eine Quelle, die keiner benutzt, läuft nicht mit ...
+        local fremd = nil
+        local benutzt = {}
+        for _, e in ipairs(liste) do
+            if type(e.quelle) == "string" and e.an ~= false then benutzt[e.quelle] = true end
+        end
+        for name, b in pairs(S.rahmen.indikator.quellen) do
+            if not benutzt[name] and type(b.ereignisse) == "table"
+                and #b.ereignisse > 0 and not teile[name] then fremd = name end
+        end
+        wahr("7 keine unbenutzte Quelle mit Ereignis gefunden -- der Fall prüft nichts",
+            fremd ~= nil)
+        -- ... bis ein Indikator sie bekommt und die Vorlage das meldet.
+        if fremd then
+            liste[#liste + 1] = {kennung = "takt_probe", art = "text",
+                quelle = fremd, an = true}
+            Vl.Geaendert("gruppenziel")
+            local nach = {}
+            for _, w in ipairs(Zg.TaktTeile()) do nach[w] = true end
+            wahr("7 die neu benutzte Quelle \"" .. fremd .. "\" fehlt im Takt",
+                nach[fremd])
+            liste[#liste] = nil
+            Vl.Geaendert("gruppenziel")
+            nach = {}
+            for _, w in ipairs(Zg.TaktTeile()) do nach[w] = true end
+            pruefe("7 die wieder entfernte Quelle läuft weiter mit",
+                nach[fremd], nil)
+        end
+    end
     -- Und NICHT, was sich nur mit dem Ziel selbst ändert oder was
     -- Geometrie ist: das käme von der Oberfläche.
     for _, w in ipairs({"groesse", "aussehen", "indikatoren", "auren"}) do

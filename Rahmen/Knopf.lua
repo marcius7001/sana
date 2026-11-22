@@ -236,8 +236,36 @@ end
 -- im Kampf anfällt, wird vorgemerkt und bei PLAYER_REGEN_ENABLED
 -- nachgeholt -- derselbe Weg wie beim Ausblenden der Standardrahmen.
 -------------------------------------------------
+-- WER STEHT DAHINTER? Die GUID, wenn sie lesbar ist -- sonst nil, und
+-- nil heißt "unbekannt", nie "derselbe".
+local function Wer(charakter)
+    if charakter == nil or type(UnitGUID) ~= "function" then return nil end
+    local g = W.Ruf(UnitGUID, charakter)
+    if not (W.Lesbar(g) and type(g) == "string" and g ~= "") then return nil end
+    -- ERST WENN DIE KLASSE DA IST. Farbe und Klassensymbol haben kein
+    -- eigenes Ereignis; sie kamen bisher mit dem nächsten
+    -- Gruppenereignis. Solange der Client die Klasse nicht nennt, gilt
+    -- der Knopf darum als "unbekannt" und wird weiter voll aufgefrischt.
+    if type(UnitClass) ~= "function" then return nil end
+    local _, klasse = W.Ruf(UnitClass, charakter)
+    if not (W.Lesbar(klasse) and type(klasse) == "string" and klasse ~= "") then return nil end
+    return g
+end
+
 local function Zuweisen(knopf, charakter)
     local vorher = knopf.zustand.charakter
+    -- DERSELBE TOKEN UND DERSELBE DAHINTER: NICHTS ZU TUN (0.168.9,
+    -- Revision Fund 4.2). Jedes GROUP_ROSTER_UPDATE und jedes
+    -- PLAYER_ROLES_ASSIGNED weist allen Knöpfen ihren Token neu zu,
+    -- und jede Zuweisung frischte den Knopf VOLL auf -- im
+    -- 40er-Schlachtzug 480 Moduldurchläufe je Ereignis, und diese
+    -- Ereignisse kommen in Salven. Verglichen wird die GUID: nur wenn
+    -- sie lesbar und dieselbe ist, entfällt das Auffrischen. Ist sie
+    -- nicht zu lesen, wird aufgefrischt wie bisher.
+    if charakter ~= nil and vorher == charakter then
+        local wer = Wer(charakter)
+        if wer ~= nil and knopf.zustand.wer == wer then return end
+    end
     if vorher then
         -- NUR DIESEN Knopf austragen, nicht den Eintrag leeren: auf
         -- demselben Token kann ein zweiter stehen.
@@ -284,6 +312,7 @@ local function Zuweisen(knopf, charakter)
             if m.abschalten then m.abschalten(knopf) end
         end
     end
+    knopf.zustand.wer = Wer(charakter)
     R.Auffrischen(knopf)
 end
 
@@ -297,7 +326,13 @@ end
 function R.Charakter(knopf, charakter)
     if charakter ~= nil and knopf.zustand.charakter == charakter
         and not Kampf.Frei() then
-        R.Auffrischen(knopf)
+        -- ... aber nur, wenn es wirklich ein anderer sein kann
+        -- (0.168.9): dieselbe lesbare GUID heißt derselbe.
+        local wer = Wer(charakter)
+        if wer == nil or knopf.zustand.wer ~= wer then
+            knopf.zustand.wer = wer
+            R.Auffrischen(knopf)
+        end
         return false
     end
     return Kampf.Aufschieben("knopf:charakter:" .. tostring(knopf:GetName()),

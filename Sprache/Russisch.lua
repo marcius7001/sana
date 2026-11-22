@@ -727,6 +727,7 @@ L.Lade("ru", {
     ["Schildgitter"] = "Сетка щита",
     ["Schlachtfeld"] = "Поле боя",
     ["Schlachtzug"] = "Рейд",
+    ["Schlachtzug: weniger Arbeit bei Gruppenereignissen. Wer schon auf seinem Unitframe steht, wird nicht mehr bei jeder Änderung der Gruppe neu aufgebaut. Gruppenziele frischen nur auf, was sie zeigen."] = "Рейд: меньше работы при событиях группы. Тот, кто уже стоит на своей рамке, больше не перестраивается при каждом изменении группы. Цели группы обновляют только то, что показывают.",
     ["Schlachtzugsgruppen (leer = alle)"] = "Группы рейда (пусто = все)",
     ["Schließen"] = "Закрыть",
     ["Schneidet das Bild rundum an und holt es so näher heran, in Prozent je Seite. Gilt für das Bild der Einheit, nicht für das Klassensymbol."] = "Обрезает изображение по краям и тем самым приближает его, в процентах с каждой стороны. Действует на изображение персонажа, но не на значок класса.",

@@ -852,6 +852,7 @@ M.Auffrischen = Auffrischen
 -- durchbufft) geben EINE Prüfung: der Takt wartet TAKT Sekunden und
 -- stellt sich dann selbst ab.
 local taktgeber = CreateFrame("Frame")
+M.taktgeber = taktgeber      -- für die Prüfung: läuft ein Takt?
 local wartet, seit = false, 0
 local function Takt(_, vergangen)
     seit = seit + (W.Zahl(vergangen) or 0)
@@ -953,7 +954,7 @@ for _, name in ipairs({"PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "UNIT_AURA",
         W.Gelingt(lauscher.RegisterEvent, lauscher, name)
     end
 end
-lauscher:SetScript("OnEvent", function(_, ereignis)
+lauscher:SetScript("OnEvent", function(_, ereignis, einheit)
     if ereignis == "PLAYER_REGEN_DISABLED" then
         -- SOFORT weg, nicht erst nach dem Takt: im Kampf soll nichts
         -- stehen, was nicht mehr geprüft wird.
@@ -964,6 +965,18 @@ lauscher:SetScript("OnEvent", function(_, ereignis)
         if fenster then fenster:Hide() end
         zustand.gezeigt, zustand.zeilen = false, 0
         return
+    end
+    -- UNIT_AURA FEUERT FUER JEDE EINHEIT IN SICHTWEITE (0.168.9,
+    -- Revision Fund 4.10). Bis dahin stieß jedes davon die Prüfung an
+    -- -- auch bei ausgeschaltetem Tracker und für Einheiten, die er
+    -- nie ansieht. Geprüft werden nur der Spieler und die Gruppe.
+    if ereignis == "UNIT_AURA" or ereignis == "UNIT_DISPLAYPOWER" then
+        if not M.An() then return end
+        if W.Lesbar(einheit) and type(einheit) == "string"
+            and einheit ~= "player"
+            and einheit:sub(1, 5) ~= "party" and einheit:sub(1, 4) ~= "raid" then
+            return
+        end
     end
     Anstossen()
 end)
