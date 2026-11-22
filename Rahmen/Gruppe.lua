@@ -997,7 +997,8 @@ function G.Aufbauen()
         if not knoepfe[i] then
             knoepfe[i] = K.Anlegen(h, "gruppe")
         end
-        K.Charakter(knoepfe[i], charaktere[i])
+        -- JEDER KNOPF FUER SICH (0.168.6, Revision Fund 4.5).
+        Kampf.Getrennt(K.Charakter, knoepfe[i], charaktere[i])
     end
 
     -- Überzählige nicht löschen, nur leeren: ein geschützter Knopf

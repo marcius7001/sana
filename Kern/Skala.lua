@@ -358,13 +358,31 @@ Sk.ungelesen = 0
 -- Bildpunktgitter gerastet -- was nötig ist, weil der Anker beim
 -- Anlegen gesetzt wird, BEVOR die Skala steht, und das Gitter von der
 -- Skala abhängt (Kern/Pixel).
+--
+-- IM KAMPF LAUFEN DIE FAKTOREN AUF (0.168.6, Revision Fund 2.4). Die
+-- vorgemerkte Arbeit trug den Faktor EINES Aufrufs, und jede weitere
+-- Raste des Reglers ersetzte sie: nach 1,0 -> 1,2 -> 1,5 im Kampf
+-- wurde der lebende Anker nur um die letzte Raste gerückt, der
+-- gespeicherte Versatz aber um beide. Jetzt wird multipliziert, und
+-- die Skala selbst wird beim Nachholen gelesen, nicht beim Vormerken.
+local faktorOffen = {}
+Sk.faktorOffen = faktorOffen
 function Sk.Anwenden(rahmen, faktor)
     if type(rahmen) ~= "table" then return false end
-    local wert = Sk.Wirksam(NameVon(rahmen))
     local f = W.Zahl(faktor)
     if f == nil or f <= 0 then f = 1 end
+    local schluessel = Schluessel(rahmen)
+    if Kampf.Frei() then
+        faktorOffen[schluessel] = nil
+    else
+        f = (faktorOffen[schluessel] or 1) * f
+        faktorOffen[schluessel] = f
+    end
 
-    return Kampf.Aufschieben(Schluessel(rahmen), function()
+    return Kampf.Aufschieben(schluessel, function()
+        local wert = Sk.Wirksam(NameVon(rahmen))
+        f = faktorOffen[schluessel] or f
+        faktorOffen[schluessel] = nil
         -- W.Gelingt und nicht W.Ruf: SetScale hat KEINEN
         -- Returns-Block (SimpleFrameAPIDocumentation.lua:1470-1480),
         -- gibt also nichts zurück -- "nichts geliefert" wäre von

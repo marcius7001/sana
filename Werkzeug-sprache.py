@@ -297,6 +297,11 @@ E("Statustext: „Trinkt“ geht jetzt vor „AFK“ -- wer trinkt, ohne den AFK
   fr="Texte d'état\xa0: «\xa0Boit\xa0» passe désormais avant «\xa0AFK\xa0» -- qui boit sans quitter l'état AFK est affiché comme buvant.",
   es="Texto de estado: \"Bebiendo\" va ahora antes que \"AFK\" -- quien bebe sin salir del estado AFK se muestra bebiendo.",
   ru="Текст состояния: «Пьет» теперь важнее «AFK» -- кто пьет, не выходя из AFK, показывается как пьющий.")
+E("Im Kampf: wer während des Kampfes in die Gruppe kommt, hat danach ein Unitframe in richtiger Größe. Ein Verschieben, das in den Kampf hineinreicht, endet sauber bei Kampfbeginn.",
+  "In combat: someone who joins the group during combat gets a unit frame of the right size afterwards. Moving a frame that runs into combat now ends cleanly when combat starts.",
+  fr="En combat\xa0: qui rejoint le groupe pendant le combat a ensuite un cadre d'unité à la bonne taille. Un déplacement qui déborde sur le combat se termine proprement au début du combat.",
+  es="En combate: quien se une al grupo durante el combate tiene después un marco de unidad del tamaño correcto. Un movimiento que se alarga hasta el combate termina limpiamente al empezar el combate.",
+  ru="В бою: тот, кто вступил в группу во время боя, после него получает фрейм правильного размера. Перетаскивание, затянувшееся до боя, аккуратно завершается с началом боя.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

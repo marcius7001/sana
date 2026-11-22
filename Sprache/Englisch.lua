@@ -499,6 +499,7 @@ L.Lade("en", {
     ["Im Gleichtakt"] = "In Sync",
     ["Im Kampf"] = "In Combat",
     ["Im Kampf lassen sich Unitframes nicht verschieben."] = "Unit frames cannot be moved in combat.",
+    ["Im Kampf: wer während des Kampfes in die Gruppe kommt, hat danach ein Unitframe in richtiger Größe. Ein Verschieben, das in den Kampf hineinreicht, endet sauber bei Kampfbeginn."] = "In combat: someone who joins the group during combat gets a unit frame of the right size afterwards. Moving a frame that runs into combat now ends cleanly when combat starts.",
     ["Immer sichtbar"] = "Always Visible",
     ["Importieren"] = "Import",
     ["In Dungeons und Schlachtzügen"] = "In Dungeons and Raids",

@@ -581,6 +581,13 @@ end
 HorchenAnmelden()
 
 lauscher:RegisterEvent("PLAYER_LOGIN")
+local function Getrennt(fn, ...)
+    local Kampf = S.kern.kampf
+    if type(Kampf) == "table" and type(Kampf.Getrennt) == "function" then
+        return Kampf.Getrennt(fn, ...)
+    end
+    return (pcall(fn, ...))
+end
 lauscher:SetScript("OnEvent", function(_, ereignis, charakter)
     if ereignis == "PLAYER_LOGIN" then
         HorchenAnmelden()
@@ -647,14 +654,16 @@ lauscher:SetScript("OnEvent", function(_, ereignis, charakter)
             jeden = I.QuelleAlle(quelle, ereignis)
         end
         if jeden then
+            -- JEDER KNOPF FUER SICH (0.168.6, Revision Fund 4.5): warf
+            -- das Füllen an einem, blieben alle dahinter stehen.
             for knopf in pairs(K.alle) do
-                Auffrischen(knopf, knopf.zustand.charakter, quelle)
+                Getrennt(Auffrischen, knopf, knopf.zustand.charakter, quelle)
             end
         else
             liste = liste or K.AlleZuEinheit(charakter)
             for i = 1, #liste do
                 local knopf = liste[i]
-                Auffrischen(knopf, knopf.zustand.charakter, quelle)
+                Getrennt(Auffrischen, knopf, knopf.zustand.charakter, quelle)
             end
         end
     end

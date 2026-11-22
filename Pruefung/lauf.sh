@@ -15,12 +15,14 @@ fehler=0
 
 SANA="$WURZEL" sh ./syntax.sh || fehler=$((fehler+1))
 
+# Die Mitschrift gibt es IMMER (0.168.6): auch die Fehlerschranke des
+# Addons (Kern/Kampf.Getrennt) schreibt hinein -- ein dort abgefangener
+# Wurf macht den Lauf rot, mit jedem Interpreter.
 LUA="lua5.1"
-WUERFE=""
+WUERFE="${TMPDIR:-/tmp}/sana-geheim-$$.log"
+rm -f "$WUERFE"
 if [ -x ./geheimlua/lua5.1-geheim ] && [ -z "$SANA_GEHEIM_AUS" ]; then
     LUA="./geheimlua/lua5.1-geheim"
-    WUERFE="${TMPDIR:-/tmp}/sana-geheim-$$.log"
-    rm -f "$WUERFE"
 else
     echo "#### OHNE GEHEIMWERT-PRUEFUNG: geheimlua/lua5.1-geheim fehlt (sh geheimlua/bau.sh)"
 fi
@@ -32,7 +34,7 @@ done
 # Kern/Probe.lua ist keine Datei des Addons: unter dem Namen prüft
 # geheimlauf_dry den Interpreter selbst -- diese Würfe sind gewollt.
 if [ -n "$WUERFE" ] && [ -f "$WUERFE" ] && grep -qv "^Kern/Probe.lua:" "$WUERFE"; then
-    echo "#### GEHEIMWERTE ANGEFASST (auch von pcall verschluckte):"
+    echo "#### GEHEIMWERTE ANGEFASST ODER WURF HINTER DER FEHLERSCHRANKE:"
     grep -v "^Kern/Probe.lua:" "$WUERFE" | sort | uniq -c | sort -rn | head -40
     fehler=$((fehler+1))
 fi

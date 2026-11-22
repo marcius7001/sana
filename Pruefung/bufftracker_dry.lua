@@ -233,6 +233,40 @@ do
 end
 
 -------------------------------------------------
+-- 7b. Ein Zug, der in den Kampf hineinreicht (0.168.6, Revision 2.8)
+-------------------------------------------------
+do
+    local f = B.Fenster()
+    wahr("7b INSTRUMENT: kein Fenster", f ~= nil and f._skripte.OnDragStart ~= nil)
+    if f and f._skripte.OnDragStart then
+        local gestoppt = 0
+        local roh = f.StopMovingOrSizing
+        rawset(f, "StopMovingOrSizing", function(s, ...)
+            gestoppt = gestoppt + 1
+            return roh(s, ...)
+        end)
+        f._skripte.OnDragStart(f)
+        pruefe("7b der Zug läuft", f.sanaZieht, true)
+        welt.kampf = true
+        Feuern("PLAYER_REGEN_DISABLED")
+        pruefe("7b bei Kampfbeginn beendet", gestoppt, 1)
+        pruefe("7b der Merker ist weg", f.sanaZieht, nil)
+        pruefe("7b das Loslassen im Kampf wirft", pcall(f._skripte.OnDragStop, f), true)
+        pruefe("7b im Kampf nicht noch einmal gestoppt", gestoppt, 1)
+        f._skripte.OnDragStart(f)
+        pruefe("7b im Kampf beginnt kein Zug", f.sanaZieht, nil)
+        pruefe("7b nichts Verbotenes", #Stube.verboten, 0)
+        welt.kampf = false
+        -- Ein gewöhnlicher Zug merkt die Lage wie immer.
+        f._skripte.OnDragStart(f)
+        f._skripte.OnDragStop(f)
+        pruefe("7b gewöhnlicher Zug gestoppt", gestoppt, 2)
+        rawset(f, "StopMovingOrSizing", nil)
+        B.Auffrischen()
+    end
+end
+
+-------------------------------------------------
 -- 8. Im Schlachtzug
 -------------------------------------------------
 do
@@ -412,6 +446,8 @@ do
     -- Ziehen bei Größe 2: gemerkt wird in Einheiten von UIParent.
     f.GetCenter = function() return 300, 200 end
     u.UIParent.GetCenter = function() return 500, 350 end
+    -- Erst anfangen, dann loslassen (0.168.6: nur ein begonnener Zug endet).
+    f._skripte.OnDragStart(f)
     f._skripte.OnDragStop(f)
     pruefe("13 nach dem Ziehen die falsche Lage (x)", t["x"], 100)
     pruefe("13 nach dem Ziehen die falsche Lage (y)", t["y"], 50)

@@ -17170,3 +17170,42 @@ Auren -- dort wird ein Feld einer Tabelle gelesen, kein Geheimwert
 verglichen; der Interpreter meldet nichts.
 
 `/reload` genügt.
+
+## 0.168.6 -- Kampfblock: sieben Funde der Revision
+
+Fünfter Block aus der Revision von 0.168.1 (Kampfschutz). Kein Fund ist
+im Spiel gemeldet worden.
+
+- **Wer im Kampf dazukommt** (Fund 2.1): `Kampf.Aufschieben` hielt den
+  Platz der ERSTEN Vormerkung eines Schlüssels. Die Größenarbeit eines
+  im Kampf angelegten Knopfs stand darum hinter dem längst vorgemerkten
+  Auslegen und stellte den Knopf nach dem Kampf auf 100x40 zurück; der
+  Halter war für die alte Zahl bemessen. Eine wiederholte Vormerkung
+  rückt jetzt ans Ende -- die Folge ist die der letzten Aufrufe.
+- **Ein Zug, der in den Kampf hineinreicht** (2.2, 2.8): die Prüfung
+  stand nur am Anfang des Ziehens. Bei PLAYER_REGEN_DISABLED -- vor der
+  Sperre -- wird ein laufender Zug jetzt beendet und die Lage gemerkt;
+  das Loslassen im Kampf tut dann nichts mehr. Für die Halter
+  (`V.ZugBeenden`) und für das Fenster des Bufftrackers.
+- **Skalenregler im Kampf** (2.4): mehrere Rasten laufen jetzt auf.
+  Bisher wurde der lebende Anker nur um die letzte gerückt, der
+  gespeicherte Versatz um alle.
+- **Fehlerschranke** (2.5, 4.5): neu `Kampf.Getrennt`. Beim Nachholen
+  nach dem Kampf, in den Modulschleifen am Knopf, beim Zuweisen der
+  Gruppe und im Verteiler der Indikatoren reißt ein Stück, das wirft,
+  die anderen nicht mehr mit. Der Fehler geht an den Fehlerhandler des
+  Clients, steht also weiter im Fehlerspeicher.
+- **Blizzards Rahmen** (2.6): Haken im Kampf gesetzt und wieder
+  genommen -- die erste Vormerkung wird verworfen (neu
+  `Kampf.Verwerfen`).
+- **Ortsprofil** (2.7): ein geschütztes Fremdfenster, das sich im
+  Kampf zeigt, wird nach dem Kampf versteckt. Nur gelesen, von keinem
+  Lauf belegt.
+
+**Prüfgerüst:** die Attrappe hat einen Fehlerhandler; ein Wurf hinter
+der Fehlerschranke macht den Lauf rot (dieselbe Mitschrift wie bei
+Geheimwerten, jetzt mit jedem Interpreter). Neu:
+`Pruefung/kampfblock_dry.lua`, `bufftracker_dry` 7b. Elf Gegenproben
+schlagen an.
+
+`/reload` genügt.

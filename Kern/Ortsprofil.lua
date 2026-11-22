@@ -194,7 +194,19 @@ local function Haken(name, f)
         if not soll[name] then return end
         -- Im Kampf nicht an einen geschuetzten Rahmen: das waere ein
         -- gesperrter Zug mitten in fremdem Code.
-        if Geschuetzt(selbst) and ImKampf() then return end
+        --
+        -- ABER NACH DEM KAMPF (0.168.6, Revision Fund 2.7): bis dahin
+        -- kehrte der Haken hier einfach um, und das Fenster blieb bis
+        -- zum nächsten Ortswechsel stehen.
+        if Geschuetzt(selbst) and ImKampf() then
+            local Kampf = S.kern.kampf
+            if type(Kampf) == "table" and type(Kampf.Aufschieben) == "function" then
+                Kampf.Aufschieben("ortsprofil:fenster", function()
+                    O.FensterStellen(O.Ort())
+                end)
+            end
+            return
+        end
         versteckt[name] = true
         pcall(selbst.Hide, selbst)
     end)

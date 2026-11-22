@@ -495,6 +495,7 @@ L.Lade("es", {
     ["Im Gleichtakt"] = "Sincronizado",
     ["Im Kampf"] = "En combate",
     ["Im Kampf lassen sich Unitframes nicht verschieben."] = "Los marcos de unidad no se pueden mover en combate.",
+    ["Im Kampf: wer während des Kampfes in die Gruppe kommt, hat danach ein Unitframe in richtiger Größe. Ein Verschieben, das in den Kampf hineinreicht, endet sauber bei Kampfbeginn."] = "En combate: quien se une al grupo durante el combate tiene después un marco de unidad del tamaño correcto. Un movimiento que se alarga hasta el combate termina limpiamente al empezar el combate.",
     ["Immer sichtbar"] = "Siempre visible",
     ["Importieren"] = "Importar",
     ["In Dungeons und Schlachtzügen"] = "En mazmorras y bandas",

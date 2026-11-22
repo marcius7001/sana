@@ -495,6 +495,7 @@ L.Lade("ru", {
     ["Im Gleichtakt"] = "Синхронно",
     ["Im Kampf"] = "В бою",
     ["Im Kampf lassen sich Unitframes nicht verschieben."] = "В бою рамки перемещать нельзя.",
+    ["Im Kampf: wer während des Kampfes in die Gruppe kommt, hat danach ein Unitframe in richtiger Größe. Ein Verschieben, das in den Kampf hineinreicht, endet sauber bei Kampfbeginn."] = "В бою: тот, кто вступил в группу во время боя, после него получает фрейм правильного размера. Перетаскивание, затянувшееся до боя, аккуратно завершается с началом боя.",
     ["Immer sichtbar"] = "Всегда виден",
     ["Importieren"] = "Импорт",
     ["In Dungeons und Schlachtzügen"] = "В подземельях и рейдах",

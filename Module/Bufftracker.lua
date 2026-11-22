@@ -741,8 +741,18 @@ local function Bauen()
     W.Gelingt(f.SetMovable, f, true)
     W.Gelingt(f.EnableMouse, f, true)
     W.Gelingt(f.RegisterForDrag, f, "LeftButton")
-    f:SetScript("OnDragStart", function(self) W.Gelingt(self.StartMoving, self) end)
+    -- EIN ZUG, DER IN DEN KAMPF HINEINREICHT (0.168.6, Revision Fund
+    -- 2.8): das Fenster trägt sichere Knöpfe. Der Zug wird bei
+    -- PLAYER_REGEN_DISABLED beendet (unten, vor dem Verstecken); das
+    -- Loslassen im Kampf findet den Merker dann gelöscht.
+    f:SetScript("OnDragStart", function(self)
+        if type(InCombatLockdown) == "function" and InCombatLockdown() then return end
+        self.sanaZieht = true
+        W.Gelingt(self.StartMoving, self)
+    end)
     f:SetScript("OnDragStop", function(self)
+        if not self.sanaZieht then return end
+        self.sanaZieht = nil
         W.Gelingt(self.StopMovingOrSizing, self)
         local t = Einstellung()
         local mx, my = W.Ruf(self.GetCenter, self)
@@ -947,6 +957,10 @@ lauscher:SetScript("OnEvent", function(_, ereignis)
     if ereignis == "PLAYER_REGEN_DISABLED" then
         -- SOFORT weg, nicht erst nach dem Takt: im Kampf soll nichts
         -- stehen, was nicht mehr geprüft wird.
+        if fenster and fenster.sanaZieht then
+            local stop = fenster:GetScript("OnDragStop")
+            if type(stop) == "function" then pcall(stop, fenster) end
+        end
         if fenster then fenster:Hide() end
         zustand.gezeigt, zustand.zeilen = false, 0
         return

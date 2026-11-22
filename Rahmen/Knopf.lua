@@ -360,14 +360,18 @@ function R.Auffrischen(knopf, was)
             for _, m in ipairs(module) do
                 if (m.name == "indikatoren" or m.name == "auren")
                     and m.auffrischen then
-                    m.auffrischen(knopf, nil, was)
+                    Kampf.Getrennt(m.auffrischen, knopf, nil, was)
                 end
             end
         end
         return
     end
+    -- JEDES MODUL FUER SICH (0.168.6, Revision Fund 4.5): warf eines,
+    -- blieben alle dahinter für diesen Knopf stehen.
     for _, m in ipairs(module) do
-        if m.auffrischen then m.auffrischen(knopf, charakter, was) end
+        if m.auffrischen then
+            Kampf.Getrennt(m.auffrischen, knopf, charakter, was)
+        end
     end
 end
 

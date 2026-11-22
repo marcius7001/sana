@@ -495,6 +495,7 @@ L.Lade("fr", {
     ["Im Gleichtakt"] = "Synchronisé",
     ["Im Kampf"] = "En combat",
     ["Im Kampf lassen sich Unitframes nicht verschieben."] = "Les cadres d’unité ne peuvent pas être déplacés en combat.",
+    ["Im Kampf: wer während des Kampfes in die Gruppe kommt, hat danach ein Unitframe in richtiger Größe. Ein Verschieben, das in den Kampf hineinreicht, endet sauber bei Kampfbeginn."] = "En combat : qui rejoint le groupe pendant le combat a ensuite un cadre d'unité à la bonne taille. Un déplacement qui déborde sur le combat se termine proprement au début du combat.",
     ["Immer sichtbar"] = "Toujours visible",
     ["Importieren"] = "Importer",
     ["In Dungeons und Schlachtzügen"] = "En donjon et en raid",

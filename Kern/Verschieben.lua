@@ -46,6 +46,36 @@ V.offen = false
 -- melden: einmal sagen, warum nichts geschieht -- höchstens alle fünf
 -- Sekunden, ein Ziehen feuert sonst je Versuch.
 -------------------------------------------------
+-------------------------------------------------
+-- EIN LAUFENDER ZUG ENDET, WENN DER KAMPF BEGINNT (0.168.6)
+--
+-- Revision, Fund 2.2: V.ZiehenFrei fragte nur beim ANFANG. Wer vor dem
+-- Kampf zu ziehen begann und im Kampf losließ, rief
+-- StopMovingOrSizing auf einem geschützten Halter -- gesperrt, und der
+-- Halter konnte am Zeiger hängen bleiben.
+--
+-- PLAYER_REGEN_DISABLED feuert, BEVOR die Sperre greift: der letzte
+-- Moment, in dem der Zug sauber zu beenden und die Lage zu merken ist.
+-- Das spätere OnDragStop findet den Merker dann gelöscht und tut
+-- nichts.
+-------------------------------------------------
+local zieht = nil       -- {halter = Griff oder Reiter, ziel = der Rahmen}
+function V.ZugBeenden()
+    local z = zieht
+    if not z then return false end
+    zieht = nil
+    z.halter.sanaZieht = nil
+    pcall(z.ziel.StopMovingOrSizing, z.ziel)
+    pcall(V.LageMerken, z.ziel)
+    return true
+end
+function V.Zieht() return zieht ~= nil end
+do
+    local horcher = CreateFrame("Frame")
+    horcher:RegisterEvent("PLAYER_REGEN_DISABLED")
+    horcher:SetScript("OnEvent", function() V.ZugBeenden() end)
+end
+
 local zuletztGemeldet = nil
 function V.ZiehenFrei(melden)
     local Kampf = S.kern.kampf
@@ -171,6 +201,7 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     griff:SetScript("OnDragStart", function()
         if not V.ZiehenFrei(true) then return end
         griff.sanaZieht = true
+        zieht = {halter = griff, ziel = ziel}
         ziel:StartMoving()
     end)
     -- DER SPEICHER KANN WECHSELN (0.147.0, Profilwechsel ohne /reload).
@@ -191,6 +222,7 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
         -- Nur beenden, was hier begonnen hat: im Kampf begann nichts.
         if not griff.sanaZieht then return end
         griff.sanaZieht = nil
+        zieht = nil
         ziel:StopMovingOrSizing()
         V.LageMerken(ziel)
     end)
@@ -268,12 +300,14 @@ function V.Reiter(ziel, an, text)
         r:SetScript("OnDragStart", function(selbst)
             if not V.ZiehenFrei(true) then return end
             selbst.sanaZieht = true
+            zieht = {halter = selbst, ziel = ziel}
             ziel:StartMoving()
         end)
         r:SetScript("OnDragStop", function(selbst)
             -- Nur beenden, was hier begonnen hat: im Kampf begann nichts.
             if not selbst.sanaZieht then return end
             selbst.sanaZieht = nil
+            zieht = nil
             ziel:StopMovingOrSizing()
             V.LageMerken(ziel)
         end)

@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.6", zeilen = {
+        "Im Kampf: wer während des Kampfes in die Gruppe kommt, hat danach ein Unitframe in richtiger Größe. Ein Verschieben, das in den Kampf hineinreicht, endet sauber bei Kampfbeginn.",
+    }},
     {version = "0.168.3", zeilen = {
         "Designer aufgeräumt: Felder stehen nur noch dort, wo sie wirken (Text, Texturpfad, Senkrecht stapeln); die wirkungslose „Randfarbe“ bei Debuffs ist weg. Die Hilfe nennt jetzt alle Befehle.",
         "Statustext: „Trinkt“ geht jetzt vor „AFK“ -- wer trinkt, ohne den AFK-Status zu verlassen, wird als trinkend gezeigt.",

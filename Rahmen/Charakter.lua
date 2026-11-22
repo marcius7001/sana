@@ -177,6 +177,12 @@ local function BlizzSchalten(name, aus)
     end
     fehlend[name] = nil
     if (ausgeblendet[name] and true or false) == (aus and true or false) then
+        -- UND WAS NOCH VORGEMERKT IST, GILT NICHT MEHR (0.168.6,
+        -- Revision Fund 2.6): wer den Haken im Kampf setzt und wieder
+        -- nimmt, hatte nach dem Kampf sonst die erste Wahl stehen.
+        if type(Kampf.Verwerfen) == "function" then
+            Kampf.Verwerfen("charakter:blizz:" .. name)
+        end
         return true
     end
     -- Verweigert Erlaubt() den Zug trotz freiem Kampf (Karte,

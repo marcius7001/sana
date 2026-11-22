@@ -2790,6 +2790,29 @@ function Stube.Umgebung(welt)
         -- NACHSICHTIGER als nötig, und welt.vorhanden soll der eine
         -- Schalter bleiben. Die Richtung ist damit die sichere -- was
         -- hier versteckt ist, ist es im Spiel auch.
+        -- DER FEHLERHANDLER DES CLIENTS (0.168.6). Kern/Kampf.Getrennt
+        -- reicht einen abgefangenen Wurf hierher -- im Spiel landet er
+        -- im Fehlerspeicher. In der Attrappe wird er gezählt und, wenn
+        -- lauf.sh mitschreibt, in dieselbe Datei geschrieben wie ein
+        -- angefasster Geheimwert: ein Wurf hinter der Fehlerschranke
+        -- soll einen Lauf ROT machen, nicht leiser. Ein Lauf, der den
+        -- Wurf selbst bestellt, setzt Stube.wurfErwartet.
+        geterrorhandler = function()
+            return function(wie)
+                Stube.gemeldet = Stube.gemeldet or {}
+                Stube.gemeldet[#Stube.gemeldet + 1] = tostring(wie)
+                if Stube.wurfErwartet then return end
+                local ziel = os.getenv("SANA_GEHEIM_LOG")
+                if ziel and ziel ~= "" then
+                    local f = io.open(ziel, "a")
+                    if f then
+                        f:write("Fehlerschranke\t" .. tostring(arg and arg[0]) .. "\t"
+                            .. tostring(wie):sub(1, 300) .. "\n")
+                        f:close()
+                    end
+                end
+            end
+        end,
         RegisterUnitWatch = function(f)
             Stube.Schutz(f, "RegisterUnitWatch")
             f._wache = true
@@ -5145,6 +5168,7 @@ function Stube.Laden(wurzel, dateien, welt)
     -- die Anmeldungen des ersten nicht mitzaehlen.
     Stube.einstellungen = {}
     Stube.verboten = {}
+    Stube.gemeldet = {}
     Stube.SichereVorlagenLesen(wurzel)
     local u = Stube.Umgebung(welt)
     -- GLOBALE DES CLIENTS, VOR DEM LADEN gesetzt (0.82.0): Blizzards
