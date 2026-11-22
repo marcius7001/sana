@@ -2221,7 +2221,13 @@ function I.Stellen(teil, eintrag, bezug)
             -- Vorrat brachte sonst die des vorigen Eintrags mit.
             W.Gelingt(region.SetWidth, region, 0)
         end
-        if hoehe > 0 then P.Hoehe(region, hoehe) end
+        if hoehe > 0 then P.Hoehe(region, hoehe)
+        else
+            -- ZURUECKNEHMEN wie die Breite darüber (0.168.8, Revision
+            -- Fund 3.10): ein Teil aus dem Vorrat behielt sonst die
+            -- Höhe des vorigen Eintrags, und "automatisch" galt nicht.
+            W.Gelingt(region.SetHeight, region, 0)
+        end
 
         -- Erst nachsehen, ob es das Schriftobjekt auf diesem Client
         -- überhaupt gibt, dann setzen. SetFontObject mit einem
@@ -2267,6 +2273,12 @@ function I.Stellen(teil, eintrag, bezug)
         -- sehen ist, DASS hier etwas liegt. Erkannt wird damit nur ein
         -- fehlender oder abgewiesener Pfad -- einen Pfad, den der Client
         -- annimmt und dann nicht findet, sieht Lua nicht.
+        -- DER GANZE AUSSCHNITT (0.168.8, Revision Fund 3.9): ein Teil
+        -- aus dem Vorrat trug sonst noch das Sechzehntel einer
+        -- Zielmarkierung oder die Koordinaten eines Atlas -- das
+        -- eigene Bild erschien als Ausschnitt. Wer einen Ausschnitt
+        -- braucht (Marker, Portrait), setzt ihn beim Füllen neu.
+        W.Gelingt(region.SetTexCoord, region, 0, 1, 0, 1)
         local pfad = eintrag.wert
         local gesetzt = false
         if type(pfad) == "string" and pfad ~= "" then

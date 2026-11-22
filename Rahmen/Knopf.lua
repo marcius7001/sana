@@ -287,7 +287,19 @@ local function Zuweisen(knopf, charakter)
     R.Auffrischen(knopf)
 end
 
+-- DERSELBE TOKEN, EIN ANDERER DAHINTER (0.168.8, Revision Fund 3.3).
+-- Geht im Kampf jemand aus der Gruppe, rückt der Nächste auf seinen
+-- Token nach: am Knopf ändert sich nichts Geschütztes -- aber Name,
+-- Klassenfarbe und Portrait gehören jetzt einem anderen. Bis dahin
+-- wurde auch das bis zum Kampfende aufgeschoben: Leben und Mana des
+-- Kriegers unter dem Namen des Priesters. Das Auffrischen ist nicht
+-- geschützt und läuft darum sofort.
 function R.Charakter(knopf, charakter)
+    if charakter ~= nil and knopf.zustand.charakter == charakter
+        and not Kampf.Frei() then
+        R.Auffrischen(knopf)
+        return false
+    end
     return Kampf.Aufschieben("knopf:charakter:" .. tostring(knopf:GetName()),
         function() Zuweisen(knopf, charakter) end)
 end

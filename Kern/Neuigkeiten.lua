@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.8", zeilen = {
+        "Anzeige: der Farbverlauf des Lebensbalkens folgt jetzt dem Leben. Rückt im Kampf jemand in der Gruppe nach, stimmen Name und Farbe sofort. Das graue Portrait folgt Tod und Belebung.",
+    }},
     {version = "0.168.7", zeilen = {
         "Profile: ein neues, leeres Profil hat jetzt von Anfang an Buffs, Debuffs und Entfernbares. Beim Anmelden gelten Aktionsliste und Auren des eigenen Profils, nicht die des Charakters davor.",
     }},

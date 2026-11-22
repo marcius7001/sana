@@ -17243,3 +17243,43 @@ Portrait und Hervorheben melden bei PLAYER_LOGIN nur ihre Quellen an.
 Neu: `Pruefung/profilvorgabe_dry.lua`. Fünf Gegenproben schlagen an.
 
 `/reload` genügt.
+
+## 0.168.8 -- Anzeigen, die stehenblieben: acht Funde der Revision
+
+Siebter Block aus der Revision von 0.168.1. Kein Fund ist im Spiel
+gemeldet worden.
+
+- **Farbverlauf des Lebensbalkens** (Fund 3.2): die Farbe wurde nur
+  beim Vollauffrischen gesetzt. Der Balken schrumpfte und blieb grün.
+  Sie folgt jetzt jedem UNIT_HEALTH (`VerlaufFaerben`).
+- **Gruppenwechsel im Kampf** (3.3): rückt jemand auf denselben Token
+  nach, wurde auch das ungeschützte Auffrischen bis zum Kampfende
+  aufgeschoben -- Leben und Mana des Neuen unter Namen und Farbe des
+  Vorgängers. `R.Charakter` frischt bei gleichem Token im Kampf sofort
+  auf; ein ANDERER Token bleibt aufgeschoben (geschützt).
+- **Graues 2D-Portrait** (3.4): folgt jetzt Tod, Belebung und
+  Verbindung über einen eigenen, leichten Lauscher -- wie das
+  3D-Portrait seit 0.156.0. Das Bild wird dabei nicht neu geholt.
+- **Uhr am Statustext** (3.6): eine Uhr gilt nur, solange jemand
+  hinsieht (5 Sekunden). Bisher: Ziel tot, abgewählt, belebt, später
+  wieder tot, wieder angewählt -- „Tot 10:00“. Die Merkliste wird
+  gefegt und wächst nicht mehr über die Sitzung.
+- **Zauberbalken** (3.7): bei gleichem Token (Zielwechsel) wird der
+  Client gefragt, statt den Zauber des alten Ziels bis zu einer
+  Sekunde stehenzulassen.
+- **Zielzahl** (3.8): ist dieser Charakter nicht nachzuschlagen, wird
+  sie leer statt die Zahl des Vorgängers zu behalten.
+- **Aus dem Vorrat** (3.9, 3.10): ein Symbol bekommt beim Stellen den
+  ganzen Ausschnitt zurück, ein Text mit Höhe 0 die automatische Höhe.
+
+Nicht geändert (3.11): Tanks, Begleiter und eigene Fenster frischen bei
+gleichem Token weiter nur „groesse“ auf. Ein Vollauffrischen bei jeder
+Gruppenänderung wäre genau die Last, die Fund 4.2 bemängelt; ob
+Blizzards Aurenbehälter den Wechsel selbst bemerkt, ist ungemessen.
+Bereitschaft und Rolle bei unlesbarem Stand bleiben ebenfalls, wie sie
+sind.
+
+Neu: `Pruefung/anzeige_dry.lua`. Zehn Gegenproben schlagen an; der
+Zauberbalken ist nur am Quelltext geprüft.
+
+`/reload` genügt.

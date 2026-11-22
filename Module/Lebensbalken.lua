@@ -431,6 +431,25 @@ end
 -------------------------------------------------
 -- Aussehen
 -------------------------------------------------
+-- DER FARBVERLAUF, FUER SICH (0.168.8). Die Farbe hängt an der
+-- Gesundheit -- also muss sie bei JEDEM UNIT_HEALTH neu, nicht nur
+-- beim Vollauffrischen. Bis dahin stand das in AussehenStellen, und
+-- das läuft nur bei "neu": der Balken schrumpfte und blieb grün
+-- (Revision, Fund 3.2). Rückgabe: ob der Verlauf gefärbt hat.
+local function VerlaufFaerben(tex, e, charakter)
+    if not (tex and e and e.verlauf and charakter) then return false end
+    local skala = Skala(e)
+    if not VerlaufProbe(skala) then return false end
+    local kurven = Kurven(skala)
+    -- Drei geheime Zahlen, direkt in den Setter. Kein Lesen.
+    tex:SetVertexColor(
+        UnitHealthPercent(charakter, false, kurven[1]),
+        UnitHealthPercent(charakter, false, kurven[2]),
+        UnitHealthPercent(charakter, false, kurven[3]))
+    return true
+end
+M.VerlaufFaerben = VerlaufFaerben
+
 local function AussehenStellen(balken, eintrag, charakter)
     if not balken then return end
     local verlust = balken.verlust
@@ -473,16 +492,7 @@ local function AussehenStellen(balken, eintrag, charakter)
         if verlust then A.KachelStellen(verlust, pfad) end
     end
 
-    local skala = Skala(e)
-    if e.verlauf and VerlaufProbe(skala) and charakter then
-        local kurven = Kurven(skala)
-        -- Drei geheime Zahlen, direkt in den Setter. Kein Lesen.
-        tex:SetVertexColor(
-            UnitHealthPercent(charakter, false, kurven[1]),
-            UnitHealthPercent(charakter, false, kurven[2]),
-            UnitHealthPercent(charakter, false, kurven[3]))
-        return
-    end
+    if VerlaufFaerben(tex, e, charakter) then return end
 
     -- KLASSE, DANN GESINNUNG, DANN DIE EIGENE FARBE (0.55.0).
     --
@@ -786,6 +796,19 @@ local function Auffrischen(knopf, charakter, was)
                 -- Zeilen tauscht, bricht nichts.
                 MaskeStellen(knopf, balken)
                 GlanzStellen(knopf, balken, e)
+            end
+        end
+    else
+        -- NUR DER WERT HAT SICH GEAENDERT -- und mit ihm die Farbe des
+        -- Verlaufs. Ohne Verlauf kostet das eine Schleife über die
+        -- (meist eine) Leiste und sonst nichts.
+        for _, e in ipairs(Eintraege(knopf.rahmen)) do
+            if e.verlauf then
+                local kennung = Kennung(e)
+                local balken = kennung and satz[kennung]
+                if balken then
+                    VerlaufFaerben(balken:GetStatusBarTexture(), e, charakter)
+                end
             end
         end
     end

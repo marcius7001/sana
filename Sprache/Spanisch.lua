@@ -66,6 +66,7 @@ L.Lade("es", {
     ["Anlegen: aus Katalog"] = "Añadir: del catálogo",
     ["Anordnung"] = "Disposición",
     ["Anzeige"] = "Visualización",
+    ["Anzeige: der Farbverlauf des Lebensbalkens folgt jetzt dem Leben. Rückt im Kampf jemand in der Gruppe nach, stimmen Name und Farbe sofort. Das graue Portrait folgt Tod und Belebung."] = "Visualización: el degradado de color de la barra de salud sigue ahora a la salud. Cuando alguien sube de puesto en el grupo en combate, nombre y color son correctos al instante. El retrato gris sigue a la muerte y la resurrección.",
     ["Anzeigen"] = "Mostrar",
     ["Arena"] = "Arena",
     ["Arial Narrow (schmal)"] = "Arial Narrow (estrecha)",

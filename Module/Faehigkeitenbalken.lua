@@ -737,7 +737,16 @@ local function Auffrischen(knopf, charakter, was)
 
     if not W.Lesbar(charakter) or type(charakter) ~= "string" then return end
     for _, b in pairs(satz) do
-        Anmelden(b, charakter)
+        if b.angemeldet == charakter then
+            -- DERSELBE TOKEN, VIELLEICHT EIN ANDERER DAHINTER (0.168.8,
+            -- Revision Fund 3.7): ein Zielwechsel frischt voll auf, der
+            -- Token bleibt "target". Anmelden kehrte dann sofort um,
+            -- und der Zauber des alten Ziels stand bis zu einer
+            -- Sekunde am neuen. Nachsehen fragt den Client.
+            Nachsehen(b, charakter)
+        else
+            Anmelden(b, charakter)
+        end
     end
 end
 

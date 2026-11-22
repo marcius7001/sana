@@ -66,6 +66,7 @@ L.Lade("ru", {
     ["Anlegen: aus Katalog"] = "Добавить: из каталога",
     ["Anordnung"] = "Расположение",
     ["Anzeige"] = "Вид",
+    ["Anzeige: der Farbverlauf des Lebensbalkens folgt jetzt dem Leben. Rückt im Kampf jemand in der Gruppe nach, stimmen Name und Farbe sofort. Das graue Portrait folgt Tod und Belebung."] = "Отображение: градиент цвета полосы здоровья теперь следует за здоровьем. Когда в бою кто-то сдвигается в группе, имя и цвет сразу верны. Серый портрет следует за смертью и воскрешением.",
     ["Anzeigen"] = "Показ",
     ["Arena"] = "Арена",
     ["Arial Narrow (schmal)"] = "Arial Narrow (узкий)",

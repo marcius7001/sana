@@ -70,6 +70,7 @@ L.Lade("en", {
     ["Anlegen: aus Katalog"] = "Add: from catalog",
     ["Anordnung"] = "Layout",
     ["Anzeige"] = "Display",
+    ["Anzeige: der Farbverlauf des Lebensbalkens folgt jetzt dem Leben. Rückt im Kampf jemand in der Gruppe nach, stimmen Name und Farbe sofort. Das graue Portrait folgt Tod und Belebung."] = "Display: the health bar's color gradient now follows health. When someone moves up in the group during combat, name and color are right at once. The gray portrait follows death and resurrection.",
     ["Anzeigen"] = "Show",
     ["Arena"] = "Arena",
     ["Arial Narrow (schmal)"] = "Arial Narrow (Narrow)",

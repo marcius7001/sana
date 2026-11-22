@@ -307,6 +307,11 @@ E("Profile: ein neues, leeres Profil hat jetzt von Anfang an Buffs, Debuffs und 
   fr="Profils\xa0: un nouveau profil vide a désormais dès le départ les améliorations, les affaiblissements et l'emplacement des effets dissipables. À la connexion, le journal d'actions et les auras de votre propre profil s'appliquent, pas ceux du personnage précédent.",
   es="Perfiles: un perfil nuevo y vacío tiene ahora desde el principio beneficios, perjuicios y el hueco de lo disipable. Al conectarse valen el registro de acciones y las auras del perfil propio, no los del personaje anterior.",
   ru="Профили: новый пустой профиль теперь сразу содержит баффы, дебаффы и место для рассеиваемого. При входе действуют журнал действий и ауры собственного профиля, а не предыдущего персонажа.")
+E("Anzeige: der Farbverlauf des Lebensbalkens folgt jetzt dem Leben. Rückt im Kampf jemand in der Gruppe nach, stimmen Name und Farbe sofort. Das graue Portrait folgt Tod und Belebung.",
+  "Display: the health bar's color gradient now follows health. When someone moves up in the group during combat, name and color are right at once. The gray portrait follows death and resurrection.",
+  fr="Affichage\xa0: le dégradé de couleur de la barre de vie suit désormais la vie. Quand quelqu'un remonte dans le groupe en combat, le nom et la couleur sont justes aussitôt. Le portrait gris suit la mort et la résurrection.",
+  es="Visualización: el degradado de color de la barra de salud sigue ahora a la salud. Cuando alguien sube de puesto en el grupo en combate, nombre y color son correctos al instante. El retrato gris sigue a la muerte y la resurrección.",
+  ru="Отображение: градиент цвета полосы здоровья теперь следует за здоровьем. Когда в бою кто-то сдвигается в группе, имя и цвет сразу верны. Серый портрет следует за смертью и воскрешением.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

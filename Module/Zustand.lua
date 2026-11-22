@@ -551,6 +551,8 @@ M.StatusWort = StatusWort
 -- geht auch im Kampf.
 -------------------------------------------------
 local ZEITWORT = {[AUS] = true, [TOT] = true, [GEIST] = true, [AFK] = true}
+local DAUER_LUECKE = 5      -- Sekunden ohne Blick, nach denen eine Uhr verfällt
+M.DAUER_LUECKE = DAUER_LUECKE
 local seit = {}
 local zeitTeile = setmetatable({}, {__mode = "k"})
 local takt = nil
@@ -585,20 +587,40 @@ local function Dauer(wort, charakter)
     local k = Wer(charakter)
     if wort == BELEBUNG then
         local s = seit[k]
+        if s then s.zuletzt = Jetzt() end      -- angesehen: bleibt
         return s and (Jetzt() - s.ab) or nil
     end
     if not ZEITWORT[wort] then
         seit[k] = nil
         return nil
     end
+    -- EINE UHR GILT NUR, SOLANGE JEMAND HINSIEHT (0.168.8, Revision Fund
+    -- 3.6). Bis dahin blieb der Anfang stehen, bis ein Knopf denselben
+    -- Charakter in einem ANDEREN Zustand sah: Ziel tot, abgewählt,
+    -- belebt, zehn Minuten später wieder tot, wieder angewählt --
+    -- "Tot 10:00". Der Takt fragt jede Sekunde; war länger als
+    -- DAUER_LUECKE niemand da, weiß Sana nicht, was dazwischen war,
+    -- und die Uhr beginnt neu.
+    local jetzt = Jetzt()
     local s = seit[k]
-    if not s or s.wort ~= wort then
-        s = {wort = wort, ab = Jetzt()}
+    if not s or s.wort ~= wort or (jetzt - (s.zuletzt or s.ab)) > DAUER_LUECKE then
+        s = {wort = wort, ab = jetzt}
         seit[k] = s
     end
-    return Jetzt() - s.ab
+    s.zuletzt = jetzt
+    return jetzt - s.ab
 end
 M.Dauer = Dauer
+
+-- Was niemand mehr ansieht, fliegt aus der Merkliste -- sie wuchs sonst
+-- über die Sitzung mit jedem Toten, den ein Zielrahmen je gezeigt hat.
+local function SeitFegen()
+    local jetzt = Jetzt()
+    for k, s in pairs(seit) do
+        if (jetzt - (s.zuletzt or s.ab)) > DAUER_LUECKE then seit[k] = nil end
+    end
+end
+M.SeitFegen = SeitFegen
 
 local function MitDauer(teil, wort, sekunden)
     local L = S.kern.sprache
@@ -636,6 +658,7 @@ Ticken = function()
             if not ZEITWORT[wort] and wort ~= BELEBUNG then zeitTeile[teil] = nil end
         end
     end
+    SeitFegen()
     TaktStellen()
 end
 M.Ticken = Ticken
@@ -1239,7 +1262,13 @@ local function ZielzahlFuellen(teil, eintrag, charakter)
     -- einzeln eintreten.
     if not KarteBauen() then return end     -- unlesbar: stehenlassen
     local guid = W.Ruf(UnitGUID, charakter)
-    if not W.Lesbar(guid) or type(guid) ~= "string" then return end
+    -- DIESER Charakter ist nicht nachzuschlagen: LEER, nicht
+    -- stehenlassen (0.168.8, Revision Fund 3.8). Stehen blieb sonst
+    -- die Zahl dessen, der vorher auf diesem Token stand.
+    if not W.Lesbar(guid) or type(guid) ~= "string" then
+        Setzen(teil, "")
+        return
+    end
     local n = karte[guid]
     -- 0 statt leer: "niemand zielt auf dich" ist eine Aussage, und ein
     -- leeres Feld sieht wie ein kaputter Indikator aus.

@@ -100,6 +100,15 @@ do
     pruefe("1 lebend, mit Haken", mit.region._text, "")
     pruefe("1 lebend: kein Takt", select(1, Z.ZeitTeile()), 0)
 
+    -- DIE ZEIT VERGEHT IM SEKUNDENTAKT, wie im Spiel (0.168.8): eine
+    -- Uhr, auf die länger als Z.DAUER_LUECKE niemand sieht, verfällt.
+    -- Ein Sprung von 83 Sekunden ohne Takt wäre "niemand sah hin".
+    function Bis(t)
+        while welt.zeit < t do
+            welt.zeit = math.min(t, welt.zeit + 1)
+            Z.Ticken()
+        end
+    end
     welt.tot = true
     Fuellen()
     pruefe("1 tot beim ersten Sehen", mit.region._text, "Tot 0:00")
@@ -108,7 +117,7 @@ do
     pruefe("1 ein Text im Takt", n, 1)
     pruefe("1 der Takt läuft", laeuft, true)
 
-    welt.zeit = 1083
+    Bis(1083)
     Z.Ticken()
     pruefe("1 nach 83 Sekunden", mit.region._text, "Tot 1:23")
     pruefe("1 der Takt fasst den Text ohne Haken nicht an", ohne.region._text, "Tot")
@@ -120,13 +129,13 @@ do
     -- Belebung: keine Uhr am Text, aber sie läuft darunter weiter.
     u.UnitHasIncomingResurrection = function() return welt.belebung and true or false end
     welt.belebung = true
-    welt.zeit = 1100
+    Bis(1100)
     Fuellen()
     wahr("1 Belebung zeigt eine Uhr: " .. tostring(mit.region._text),
         not tostring(mit.region._text):find("%d:%d%d"))
     wahr("1 Belebung zeigt nichts", (mit.region._text or "") ~= "")
     welt.belebung = false
-    welt.zeit = 1120
+    Bis(1120)
     Z.Ticken()
     pruefe("1 Belebung abgelehnt: die Uhr lief weiter", mit.region._text, "Tot 2:00")
 
@@ -229,9 +238,9 @@ do
     pruefe("3 Inhalt ist die Version und sonst nichts", s[2], eigene)
     pruefe("3 Kanal", s[3], "GUILD")
     pruefe("3 gleich noch einmal", U.Senden("GUILD"), false)
-    welt.zeit = 5059
+    Bis(5059)
     pruefe("3 nach 59 Sekunden", U.Senden("GUILD"), false)
-    welt.zeit = 5061
+    Bis(5061)
     pruefe("3 nach 61 Sekunden", U.Senden("GUILD"), true)
     -- Je Kanal eine eigene Pause.
     welt.gruppe = 5
@@ -314,7 +323,7 @@ do
     U.Gehoert(U.PRAEFIX, DRITTE, "GUILD")
     pruefe("4 abgeschaltet: keine Zeile", Zeilen(), 0)
     pruefe("4 abgeschaltet: trotzdem gemerkt", u.SanaProfile.updateGesehen, DRITTE)
-    welt.zeit = 9100
+    Bis(9100)
     vorher = #gesendet
     U.Gehoert(U.PRAEFIX, AELTER, "GUILD")
     pruefe("4 abgeschaltet: die Antwort geht trotzdem", #gesendet, vorher + 1)

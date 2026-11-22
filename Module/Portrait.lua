@@ -533,6 +533,53 @@ local function GrauSetzen(teil, eintrag, charakter)
 end
 M.GrauSetzen = GrauSetzen
 
+-------------------------------------------------
+-- DAS GRAU FOLGT DEM ZUSTAND (0.168.8, Revision Fund 3.4)
+--
+-- Die zwei Quellen hören nur auf Portraitereignisse. Wer starb, blieb
+-- farbig; wer beim letzten Vollauffrischen tot war und belebt wurde,
+-- blieb grau bis zur nächsten Gruppenänderung. Das 3D-Portrait hat
+-- dafür seit 0.156.0 einen eigenen, leichten Lauscher -- derselbe Weg
+-- hier: nur Teile, deren Eintrag das Grau will, und nur die drei
+-- Ereignisse, an denen es hängt. Das Bild selbst wird dabei nicht neu
+-- geholt.
+-------------------------------------------------
+local grauWach = setmetatable({}, {__mode = "k"})
+M.grauWach = grauWach
+local GRAU_EREIGNISSE = {"UNIT_HEALTH", "UNIT_FLAGS", "UNIT_CONNECTION"}
+M.GRAU_EREIGNISSE = GRAU_EREIGNISSE
+local grauLauscher = CreateFrame("Frame")
+local grauAngemeldet = false
+grauLauscher:SetScript("OnEvent", function(_, _, einheit)
+    local klar = W.Lesbar(einheit) and type(einheit) == "string"
+    for teil, w in pairs(grauWach) do
+        -- Eine unlesbare Einheit wird nicht verglichen: dann alle.
+        if not klar or w.charakter == einheit then
+            GrauSetzen(teil, w.eintrag, w.charakter)
+        end
+    end
+end)
+local function GrauWecken(teil, eintrag, charakter)
+    local will = type(eintrag) == "table" and charakter ~= nil
+        and (eintrag.portraitGrauTot == true or eintrag.portraitGrauOffline == true)
+    if not will then
+        grauWach[teil] = nil
+        return
+    end
+    grauWach[teil] = {eintrag = eintrag, charakter = charakter}
+    if grauAngemeldet then return end
+    grauAngemeldet = true
+    local kann = S.kern.kann
+    for _, ereignis in ipairs(GRAU_EREIGNISSE) do
+        local gilt = true
+        if type(kann) == "table" and type(kann.EreignisGilt) == "function" then
+            gilt = W.Bool(W.Ruf(kann.EreignisGilt, ereignis), false)
+        end
+        if gilt then W.Gelingt(grauLauscher.RegisterEvent, grauLauscher, ereignis) end
+    end
+end
+M.GrauWecken = GrauWecken
+
 -- Die EINE Stelle, die nach dem Bild gestaltet. Zoom nur, wenn der
 -- Aufrufer es sagt -- das Klassensymbol gibt false mit.
 local function Gestalten(teil, eintrag, charakter, mitZoom)
@@ -540,6 +587,7 @@ local function Gestalten(teil, eintrag, charakter, mitZoom)
     if mitZoom then ZoomSetzen(teil, eintrag) end
     FormSetzen(teil, eintrag)
     GrauSetzen(teil, eintrag, charakter)
+    GrauWecken(teil, eintrag, charakter)
 end
 M.Gestalten = Gestalten
 
@@ -607,6 +655,7 @@ local function Loesen(teil)
     -- sie hängt am Teil, nicht am Eintrag.
     local m = teil.region._sanaTeilmaske
     if m then m:Ab() end
+    grauWach[teil] = nil
     W.Gelingt(teil.region.SetDesaturated, teil.region, false)
     -- NUR DER AUSSCHNITT, KEIN ALPHA. Module/Zustand.Loesen setzt
     -- auch das Alpha zurück, und dort wird es gebraucht: jene
