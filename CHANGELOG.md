@@ -17403,3 +17403,29 @@ Neu: `Pruefung/klickziel_dry.lua` (101 Durchläufe), vier Gegenproben
 schlagen an. `stopp_dry` 5 zählt acht Spalten.
 
 `/reload` genügt.
+
+## 0.168.12 -- Verschieben auch im Bearbeitungsmodus des Spiels
+
+Verlangt: „können wir die Verschiebefunktion auch noch zusätzlich im
+Bearbeitungsmodus mit anbieten“.
+
+- Öffnet man den Bearbeitungsmodus des Spiels (Esc -> Bearbeitungsmodus),
+  stehen Sanas blaue Griffe da wie nach `/sana frei`; schließt man ihn,
+  gehen sie wieder. `/sana frei`, der Knopf auf der Seite und der
+  Minimapknopf bleiben, wie sie sind.
+- Woher: `EditModeManagerFrameMixin` meldet `EditMode.Enter` und
+  `EditMode.Exit` über `EventRegistry` (EditModeManager.lua:107 und
+  :126, forever); `TriggerEvent` ruft jeden Hörer hinter
+  `securecallfunction`, der Bearbeitungsmodus wird also nicht eingefärbt.
+- Wer vorher schon verschiebt, behält es nach dem Schließen. Wer
+  mittendrin von Hand ausschaltet, bekommt beim Schließen nichts wieder
+  angeschaltet.
+- Gespeichert wird wie immer beim Loslassen -- „Änderungen verwerfen“
+  im Bearbeitungsmodus nimmt Sanas Lage NICHT zurück.
+- Ein Client ohne `EventRegistry` lädt unverändert.
+
+Attrappe: `EventRegistry` mit `RegisterCallback` und `TriggerEvent`.
+Neu: `Pruefung/bearbeitungsmodus_dry.lua` (102 Durchläufe), fünf
+Gegenproben schlagen an.
+
+`/reload` genügt.

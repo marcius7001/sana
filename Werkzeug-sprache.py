@@ -327,6 +327,11 @@ E('Klickzauber: neuer Haken „Ziel“ je Belegung -- wählt die angeklickte Ein
   fr="Click Casting\xa0: nouvelle case «\xa0Cible\xa0» par affectation -- cible aussi l'unité cliquée avant de lancer le sort.",
   es='Click Casting: nueva casilla "Objetivo" por asignación -- además selecciona como objetivo la unidad pulsada antes de lanzar el hechizo.',
   ru='Click Casting: новая галочка «Цель» для каждой привязки -- дополнительно выбирает нажатую единицу целью перед применением заклинания.')
+E('Verschieben: öffnest du den Bearbeitungsmodus des Spiels, lassen sich auch diese Unitframes an den blauen Flächen ziehen. Beim Schließen verschwinden die Flächen wieder.',
+  "Moving: when you open the game's Edit Mode, these unit frames can be dragged by their blue handles too. The handles disappear again when you close it.",
+  fr="Déplacement\xa0: quand vous ouvrez le mode Édition du jeu, ces cadres d'unité se déplacent aussi par leurs surfaces bleues. Elles disparaissent à la fermeture.",
+  es='Mover: al abrir el modo de edición del juego, estos marcos de unidad también se arrastran por sus superficies azules. Desaparecen de nuevo al cerrarlo.',
+  ru='Перемещение: при открытии режима редактирования игры эти рамки тоже можно перетаскивать за синие области. При закрытии они снова исчезают.')
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

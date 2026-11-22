@@ -857,6 +857,7 @@ L.Lade("ru", {
     ["Versatz waagerecht"] = "Смещение по горизонтали",
     ["Verschieben an"] = "Открепить",
     ["Verschieben aus"] = "Закрепить",
+    ["Verschieben: öffnest du den Bearbeitungsmodus des Spiels, lassen sich auch diese Unitframes an den blauen Flächen ziehen. Beim Schließen verschwinden die Flächen wieder."] = "Перемещение: при открытии режима редактирования игры эти рамки тоже можно перетаскивать за синие области. При закрытии они снова исчезают.",
     ["Verschiebt das Ziel des Mitglieds senkrecht, in Bildpunkten."] = "Сдвигает цель участника по вертикали, в пикселях.",
     ["Verschiebt das Ziel des Mitglieds waagerecht, in Bildpunkten."] = "Сдвигает цель участника по горизонтали, в пикселях.",
     ["Verschiebt den Indikator senkrecht, in Bildpunkten: positiv nach oben, negativ nach unten."] = "Сдвигает индикатор по вертикали, в пикселях: положительное значение – вверх, отрицательное – вниз.",

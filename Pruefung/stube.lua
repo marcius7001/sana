@@ -2826,6 +2826,34 @@ function Stube.Umgebung(welt)
         -- angefasster Geheimwert: ein Wurf hinter der Fehlerschranke
         -- soll einen Lauf ROT machen, nicht leiser. Ein Lauf, der den
         -- Wurf selbst bestellt, setzt Stube.wurfErwartet.
+        -- EventRegistry (0.168.12), so weit Kern/Verschieben.lua es
+        -- braucht: RegisterCallback(ereignis, fn, besitzer) -- je
+        -- Besitzer und Ereignis EIN Hörer, eine Zahl als Besitzer ist
+        -- verboten (CallbackRegistry.lua:112-131) -- und TriggerEvent,
+        -- das jeden Hörer für sich ruft (securecallfunction, ebd.:201):
+        -- wirft einer, laufen die anderen weiter. welt.ohneRegistry:
+        -- ein Client ohne.
+        EventRegistry = (not welt.ohneRegistry) and {
+            _hoerer = {},
+            RegisterCallback = function(self, ereignis, fn, besitzer)
+                if type(ereignis) ~= "string" then error("'event' requires string type") end
+                if type(fn) ~= "function" then error("'func' requires function type") end
+                if type(besitzer) == "number" then error("'owner' as number is reserved") end
+                if besitzer == nil then besitzer = {} end
+                self._hoerer[ereignis] = self._hoerer[ereignis] or {}
+                self._hoerer[ereignis][besitzer] = fn
+                return besitzer
+            end,
+            TriggerEvent = function(self, ereignis, ...)
+                for besitzer, fn in pairs(self._hoerer[ereignis] or {}) do
+                    local ok, wie = pcall(fn, besitzer, ...)
+                    if not ok then
+                        Stube.gemeldet = Stube.gemeldet or {}
+                        Stube.gemeldet[#Stube.gemeldet + 1] = tostring(wie)
+                    end
+                end
+            end,
+        } or nil,
         geterrorhandler = function()
             return function(wie)
                 Stube.gemeldet = Stube.gemeldet or {}

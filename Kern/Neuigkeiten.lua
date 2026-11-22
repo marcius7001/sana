@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.12", zeilen = {
+        "Verschieben: öffnest du den Bearbeitungsmodus des Spiels, lassen sich auch diese Unitframes an den blauen Flächen ziehen. Beim Schließen verschwinden die Flächen wieder.",
+    }},
     {version = "0.168.11", zeilen = {
         "Klickzauber: neuer Haken „Ziel“ je Belegung -- wählt die angeklickte Einheit zusätzlich als Ziel an, bevor der Zauber gewirkt wird.",
     }},

@@ -461,3 +461,61 @@ function V.Zuruecksetzen()
     for _, fn in ipairs(nachher) do fn() end
     return true
 end
+
+-------------------------------------------------
+-- AUCH IN BLIZZARDS BEARBEITUNGSMODUS (0.168.12)
+--
+-- Verlangt: "können wir die Verschiebefunktion auch noch zusätzlich im
+-- Bearbeitungsmodus mit anbieten". Öffnet der Nutzer den
+-- Bearbeitungsmodus des Spiels (Esc -> Bearbeitungsmodus), stehen
+-- Sanas Griffe da wie nach /sana frei; schließt er ihn, gehen sie
+-- wieder.
+--
+-- WOHER: EditModeManagerFrameMixin:EnterEditMode und :ExitEditMode
+-- melden "EditMode.Enter" und "EditMode.Exit" über EventRegistry
+-- (Blizzard_EditMode/Shared/EditModeManager.lua:107 und :126, forever).
+-- Blizzards eigene Rahmen hören genau so zu (TargetFrame.lua:117).
+-- TriggerEvent ruft jeden Hörer hinter securecallfunction
+-- (CallbackRegistry.lua:201) -- ein Hörer aus einem Addon färbt den
+-- Bearbeitungsmodus also nicht ein.
+--
+-- WER VORHER SCHON VERSCHIEBT, BEHAELT ES: nur was der
+-- Bearbeitungsmodus selbst eingeschaltet hat, schaltet sein Ende
+-- wieder aus. Wer mittendrin von Hand ausschaltet, bekommt beim
+-- Schließen nichts wieder angeschaltet.
+--
+-- IM KAMPF: das Spiel schließt den Bearbeitungsmodus bei Kampfbeginn
+-- selbst (CheckHideAndLockEditMode). Die Griffe sind eigene,
+-- ungeschützte Flächen -- sie zu verstecken ist dort erlaubt; ein
+-- laufender Zug endet über V.ZugBeenden (oben).
+-------------------------------------------------
+local vomModus = false
+
+function V.ModusBetreten()
+    if V.offen then
+        vomModus = false
+        return false
+    end
+    vomModus = true
+    V.Umschalten(true)
+    return true
+end
+
+function V.ModusVerlassen()
+    if not vomModus then return false end
+    vomModus = false
+    -- Wer beim Schließen noch einen Griff hält: erst die Lage merken.
+    V.ZugBeenden()
+    if V.offen then V.Umschalten(false) end
+    return true
+end
+
+do
+    local R = _G.EventRegistry
+    if type(R) == "table" and type(R.RegisterCallback) == "function" then
+        -- Der Besitzer ist V: je Besitzer und Ereignis genau ein Hörer,
+        -- ein zweites Laden dieser Datei verdoppelt also nichts.
+        pcall(R.RegisterCallback, R, "EditMode.Enter", function() V.ModusBetreten() end, V)
+        pcall(R.RegisterCallback, R, "EditMode.Exit", function() V.ModusVerlassen() end, V)
+    end
+end

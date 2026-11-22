@@ -857,6 +857,7 @@ L.Lade("es", {
     ["Versatz waagerecht"] = "Desplaz. horizontal",
     ["Verschieben an"] = "Desbloquear",
     ["Verschieben aus"] = "Bloquear",
+    ["Verschieben: öffnest du den Bearbeitungsmodus des Spiels, lassen sich auch diese Unitframes an den blauen Flächen ziehen. Beim Schließen verschwinden die Flächen wieder."] = "Mover: al abrir el modo de edición del juego, estos marcos de unidad también se arrastran por sus superficies azules. Desaparecen de nuevo al cerrarlo.",
     ["Verschiebt das Ziel des Mitglieds senkrecht, in Bildpunkten."] = "Desplaza el objetivo del miembro en vertical, en píxeles.",
     ["Verschiebt das Ziel des Mitglieds waagerecht, in Bildpunkten."] = "Desplaza el objetivo del miembro en horizontal, en píxeles.",
     ["Verschiebt den Indikator senkrecht, in Bildpunkten: positiv nach oben, negativ nach unten."] = "Desplaza el indicador en vertical, en píxeles: positivo hacia arriba, negativo hacia abajo.",

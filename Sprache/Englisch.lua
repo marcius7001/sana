@@ -861,6 +861,7 @@ L.Lade("en", {
     ["Versatz waagerecht"] = "Horizontal Offset",
     ["Verschieben an"] = "Unlock",
     ["Verschieben aus"] = "Lock",
+    ["Verschieben: öffnest du den Bearbeitungsmodus des Spiels, lassen sich auch diese Unitframes an den blauen Flächen ziehen. Beim Schließen verschwinden die Flächen wieder."] = "Moving: when you open the game's Edit Mode, these unit frames can be dragged by their blue handles too. The handles disappear again when you close it.",
     ["Verschiebt das Ziel des Mitglieds senkrecht, in Bildpunkten."] = "Moves the member's target vertically, in pixels.",
     ["Verschiebt das Ziel des Mitglieds waagerecht, in Bildpunkten."] = "Moves the member's target horizontally, in pixels.",
     ["Verschiebt den Indikator senkrecht, in Bildpunkten: positiv nach oben, negativ nach unten."] = "Moves the indicator vertically, in pixels: positive up, negative down.",

@@ -857,6 +857,7 @@ L.Lade("fr", {
     ["Versatz waagerecht"] = "Décalage horizontal",
     ["Verschieben an"] = "Déverrouiller",
     ["Verschieben aus"] = "Verrouiller",
+    ["Verschieben: öffnest du den Bearbeitungsmodus des Spiels, lassen sich auch diese Unitframes an den blauen Flächen ziehen. Beim Schließen verschwinden die Flächen wieder."] = "Déplacement : quand vous ouvrez le mode Édition du jeu, ces cadres d'unité se déplacent aussi par leurs surfaces bleues. Elles disparaissent à la fermeture.",
     ["Verschiebt das Ziel des Mitglieds senkrecht, in Bildpunkten."] = "Décale la cible du membre verticalement, en pixels.",
     ["Verschiebt das Ziel des Mitglieds waagerecht, in Bildpunkten."] = "Décale la cible du membre horizontalement, en pixels.",
     ["Verschiebt den Indikator senkrecht, in Bildpunkten: positiv nach oben, negativ nach unten."] = "Décale l’indicateur verticalement, en pixels : positif vers le haut, négatif vers le bas.",
