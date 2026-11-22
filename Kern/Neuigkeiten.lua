@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.13", zeilen = {
+        "Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen wie die Elemente des Spiels -- blau, angeklickt gelb mit Namen -- und lassen sich daran ziehen.",
+    }},
     {version = "0.168.12", zeilen = {
         "Verschieben: öffnest du den Bearbeitungsmodus des Spiels, lassen sich auch diese Unitframes an den blauen Flächen ziehen. Beim Schließen verschwinden die Flächen wieder.",
     }},

@@ -104,6 +104,7 @@ L.Lade("es", {
     ["Bannbare Debuffs"] = "Perjuicios disipables",
     ["Bannbares deutlich zeigen"] = "Destacar lo disipable",
     ["Bearbeitungsmodus"] = "Modo edición",
+    ["Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen wie die Elemente des Spiels -- blau, angeklickt gelb mit Namen -- und lassen sich daran ziehen."] = "Modo de edición: estos marcos de unidad llevan ahí el mismo marco de selección que los elementos del juego -- azul, amarillo con su nombre al pulsarlos -- y se arrastran por él.",
     ["Bedrohung"] = "Amenaza",
     ["Bedrohung (Leiste)"] = "Amenaza (barra)",
     ["Bedrohung (Prozent)"] = "Amenaza (porcentaje)",

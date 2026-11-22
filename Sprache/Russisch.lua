@@ -104,6 +104,7 @@ L.Lade("ru", {
     ["Bannbare Debuffs"] = "Рассеиваемые дебаффы",
     ["Bannbares deutlich zeigen"] = "Выделить то, что можно рассеять",
     ["Bearbeitungsmodus"] = "Редактировать",
+    ["Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen wie die Elemente des Spiels -- blau, angeklickt gelb mit Namen -- und lassen sich daran ziehen."] = "Режим редактирования: эти рамки теперь получают там ту же рамку выделения, что и элементы игры -- синюю, после щелчка жёлтую с названием -- и перетаскиваются за неё.",
     ["Bedrohung"] = "Угроза",
     ["Bedrohung (Leiste)"] = "Угроза (полоса)",
     ["Bedrohung (Prozent)"] = "Угроза (проценты)",

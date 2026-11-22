@@ -17429,3 +17429,33 @@ Neu: `Pruefung/bearbeitungsmodus_dry.lua` (102 Durchläufe), fünf
 Gegenproben schlagen an.
 
 `/reload` genügt.
+
+## 0.168.13 -- Bearbeitungsmodus, Stufe 1: der Auswahlrahmen des Spiels
+
+Gemeldet mit Bild: „das Addon WIM kann das aber besser“ -- dessen
+Fenster trägt im Bearbeitungsmodus denselben Rahmen wie Blizzards
+eigene Elemente. Angesehen wurde, WIE es das tut (drei Vorlagen des
+Spiels); übernommen ist kein Code.
+
+- Im Bearbeitungsmodus des Spiels trägt jeder Sana-Griff statt der
+  blauen Fläche `EditModeSystemSelectionTemplate`
+  (EditModeSystemTemplates.xml:35, forever): blau beim Überfahren,
+  nach dem Anklicken gelb mit dem Namen des Unitframes.
+- Gezogen wird am Rahmen, über dieselben Funktionen wie am Griff
+  (Kampffrage, Lage merken).
+- Ein angeklicktes Sana-Unitframe löst die Auswahl des Spiels
+  (`ClearSelectedSystem`); wählt man ein Element des Spiels, ist Sanas
+  nicht mehr gelb (`hooksecurefunc` auf `SelectSystem`).
+- Die drei Skripte der Vorlage rufen ihren Elternrahmen als
+  Blizzard-System und sind darum ersetzt.
+- `/sana frei` außerhalb des Bearbeitungsmodus zeigt weiter die blaue
+  Fläche. Ein Client ohne die Vorlage auch im Bearbeitungsmodus.
+
+Noch nicht: das Feld unter dem Bearbeitungsmodus-Fenster (Stufe 2) und
+der Dialog beim Anklicken (Stufe 3).
+
+Attrappe: die Vorlage (ihre Skripte werfen an einem fremden Rahmen) und
+`EditModeManagerFrame`. `bearbeitungsmodus_dry` 6 und 7, zehn
+Gegenproben schlagen an.
+
+`/reload` genügt.

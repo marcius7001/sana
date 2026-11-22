@@ -10,6 +10,9 @@ Bearbeitungsmodus mit anbieten".
   3. Wer mittendrin von Hand ausschaltet, bekommt nichts zurück.
   4. Im Kampf: das Verstecken der Griffe ist keine gesperrte Handlung.
   5. Ein Client ohne EventRegistry lädt trotzdem.
+  6. Im Bearbeitungsmodus trägt jeder Griff den Auswahlrahmen des
+     Spiels: blau, angeklickt gelb mit Namen, am Rahmen ziehbar.
+  7. Ein Client ohne die Vorlage behält die blaue Fläche.
 
 WAS DIE ATTRAPPE NICHT KANN: den Bearbeitungsmodus öffnen. Dass er
 genau diese beiden Ereignisse meldet, steht in
@@ -123,6 +126,115 @@ do
         type(S5.kern.verschieben) == "table"
         and type(S5.kern.verschieben.ModusBetreten) == "function")
     pruefe("5 von Hand geht es weiter", S5.kern.verschieben.Umschalten(true), true)
+end
+
+-------------------------------------------------
+-- 6. Der Auswahlrahmen des Spiels (0.168.13)
+-------------------------------------------------
+do
+    local M = u.EditModeManagerFrame
+    wahr("6 die Attrappe hat kein EditModeManagerFrame", type(M) == "table")
+    R:TriggerEvent("EditMode.Enter")
+    local mit = 0
+    for _, e in ipairs(V.griffe) do
+        local sel = e.auswahl
+        if type(sel) == "table" then
+            mit = mit + 1
+            wahr("6 der Rahmen ist nicht zu sehen", sel:IsShown())
+            pruefe("6 der Rahmen ist nicht blau (hervorgehoben)", sel._bild, "highlight")
+            pruefe("6 der Rahmen hängt nicht am Griff", sel._eltern, e.griff)
+            pruefe("6 die blaue Fläche steht noch", e.griff.sanaFlaeche:IsShown(), false)
+            pruefe("6 der Text des Griffs steht noch", e.griff.sanaText:IsShown(), false)
+            -- Die drei Skripte der Vorlage sind ersetzt: die der Attrappe
+            -- werfen an einem fremden Rahmen.
+            for _, n in ipairs({"OnMouseDown", "OnDragStart", "OnDragStop"}) do
+                local ok = pcall(sel._skripte[n], sel)
+                wahr("6 " .. n .. " ist noch das Skript der Vorlage", ok)
+            end
+        end
+    end
+    pruefe("6 nicht jeder Griff trägt den Rahmen des Spiels", mit, #V.griffe)
+
+    -- ANKLICKEN: gelb, mit Namen; die Auswahl des Spiels wird gelöst.
+    local e1, e2 = V.griffe[1], V.griffe[2]
+    local vorher = M._geloest
+    e1.auswahl._skripte.OnMouseDown(e1.auswahl)
+    pruefe("6 angeklickt und nicht gelb", e1.auswahl._bild, "selected")
+    pruefe("6 der Name im Rahmen ist nicht der des Griffs",
+        e1.auswahl._name, e1.griff.sanaText:GetText())
+    wahr("6 der Name ist leer", type(e1.auswahl._name) == "string" and e1.auswahl._name ~= "")
+    pruefe("6 die Auswahl des Spiels wurde nicht gelöst", M._geloest, vorher + 1)
+    pruefe("6 V.Gewaehlt nennt ihn nicht", V.Gewaehlt(), e1)
+    -- Ein zweiter: der erste wird wieder blau.
+    if e2 then
+        e2.auswahl._skripte.OnMouseDown(e2.auswahl)
+        pruefe("6 der zweite ist nicht gelb", e2.auswahl._bild, "selected")
+        pruefe("6 der erste ist noch gelb", e1.auswahl._bild, "highlight")
+    end
+    -- Wählt der Nutzer ein Element des SPIELS, ist Sanas nicht mehr gelb.
+    M:SelectSystem({})
+    pruefe("6 nach SelectSystem ist noch etwas von Sana gewählt", V.Gewaehlt(), nil)
+    if e2 then pruefe("6 nach SelectSystem ist der Rahmen noch gelb", e2.auswahl._bild, "highlight") end
+
+    -- ZIEHEN am Rahmen: derselbe Weg wie am Griff -- bewegt, gemerkt.
+    local ziel = e1.ziel
+    local bewegt, gehalten = 0, 0
+    rawset(ziel, "StartMoving", function() bewegt = bewegt + 1 end)
+    rawset(ziel, "StopMovingOrSizing", function() gehalten = gehalten + 1 end)
+    e1.auswahl._skripte.OnDragStart(e1.auswahl)
+    pruefe("6 das Ziehen am Rahmen bewegt nichts", bewegt, 1)
+    wahr("6 der Zug ist nicht gemerkt", V.Zieht())
+    e1.auswahl._skripte.OnDragStop(e1.auswahl)
+    pruefe("6 das Loslassen hält nicht an", gehalten, 1)
+    pruefe("6 nach dem Loslassen zieht noch etwas", V.Zieht(), false)
+    -- Im Kampf beginnt kein Zug.
+    welt.kampf = true
+    e1.auswahl._skripte.OnDragStart(e1.auswahl)
+    pruefe("6 im Kampf wurde am Rahmen gezogen", bewegt, 1)
+    welt.kampf = false
+    rawset(ziel, "StartMoving", nil); rawset(ziel, "StopMovingOrSizing", nil)
+
+    -- SCHLIESSEN: Rahmen weg, und beim nächsten /sana frei ist die
+    -- blaue Fläche wieder da.
+    R:TriggerEvent("EditMode.Exit")
+    for _, e in ipairs(V.griffe) do
+        if e.auswahl then pruefe("6 nach dem Schließen steht der Rahmen noch", e.auswahl:IsShown(), false) end
+    end
+    V.Umschalten(true)
+    for _, e in ipairs(V.griffe) do
+        pruefe("6 nach dem Schließen fehlt die blaue Fläche", e.griff.sanaFlaeche:IsShown(), true)
+        pruefe("6 nach dem Schließen fehlt der Text", e.griff.sanaText:IsShown(), true)
+        if e.auswahl then pruefe("6 /sana frei zeigt den Rahmen des Spiels", e.auswahl:IsShown(), false) end
+    end
+    -- Wer vorher schon verschob: im Modus der Rahmen des Spiels,
+    -- danach wieder blau und weiter an.
+    R:TriggerEvent("EditMode.Enter")
+    pruefe("6 vorher an: im Modus steht die blaue Fläche",
+        V.griffe[1].griff.sanaFlaeche:IsShown(), false)
+    R:TriggerEvent("EditMode.Exit")
+    pruefe("6 vorher an: danach aus", V.offen, true)
+    pruefe("6 vorher an: danach fehlt die blaue Fläche",
+        V.griffe[1].griff.sanaFlaeche:IsShown(), true)
+    pruefe("6 vorher an: der Griff nimmt die Maus nicht wieder",
+        V.griffe[1].griff._maus, true)
+    V.Umschalten(false)
+end
+
+-------------------------------------------------
+-- 7. Ein Client ohne die Vorlage: die blaue Fläche bleibt
+-------------------------------------------------
+do
+    local S7, u7 = Welt({ohneAuswahl = true})
+    local V7 = S7.kern.verschieben
+    u7.EventRegistry:TriggerEvent("EditMode.Enter")
+    pruefe("7 ohne Vorlage ist das Verschieben nicht an", V7.offen, true)
+    for _, e in ipairs(V7.griffe) do
+        pruefe("7 ohne Vorlage gibt es doch einen Rahmen", e.auswahl, false)
+        pruefe("7 ohne Vorlage fehlt die blaue Fläche", e.griff.sanaFlaeche:IsShown(), true)
+        pruefe("7 ohne Vorlage nimmt der Griff die Maus nicht", e.griff._maus, true)
+    end
+    u7.EventRegistry:TriggerEvent("EditMode.Exit")
+    pruefe("7 ohne Vorlage: nach dem Schließen noch an", V7.offen, false)
 end
 
 print("---- bearbeitungsmodus_dry" .. (KARG and " (karg)" or "") .. ": "

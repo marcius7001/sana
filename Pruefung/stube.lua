@@ -2077,6 +2077,41 @@ function Stube.Umgebung(welt)
             -- Rückkopplung, gegen die Fenster.lua einen Riegel baut,
             -- im Trockenlauf unsichtbar -- und ein Riegel, den nichts
             -- prüft, ist kein Riegel.
+            -- EditModeSystemSelectionTemplate (0.168.13), so weit
+            -- Kern/Verschieben.lua es braucht: ShowHighlighted und
+            -- ShowSelected stellen isSelected und zeigen
+            -- (EditModeSystemTemplates.lua:3254-3273); die Skripte der
+            -- Vorlage rufen den Elternrahmen als Blizzard-System und
+            -- WERFEN darum an einem fremden Rahmen -- wer sie nicht
+            -- ersetzt, fällt hier auf. welt.ohneAuswahl: ein Client
+            -- ohne die Vorlage.
+            if vorlage == "EditModeSystemSelectionTemplate" then
+                if welt.ohneAuswahl then
+                    error("CreateFrame: unbekannte Vorlage EditModeSystemSelectionTemplate")
+                end
+                local r = Stube.Attrappe(art, name)
+                r._eltern, r._vorlage = eltern, vorlage
+                r.parent = eltern
+                r._gezeigt = true
+                r.ShowHighlighted = function(self)
+                    self.isSelected = false
+                    self._bild = "highlight"
+                    self:Show()
+                end
+                r.ShowSelected = function(self)
+                    assert(type(self.system) == "table"
+                        and type(self.system.GetSystemName) == "function",
+                        "ShowSelected: sel.system:GetSystemName fehlt")
+                    self.isSelected = true
+                    self._bild = "selected"
+                    self._name = self.system:GetSystemName()
+                    self:Show()
+                end
+                local function Fremd() error("Vorlagenskript am fremden Rahmen: self.parent ist kein Blizzard-System") end
+                r._skripte = r._skripte or {}
+                r._skripte.OnMouseDown, r._skripte.OnDragStart, r._skripte.OnDragStop = Fremd, Fremd, Fremd
+                return r
+            end
             if vorlage == "MinimalSliderWithSteppersTemplate" then
                 local r = Stube.Attrappe(art, name)
                 r._eltern, r._vorlage = eltern, vorlage
@@ -2833,6 +2868,14 @@ function Stube.Umgebung(welt)
         -- das jeden Hörer für sich ruft (securecallfunction, ebd.:201):
         -- wirft einer, laufen die anderen weiter. welt.ohneRegistry:
         -- ein Client ohne.
+        -- EditModeManagerFrame (0.168.13): nur die zwei Methoden, die
+        -- Kern/Verschieben.lua anfasst. Gezählt wird, wie oft Sana die
+        -- Auswahl des Spiels löst.
+        EditModeManagerFrame = (not welt.ohneRegistry) and {
+            _geloest = 0,
+            ClearSelectedSystem = function(self) self._geloest = self._geloest + 1 end,
+            SelectSystem = function(self, system) self._gewaehlt = system end,
+        } or nil,
         EventRegistry = (not welt.ohneRegistry) and {
             _hoerer = {},
             RegisterCallback = function(self, ereignis, fn, besitzer)

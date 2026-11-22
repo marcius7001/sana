@@ -308,3 +308,4 @@ Newest version at the bottom.
 | 0.168.10 | Test harness: nine aura test runs no longer pass when aura containers are missing; an event handler that throws now fails the run; syntax check requires luac 5.1; per-run time limit; new tests for version messages, max power, long buff learning, base opacity floor and the first container probe in combat. Addon: removed five functions nobody called, corrected one comment |
 | 0.168.11 | Click Casting: new "Target" checkbox per binding -- also targets the clicked unit (/target [@mouseover]) before the spell is cast |
 | 0.168.12 | Moving: opening the game's Edit Mode now also shows Sana's blue drag handles, closing it hides them again; if you had moving switched on before, it stays on |
+| 0.168.13 | Edit Mode: Sana's unit frames now use the game's own selection frame there (blue on hover, yellow with the frame's name once clicked) and are dragged by it; outside Edit Mode the blue handles stay as before |

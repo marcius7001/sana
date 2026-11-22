@@ -108,6 +108,7 @@ L.Lade("en", {
     ["Bannbare Debuffs"] = "Dispellable Debuffs",
     ["Bannbares deutlich zeigen"] = "Making Dispellable Debuffs Stand Out",
     ["Bearbeitungsmodus"] = "Edit Mode",
+    ["Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen wie die Elemente des Spiels -- blau, angeklickt gelb mit Namen -- und lassen sich daran ziehen."] = "Edit Mode: these unit frames now wear the same selection frame there as the game's own elements -- blue, yellow with their name once clicked -- and can be dragged by it.",
     ["Bedrohung"] = "Threat",
     ["Bedrohung (Leiste)"] = "Threat (Bar)",
     ["Bedrohung (Prozent)"] = "Threat (Percent)",

@@ -332,6 +332,11 @@ E('Verschieben: öffnest du den Bearbeitungsmodus des Spiels, lassen sich auch d
   fr="Déplacement\xa0: quand vous ouvrez le mode Édition du jeu, ces cadres d'unité se déplacent aussi par leurs surfaces bleues. Elles disparaissent à la fermeture.",
   es='Mover: al abrir el modo de edición del juego, estos marcos de unidad también se arrastran por sus superficies azules. Desaparecen de nuevo al cerrarlo.',
   ru='Перемещение: при открытии режима редактирования игры эти рамки тоже можно перетаскивать за синие области. При закрытии они снова исчезают.')
+E('Bearbeitungsmodus: diese Unitframes tragen dort jetzt denselben Auswahlrahmen wie die Elemente des Spiels -- blau, angeklickt gelb mit Namen -- und lassen sich daran ziehen.',
+  "Edit Mode: these unit frames now wear the same selection frame there as the game's own elements -- blue, yellow with their name once clicked -- and can be dragged by it.",
+  fr="Mode Édition\xa0: ces cadres d'unité y portent désormais le même cadre de sélection que les éléments du jeu -- bleu, jaune avec leur nom après un clic -- et se déplacent par lui.",
+  es='Modo de edición: estos marcos de unidad llevan ahí el mismo marco de selección que los elementos del juego -- azul, amarillo con su nombre al pulsarlos -- y se arrastran por él.',
+  ru='Режим редактирования: эти рамки теперь получают там ту же рамку выделения, что и элементы игры -- синюю, после щелчка жёлтую с названием -- и перетаскиваются за неё.')
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

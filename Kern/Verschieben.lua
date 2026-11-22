@@ -177,6 +177,7 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     local flaeche = griff:CreateTexture(nil, "BACKGROUND")
     flaeche:SetAllPoints(griff)
     flaeche:SetColorTexture(0.1, 0.5, 0.9, 0.35)
+    griff.sanaFlaeche = flaeche     -- für den Auswahlrahmen (0.168.13)
 
     local text = griff:CreateFontString(nil, "OVERLAY")
     text:SetFontObject("GameFontHighlight")
@@ -198,12 +199,15 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     griff:RegisterForDrag("LeftButton")
     -- griff und nicht das Argument: der Merker hängt an DIESEM Griff,
     -- gleich, wer das Skript ruft.
-    griff:SetScript("OnDragStart", function()
+    -- Beide Zugfunktionen hängen am Griff (0.168.13): der
+    -- Auswahlrahmen des Bearbeitungsmodus zieht mit DENSELBEN.
+    griff.sanaZugAn = function()
         if not V.ZiehenFrei(true) then return end
         griff.sanaZieht = true
         zieht = {halter = griff, ziel = ziel}
         ziel:StartMoving()
-    end)
+    end
+    griff:SetScript("OnDragStart", griff.sanaZugAn)
     -- DER SPEICHER KANN WECHSELN (0.147.0, Profilwechsel ohne /reload).
     -- Bis dahin hielt dieser Griff die Tabelle fest, die beim Bau in
     -- der Datenbank stand -- nach einem Profilwechsel schriebe das
@@ -218,14 +222,15 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
     else
         eintrag.speicher = gespeichert
     end
-    griff:SetScript("OnDragStop", function()
+    griff.sanaZugAus = function()
         -- Nur beenden, was hier begonnen hat: im Kampf begann nichts.
         if not griff.sanaZieht then return end
         griff.sanaZieht = nil
         zieht = nil
         ziel:StopMovingOrSizing()
         V.LageMerken(ziel)
-    end)
+    end
+    griff:SetScript("OnDragStop", griff.sanaZugAus)
 
     -- name (0.125.0): unter diesem Namen merkt Kern/Skala die EIGENE
     -- Skala des Rahmens. Es ist die Beschriftung des Griffs -- ein
@@ -424,6 +429,11 @@ function V.Umschalten(an)
             eintrag.griff:Hide()
         end
     end
+    -- Im Bearbeitungsmodus tragen die Griffe den Rahmen des Spiels;
+    -- ein An- und Ausschalten von Hand ändert daran nichts.
+    if V.offen and type(V.ImModus) == "function" and V.ImModus() then
+        V.Aussehen("spiel")
+    end
     return V.offen
 end
 
@@ -491,21 +501,127 @@ end
 -------------------------------------------------
 local vomModus = false
 
-function V.ModusBetreten()
-    if V.offen then
-        vomModus = false
-        return false
+-------------------------------------------------
+-- DER AUSWAHLRAHMEN DES SPIELS (0.168.13)
+--
+-- Gemeldet mit Bild: "das Addon WIM kann das aber besser" -- dessen
+-- Fenster trägt im Bearbeitungsmodus denselben Rahmen wie Blizzards
+-- eigene Elemente (blau beim Überfahren, gelb nach dem Anklicken, mit
+-- Namen), Sana legte seine blaue Fläche darüber.
+--
+-- WOHER: EditModeSystemSelectionTemplate
+-- (Blizzard_EditMode/Shared/EditModeSystemTemplates.xml:35, forever).
+-- Eine Anmeldung für fremde Systeme bietet das Spiel nicht -- die
+-- Systeme sind über ein Enum festgelegt --, die VORLAGE aber darf
+-- jeder anlegen. Ihre drei Skripte rufen den Elternrahmen als
+-- Blizzard-System (self.parent:OnDragStart, SelectSystem(self.parent),
+-- EditModeSystemTemplates.lua:3283-3293) und werden darum ersetzt;
+-- der Name kommt über sel.system:GetSystemName() (ebd.:3334).
+--
+-- DER RAHMEN HAENGT AM GRIFF, nicht am Halter: der Griff ist eine
+-- eigene, ungeschützte Fläche. Gezogen wird mit den Funktionen des
+-- Griffs -- eine Stelle, die den Kampf fragt und die Lage merkt.
+--
+-- FEHLT DIE VORLAGE (ein anderer Client), bleibt es bei der blauen
+-- Fläche: V.AuswahlBauen liefert nil, und nichts sonst ändert sich.
+-------------------------------------------------
+local gewaehlt = nil        -- der Eintrag, dessen Rahmen gelb ist
+
+local function AuswahlLoesen()
+    local e = gewaehlt
+    gewaehlt = nil
+    if e and e.auswahl and e.auswahl:IsShown() then
+        pcall(e.auswahl.ShowHighlighted, e.auswahl)
     end
-    vomModus = true
-    V.Umschalten(true)
-    return true
+end
+V.AuswahlLoesen = AuswahlLoesen
+function V.Gewaehlt() return gewaehlt end
+
+function V.AuswahlBauen(eintrag)
+    if eintrag.auswahl ~= nil then return eintrag.auswahl or nil end
+    eintrag.auswahl = false     -- einmal versucht, auch wenn es misslingt
+    local ok, sel = pcall(CreateFrame, "Frame", nil, eintrag.griff,
+        "EditModeSystemSelectionTemplate")
+    if not ok or type(sel) ~= "table"
+        or type(sel.ShowHighlighted) ~= "function"
+        or type(sel.ShowSelected) ~= "function" then
+        return nil
+    end
+    sel:SetAllPoints(eintrag.griff)
+    -- Die Vorlage bringt MEDIUM/1000 mit; der Griff liegt auf HIGH.
+    -- Der Rahmen gehört ÜBER ihn, sonst läge er unter fremden Fenstern
+    -- derselben Schicht, die der Griff überdeckt.
+    sel:SetFrameStrata("HIGH")
+    sel:SetFrameLevel(eintrag.griff:GetFrameLevel() + 1)
+    sel.system = {GetSystemName = function()
+        local t = eintrag.griff.sanaText
+        return (t and t:GetText()) or ""
+    end}
+    sel:RegisterForDrag("LeftButton")
+    sel:SetScript("OnMouseDown", function()
+        if gewaehlt == eintrag then return end
+        -- Blizzards eigene Auswahl lösen, sonst wären zwei Elemente
+        -- zugleich gelb.
+        local M = _G.EditModeManagerFrame
+        if type(M) == "table" and type(M.ClearSelectedSystem) == "function" then
+            pcall(M.ClearSelectedSystem, M)
+        end
+        AuswahlLoesen()
+        gewaehlt = eintrag
+        pcall(sel.ShowSelected, sel)
+    end)
+    sel:SetScript("OnDragStart", function() eintrag.griff.sanaZugAn() end)
+    sel:SetScript("OnDragStop", function() eintrag.griff.sanaZugAus() end)
+    sel:Hide()
+    eintrag.auswahl = sel
+    return sel
+end
+
+-- "spiel": der Auswahlrahmen, die blaue Fläche und ihr Text weg.
+-- Sonst: wie immer. Rückgabe: wie viele Griffe den Rahmen des Spiels
+-- tragen.
+function V.Aussehen(art)
+    local n = 0
+    for _, eintrag in ipairs(griffe) do
+        local griff = eintrag.griff
+        local sel = (art == "spiel") and V.AuswahlBauen(eintrag) or nil
+        if sel then
+            n = n + 1
+            if griff.sanaFlaeche then griff.sanaFlaeche:Hide() end
+            if griff.sanaText then griff.sanaText:Hide() end
+            -- Der Rahmen nimmt die Maus, nicht der Griff darunter.
+            griff:EnableMouse(false)
+            pcall(sel.ShowHighlighted, sel)
+        else
+            if eintrag.auswahl then eintrag.auswahl:Hide() end
+            if griff.sanaFlaeche then griff.sanaFlaeche:Show() end
+            if griff.sanaText then griff.sanaText:Show() end
+            griff:EnableMouse(V.offen and true or false)
+        end
+    end
+    if art ~= "spiel" then gewaehlt = nil end
+    return n
+end
+
+local imModus = false
+function V.ImModus() return imModus end
+
+function V.ModusBetreten()
+    imModus = true
+    vomModus = not V.offen
+    if vomModus then V.Umschalten(true) end
+    V.Aussehen("spiel")
+    return vomModus
 end
 
 function V.ModusVerlassen()
-    if not vomModus then return false end
-    vomModus = false
+    if not imModus then return false end
+    imModus = false
     -- Wer beim Schließen noch einen Griff hält: erst die Lage merken.
     V.ZugBeenden()
+    V.Aussehen("sana")
+    if not vomModus then return false end
+    vomModus = false
     if V.offen then V.Umschalten(false) end
     return true
 end
@@ -517,5 +633,12 @@ do
         -- ein zweites Laden dieser Datei verdoppelt also nichts.
         pcall(R.RegisterCallback, R, "EditMode.Enter", function() V.ModusBetreten() end, V)
         pcall(R.RegisterCallback, R, "EditMode.Exit", function() V.ModusVerlassen() end, V)
+    end
+    -- Wählt der Nutzer ein Element des Spiels an, ist Sanas nicht mehr
+    -- gewählt (hooksecurefunc färbt die Methode nicht ein).
+    local M = _G.EditModeManagerFrame
+    if type(M) == "table" and type(M.SelectSystem) == "function"
+        and type(hooksecurefunc) == "function" then
+        pcall(hooksecurefunc, M, "SelectSystem", function() AuswahlLoesen() end)
     end
 end
