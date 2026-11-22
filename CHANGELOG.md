@@ -17209,3 +17209,37 @@ Geheimwerten, jetzt mit jedem Interpreter). Neu:
 schlagen an.
 
 `/reload` genügt.
+
+## 0.168.7 -- Profilblock: zwei Funde der Revision
+
+Sechster Block aus der Revision von 0.168.1. Kein Fund ist im Spiel
+gemeldet worden.
+
+- **Neues Profil ohne Auren** (Fund 4.7): die Vorgabe-Auren (Buffs,
+  Debuffs, Entfernbar) legte nur das Anmelden. Wer in ein neues, leeres
+  Profil wechselte, hatte dort keine. Der Profilwechsel legt sie jetzt
+  (Schritt `auren.vorgabe`); der Merker `aurenGelegt` liegt in der
+  Vorlage des Profils -- wer eine dort löscht, bekommt sie nicht
+  zurück. Beim Aggrorahmen seit 0.168.2.
+- **Anmelden mit einem anderen Profil** (Fund 4.6): Auren und
+  Aktionsliste richteten sich in ihrem eigenen Hörer bei PLAYER_LOGIN
+  ein -- bevor Kern/Profil das Profil dieses Charakters eingehängt
+  hatte. Die Vorgabe-Auren gingen ins Profil des Charakters davor, die
+  Aktionsliste nahm dessen an/aus und dessen Lage. Beide stehen jetzt
+  im Nachholblock von Sana.lua.
+- **Ein „leer“ angelegtes eigenes Fenster blieb nicht leer** (gefunden
+  von profilwechsel_dry, als der Wechsel die Vorgaben zu legen begann):
+  seiner Vorlage fehlte der Merker `aurenGelegt`, und das nächste Laden
+  legte drei Vorgabe-Auren hinein. Ein neues Fenster trägt den Merker
+  jetzt von Anfang an. Bestehende leere Fenster, die seit ihrer Anlage
+  kein /reload gesehen haben, bekommen die Auren beim nächsten Laden
+  noch einmal -- danach nicht mehr.
+- Neu `M.Lauscht()` an der Aktionsliste (für Bericht und Läufe).
+
+Geprüft und in Ordnung: Reichweite und Bufftracker richten sich auch
+bei PLAYER_ENTERING_WORLD ein, also nach dem Einhängen; Zustand,
+Portrait und Hervorheben melden bei PLAYER_LOGIN nur ihre Quellen an.
+
+Neu: `Pruefung/profilvorgabe_dry.lua`. Fünf Gegenproben schlagen an.
+
+`/reload` genügt.

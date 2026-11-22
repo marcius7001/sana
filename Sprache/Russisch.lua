@@ -673,6 +673,7 @@ L.Lade("ru", {
     ["Profil wählen"] = "Выбор профиля",
     ["Profile"] = "Профили",
     ["Profile wechseln ohne /reload: die Auswahl auf der Seite „Profile“ wirkt sofort, im Kampf nach dem Kampf."] = "Профили переключаются без /reload: выбор на странице «Профили» действует сразу, в бою – после боя.",
+    ["Profile: ein neues, leeres Profil hat jetzt von Anfang an Buffs, Debuffs und Entfernbares. Beim Anmelden gelten Aktionsliste und Auren des eigenen Profils, nicht die des Charakters davor."] = "Профили: новый пустой профиль теперь сразу содержит баффы, дебаффы и место для рассеиваемого. При входе действуют журнал действий и ауры собственного профиля, а не предыдущего персонажа.",
     ["Pulsieren"] = "Пульсация",
     ["Punkt"] = "Якорь",
     ["Punktfarbe"] = "Цвет точек",

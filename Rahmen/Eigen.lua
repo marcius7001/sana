@@ -504,6 +504,17 @@ function E.Neu(name, wie)
     if type(Sp.Erben) == "function" then
         W.Gelingt(Sp.Erben, k, "klick", "gruppe")
     end
+    -- WAS HIER ENTSTEHT, IST FERTIG (0.168.7): die Vorlage eines neuen
+    -- Fensters trägt den Merker "aurenGelegt". Ohne ihn hielt
+    -- Module/Auren sie für eine alte Vorlage aus der Zeit vor den
+    -- Auren und legte beim nächsten Laden -- und seit 0.168.7 beim
+    -- Profilwechsel -- drei Vorgabe-Auren hinein: ein "leer"
+    -- angelegtes Fenster blieb nicht leer. Die Kopie der
+    -- Gruppenvorlage bringt den Merker ohnehin mit.
+    if type(Vorl) == "table" and type(Vorl.Holen) == "function" then
+        local neu = W.Ruf(Vorl.Holen, k)
+        if type(neu) == "table" then neu["aurenGelegt"] = true end
+    end
     if type(Vorl) == "table" and type(Vorl.Geaendert) == "function" then
         W.Gelingt(Vorl.Geaendert, k)
     end

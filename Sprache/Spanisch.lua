@@ -673,6 +673,7 @@ L.Lade("es", {
     ["Profil wählen"] = "Elegir perfil",
     ["Profile"] = "Perfiles",
     ["Profile wechseln ohne /reload: die Auswahl auf der Seite „Profile“ wirkt sofort, im Kampf nach dem Kampf."] = "Los perfiles cambian sin /reload: la selección de la página \"Perfiles\" se aplica de inmediato; en combate, tras el combate.",
+    ["Profile: ein neues, leeres Profil hat jetzt von Anfang an Buffs, Debuffs und Entfernbares. Beim Anmelden gelten Aktionsliste und Auren des eigenen Profils, nicht die des Charakters davor."] = "Perfiles: un perfil nuevo y vacío tiene ahora desde el principio beneficios, perjuicios y el hueco de lo disipable. Al conectarse valen el registro de acciones y las auras del perfil propio, no los del personaje anterior.",
     ["Pulsieren"] = "Pulso",
     ["Punkt"] = "Anclaje",
     ["Punktfarbe"] = "Color de puntos",

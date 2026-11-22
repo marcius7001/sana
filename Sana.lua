@@ -103,6 +103,12 @@ if S.kern.profil and S.kern.profil.BeiWechsel then
         -- bekommt ihn nicht zurück.
         Ruf("aggro.vorgabe", S.module.aggro, "VorgabeLegen")
         Ruf("aggro", S.module.aggro, "Anwenden")
+        -- DIE VORGABE-AUREN, seit 0.168.7 (Revision Fund 4.7): wie der
+        -- Aggrorahmen legte sie nur das Anmelden. Ein neues, leeres
+        -- Profil hatte keine Buffs, keine Debuffs und keinen Platz
+        -- "Entfernbar". Der Merker "aurenGelegt" liegt in der Vorlage
+        -- des Profils.
+        Ruf("auren.vorgabe", S.module.auren, "VorgabeLegen")
         Ruf("auren", S.module.auren, "Anwenden")
         Ruf("reichweite", S.module.reichweite, "Anwenden")
         Ruf("dispelprobe", S.module.dispelprobe, "Nachziehen")
@@ -174,6 +180,13 @@ start:SetScript("OnEvent", function()
         -- Module/Aggro lief davor -- mit dem Profil des Charakters
         -- davor.
         Noch(S.module.aggro, "VorgabeLegen")
+        -- EBENSO DIE AUREN UND DIE AKTIONSLISTE (0.168.7, Revision Fund
+        -- 4.6): beide richteten sich in ihrem eigenen Hörer ein -- vor
+        -- Kern/Profil. Die Vorgabe-Auren gingen in das Profil des
+        -- Charakters davor, und die Aktionsliste nahm dessen an/aus
+        -- und dessen Lage.
+        Noch(S.module.auren, "VorgabeLegen")
+        Noch(S.module.aktionen, "Anwenden")
         Noch(S.module.indikatoren, "LauscherStellen")
         Noch(S.oberflaeche and S.oberflaeche.schriftwahl, "Anmelden")
         Noch(S.oberflaeche and S.oberflaeche.minimapknopf, "Anwenden")

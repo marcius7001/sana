@@ -302,6 +302,11 @@ E("Im Kampf: wer während des Kampfes in die Gruppe kommt, hat danach ein Unitfr
   fr="En combat\xa0: qui rejoint le groupe pendant le combat a ensuite un cadre d'unité à la bonne taille. Un déplacement qui déborde sur le combat se termine proprement au début du combat.",
   es="En combate: quien se une al grupo durante el combate tiene después un marco de unidad del tamaño correcto. Un movimiento que se alarga hasta el combate termina limpiamente al empezar el combate.",
   ru="В бою: тот, кто вступил в группу во время боя, после него получает фрейм правильного размера. Перетаскивание, затянувшееся до боя, аккуратно завершается с началом боя.")
+E("Profile: ein neues, leeres Profil hat jetzt von Anfang an Buffs, Debuffs und Entfernbares. Beim Anmelden gelten Aktionsliste und Auren des eigenen Profils, nicht die des Charakters davor.",
+  "Profiles: a new, empty profile now has buffs, debuffs and the dispellable slot from the start. On login the action log and auras of your own profile apply, not those of the previous character.",
+  fr="Profils\xa0: un nouveau profil vide a désormais dès le départ les améliorations, les affaiblissements et l'emplacement des effets dissipables. À la connexion, le journal d'actions et les auras de votre propre profil s'appliquent, pas ceux du personnage précédent.",
+  es="Perfiles: un perfil nuevo y vacío tiene ahora desde el principio beneficios, perjuicios y el hueco de lo disipable. Al conectarse valen el registro de acciones y las auras del perfil propio, no los del personaje anterior.",
+  ru="Профили: новый пустой профиль теперь сразу содержит баффы, дебаффы и место для рассеиваемого. При входе действуют журнал действий и ауры собственного профиля, а не предыдущего персонажа.")
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

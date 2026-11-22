@@ -677,6 +677,7 @@ L.Lade("en", {
     ["Profil wählen"] = "Choose Profile",
     ["Profile"] = "Profiles",
     ["Profile wechseln ohne /reload: die Auswahl auf der Seite „Profile“ wirkt sofort, im Kampf nach dem Kampf."] = "Profiles switch without /reload: the selection on the \"Profiles\" page takes effect immediately, in combat after combat ends.",
+    ["Profile: ein neues, leeres Profil hat jetzt von Anfang an Buffs, Debuffs und Entfernbares. Beim Anmelden gelten Aktionsliste und Auren des eigenen Profils, nicht die des Charakters davor."] = "Profiles: a new, empty profile now has buffs, debuffs and the dispellable slot from the start. On login the action log and auras of your own profile apply, not those of the previous character.",
     ["Pulsieren"] = "Pulse",
     ["Punkt"] = "Anchor",
     ["Punktfarbe"] = "Point Color",

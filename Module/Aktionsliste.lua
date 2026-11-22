@@ -668,6 +668,9 @@ W.Gelingt(lauscher.RegisterEvent, lauscher, "PLAYER_LOGIN")
 
 -- Einstellung und Wirklichkeit zusammenführen: nach dem Anmelden,
 -- nach einem Profilwechsel, nach jedem Schalter.
+-- Ob die Ereignisse angemeldet sind (für Bericht und Läufe).
+function M.Lauscht() return angemeldet and true or false end
+
 function M.Anwenden()
     local an = M.An()
     Lauschen(an)
