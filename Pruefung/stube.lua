@@ -353,9 +353,140 @@ local function SchnipselLauf(rahmen, text)
         error("Schnipsel ist kein Lua: " .. tostring(text), 2)
     end
     setfenv(fn, setmetatable({self = rahmen}, {__index = _G}))
-    fn()
+    -- EIN SICHERER SCHNIPSEL DARF, was Addon-Code im Kampf nicht darf.
+    local vorher = Stube.sicher
+    Stube.sicher = true
+    local ok, wie = pcall(fn)
+    Stube.sicher = vorher
+    if not ok then error(wie, 0) end
 end
 Stube.SchnipselLauf = SchnipselLauf
+
+-------------------------------------------------
+-- GESCHUETZTE METHODEN IM KAMPF (0.168.4)
+--
+-- Die Revision von 0.168.1 fand: im Kampf liefen SetAttribute, SetSize,
+-- Show, Hide, SetPoint und ClearAllPoints auf einem geschützten Rahmen
+-- in der Attrappe klaglos -- nur SetScale warf, und nur, wenn ein Lauf
+-- "_geschuetzt" von Hand gesetzt hatte. Eine vergessene Kampfsperre war
+-- damit in keinem Lauf zu sehen.
+--
+-- DIE LISTE IST BLIZZARDS, nicht geraten: jede Methode, die in
+-- Blizzard_APIDocumentationGenerated/Simple*APIDocumentation.lua
+-- (Forever-Baum) "IsProtectedFunction = true" trägt. Dazu SetAttribute,
+-- das dort nicht geführt wird und dessen Sperre der Kern des
+-- geschützten Systems ist.
+--
+-- WER GESCHUETZT IST: ein Rahmen aus einer Secure-Vorlage (CreateFrame
+-- setzt "_geschuetzt"), oder einer, an dem ein Lauf es von Hand setzt.
+--
+-- UND STILL GESCHUETZT ("_geschuetztStill"): jeder Rahmen, der einen
+-- geschützten TRAEGT (Eltern, aufwärts) oder an dem einer VERANKERT
+-- ist. Das ist die Hausregel dieses Projekts ("darum wird
+-- aufgeschoben"), nicht ein Satz aus Blizzards Doku: die kennt nur
+-- die zwei Rückgaben von IsProtected (geschützt, ausdrücklich
+-- geschützt). Der Beleg ist eine Beobachtung im Spiel -- die Halter
+-- ließen sich im Kampf nicht ziehen (0.167.1). UIParent bleibt außen
+-- vor: an ihm hängt alles.
+--
+-- WAS GESCHIEHT: im Client wirft nichts -- die Handlung unterbleibt,
+-- und ADDON_ACTION_BLOCKED feuert. Die Attrappe WIRFT, damit ein Lauf
+-- es nicht übersehen kann, und schreibt es in Stube.verboten, damit
+-- auch ein abgefangener Wurf (W.Gelingt) zu zählen ist.
+--
+-- Stube.sicher: gesetzt, solange ein sicherer Schnipsel läuft -- der
+-- darf das alles, auch im Kampf.
+-------------------------------------------------
+Stube.GESCHUETZT = {}
+for wort in ([[SetAttribute ClearAttribute ClearAttributes
+    Disable Enable RegisterForClicks RegisterForMouse SetEnabled
+    EnableGamePadButton EnableGamePadStick EnableKeyboard Hide Lower Raise
+    SetClampRectInsets SetClampedToScreen SetFixedFrameLevel
+    SetFixedFrameStrata SetFrameLevel SetFrameStrata SetHitRectInsets
+    SetHyperlinksEnabled SetID SetIgnoreParentScale SetScale SetShown
+    SetToplevel SetUsingParentLevel Show StartMoving StartSizing
+    StopMovingOrSizing EnableMouse EnableMouseMotion EnableMouseWheel
+    SetMouseClickEnabled SetMouseMotionEnabled SetParent
+    SetPassThroughButtons SetPropagateMouseClicks SetPropagateMouseMotion
+    AdjustPointsOffset ClearAllPoints ClearPoint ClearPointsOffset
+    SetAllPoints SetHeight SetPoint SetPointsOffset SetSize SetWidth]]):gmatch("%S+") do
+    Stube.GESCHUETZT[wort] = true
+end
+Stube.verboten = {}
+
+-- Still geschützt: dieser Rahmen und seine Eltern, aufwärts.
+function Stube.StillSchuetzen(rahmen, welt)
+    local r, tiefe = rahmen, 0
+    while type(r) == "table" and tiefe < 40 do
+        if rawget(r, "_name") == "UIParent" or rawget(r, "_name") == "WorldFrame" then return end
+        if rawget(r, "_geschuetztStill") or rawget(r, "_geschuetzt") then
+            -- schon erfasst; die Eltern darüber sind es dann auch
+            if tiefe > 0 then return end
+        end
+        if not rawget(r, "_geschuetzt") then
+            rawset(r, "_geschuetztStill", true)
+            rawset(r, "_welt", welt)
+        end
+        r = rawget(r, "_eltern")
+        tiefe = tiefe + 1
+    end
+end
+
+local function IstGeschuetzt(rahmen)
+    return rawget(rahmen, "_geschuetzt") or rawget(rahmen, "_geschuetztStill")
+end
+Stube.IstGeschuetzt = IstGeschuetzt
+
+-- Läuft gerade ein Handler für dieses Ereignis? Gesucht wird der Name
+-- unter den ersten Lokalen der Funktionen auf dem Aufrufstapel -- dort
+-- steht er als Parameter des Handlers oder des Feuern-Helfers.
+function Stube.ImEreignis(name)
+    for ebene = 3, 40 do
+        if not debug.getinfo(ebene, "f") then return false end
+        for i = 1, 8 do
+            local k, v = debug.getlocal(ebene, i)
+            if not k then break end
+            if v == name then return true end
+        end
+    end
+    return false
+end
+
+-- Darf dieser Aufruf laufen? Sonst: aufschreiben und werfen.
+function Stube.Schutz(rahmen, name)
+    if type(rahmen) ~= "table" or not IstGeschuetzt(rahmen) then return end
+    local w = rawget(rahmen, "_welt") or Stube.welt
+    if not (w and w.kampf) then return end
+    if Stube.sicher or w.ohneSchutz then return end
+    -- BEIM LADEN gilt die Sperre noch nicht: nach einem /reload im
+    -- Kampf richten Addons ihre sicheren Rahmen ein, bevor der Client
+    -- sperrt -- sonst gäbe es nach einem solchen /reload keine
+    -- Unitframes.
+    if Stube.ladend then return end
+    -- UND IM EREIGNIS PLAYER_REGEN_DISABLED NOCH NICHT: es feuert, BEVOR
+    -- die Sperre greift -- der letzte Moment, in dem ein Addon etwas
+    -- Geschütztes tun darf (so versteckt Module/Bufftracker sein
+    -- Fenster). Die Läufe setzen welt.kampf vor dem Feuern; gefragt
+    -- wird darum der Aufrufstapel.
+    if Stube.ImEreignis("PLAYER_REGEN_DISABLED") then return end
+    local wer = rawget(rahmen, "_name") or "(namenlos)"
+    Stube.verboten[#Stube.verboten + 1] = name .. " auf " .. tostring(wer)
+    -- SANA_VERBOTEN=<Datei>: jede verbotene Handlung mit Herkunft
+    -- mitschreiben -- auch die, die ein pcall im Addon oder im Lauf
+    -- verschluckt. So lässt sich über alle Läufe zählen.
+    local ziel = os.getenv("SANA_VERBOTEN")
+    if ziel and ziel ~= "" then
+        local f = io.open(ziel, "a")
+        if f then
+            local spur = debug.traceback("", 3):gsub("\n%s*", " < ")
+            f:write(tostring(arg and arg[0]) .. "\t" .. name .. "\t" .. tostring(wer)
+                .. "\t" .. spur:sub(1, 400) .. "\n")
+            f:close()
+        end
+    end
+    error(name .. " im Kampf auf einem geschützten Rahmen (" .. tostring(wer)
+        .. ") -- im Spiel: ADDON_ACTION_BLOCKED", 3)
+end
 
 function Stube.Attrappe(art, name)
     local o = {
@@ -432,7 +563,7 @@ function Stube.Attrappe(art, name)
         -- wer den Kampfweg prüfen will, setzt _geschuetzt am Rahmen.
         IsProtected = function(self)
             local g = self._geschuetzt and true or false
-            return g, g
+            return (g or self._geschuetztStill) and true or false, g
         end,
         -------------------------------------------------
         -- Das Animationssystem (0.27.0)
@@ -562,6 +693,10 @@ function Stube.Attrappe(art, name)
         -- genau der Teil, der im Spiel am teuersten zu messen wäre.
         SetPoint = function(self, punkt, bezug, bezugPunkt, x, y)
             self._punkte[#self._punkte + 1] = {punkt, bezug, bezugPunkt, x, y}
+            -- WORAN EIN GESCHUETZTER HAENGT, ist still geschützt.
+            if type(bezug) == "table" and IstGeschuetzt(self) then
+                Stube.StillSchuetzen(bezug, rawget(self, "_welt"))
+            end
             if type(bezug) ~= "table" then return end
             local bp = bezugPunkt or punkt
             if not (ANKER_X[punkt] and ANKER_X[bp]) then return end
@@ -1277,6 +1412,9 @@ function Stube.Attrappe(art, name)
                 end
             end
             self._eltern = p
+            if type(p) == "table" and IstGeschuetzt(self) then
+                Stube.StillSchuetzen(p, rawget(self, "_welt"))
+            end
             if type(p) == "table" and self._istRegion then
                 p._regionen = p._regionen or {}
                 p._regionen[#p._regionen + 1] = self
@@ -1637,7 +1775,19 @@ function Stube.Attrappe(art, name)
                 and w.ohneMethode[schluessel] then
                 return nil
             end
-            if echt[schluessel] then return echt[schluessel] end
+            if echt[schluessel] then
+                -- GESCHUETZT IM KAMPF: die Wache nur, wo sie gebraucht
+                -- wird -- ein ungeschützter Rahmen bekommt die
+                -- Methode selbst, wie bisher.
+                if Stube.GESCHUETZT[schluessel] and IstGeschuetzt(self) then
+                    local roh = echt[schluessel]
+                    return function(s, ...)
+                        Stube.Schutz(s, schluessel)
+                        return roh(s, ...)
+                    end
+                end
+                return echt[schluessel]
+            end
             if type(schluessel) == "string" then
                 -- Datenfelder beginnen mit _ und sind KEINE Methoden.
                 -- Ohne diese Zeile liefert jedes ungesetzte Feld eine
@@ -1650,6 +1800,9 @@ function Stube.Attrappe(art, name)
             end
             -- Alles Übrige: annehmen, mitschreiben, sich selbst zurück.
             return function(s, ...)
+                if Stube.GESCHUETZT[schluessel] then
+                    Stube.Schutz(s or self, schluessel)
+                end
                 Aufzeichnen(s or self, schluessel, ...)
                 return s or self
             end
@@ -2308,7 +2461,12 @@ function Stube.Umgebung(welt)
 
             if art == "AuraContainer" then
                 if welt.keineAuren then error("CreateFrame: unbekannte Art AuraContainer") end
-                if welt.kampf then error("AuraContainer darf im Kampf nicht entstehen") end
+                if welt.kampf then
+                    -- MITGESCHRIEBEN, seit 0.168.4: der Wurf allein
+                    -- reichte nicht -- ein pcall im Addon schluckt ihn.
+                    Stube.verboten[#Stube.verboten + 1] = "AuraContainer im Kampf angelegt"
+                    error("AuraContainer darf im Kampf nicht entstehen")
+                end
                 local c = Stube.Attrappe(art, name)
                 c._eltern, c._vorlage = eltern, vorlage
                 c._gruppen, c._plaetze = {}, {}
@@ -2535,6 +2693,22 @@ function Stube.Umgebung(welt)
                 end
                 Kinder(f, KINDER[vorlage] or {})
             end
+            -- AUSDRUECKLICH GESCHUETZT ist, was aus einer Secure-Vorlage
+            -- kommt (Begründung bei Stube.GESCHUETZT).
+            -- AUCH UEBER EINE EIGENE XML-VORLAGE: Sanas Knöpfe entstehen
+            -- aus "SanaKnopfVorlage", und die erbt von
+            -- SecureUnitButtonTemplate (Rahmen/Knopf.xml). Gelesen aus
+            -- der XML, nicht hier abgeschrieben.
+            if type(vorlage) == "string" and (vorlage:find("Secure", 1, true)
+                or Stube.sichereVorlagen[vorlage]) then
+                f._geschuetzt = true
+                -- DIE WELT DES RAHMENS, nicht Stube.welt: ein Lauf mit
+                -- zwei Welten (profil_dry 13e) hat nur EINE im Kampf,
+                -- und Stube.welt ist die zuletzt geladene.
+                f._welt = welt
+                -- ... und wer ihn trägt, ist es still.
+                Stube.StillSchuetzen(eltern, welt)
+            end
             welt.rahmen = welt.rahmen or {}
             welt.rahmen[#welt.rahmen + 1] = f
             return f
@@ -2617,6 +2791,7 @@ function Stube.Umgebung(welt)
         -- Schalter bleiben. Die Richtung ist damit die sichere -- was
         -- hier versteckt ist, ist es im Spiel auch.
         RegisterUnitWatch = function(f)
+            Stube.Schutz(f, "RegisterUnitWatch")
             f._wache = true
             local einheit = f:GetAttribute("unit")
             local da = false
@@ -2626,7 +2801,10 @@ function Stube.Umgebung(welt)
             f._gezeigt = da
             f._statehidden = (not da) and true or nil
         end,
-        UnregisterUnitWatch = function(f) f._wache = false end,
+        UnregisterUnitWatch = function(f)
+            Stube.Schutz(f, "UnregisterUnitWatch")
+            f._wache = false
+        end,
         GetNumGroupMembers = function() return welt.gruppe or 0 end,
         IsInRaid = function() return welt.schlachtzug and true or false end,
         UnitHealth = function() return welt.leben end,
@@ -4244,6 +4422,7 @@ function Stube.Umgebung(welt)
         },
 
         RegisterStateDriver = function(f, zustand, wert)
+            Stube.Schutz(f, "RegisterStateDriver")
             f._treiber = f._treiber or {}
             f._treiber[zustand] = wert
         end,
@@ -4884,6 +5063,38 @@ end
 -- Zurück kommen die Liste UND die Zahl der Treffer von "davor": ein
 -- Trockenlauf soll sagen können, dass die Datei wirklich an der
 -- gemeinten Stelle liegt und nicht stillschweigend hinten.
+-- Welche XML-Vorlagen des Addons von einer Secure-Vorlage erben. Aus
+-- den XML-Dateien beider TOC gelesen; fehlt etwas, bleibt die Liste
+-- leer (dann gilt nur der Name der Vorlage selbst).
+Stube.sichereVorlagen = {}
+function Stube.SichereVorlagenLesen(wurzel)
+    local gefunden = {}
+    for _, toc in ipairs({"Sana.toc", "Sana_Camelot.toc"}) do
+        local f = io.open(wurzel .. "/" .. toc)
+        if f then
+            local t = f:read("*a"); f:close()
+            for zeile in t:gmatch("[^\r\n]+") do
+                if not zeile:match("^##") and zeile:match("%.xml%s*$") then
+                    local rel = (zeile:gsub("\\", "/"):gsub("%s+$", ""))
+                    local x = io.open(wurzel .. "/" .. rel)
+                    if x then
+                        local xml = x:read("*a"); x:close()
+                        for kopf in xml:gmatch("<%a+%s[^>]*>") do
+                            local name = kopf:match('name="([^"]+)"')
+                            local erbt = kopf:match('inherits="([^"]+)"')
+                            if name and erbt and erbt:find("Secure", 1, true) then
+                                gefunden[name] = true
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    Stube.sichereVorlagen = gefunden
+    return gefunden
+end
+
 function Stube.AusToc(wurzel, name)
     local f = assert(io.open(wurzel .. "/" .. name), name .. " fehlt")
     local t = f:read("*a"); f:close()
@@ -4933,6 +5144,8 @@ function Stube.Laden(wurzel, dateien, welt)
     -- Je Lauf eine frische Liste: ein Lauf, der zweimal lädt, soll
     -- die Anmeldungen des ersten nicht mitzaehlen.
     Stube.einstellungen = {}
+    Stube.verboten = {}
+    Stube.SichereVorlagenLesen(wurzel)
     local u = Stube.Umgebung(welt)
     -- GLOBALE DES CLIENTS, VOR DEM LADEN gesetzt (0.82.0): Blizzards
     -- Texte (READY_CHECK ...) stehen im Spiel da, bevor ein Addon
@@ -4942,6 +5155,7 @@ function Stube.Laden(wurzel, dateien, welt)
         for k, v in pairs(welt.globale) do u[k] = v end
     end
     local S = nil
+    Stube.ladend = true
     for _, rel in ipairs(dateien) do
         local pfad = wurzel .. "/" .. rel
         local f = assert(io.open(pfad, "rb"), rel .. " fehlt")
@@ -4957,6 +5171,7 @@ function Stube.Laden(wurzel, dateien, welt)
             S = u._G["Sana"] or S
         end
     end
+    Stube.ladend = nil
     return S, u
 end
 

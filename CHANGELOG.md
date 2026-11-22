@@ -17073,3 +17073,49 @@ jeden behandelten Befehl in beiden Hilfen; `akzent_dry` misst die
 Dicke 8. Fünfzehn Gegenproben schlagen an.
 
 `/reload` genügt.
+
+## 0.168.4 -- Prüfgerüst: geschützte Methoden werfen im Kampf
+
+Dritter Block aus der Revision von 0.168.1 (Prüfgerüst, Lücke 1): im
+Kampf liefen SetAttribute, SetSize, Show, Hide, SetPoint und
+ClearAllPoints auf einem geschützten Rahmen in der Attrappe klaglos.
+Eine vergessene Kampfsperre war in keinem Lauf zu sehen.
+
+**Attrappe (Pruefung/stube.lua)**
+- `Stube.GESCHUETZT`: die Liste der geschützten Methoden, gelesen aus
+  Blizzards Doku (jede Methode mit `IsProtectedFunction = true` in
+  Simple*APIDocumentation.lua, Forever-Baum), dazu SetAttribute.
+- Geschützt ist, was aus einer Secure-Vorlage kommt -- auch über eine
+  eigene XML-Vorlage (SanaKnopfVorlage, aus der XML gelesen). STILL
+  geschützt ist, wer einen geschützten Rahmen trägt oder an dem einer
+  verankert ist (die Halter). Das ist die Hausregel dieses Projekts
+  und eine Beobachtung im Spiel, kein Satz aus der Doku.
+- Im Kampf wirft eine solche Methode und wird in `Stube.verboten`
+  mitgeschrieben -- auch wenn ein pcall im Addon den Wurf schluckt.
+  `SANA_VERBOTEN=<Datei>` schreibt über alle Läufe mit.
+- Nicht gesperrt: beim Laden der Dateien, im Ereignis
+  PLAYER_REGEN_DISABLED (es feuert vor der Sperre) und in einem
+  sicheren Schnipsel.
+- Ein im Kampf angelegter AuraContainer wird ebenfalls mitgeschrieben.
+
+**Neu: Pruefung/kampfschutz_dry.lua.** Geht im Kampf durch alles, was
+Client oder Nutzer anstoßen können (Ereignisse, Gruppenwechsel,
+Auffrischen, jedes Modul, jede Vorlagenänderung, Befehle,
+Profilwechsel, Fenster) und verlangt: nichts Verbotenes, kein Wurf,
+nach dem Kampf nachgeholt. Von 36 Kampfsperren im Addon bemerkt der
+Lauf 20, wenn man sie einzeln ausschaltet; die übrigen 16 betreffen
+ungeschützte Kindrahmen, den Minimapknopf oder Blizzards eigene Rahmen.
+
+**Drei Funde des neuen Laufs, behoben**
+- `/sana zurueck` und der Knopf „Zurücksetzen“ löschten im Kampf die
+  gespeicherte Lage, der Halter blieb aber stehen (Revision, Fund 2.3).
+  Jetzt nach dem Kampf; der Befehl sagt es.
+- `/sana charaktere zurueck` ebenso.
+- `V.AlleStellen` hielt „nur außerhalb des Kampfes“ nur im Kommentar.
+
+**Noch nicht in dieser Version: Geheimwerte, die bei Vergleich
+werfen** (Lücke 2). In Lua 5.1 lässt sich `x == nil` für keinen Wert
+zum Wurf bringen; es braucht einen geänderten Interpreter für die
+Läufe. Er folgt mit 0.168.5.
+
+`/reload` genügt.

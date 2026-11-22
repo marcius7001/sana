@@ -382,7 +382,16 @@ end
 
 -- Alle fünf in die Bildmitte wäre nutzlos: man zieht fünf
 -- übereinanderliegende Rahmen auseinander, bevor man etwas sieht.
+--
+-- IM KAMPF NACH DEM KAMPF (0.168.4), wie V.Zuruecksetzen in
+-- Kern/Verschieben. Rückgabe: true sofort, false vorgemerkt.
 function E.Zuruecksetzen()
+    local Kampf = S.kern.kampf
+    if type(Kampf) == "table" and type(Kampf.Frei) == "function"
+        and not Kampf.Frei() then
+        Kampf.Aufschieben("charakter:zurueck", function() E.Zuruecksetzen() end)
+        return false
+    end
     for _, eintrag in ipairs(RAHMEN) do
         Einstellung(eintrag.schluessel)["position"] = nil
         local r = gebaut[eintrag.schluessel]
@@ -391,6 +400,7 @@ function E.Zuruecksetzen()
             P.Punkt(r.halter, "CENTER", UIParent, "CENTER", eintrag.x, eintrag.y)
         end
     end
+    return true
 end
 
 function E.Bericht()

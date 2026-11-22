@@ -350,7 +350,18 @@ end
 -- stellen, wo das neue Profil ihn hat -- oder auf seinen Anfangspunkt.
 -- NUR AUSSERHALB DES KAMPFES zu rufen: die Halter tragen geschuetzte
 -- Knoepfe.
+--
+-- UND SEIT 0.168.4 HAELT DIE FUNKTION DAS SELBST: im Kampf wird sie
+-- vorgemerkt und danach nachgeholt. Bis dahin stand die Bedingung nur
+-- in diesem Kommentar -- gefunden vom ersten Lauf, der im Kampf alles
+-- anstößt (Pruefung/kampfschutz_dry.lua).
 function V.AlleStellen()
+    local Kampf = S.kern.kampf
+    if type(Kampf) == "table" and type(Kampf.Frei) == "function"
+        and not Kampf.Frei() then
+        Kampf.Aufschieben("verschieben:allestellen", function() V.AlleStellen() end)
+        return 0
+    end
     V.NeuBinden()
     local n = 0
     for _, eintrag in ipairs(griffe) do
@@ -394,7 +405,18 @@ function V.Nachtragen(fn)
     if type(fn) == "function" then nachher[#nachher + 1] = fn end
 end
 
+-- IM KAMPF NACH DEM KAMPF (0.168.4, Revision Fund 2.3): die Halter
+-- tragen geschützte Knöpfe, ClearAllPoints und SetPoint unterbleiben
+-- dort im Kampf -- die gespeicherte Lage wäre dann gelöscht gewesen,
+-- der Rahmen aber stehengeblieben. Rückgabe: true, wenn es sofort
+-- geschah; false, wenn es vorgemerkt ist.
 function V.Zuruecksetzen()
+    local Kampf = S.kern.kampf
+    if type(Kampf) == "table" and type(Kampf.Frei) == "function"
+        and not Kampf.Frei() then
+        Kampf.Aufschieben("verschieben:zurueck", function() V.Zuruecksetzen() end)
+        return false
+    end
     for _, eintrag in ipairs(griffe) do
         if type(eintrag.speicher) == "table" then
             eintrag.speicher["position"] = nil
@@ -403,4 +425,5 @@ function V.Zuruecksetzen()
         P.Punkt(eintrag.ziel, "CENTER", UIParent, "CENTER", 0, 0)
     end
     for _, fn in ipairs(nachher) do fn() end
+    return true
 end

@@ -480,8 +480,9 @@ SlashCmdList["SANA"] = function(eingabe)
             .. (an and "an -- blaue Flächen ziehen" or "aus"))
 
     elseif befehl == "zurueck" then
-        S.kern.verschieben.Zuruecksetzen()
-        print("|cff66ccff" .. S.NAME .. "|r alle Unitframes in die Anfangsanordnung")
+        local sofort = S.kern.verschieben.Zuruecksetzen()
+        print("|cff66ccff" .. S.NAME .. "|r alle Unitframes in die Anfangsanordnung"
+            .. (sofort == false and " -- nach dem Kampf" or ""))
 
     elseif befehl == "skala" then
         -- Der Bericht ist hier mehr als Zierde: ob der gerechnete
@@ -1179,8 +1180,9 @@ SlashCmdList["SANA"] = function(eingabe)
             E.Aufbauen()
             print("|cff66ccff" .. S.NAME .. "|r Einzelrahmen neu hergestellt")
         elseif rest == "zurueck" then
-            E.Zuruecksetzen()
-            print("|cff66ccff" .. S.NAME .. "|r Einzelrahmen in die Anfangsanordnung")
+            local sofort = E.Zuruecksetzen()
+            print("|cff66ccff" .. S.NAME .. "|r Einzelrahmen in die Anfangsanordnung"
+                .. (sofort == false and " -- nach dem Kampf" or ""))
         elseif rest == "seite" then
             -- DASSELBE MUSTER wie bei "vererbung seite" und
             -- "reichweite seite": wer den Bericht liest und stellen
