@@ -198,3 +198,163 @@ do
         pcall(R.RegisterCallback, R, "EditMode.Exit", function() B.Schliessen() end, B)
     end
 end
+
+-------------------------------------------------
+-- DER DIALOG ZUM GEWAEHLTEN UNITFRAME (0.168.15)
+--
+-- Klickt man im Bearbeitungsmodus ein Unitframe an, erscheint unter
+-- dem Feld ein kleiner Dialog, wie beim Spiel und bei dem Addon, das
+-- der Anlass war: der Name, die eigene Skalierung als Regler, und zwei
+-- Knöpfe.
+--
+-- KEINE BREITE UND HOEHE: die Maße eines Unitframes stehen in der
+-- Vorlage (Designer) und gelten für jeden Knopf darin. Eine zweite
+-- Stelle dafür wären zwei Wahrheiten. Der Dialog bietet, was je
+-- Unitframe gilt -- die eigene Skalierung (Kern/Skala, Sk.EigenStellen)
+-- -- und führt für den Rest in Sanas Fenster.
+--
+-- DER REGLER ist MinimalSliderWithSteppersTemplate -- derselbe, der in
+-- EditModeSettingSliderTemplate steckt (EditModeTemplates.xml:122).
+-- Die REIHE des Spiels wird nicht genommen: ihre Rückrufe rufen
+-- EditModeSystemSettingsDialog:OnSettingValueChanged
+-- (EditModeTemplates.lua:117-129), also den Dialog des Spiels.
+--   Init(wert, min, max, stufen, formatierer)
+--       Blizzard_SharedXML/Shared/Slider/MinimalSlider.lua:126
+--   RegisterCallback("OnValueChanged", fn, besitzer)      ebd.:35
+-- INIT KANN DEN RUECKRUF FEUERN (das Skript des vorigen Init hängt
+-- noch): darum der Merker "stellt".
+-------------------------------------------------
+local Sk = S.kern.skala
+local L = S.kern.sprache
+local function T(text)
+    if type(L) == "table" and type(L.T) == "function" then return L.T(text) end
+    return text
+end
+
+local DIALOG_BREITE = 2 * RAND + SPALTEN * SPALTE     -- so breit wie das Feld
+local SKALA_STUFE = 0.05
+local dialog = nil
+local dialogKaputt = false
+local dialogFuer = nil      -- der Eintrag, den der Dialog zeigt
+B.SKALA_STUFE = SKALA_STUFE
+function B.Dialog() return dialog end
+function B.DialogFuer() return dialogFuer end
+
+local function Prozent(wert)
+    return string.format("%d%%", math.floor((tonumber(wert) or 1) * 100 + 0.5))
+end
+
+local function Knopf(eltern, text, klick)
+    local ok, k = pcall(CreateFrame, "Button", nil, eltern, "UIPanelButtonTemplate")
+    if not ok or type(k) ~= "table" then return nil end
+    k:SetSize(DIALOG_BREITE - 2 * RAND, 24)
+    k:SetText(text)
+    k:SetScript("OnClick", klick)
+    return k
+end
+
+local function DialogBauen()
+    if dialog or dialogKaputt then return dialog end
+    local d = CreateFrame("Frame", nil, UIParent)
+    d:SetFrameStrata("DIALOG")
+    d:SetFrameLevel(200)
+    d:EnableMouse(true)
+    d:SetClampedToScreen(true)
+    d:Hide()
+    if not pcall(CreateFrame, "Frame", nil, d, "DialogBorderTranslucentTemplate") then
+        dialogKaputt = true
+        return nil
+    end
+
+    local titel = d:CreateFontString(nil, "OVERLAY")
+    titel:SetFontObject("GameFontHighlightLarge")
+    titel:SetPoint("TOP", d, "TOP", 0, -RAND)
+    d.sanaTitel = titel
+
+    local zu = select(2, pcall(CreateFrame, "Button", nil, d, "UIPanelCloseButton"))
+    if type(zu) == "table" then
+        zu:SetPoint("TOPRIGHT", d, "TOPRIGHT", 0, 0)
+        zu:SetScript("OnClick", function() V.AuswahlLoesen() end)
+    end
+
+    local y = -(RAND + 28)
+    -- Die Skalierung: nur, wo es sie gibt und der Regler des Spiels da ist.
+    if type(Sk) == "table" and type(Sk.EigenStellen) == "function" then
+        local ok, r = pcall(CreateFrame, "Frame", nil, d, "MinimalSliderWithSteppersTemplate")
+        if ok and type(r) == "table" and type(r.Init) == "function"
+            and type(r.RegisterCallback) == "function" then
+            local text = d:CreateFontString(nil, "OVERLAY")
+            text:SetFontObject("GameFontHighlightMedium")
+            text:SetPoint("TOPLEFT", d, "TOPLEFT", RAND + 4, y - 8)
+            text:SetText(T("Skalierung"))
+            r:SetSize(200, 32)
+            r:SetPoint("TOPLEFT", d, "TOPLEFT", RAND + 130, y)
+            r:RegisterCallback("OnValueChanged", function(_, wert)
+                if d.sanaStellt or not dialogFuer then return end
+                Sk.EigenStellen(dialogFuer.name, wert)
+            end, d)
+            d.sanaRegler = r
+            y = y - 38
+        end
+    end
+
+    d.sanaMitte = Knopf(d, T("In die Bildmitte"), function()
+        if dialogFuer then V.EinenZuruecksetzen(dialogFuer) end
+    end)
+    if d.sanaMitte then
+        d.sanaMitte:SetPoint("TOP", d, "TOP", 0, y)
+        y = y - 28
+    end
+    d.sanaFenster = Knopf(d, T("Einstellungen"), function()
+        local F = S.oberflaeche.fenster
+        if type(F) == "table" and type(F.Oeffnen) == "function" then
+            F.Oeffnen("anordnen")
+        end
+    end)
+    if d.sanaFenster then
+        d.sanaFenster:SetPoint("TOP", d, "TOP", 0, y)
+        y = y - 28
+    end
+
+    d:SetSize(DIALOG_BREITE, -y + RAND)
+    dialog = d
+    return d
+end
+
+-- Den Dialog für diesen Eintrag zeigen -- oder, mit nil, schließen.
+function B.DialogZeigen(eintrag)
+    dialogFuer = eintrag
+    if not eintrag then
+        if dialog then dialog:Hide() end
+        return false
+    end
+    local d = DialogBauen()
+    if not d then return false end
+    local t = eintrag.griff.sanaText
+    d.sanaTitel:SetText((t and t:GetText()) or eintrag.name)
+    if d.sanaRegler then
+        d.sanaStellt = true
+        local formatierer = nil
+        local Mx = _G.MinimalSliderWithSteppersMixin
+        if type(Mx) == "table" and type(Mx.Label) == "table" and Mx.Label.Right ~= nil then
+            formatierer = {[Mx.Label.Right] = Prozent}
+        end
+        local stufen = math.floor((Sk.MAX - Sk.MIN) / SKALA_STUFE + 0.5)
+        pcall(d.sanaRegler.Init, d.sanaRegler, Sk.Eigen(eintrag.name),
+            Sk.MIN, Sk.MAX, stufen, formatierer)
+        d.sanaStellt = false
+    end
+    -- Unter dem Feld; ohne Feld in der Bildmitte.
+    d:ClearAllPoints()
+    if feld and feld:IsShown() then
+        d:SetScale(feld:GetScale())
+        d:SetPoint("TOP", feld, "BOTTOM", 0, -LUFT)
+    else
+        d:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    end
+    d:Show()
+    return true
+end
+
+-- Kern/Verschieben meldet jeden Wechsel der Auswahl, auch auf "nichts".
+V.beiAuswahl = function(eintrag) B.DialogZeigen(eintrag) end

@@ -17489,3 +17489,29 @@ schon dasteht.
 
 Neue Datei: der Client muss NEU GESTARTET werden, `/reload` genügt
 nicht.
+
+## 0.168.15 -- Bearbeitungsmodus, Stufe 3: der Dialog
+
+- Ein im Bearbeitungsmodus angeklicktes Sana-Unitframe öffnet unter dem
+  Feld einen Dialog: sein Name, die EIGENE SKALIERUNG als Regler
+  (50 bis 200 %, in Schritten von 5 %), „In die Bildmitte“ (nur dieses
+  Unitframe) und „Einstellungen“ (Sanas Seite „Bearbeitungsmodus“).
+- Der Regler ist `MinimalSliderWithSteppersTemplate`, derselbe, der in
+  der Reglerzeile des Spiels steckt. Die Zeile selbst wird nicht
+  genommen: ihre Rückrufe gehen an den Dialog des Spiels
+  (EditModeTemplates.lua:117-129).
+- Keine Breite und Höhe: die Maße eines Unitframes stehen in der
+  Vorlage (Designer) und gelten für jeden Knopf darin.
+- Das bloße Anklicken stellt nichts: `Init` rastet den Wert auf sein
+  Raster und meldet ihn -- 1,23 von Sanas eigener Seite wäre sonst
+  beim Öffnen zu 1,25 geworden.
+- Der Dialog folgt der Auswahl und schließt mit ihr: anderes Unitframe,
+  Element des Spiels, Haken herausgenommen, Bearbeitungsmodus zu.
+  `Kern/Verschieben` meldet jeden Wechsel an EINER Stelle
+  (`V.beiAuswahl`).
+- Neu: `V.EinenZuruecksetzen(eintrag)`.
+
+Attrappe: der Regler rastet in `Init`. `bearbeitungsmodus_dry` 9, zehn
+Gegenproben schlagen an.
+
+`/reload` genügt.

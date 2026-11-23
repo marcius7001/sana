@@ -15,6 +15,8 @@ Bearbeitungsmodus mit anbieten".
   7. Ein Client ohne die Vorlage behält die blaue Fläche.
   8. Das Feld neben dem Fenster des Spiels: ein Haken je Unitframe,
      ausgeblendet heißt kein Griff, gemerkt wird nur der Klick.
+  9. Der Dialog zum gewählten Unitframe: Name, eigene Skalierung,
+     "In die Bildmitte"; er folgt der Auswahl und schließt mit ihr.
 
 WAS DIE ATTRAPPE NICHT KANN: den Bearbeitungsmodus öffnen. Dass er
 genau diese beiden Ereignisse meldet, steht in
@@ -342,6 +344,95 @@ do
     u8.EventRegistry:TriggerEvent("EditMode.Enter")
     pruefe("8c ohne Vorlagen gibt es ein Feld", S8.oberflaeche.bearbeitungsmodus.Feld(), nil)
     pruefe("8c ohne Vorlagen wirft das Öffnen", #(Stube.gemeldet or {}) - vorher, 0)
+end
+
+-------------------------------------------------
+-- 9. Der Dialog (0.168.15)
+-------------------------------------------------
+if not KARG then
+    local B = S.oberflaeche.bearbeitungsmodus
+    local Sk = S.kern.skala
+    local M = u.EditModeManagerFrame
+    R:TriggerEvent("EditMode.Enter")
+    local e1, e2 = V.griffe[1], V.griffe[2]
+    pruefe("9 ohne Auswahl gibt es schon einen offenen Dialog",
+        B.Dialog() and B.Dialog():IsShown() or false, false)
+
+    e1.auswahl._skripte.OnMouseDown(e1.auswahl)
+    local d = B.Dialog()
+    wahr("9 kein Dialog nach dem Anklicken", type(d) == "table")
+    wahr("9 der Dialog ist nicht zu sehen", d and d:IsShown())
+    pruefe("9 der Dialog zeigt nicht das gewählte Unitframe", B.DialogFuer(), e1)
+    pruefe("9 der Titel ist nicht der Name des Unitframes",
+        d.sanaTitel:GetText(), e1.griff.sanaText:GetText())
+    wahr("9 kein Regler für die Skalierung", type(d.sanaRegler) == "table")
+    -- Der Regler steht auf der eigenen Skalierung, in den Grenzen von
+    -- Kern/Skala, und das Öffnen hat NICHTS gestellt.
+    pruefe("9 der Regler steht nicht auf der eigenen Skalierung",
+        d.sanaRegler:GetValue(), Sk.Eigen(e1.name))
+    pruefe("9 der Regler beginnt nicht bei Sk.MIN", d.sanaRegler._min, Sk.MIN)
+    pruefe("9 der Regler endet nicht bei Sk.MAX", d.sanaRegler._max, Sk.MAX)
+    pruefe("9 die Stufenzahl", d.sanaRegler._stufen, 30)
+    pruefe("9 das Öffnen hat die Skalierung gestellt", Sk.Eigen(e1.name), 1)
+
+    -- STELLEN: wirkt auf DIESES Unitframe und auf kein anderes.
+    d.sanaRegler:SetValue(1.25)
+    pruefe("9 der Regler stellt die eigene Skalierung nicht", Sk.Eigen(e1.name), 1.25)
+    if e2 then pruefe("9 der Regler stellt auch den Nachbarn", Sk.Eigen(e2.name), 1) end
+
+    -- EIN ANDERES ANKLICKEN: der Dialog folgt, der Regler springt um --
+    -- und stellt dabei nichts (Init feuert den Rückruf).
+    if e2 then
+        e2.auswahl._skripte.OnMouseDown(e2.auswahl)
+        pruefe("9 der Dialog folgt der Auswahl nicht", B.DialogFuer(), e2)
+        pruefe("9 der Regler zeigt noch den alten Wert", d.sanaRegler:GetValue(), 1)
+        pruefe("9 der Wechsel hat den Neuen gestellt", Sk.Eigen(e2.name), 1)
+        pruefe("9 der Wechsel hat den Alten zurückgestellt", Sk.Eigen(e1.name), 1.25)
+        e1.auswahl._skripte.OnMouseDown(e1.auswahl)
+        pruefe("9 zurück: der Regler zeigt nicht 1,25", d.sanaRegler:GetValue(), 1.25)
+    end
+
+    -- EIN WERT NEBEN DEM RASTER BLEIBT: auf Sanas eigener Seite geht
+    -- die Skalierung in Hundertsteln, der Regler hier in Zwanzigsteln.
+    -- Das bloße Anklicken darf 1,23 nicht zu 1,25 machen.
+    if e2 then
+        Sk.EigenStellen(e2.name, 1.23)
+        e2.auswahl._skripte.OnMouseDown(e2.auswahl)
+        pruefe("9 das Anklicken hat die Skalierung aufs Raster gezogen",
+            Sk.Eigen(e2.name), 1.23)
+        Sk.EigenStellen(e2.name, 1)
+        e1.auswahl._skripte.OnMouseDown(e1.auswahl)
+    end
+
+    -- IN DIE BILDMITTE: nur dieses, und die gemerkte Lage ist weg.
+    wahr("9 kein Knopf In die Bildmitte", type(d.sanaMitte) == "table")
+    e1.speicher["position"] = {"TOPLEFT", "TOPLEFT", 40, -40}
+    local nachbar = e2 and e2.speicher
+    if nachbar then nachbar["position"] = {"TOPLEFT", "TOPLEFT", 7, -7} end
+    d.sanaMitte._skripte.OnClick(d.sanaMitte)
+    pruefe("9 die Lage ist noch gemerkt", e1.speicher["position"], nil)
+    local punkt = e1.ziel:GetPoint(1)
+    pruefe("9 das Unitframe hängt nicht in der Mitte", punkt, "CENTER")
+    if nachbar then wahr("9 die Lage des Nachbarn ist weg", nachbar["position"] ~= nil) end
+    if nachbar then nachbar["position"] = nil end
+
+    -- EIN ELEMENT DES SPIELS GEWAEHLT: der Dialog schließt.
+    M:SelectSystem({})
+    pruefe("9 nach SelectSystem steht der Dialog noch", d:IsShown(), false)
+    pruefe("9 nach SelectSystem zeigt er noch jemanden", B.DialogFuer(), nil)
+    -- Das Kreuz löst die Auswahl.
+    e1.auswahl._skripte.OnMouseDown(e1.auswahl)
+    pruefe("9 wieder angeklickt und kein Dialog", d:IsShown(), true)
+    -- AUSBLENDEN des gewählten: der Dialog geht mit.
+    Stube.HakenKlick(B.haken[e1.name])
+    pruefe("9 ausgeblendet und der Dialog steht noch", d:IsShown(), false)
+    Stube.HakenKlick(B.haken[e1.name])
+    -- SCHLIESSEN des Bearbeitungsmodus: der Dialog geht mit.
+    e1.auswahl._skripte.OnMouseDown(e1.auswahl)
+    R:TriggerEvent("EditMode.Exit")
+    pruefe("9 nach dem Schließen steht der Dialog noch", d:IsShown(), false)
+
+    Sk.EigenStellen(e1.name, 1)
 end
 
 print("---- bearbeitungsmodus_dry" .. (KARG and " (karg)" or "") .. ": "

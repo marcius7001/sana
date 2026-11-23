@@ -449,6 +449,25 @@ function V.Nachtragen(fn)
     if type(fn) == "function" then nachher[#nachher + 1] = fn end
 end
 
+-- EINEN Rahmen in die Bildmitte (0.168.15, für den Dialog des
+-- Bearbeitungsmodus). Wie V.Zuruecksetzen, nur für einen -- und ohne
+-- die Nachträge: die legen die Anfangsanordnung ALLER Rahmen.
+-- Im Kampf nach dem Kampf, aus demselben Grund wie dort.
+function V.EinenZuruecksetzen(eintrag)
+    if type(eintrag) ~= "table" or type(eintrag.ziel) ~= "table" then return nil end
+    local Kampf = S.kern.kampf
+    if type(Kampf) == "table" and type(Kampf.Frei) == "function"
+        and not Kampf.Frei() then
+        Kampf.Aufschieben("verschieben:zurueck:" .. tostring(eintrag.name),
+            function() V.EinenZuruecksetzen(eintrag) end)
+        return false
+    end
+    if type(eintrag.speicher) == "table" then eintrag.speicher["position"] = nil end
+    eintrag.ziel:ClearAllPoints()
+    P.Punkt(eintrag.ziel, "CENTER", UIParent, "CENTER", 0, 0)
+    return true
+end
+
 -- IM KAMPF NACH DEM KAMPF (0.168.4, Revision Fund 2.3): die Halter
 -- tragen geschützte Knöpfe, ClearAllPoints und SetPoint unterbleiben
 -- dort im Kampf -- die gespeicherte Lage wäre dann gelöscht gewesen,
@@ -527,9 +546,18 @@ local vomModus = false
 -------------------------------------------------
 local gewaehlt = nil        -- der Eintrag, dessen Rahmen gelb ist
 
+-- EINE Stelle, an der die Auswahl wechselt (0.168.15): wer zuhört
+-- (V.beiAuswahl, gesetzt von Oberflaeche/Bearbeitungsmodus.lua für den
+-- Dialog), erfährt jeden Wechsel -- auch den auf "nichts".
+local function Waehlen(eintrag)
+    if gewaehlt == eintrag then return end
+    gewaehlt = eintrag
+    if type(V.beiAuswahl) == "function" then pcall(V.beiAuswahl, eintrag) end
+end
+
 local function AuswahlLoesen()
     local e = gewaehlt
-    gewaehlt = nil
+    Waehlen(nil)
     if e and e.auswahl and e.auswahl:IsShown() then
         pcall(e.auswahl.ShowHighlighted, e.auswahl)
     end
@@ -567,7 +595,7 @@ function V.AuswahlBauen(eintrag)
             pcall(M.ClearSelectedSystem, M)
         end
         AuswahlLoesen()
-        gewaehlt = eintrag
+        Waehlen(eintrag)
         pcall(sel.ShowSelected, sel)
     end)
     sel:SetScript("OnDragStart", function() eintrag.griff.sanaZugAn() end)
@@ -592,7 +620,7 @@ function V.Aussehen(art)
         local weg = (art == "spiel") and type(V.verborgen) == "function"
             and V.verborgen(eintrag.name) and true or false
         griff:SetShown(V.offen and not weg)
-        if weg and gewaehlt == eintrag then gewaehlt = nil end
+        if weg and gewaehlt == eintrag then Waehlen(nil) end
         if sel then
             n = n + 1
             if griff.sanaFlaeche then griff.sanaFlaeche:Hide() end
@@ -607,7 +635,7 @@ function V.Aussehen(art)
             griff:EnableMouse(V.offen and true or false)
         end
     end
-    if art ~= "spiel" then gewaehlt = nil end
+    if art ~= "spiel" then Waehlen(nil) end
     return n
 end
 

@@ -342,6 +342,11 @@ E('Bearbeitungsmodus: neben dem Fenster des Spiels steht jetzt ein Feld mit eine
   fr="Mode Édition\xa0: à côté de la fenêtre du jeu se trouve désormais un panneau avec une case par cadre d'unité -- décochée, ce cadre n'y affiche pas de cadre de sélection.",
   es='Modo de edición: junto a la ventana del juego hay ahora un panel con una casilla por marco de unidad -- sin marcar, ese marco no muestra ahí marco de selección.',
   ru='Режим редактирования: рядом с окном игры теперь есть панель с галочкой для каждой рамки -- без галочки рамка не показывает там рамку выделения.')
+E('Bearbeitungsmodus: ein angeklicktes Unitframe öffnet jetzt einen kleinen Dialog -- eigene Skalierung als Regler, „In die Bildmitte“ und ein Knopf zu den Einstellungen.',
+  'Edit Mode: clicking a unit frame now opens a small dialog -- its own scale as a slider, "To Screen Center" and a button to the settings.',
+  fr="Mode Édition\xa0: cliquer sur un cadre d'unité ouvre désormais une petite fenêtre -- son échelle propre en curseur, «\xa0Au centre de l'écran\xa0» et un bouton vers les réglages.",
+  es='Modo de edición: al pulsar un marco de unidad se abre ahora un pequeño diálogo -- su escala propia como deslizador, "Al centro de la pantalla" y un botón a los ajustes.',
+  ru='Режим редактирования: щелчок по рамке теперь открывает небольшое окно -- собственный масштаб ползунком, «В центр экрана» и кнопка настроек.')
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

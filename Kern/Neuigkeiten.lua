@@ -36,6 +36,9 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.15", zeilen = {
+        "Bearbeitungsmodus: ein angeklicktes Unitframe öffnet jetzt einen kleinen Dialog -- eigene Skalierung als Regler, „In die Bildmitte“ und ein Knopf zu den Einstellungen.",
+    }},
     {version = "0.168.14", zeilen = {
         "Bearbeitungsmodus: neben dem Fenster des Spiels steht jetzt ein Feld mit einem Haken je Unitframe -- ohne Haken zeigt es dort keinen Auswahlrahmen.",
     }},

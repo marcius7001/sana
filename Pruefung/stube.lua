@@ -2165,6 +2165,16 @@ function Stube.Umgebung(welt)
                 r.Init = function(self, wert, min, max, stufen, formatierer)
                     assert(type(stufen) == "number",
                         "Init: viertes Argument ist die Stufenzahl, nicht die Schrittweite")
+                    -- DER REGLER RASTET (0.168.15): Init setzt die
+                    -- Schrittweite und dann den Wert
+                    -- (MinimalSlider.lua:127-129) -- ein Wert neben dem
+                    -- Raster kommt GERUNDET zurück, und das Skript des
+                    -- vorigen Init meldet ihn. Wer dort schreibt,
+                    -- ändert beim bloßen Öffnen, was gespeichert ist.
+                    if type(wert) == "number" and stufen > 0 and max > min then
+                        local schritt = (max - min) / stufen
+                        wert = min + math.floor((wert - min) / schritt + 0.5) * schritt
+                    end
                     self._wert, self._min, self._max, self._stufen = wert, min, max, stufen
                     local e = self._rueckrufe["OnValueChanged"]
                     if e and e.fn then e.fn(e.besitzer, wert) end
