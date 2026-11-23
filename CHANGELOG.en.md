@@ -311,3 +311,4 @@ Newest version at the bottom.
 | 0.168.13 | Edit Mode: Sana's unit frames now use the game's own selection frame there (blue on hover, yellow with the frame's name once clicked) and are dragged by it; outside Edit Mode the blue handles stay as before |
 | 0.168.14 | Edit Mode: new panel next to the game's Edit Mode window with one checkbox per Sana unit frame; an unchecked frame shows no selection frame in Edit Mode (requires a client restart, new file) |
 | 0.168.15 | Edit Mode: clicking a Sana unit frame opens a small dialog with its own scale slider (50-200%), a button to move that frame to the screen center and a button to Sana's settings |
+| 0.168.16 | Edit Mode: the scale slider is smooth now -- 1% steps instead of 5%, and the expensive refresh of all unit frames runs once after you stop dragging instead of on every step |

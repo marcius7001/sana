@@ -232,13 +232,56 @@ local function T(text)
 end
 
 local DIALOG_BREITE = 2 * RAND + SPALTEN * SPALTE     -- so breit wie das Feld
-local SKALA_STUFE = 0.05
+-- EIN HUNDERTSTEL wie auf Sanas eigener Seite (Sk.SCHRITT). Bis
+-- 0.168.15 waren es 5 % -- gemeldet: "der Regler und die Animation
+-- sind ziemlich ruckelig". Das Unitframe sprang in dreißig Stufen.
+local SKALA_STUFE = 0.01
+-- Und so lange nach der letzten Bewegung des Reglers werden die Teile
+-- der Knöpfe nachgezogen (siehe TeileBald).
+local TEILE_NACH = 0.25
 local dialog = nil
 local dialogKaputt = false
 local dialogFuer = nil      -- der Eintrag, den der Dialog zeigt
 B.SKALA_STUFE = SKALA_STUFE
 function B.Dialog() return dialog end
 function B.DialogFuer() return dialogFuer end
+
+-- DIE TEILE ERST, WENN DER REGLER STEHT (0.168.16). Der zweite Grund
+-- für das Ruckeln: jeder Schritt frischte jeden Knopf jedes Unitframes
+-- auf (Kern/Skala, TeileStellen). Beim Ziehen wird jetzt nur die Skala
+-- des einen Rahmens gesetzt; das Auffrischen kommt EINMAL, eine
+-- Viertelsekunde nach der letzten Bewegung -- oder sofort, wenn der
+-- Dialog wechselt oder schließt.
+--
+-- DER WECKER IST EIN OnUpdate AM DIALOG, kein C_Timer -- das meidet
+-- Sana (Kern/Skala, Module/Reichweite). Der Dialog ist beim Ziehen zu
+-- sehen, sein OnUpdate läuft also; schließt er, zieht DialogZeigen
+-- sofort nach.
+local teileOffen = false
+local teileRest = 0
+
+local function TeileJetzt()
+    if dialog then dialog:SetScript("OnUpdate", nil) end
+    if not teileOffen then return false end
+    teileOffen = false
+    if type(Sk) == "table" and type(Sk.TeileStellen) == "function" then Sk.TeileStellen() end
+    return true
+end
+B.TeileJetzt = TeileJetzt
+function B.TeileOffen() return teileOffen end
+
+local function TeileBald()
+    teileOffen = true
+    teileRest = TEILE_NACH          -- jede Bewegung stellt die Frist neu
+    if not dialog then
+        TeileJetzt()
+        return
+    end
+    dialog:SetScript("OnUpdate", function(_, vergangen)
+        teileRest = teileRest - (tonumber(vergangen) or 0)
+        if teileRest <= 0 then TeileJetzt() end
+    end)
+end
 
 local function Prozent(wert)
     return string.format("%d%%", math.floor((tonumber(wert) or 1) * 100 + 0.5))
@@ -291,7 +334,8 @@ local function DialogBauen()
             r:SetPoint("TOPLEFT", d, "TOPLEFT", RAND + 130, y)
             r:RegisterCallback("OnValueChanged", function(_, wert)
                 if d.sanaStellt or not dialogFuer then return end
-                Sk.EigenStellen(dialogFuer.name, wert)
+                Sk.EigenStellen(dialogFuer.name, wert, true)
+                TeileBald()
             end, d)
             d.sanaRegler = r
             y = y - 38
@@ -323,6 +367,8 @@ end
 
 -- Den Dialog für diesen Eintrag zeigen -- oder, mit nil, schließen.
 function B.DialogZeigen(eintrag)
+    -- Was vom vorigen Unitframe noch offen ist, jetzt.
+    TeileJetzt()
     dialogFuer = eintrag
     if not eintrag then
         if dialog then dialog:Hide() end

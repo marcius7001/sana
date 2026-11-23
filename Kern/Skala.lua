@@ -537,7 +537,13 @@ end
 -- Die eigene Skala EINES Rahmens stellen. Wie Sk.Stellen, nur für
 -- einen: der gespeicherte Versatz und der gesetzte werden mit alt/neu
 -- umgerechnet, damit der Rahmen auf dem Schirm bleibt, wo er liegt.
-function Sk.EigenStellen(name, wert)
+--
+-- ohneTeile (0.168.16): die Teile der Knöpfe NICHT nachziehen. Das
+-- Nachziehen frischt JEDEN Knopf JEDES Unitframes auf ("groesse" --
+-- Ränder, Aurenbehälter, Schriften), und ein Regler, der gezogen wird,
+-- ruft hier Dutzende Male je Sekunde. Wer so ruft, zieht selbst nach,
+-- wenn der Regler steht (Sk.TeileStellen).
+function Sk.EigenStellen(name, wert, ohneTeile)
     if type(name) ~= "string" then return nil end
     local alt = Sk.Eigen(name)
     local neu = Sk.Klemmen(wert)
@@ -559,7 +565,7 @@ function Sk.EigenStellen(name, wert)
             end
         end
     end
-    TeileStellen()
+    if not ohneTeile then TeileStellen() end
     return neu
 end
 

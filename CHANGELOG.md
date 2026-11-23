@@ -17515,3 +17515,27 @@ Attrappe: der Regler rastet in `Init`. `bearbeitungsmodus_dry` 9, zehn
 Gegenproben schlagen an.
 
 `/reload` genügt.
+
+## 0.168.16 -- Bearbeitungsmodus: der Regler ruckelt nicht mehr
+
+Gemeldet: „funktioniert, aber der Regler und die Animation sind
+ziemlich ruckelig“. Zwei Ursachen, beide in 0.168.15:
+
+- **Zu grobe Stufen.** Der Regler ging in Schritten von 5 % -- das
+  Unitframe sprang in dreißig Stufen. Jetzt ein Hundertstel (150
+  Stufen), wie auf Sanas eigener Seite.
+- **Zu viel Arbeit je Schritt.** `Sk.EigenStellen` zog nach jedem
+  Schritt die Teile ALLER Knöpfe ALLER Unitframes nach
+  (`K.AlleAuffrischen("groesse")` -- Ränder, Aurenbehälter, Schriften).
+  Beim Ziehen wird jetzt nur die Skala des einen Rahmens gesetzt
+  (neuer dritter Wert `ohneTeile`); das Nachziehen kommt EINMAL, eine
+  Viertelsekunde nach der letzten Bewegung, oder sofort, wenn die
+  Auswahl wechselt oder der Dialog schließt. Der Wecker ist ein
+  `OnUpdate` am Dialog, kein `C_Timer`.
+
+Sanas eigene Seite „Skalierung“ ruft unverändert und zieht weiter je
+Schritt nach.
+
+`bearbeitungsmodus_dry` 9 erweitert, sieben Gegenproben schlagen an.
+
+`/reload` genügt.

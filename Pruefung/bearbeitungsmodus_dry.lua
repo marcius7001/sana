@@ -372,7 +372,9 @@ if not KARG then
         d.sanaRegler:GetValue(), Sk.Eigen(e1.name))
     pruefe("9 der Regler beginnt nicht bei Sk.MIN", d.sanaRegler._min, Sk.MIN)
     pruefe("9 der Regler endet nicht bei Sk.MAX", d.sanaRegler._max, Sk.MAX)
-    pruefe("9 die Stufenzahl", d.sanaRegler._stufen, 30)
+    -- 150 SEIT 0.168.16 (ein Hundertstel wie auf Sanas Seite): mit 30
+    -- sprang das Unitframe in Stufen von 5 %.
+    pruefe("9 die Stufenzahl", d.sanaRegler._stufen, 150)
     pruefe("9 das Öffnen hat die Skalierung gestellt", Sk.Eigen(e1.name), 1)
 
     -- STELLEN: wirkt auf DIESES Unitframe und auf kein anderes.
@@ -392,16 +394,60 @@ if not KARG then
         pruefe("9 zurück: der Regler zeigt nicht 1,25", d.sanaRegler:GetValue(), 1.25)
     end
 
-    -- EIN WERT NEBEN DEM RASTER BLEIBT: auf Sanas eigener Seite geht
-    -- die Skalierung in Hundertsteln, der Regler hier in Zwanzigsteln.
-    -- Das bloße Anklicken darf 1,23 nicht zu 1,25 machen.
+    -- EIN WERT NEBEN DEM RASTER BLEIBT. Das bloße Anklicken darf einen
+    -- Wert, den der Regler nicht trifft, nicht auf sein Raster ziehen.
+    -- (Seit 0.168.16 rastet er in Hundertsteln wie Sanas Seite; der
+    -- Fall bleibt, mit einem Wert dazwischen aus einer alten Datenbank.)
     if e2 then
-        Sk.EigenStellen(e2.name, 1.23)
+        local je = S.kern.speicher.Teil("skala")["je"] or {}
+        S.kern.speicher.Teil("skala")["je"] = je
+        je[e2.name] = 1.234
+        local vorher = Sk.Eigen(e2.name)
         e2.auswahl._skripte.OnMouseDown(e2.auswahl)
-        pruefe("9 das Anklicken hat die Skalierung aufs Raster gezogen",
-            Sk.Eigen(e2.name), 1.23)
+        pruefe("9 das Anklicken hat die Skalierung gestellt",
+            je[e2.name], 1.234)
+        pruefe("9 das Anklicken hat die wirksame Skalierung geändert",
+            Sk.Eigen(e2.name), vorher)
         Sk.EigenStellen(e2.name, 1)
         e1.auswahl._skripte.OnMouseDown(e1.auswahl)
+    end
+
+    -- DIE TEILE ERST, WENN DER REGLER STEHT (0.168.16). Gemeldet:
+    -- "der Regler und die Animation sind ziemlich ruckelig". Jeder
+    -- Schritt frischte jeden Knopf jedes Unitframes auf.
+    do
+        local K = S.rahmen.knopf
+        local groesse = 0
+        K.ModulAnmelden("modusprobe", nil, function(knopf, charakter, was)
+            if was == "groesse" then groesse = groesse + 1 end
+        end)
+        for i = 1, 20 do d.sanaRegler:SetValue(1 + i / 100) end
+        pruefe("9 beim Ziehen wurden die Teile der Knöpfe aufgefrischt", groesse, 0)
+        pruefe("9 beim Ziehen wurde die Skalierung nicht gestellt", Sk.Eigen(e1.name), 1.2)
+        wahr("9 nach dem Ziehen ist kein Nachziehen vorgemerkt", B.TeileOffen())
+        -- Noch in Bewegung: die Frist beginnt neu.
+        d._skripte.OnUpdate(d, 0.2)
+        pruefe("9 nach 0,2 s wurde schon nachgezogen", groesse, 0)
+        d.sanaRegler:SetValue(1.22)
+        d._skripte.OnUpdate(d, 0.2)
+        pruefe("9 die Frist begann nach der Bewegung nicht neu", groesse, 0)
+        d._skripte.OnUpdate(d, 0.1)
+        wahr("9 der Regler steht und nichts wurde nachgezogen", groesse > 0)
+        pruefe("9 nachgezogen und noch vorgemerkt", B.TeileOffen(), false)
+        pruefe("9 der Wecker läuft weiter", d._skripte.OnUpdate, nil)
+        -- Wechselt die Auswahl mitten im Ziehen: sofort.
+        groesse = 0
+        d.sanaRegler:SetValue(1.25)
+        pruefe("9 der Schritt allein zog nach", groesse, 0)
+        if e2 then
+            e2.auswahl._skripte.OnMouseDown(e2.auswahl)
+            wahr("9 beim Wechsel der Auswahl blieb das Nachziehen offen", groesse > 0)
+            e1.auswahl._skripte.OnMouseDown(e1.auswahl)
+        end
+        -- Sanas eigene Seite ruft ohne den dritten Wert: wie bisher sofort.
+        groesse = 0
+        Sk.EigenStellen(e1.name, 1.25)
+        wahr("9 ohne ohneTeile zieht Sk.EigenStellen nicht mehr nach", groesse > 0)
     end
 
     -- IN DIE BILDMITTE: nur dieses, und die gemerkte Lage ist weg.
