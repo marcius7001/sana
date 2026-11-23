@@ -64,6 +64,16 @@ M.PRAEFIX = PRAEFIX
 local PAUSE = 60            -- Sekunden zwischen zwei Sendungen je Kanal
 
 M.gesendet, M.gehoert = 0, 0
+M.abgelehnt = 0             -- Sendungen, die der Client nicht annahm
+M.letztes = nil             -- das Ergebnis des letzten Sendens
+-- Die Ergebniswerte: aus dem Enum, wo es da ist, sonst die Zahlen aus
+-- ChatConstantsDocumentation.lua:151-163 (forever).
+do
+    local E = type(Enum) == "table" and Enum.SendAddonMessageResult
+    M.ERFOLG = (type(E) == "table" and E.Success) or 0
+    M.GEDROSSELT = (type(E) == "table" and E.AddonMessageThrottle) or 3
+    M.KANAL_GEDROSSELT = (type(E) == "table" and E.ChannelThrottle) or 8
+end
 M.letzter = nil             -- letzte gehörte Version, gleich welche
 local zuletzt = {}          -- Kanal -> GetTime() der letzten Sendung
 local gemeldet = {}         -- Version -> true, in dieser Sitzung gemeldet
@@ -143,12 +153,35 @@ function M.Senden(kanal)
     local jetzt = Uhr()
     if zuletzt[kanal] and jetzt - zuletzt[kanal] < PAUSE then return false end
     if Gesperrt() then return false end
-    zuletzt[kanal] = jetzt
-    if not W.Gelingt(C.SendAddonMessage, PRAEFIX, M.Eigene(), kanal) then
+    -- DAS ERGEBNIS LESEN (0.168.17). SendAddonMessage wirft nicht, wenn
+    -- es scheitert -- es gibt ein Ergebnis zurück
+    -- (SendAddonMessageResult, ChatInfoDocumentation.lua:531, forever;
+    -- 0 = Success). Gemessen im Spiel: "GUILD" ohne Gilde liefert 10
+    -- (NotInGuild), ohne Fehler. Bis dahin zählte jeder Aufruf, der
+    -- nicht warf, als gesendet, und die Minutensperre lief auch nach
+    -- einem gescheiterten Versuch.
+    -- Ältere Clients geben true/false zurück; beides gilt.
+    local ok, ergebnis = pcall(C.SendAddonMessage, PRAEFIX, M.Eigene(), kanal)
+    if not ok then
+        M.letztes = "geworfen"
         return false
     end
-    M.gesendet = M.gesendet + 1
-    return true
+    M.letztes = ergebnis
+    local gut = M.ERFOLG
+    if ergebnis == true or (ergebnis ~= nil and ergebnis == gut) then
+        zuletzt[kanal] = jetzt
+        M.gesendet = M.gesendet + 1
+        return true
+    end
+    -- GEDROSSELT ist die eine Absage, nach der man WARTEN muss: der
+    -- Client hat zu viel bekommen, ein neuer Versuch gleich darauf
+    -- machte es schlimmer. Jede andere Absage (keine Gilde, keine
+    -- Gruppe) sperrt nichts -- tritt man einer bei, soll es gehen.
+    if ergebnis == M.GEDROSSELT or ergebnis == M.KANAL_GEDROSSELT then
+        zuletzt[kanal] = jetzt
+    end
+    M.abgelehnt = M.abgelehnt + 1
+    return false
 end
 
 -- Die Gruppe, in der wir gerade stehen, als Kanalname -- oder nil.
@@ -259,6 +292,8 @@ function M.Bericht()
         .. "   Hinweis: " .. (M.An() and "an" or "aus")
     z[#z + 1] = "höchste gehörte neuere Version: " .. tostring(M.Bekannt() or "keine")
     z[#z + 1] = "gesendet: " .. M.gesendet .. "   gehört: " .. M.gehoert
+        .. "   abgelehnt: " .. M.abgelehnt
+        .. (M.letztes ~= nil and ("   letztes Ergebnis: " .. tostring(M.letztes)) or "")
         .. "   zuletzt gehört: " .. tostring(M.letzter or "nichts")
     z[#z + 1] = "Schnittstelle: "
         .. ((type(C) == "table" and type(C.SendAddonMessage) == "function")

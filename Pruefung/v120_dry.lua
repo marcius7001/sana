@@ -46,9 +46,16 @@ local S, u = Stube.Laden(WURZEL, Stube.AusToc(WURZEL, TOC), welt)
 -- Was die Stube nicht hat, kommt hier dazu -- VOR dem Anmelden.
 local gesendet = {}
 local sperre, takte = false, {}
+-- Was SendAddonMessage zurückgibt (0.168.17). true: ein älterer Client;
+-- sonst die Zahl aus SendAddonMessageResult; "wurf": es wirft.
+local antwort = true
 u.C_ChatInfo = {
     RegisterAddonMessagePrefix = function(p) welt.praefix = p return true end,
-    SendAddonMessage = function(p, t, k) gesendet[#gesendet + 1] = {p, t, k} return true end,
+    SendAddonMessage = function(p, t, k)
+        if antwort == "wurf" then error("SendAddonMessage wirft") end
+        gesendet[#gesendet + 1] = {p, t, k}
+        return antwort
+    end,
     InChatMessagingLockdown = function() return sperre end,
 }
 u.IsInGuild = function() return welt.gilde and true or false end
@@ -263,6 +270,66 @@ do
     pruefe("3 nichts ging hinaus", #gesendet, vorher)
     pruefe("3 danach geht es wieder", U.Senden("GUILD"), true)
     pruefe("3 kein Kanal", U.Senden(nil), false)
+end
+
+-------------------------------------------------
+-- 3b. Das Ergebnis des Sendens (0.168.17)
+--
+-- Gemessen im Spiel: SendAddonMessage(..., "GUILD") ohne Gilde gibt 10
+-- zurück (NotInGuild) und wirft nicht. Bis dahin galt das als gesendet.
+-------------------------------------------------
+do
+    welt.gilde = true
+    -- Zwischen 6000 (Abschnitt 3) und 9000 (Abschnitt 4): der
+    -- letzte Zeitpunkt hier ist 7225, lange vor dessen Pause.
+    welt.zeit = 6500
+    -- 0 ist Erfolg.
+    antwort = 0
+    local g, ab = U.gesendet, U.abgelehnt
+    pruefe("3b Ergebnis 0 gilt nicht als gesendet", U.Senden("GUILD"), true)
+    pruefe("3b Ergebnis 0 wurde nicht gezählt", U.gesendet, g + 1)
+    -- 10: abgelehnt -- nicht gezählt, und KEINE Minutensperre.
+    welt.zeit = 6600
+    antwort = 10
+    pruefe("3b Ergebnis 10 gilt als gesendet", U.Senden("GUILD"), false)
+    pruefe("3b Ergebnis 10 wurde als gesendet gezählt", U.gesendet, g + 1)
+    pruefe("3b Ergebnis 10 wurde nicht als abgelehnt gezählt", U.abgelehnt, ab + 1)
+    pruefe("3b das letzte Ergebnis ist nicht gemerkt", U.letztes, 10)
+    antwort = 0
+    welt.zeit = 6601
+    pruefe("3b nach einer Absage ist der Kanal eine Minute gesperrt",
+        U.Senden("GUILD"), true)
+    -- 3 und 8: gedrosselt -- DAS sperrt.
+    for _, wert in ipairs({3, 8}) do
+        welt.zeit = welt.zeit + 100
+        antwort = wert
+        pruefe("3b Ergebnis " .. wert .. " gilt als gesendet", U.Senden("GUILD"), false)
+        antwort = 0
+        welt.zeit = welt.zeit + 1
+        pruefe("3b nach der Drosselung (" .. wert .. ") wurde gleich wieder gesendet",
+            U.Senden("GUILD"), false)
+        welt.zeit = welt.zeit + 61
+        pruefe("3b eine Minute nach der Drosselung (" .. wert .. ") geht nichts",
+            U.Senden("GUILD"), true)
+    end
+    -- Ein Wurf: nicht gesendet, und der Lauf bleibt stehen.
+    welt.zeit = welt.zeit + 100
+    antwort = "wurf"
+    g = U.gesendet
+    local ok, wie = pcall(U.Senden, "GUILD")
+    wahr("3b ein Wurf reißt durch: " .. tostring(wie), ok)
+    pruefe("3b ein Wurf gilt als gesendet", wie, false)
+    pruefe("3b ein Wurf wurde gezählt", U.gesendet, g)
+    -- Der Bericht nennt es.
+    antwort = 10
+    welt.zeit = welt.zeit + 100
+    U.Senden("GUILD")
+    local text = table.concat(U.Bericht(), "\n")
+    wahr("3b der Bericht nennt die Absagen nicht", text:find("abgelehnt: ", 1, true) ~= nil)
+    wahr("3b der Bericht nennt das letzte Ergebnis nicht",
+        text:find("letztes Ergebnis: 10", 1, true) ~= nil)
+    antwort = true
+    welt.zeit = welt.zeit + 100
 end
 
 -------------------------------------------------

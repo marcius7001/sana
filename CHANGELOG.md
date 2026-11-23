@@ -17539,3 +17539,27 @@ Schritt nach.
 `bearbeitungsmodus_dry` 9 erweitert, sieben Gegenproben schlagen an.
 
 `/reload` genügt.
+
+## 0.168.17 -- Versionsmeldung: das Ergebnis des Sendens zählt
+
+Aus der Messung im Spiel (zweimal): `C_ChatInfo.SendAddonMessage(...,
+"GUILD")` mit einem Charakter ohne Gilde gibt `10` zurück
+(`NotInGuild`) und wirft nicht.
+
+- `M.Senden` sah bisher nur, ob der Aufruf warf. Jede Absage des
+  Clients zählte als „gesendet“, und die Minutensperre des Kanals lief
+  auch danach. Jetzt wird das Ergebnis gelesen
+  (`SendAddonMessageResult`, ChatInfoDocumentation.lua:531, forever):
+  nur `0` (oder `true` eines älteren Clients) ist gesendet.
+- Gesperrt wird der Kanal nach einem Erfolg und nach einer DROSSELUNG
+  (3, 8) -- dort muss man warten. Jede andere Absage (keine Gilde,
+  keine Gruppe) sperrt nichts.
+- `/sana update` nennt jetzt die Zahl der Absagen und das letzte
+  Ergebnis.
+- Unverändert: an die Gilde wird ohnehin nur gesendet, wenn
+  `IsInGuild` ja sagt. Der Fund kam aus dem Messbefehl, nicht aus
+  einem Fehlverhalten im Spiel.
+
+`v120_dry` 3b, sechs Gegenproben schlagen an.
+
+`/reload` genügt.
