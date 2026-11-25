@@ -123,6 +123,10 @@ if S.kern.profil and S.kern.profil.BeiWechsel then
         -- 7. Das Einstellungsfenster zeigt Werte des alten Profils.
         Ruf("fenster", S.oberflaeche and S.oberflaeche.fenster, "ProfilGewechselt")
         Ruf("designer", S.oberflaeche and S.oberflaeche.designer, "ProfilGewechselt")
+        -- 8. Ist der Bearbeitungsmodus des Spiels offen: Feld, Rahmen und
+        -- Dialog auf das neue Profil (0.168.19).
+        Ruf("bearbeitungsmodus", S.oberflaeche and S.oberflaeche.bearbeitungsmodus,
+            "ProfilGewechselt")
     end)
 end
 

@@ -23,9 +23,21 @@ WUERFE="${TMPDIR:-/tmp}/sana-geheim-$$.log"
 rm -f "$WUERFE"
 if [ -x ./geheimlua/lua5.1-geheim ] && [ -z "$SANA_GEHEIM_AUS" ]; then
     LUA="./geheimlua/lua5.1-geheim"
+elif [ -n "$SANA_GEHEIM_AUS" ]; then
+    echo "#### OHNE GEHEIMWERT-PRUEFUNG: SANA_GEHEIM_AUS ist gesetzt"
 else
-    echo "#### OHNE GEHEIMWERT-PRUEFUNG: geheimlua/lua5.1-geheim fehlt (sh geheimlua/bau.sh)"
+    # ROT, NICHT NUR LAUT (0.168.22, zweite Revision, Prüfer 3, 3.4):
+    # ohne den Interpreter sieht kein Lauf einen angefassten Geheimwert,
+    # und "0 Fehlschlaege" hieße dann etwas anderes. Wer bewusst ohne
+    # fahren will, setzt SANA_GEHEIM_AUS=1.
+    echo "FEHLER: geheimlua/lua5.1-geheim fehlt -- sh geheimlua/bau.sh (oder SANA_GEHEIM_AUS=1)"
+    fehler=$((fehler+1))
 fi
+
+# GESPERRTE HANDLUNGEN IM KAMPF (0.168.22): die Attrappe schreibt jede
+# mit, auch die, die ein pcall schluckt (Stube.Verboten).
+VERBOTEN="${TMPDIR:-/tmp}/sana-verboten-$$.log"
+rm -f "$VERBOTEN"
 
 # ZEITGRENZE JE LAUF (0.168.10, Revision 7.3.7): ein Lauf in einer
 # Endlosschleife hielt bis dahin alles an, ohne dass etwas rot wurde.
@@ -34,7 +46,7 @@ GRENZE=""
 if command -v timeout >/dev/null 2>&1; then GRENZE="timeout ${SANA_ZEIT:-300}"; fi
 
 for f in *_dry.lua; do
-    SANA="$WURZEL" SANA_GEHEIM_LOG="$WUERFE" $GRENZE "$LUA" "$f"
+    SANA="$WURZEL" SANA_GEHEIM_LOG="$WUERFE" SANA_VERBOTEN="$VERBOTEN" $GRENZE "$LUA" "$f"
     aus=$?
     if [ "$aus" -eq 124 ]; then echo "FEHLER: $f laeuft laenger als ${SANA_ZEIT:-300} s -- abgebrochen"; fi
     if [ "$aus" -ne 0 ]; then fehler=$((fehler+1)); fi
@@ -48,6 +60,12 @@ if [ -n "$WUERFE" ] && [ -f "$WUERFE" ] && grep -qv "^Kern/Probe.lua:" "$WUERFE"
     fehler=$((fehler+1))
 fi
 [ -n "$WUERFE" ] && rm -f "$WUERFE"
+if [ -s "$VERBOTEN" ]; then
+    echo "#### GESPERRTE HANDLUNG IM KAMPF (FEHLER):"
+    cut -f1,2 "$VERBOTEN" | sort | uniq -c | sort -rn | head -40
+    fehler=$((fehler+1))
+fi
+rm -f "$VERBOTEN"
 
 echo "---- $(ls *_dry.lua | wc -l) Durchlaeufe + Syntax, $fehler Fehlschlaege"
 exit $fehler

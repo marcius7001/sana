@@ -510,6 +510,65 @@ end
 -- Mehr ist nicht zu haben -- an die gebauten Knöpfe kommen wir nicht
 -- heran, und ClearDurationText & Co. sind Methoden AUF ihnen.
 -------------------------------------------------
+-------------------------------------------------
+-- DAS SYMBOL BLINKT (0.168.23)
+--
+-- Verlangt: "bei den bannbaren Debuffs noch eine Blinkoption einbauen
+-- fürs Icon".
+--
+-- BLIZZARD SPIELT DIE ANIMATION, nicht Sana. Am Aurenknopf gibt es
+-- keine Skripte (verbotene Aspekte, siehe unten), und ob er etwas
+-- zeigt, ist nicht zu lesen -- Sana könnte eine Animation weder
+-- starten noch anhalten. Dafür hat der Knopf eine eigene Schnittstelle:
+--     ak:AddAuraShownAnimation(animationGroup)
+--         Blizzard_AuraContainer/Blizzard_CustomAuraButton.lua:327
+-- ApplyVisibility (ebd.:694-705) spielt die Gruppe, sobald eine Aura
+-- auf den Knopf kommt, und hält sie an, wenn sie geht.
+--
+-- WAS BLIZZARD VERLANGT (Blizzard_AuraContainerUtil.lua:367-392,
+-- InitializeInboundAnimationGroup): die Gruppe, jede Animation und
+-- jedes Ziel müssen UNTER dem Aurenknopf hängen. Nach der Übergabe
+-- lassen sich keine Animationen mehr hinzufügen und kein Ziel mehr
+-- ändern -- also erst fertig bauen, dann übergeben.
+--
+-- EIN WEICHES BLINKEN, UND EINSTELLBAR (0.168.25: "das einstellbar
+-- machen"). Zwei Felder am Eintrag:
+--   blinkDauer   ein Blinken hin und zurück, in ZEHNTELSEKUNDEN
+--                (2 bis 30; Vorgabe 9 = 0,9 s)
+--   blinkTiefe   wie weit das Symbol dabei verblasst, in PROZENT
+--                (10 bis 100; Vorgabe 85 = bis auf 15 % Deckkraft;
+--                100 = es verschwindet ganz)
+-- Die Vorgabe sind die Werte aus 0.168.23 (1 -> 0,15, je 0,45 s).
+-- Beide sind Baufelder: die Animation ist nach der Übergabe an den
+-- Knopf nicht mehr zu ändern, also wird der Knopf neu gebaut.
+-------------------------------------------------
+local BLINK_DAUER_VORGABE, BLINK_TIEFE_VORGABE = 9, 85
+M.BLINK_DAUER_VORGABE, M.BLINK_TIEFE_VORGABE = BLINK_DAUER_VORGABE, BLINK_TIEFE_VORGABE
+-- Aus den beiden Feldern: bis zu welchem Alpha, und wie lange EINE
+-- Richtung dauert.
+local function BlinkMasse(eintrag)
+    local dauer = Zahl(eintrag.blinkDauer, Vorgabe("blinkDauer", BLINK_DAUER_VORGABE), 2, 30)
+    local tiefe = Zahl(eintrag.blinkTiefe, Vorgabe("blinkTiefe", BLINK_TIEFE_VORGABE), 10, 100)
+    return (100 - tiefe) / 100, dauer / 20
+end
+M.BlinkMasse = BlinkMasse
+local function BlinkGruppe(ak, region, bis, dauer)
+    if type(ak.AddAuraShownAnimation) ~= "function" then return false end
+    if type(region) ~= "table" or type(region.CreateAnimationGroup) ~= "function" then
+        return false
+    end
+    local g = W.Ruf(region.CreateAnimationGroup, region)
+    if type(g) ~= "table" then return false end
+    local a = W.Ruf(g.CreateAnimation, g, "Alpha")
+    if type(a) ~= "table" then return false end
+    W.Gelingt(a.SetFromAlpha, a, 1)
+    W.Gelingt(a.SetToAlpha, a, bis)
+    W.Gelingt(a.SetDuration, a, dauer)
+    W.Gelingt(a.SetSmoothing, a, "IN_OUT")
+    W.Gelingt(g.SetLooping, g, "BOUNCE")
+    return W.Gelingt(ak.AddAuraShownAnimation, ak, g)
+end
+
 local function AusstattenJe(rahmen, kennung, ak, knopf, unter)
     -- MITZAEHLEN, BEVOR IRGENDETWAS SCHIEFGEHEN KANN (0.72.2).
     --
@@ -857,6 +916,28 @@ local function AusstattenJe(rahmen, kennung, ak, knopf, unter)
     -- Erst jetzt sichtbar -- siehe den Traeger oben.
     if randOk then randTraeger:SetAlpha(1) else randTraeger:Hide() end
 
+    -- DAS SYMBOL BLINKT (0.168.23; BlinkGruppe oben). Nur am Platz
+    -- "Entfernbar". ERST RAEUMEN, wie beim Rand: Blizzard gibt Knöpfe
+    -- aus einem Vorrat wieder aus.
+    -- Was blinkt, ist das, was zu sehen ist: der TRAEGER des
+    -- Artzeichens (ein Rahmen von Sana -- das Alpha der Textur darin
+    -- stellt Blizzard) und, wo der Platz auf Blizzards Rand
+    -- zurückfällt, auch das Zaubersymbol. Die Flut hängt an einem
+    -- eigenen Träger und blinkt nicht mit.
+    if eintrag.quelle == "aurenEntfernbar" then
+        W.Gelingt(ak.ClearAuraShownAnimations, ak)
+        if Wahr(eintrag.blinken, Vorgabe("blinken", false)) then
+            local n = 0
+            local bis, dauer = BlinkMasse(eintrag)
+            if randOk and BlinkGruppe(ak, randTraeger, bis, dauer) then n = n + 1 end
+            local zeichen = (E.CustomAsset ~= nil and optionen.style == E.CustomAsset)
+                or (E.PreserveAsset ~= nil and optionen.style == E.PreserveAsset)
+            if not zeichen and BlinkGruppe(ak, symbol, bis, dauer) then n = n + 1 end
+            M.blinkt = (M.blinkt or 0) + n
+            M.letztesBlinken = (n > 0) and "angenommen" or "abgewiesen"
+        end
+    end
+
     -------------------------------------------------
     -- DIE FLUT: der Charakterknopf färbt sich ein (0.40.0)
     --
@@ -1056,7 +1137,9 @@ M.Ausstatter = Ausstatter
 -- Darum wie bei den anderen Feldern aus AusstattenJe: neu bauen.
 local BAUFELDER = {"quelle", "laufzeit", "stapel", "wischer",
                    "flut", "flutStaerke", "flutArt", "flutHoehe",
-                   "symbolGroesse", "darstellung", "restBalken"}
+                   "symbolGroesse", "darstellung", "restBalken",
+                   -- Die Blinkanimation entsteht beim Bau (0.168.23).
+                   "blinken", "blinkDauer", "blinkTiefe"}
 
 -- TRÄGT DER BEHÄLTER BLIZZARDS VERARBEITUNGSRICHTLINIE? (0.95.2)
 --
@@ -2502,19 +2585,55 @@ HorchenAnmelden()
 -- nach jedem Kampf. Höchstens einmal je Sekunde und Einheit -- gelesen
 -- wird nur außerhalb des Kampfes, und dort drängt nichts. Lernt ein
 -- Lauf etwas Neues, ziehen alle Behälter ihre Filter nach.
+--
+-- WAS DIE DROSSEL VERSCHLUCKT, WIRD NACHGELESEN (0.168.24). Gemeldet:
+-- "wenn ich einen fremden Ausdauerbuff überschreibe, wird er nicht
+-- angezeigt -- der alte müsste vorher beendet werden?" Beim
+-- Überschreiben kommen zwei UNIT_AURA kurz nacheinander (der alte geht,
+-- der neue kommt). Das erste las, das zweite fiel in die Sekunde und
+-- wurde VERWORFEN -- ein Buff, dessen Kennung Sana noch nicht kannte,
+-- blieb ungelernt und damit unsichtbar, bis das nächste UNIT_AURA
+-- dieser Einheit kam. Ohne den alten Buff kam nur EIN Ereignis, und es
+-- ging. Jetzt merkt sich die Drossel die Einheit und liest nach, sobald
+-- die Sekunde um ist -- ein OnUpdate nur für diese Zeit, kein C_Timer.
 local zuletzt = {}
-local function LernenUndNachziehen(einheit)
+local nachlesen = {}
+local lauscher = CreateFrame("Frame")
+local LernenUndNachziehen
+local function Nachlesen()
+    local jetzt = W.Zahl(W.Ruf(GetTime)) or 0
+    local faellig = nil
+    for einheit in pairs(nachlesen) do
+        if not zuletzt[einheit] or jetzt - zuletzt[einheit] >= 1 then
+            faellig = faellig or {}
+            faellig[#faellig + 1] = einheit
+        end
+    end
+    for _, einheit in ipairs(faellig or {}) do
+        nachlesen[einheit] = nil
+        LernenUndNachziehen(einheit)
+    end
+    if next(nachlesen) == nil then lauscher:SetScript("OnUpdate", nil) end
+end
+M.Nachlesen = Nachlesen
+LernenUndNachziehen = function(einheit)
     if not W.Lesbar(einheit) or type(einheit) ~= "string" then return 0 end
     local jetzt = W.Zahl(W.Ruf(GetTime)) or 0
-    if zuletzt[einheit] and jetzt - zuletzt[einheit] < 1 then return 0 end
+    if zuletzt[einheit] and jetzt - zuletzt[einheit] < 1 then
+        if not nachlesen[einheit] then
+            nachlesen[einheit] = true
+            lauscher:SetScript("OnUpdate", Nachlesen)
+        end
+        return 0
+    end
     zuletzt[einheit] = jetzt
+    nachlesen[einheit] = nil
     local neu = Lernen(einheit)
     if neu > 0 then M.Anwenden() end
     return neu
 end
 M.LernenUndNachziehen = LernenUndNachziehen
 
-local lauscher = CreateFrame("Frame")
 lauscher:RegisterEvent("PLAYER_LOGIN")
 for _, name in ipairs({"UNIT_AURA", "PLAYER_REGEN_ENABLED",
     "PLAYER_ENTERING_WORLD"}) do

@@ -4,6 +4,11 @@
 -- Datei nimmt (ordner, S) entgegen und wird als Ganzes geladen -- was
 -- geprüft wird, ist damit immer der echte Stand.
 local Stube = {}
+-- Geheimwerte mit richtigem Typ (0.168.22). Nur der geänderte
+-- Interpreter kennt sie (geheimlua/geheim.patch); sonst nil, und die
+-- Läufe, die sie brauchen, sagen das.
+Stube.GEHEIMZAHL = type(sana_geheimzahl) == "function" and sana_geheimzahl() or nil
+Stube.GEHEIMBOOL = type(sana_geheimbool) == "function" and sana_geheimbool() or nil
 
 -- Ein Klick auf einen Haken aus EditModeManagerSettingCheckButtonTemplate:
 -- der CheckButton kippt selbst, dann meldet OnClick an den Rückruf, mit
@@ -421,6 +426,54 @@ for wort in ([[SetAttribute ClearAttribute ClearAttributes
     Stube.GESCHUETZT[wort] = true
 end
 Stube.verboten = {}
+-- EINE STELLE FUER JEDE GESPERRTE HANDLUNG (0.168.22, zweite Revision,
+-- Prüfer 3, 2.7). Bis dahin sahen 6 von 34 Läufen, die in den Kampf
+-- gehen, Stube.verboten an -- eine gesperrte Handlung, die ein pcall
+-- im Addon schluckt, machte die übrigen nicht rot.
+-- SANA_VERBOTEN=<Datei> schreibt jede mit, mit Herkunft; lauf.sh setzt
+-- es und wird von jeder Zeile rot. Ein Lauf, der die Sperre SELBST
+-- prüft, setzt für die Dauer Stube.verbotErwartet.
+-- ARGUMENTE WERDEN GEPRUEFT (0.168.22, zweite Revision, Prüfer 3, 2.3
+-- und 2.5). Bis dahin nahm die Attrappe SetSize(nil, nil),
+-- SetPoint("TOPLEFTT", ...), SetFrameStrata("GANZOBEN") und einen
+-- Geheimwert als Breite stumm an. Im Client sind diese Argumente nicht
+-- nilbar (SimpleScriptRegionResizingAPIDocumentation.lua:163-172), und
+-- ein Geheimwert als Maß ist Addon-Code nicht erlaubt
+-- (SecretArguments = "AllowedWhenUntainted"). Wo das Spiel wirft, wirft
+-- die Attrappe -- und schreibt es mit wie eine gesperrte Handlung,
+-- damit auch ein verschluckter Wurf den Lauf rot macht.
+function Stube.IstGeheim(v)
+    if v == "GEHEIM" then return true end
+    return Stube.GEHEIMZAHL ~= nil
+        and (rawequal(v, Stube.GEHEIMZAHL) or rawequal(v, Stube.GEHEIMBOOL))
+end
+function Stube.IstZahl(v)
+    return type(v) == "number" and not Stube.IstGeheim(v)
+end
+function Stube.Streng(gut, text)
+    if gut then return end
+    Stube.Verboten("ARGUMENT: " .. text)
+    error(text, 3)
+end
+Stube.PUNKTE = {TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true,
+    RIGHT = true, BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true}
+Stube.STRATA = {WORLD = true, BACKGROUND = true, LOW = true, MEDIUM = true, HIGH = true,
+    DIALOG = true, FULLSCREEN = true, FULLSCREEN_DIALOG = true, TOOLTIP = true}
+
+function Stube.Verboten(text)
+    Stube.verboten[#Stube.verboten + 1] = text
+    if Stube.verbotErwartet then return end
+    local ziel = os.getenv("SANA_VERBOTEN")
+    if ziel and ziel ~= "" then
+        local f = io.open(ziel, "a")
+        if f then
+            local spur = debug.traceback("", 3):gsub("\n%s*", " < ")
+            f:write(tostring(arg and arg[0]) .. "\t" .. tostring(text)
+                .. "\t" .. spur:sub(1, 400) .. "\n")
+            f:close()
+        end
+    end
+end
 
 -- Still geschützt: dieser Rahmen und seine Eltern, aufwärts.
 function Stube.StillSchuetzen(rahmen, welt)
@@ -478,20 +531,7 @@ function Stube.Schutz(rahmen, name)
     -- wird darum der Aufrufstapel.
     if Stube.ImEreignis("PLAYER_REGEN_DISABLED") then return end
     local wer = rawget(rahmen, "_name") or "(namenlos)"
-    Stube.verboten[#Stube.verboten + 1] = name .. " auf " .. tostring(wer)
-    -- SANA_VERBOTEN=<Datei>: jede verbotene Handlung mit Herkunft
-    -- mitschreiben -- auch die, die ein pcall im Addon oder im Lauf
-    -- verschluckt. So lässt sich über alle Läufe zählen.
-    local ziel = os.getenv("SANA_VERBOTEN")
-    if ziel and ziel ~= "" then
-        local f = io.open(ziel, "a")
-        if f then
-            local spur = debug.traceback("", 3):gsub("\n%s*", " < ")
-            f:write(tostring(arg and arg[0]) .. "\t" .. name .. "\t" .. tostring(wer)
-                .. "\t" .. spur:sub(1, 400) .. "\n")
-            f:close()
-        end
-    end
+    Stube.Verboten(name .. " auf " .. tostring(wer))
     error(name .. " im Kampf auf einem geschützten Rahmen (" .. tostring(wer)
         .. ") -- im Spiel: ADDON_ACTION_BLOCKED", 3)
 end
@@ -582,13 +622,27 @@ function Stube.Attrappe(art, name)
             end
             return self._alpha
         end,
-        SetWidth = function(self, b) self._breite = b end,
-        SetHeight = function(self, h) self._hoehe = h end,
-        SetSize = function(self, b, h) self._breite, self._hoehe = b, h end,
+        SetWidth = function(self, b)
+            Stube.Streng(Stube.IstZahl(b), "SetWidth: keine Zahl (" .. tostring(b) .. ")")
+            self._breite = b
+        end,
+        SetHeight = function(self, h)
+            Stube.Streng(Stube.IstZahl(h), "SetHeight: keine Zahl (" .. tostring(h) .. ")")
+            self._hoehe = h
+        end,
+        SetSize = function(self, b, h)
+            Stube.Streng(Stube.IstZahl(b) and Stube.IstZahl(h),
+                "SetSize: keine Zahl (" .. tostring(b) .. ", " .. tostring(h) .. ")")
+            self._breite, self._hoehe = b, h
+        end,
         GetWidth = function(self) return self._breite end,
         GetHeight = function(self) return self._hoehe end,
         GetFrameLevel = function(self) return self._ebene or 1 end,
-        SetFrameLevel = function(self, n) self._ebene = n end,
+        SetFrameLevel = function(self, n)
+            Stube.Streng(Stube.IstZahl(n) and n >= 0 and n <= 10000,
+                "SetFrameLevel: keine Zahl von 0 bis 10000 (" .. tostring(n) .. ")")
+            self._ebene = n
+        end,
         -- IsProtected MUSS hier stehen und darf nicht an den
         -- Mitschreiber fallen: der gibt für jeden Namen, der mit einem
         -- Verb anfängt, SICH SELBST zurück -- eine Tabelle, also wahr.
@@ -651,6 +705,11 @@ function Stube.Attrappe(art, name)
                 FlipBook = true}
             gruppe.CreateAnimation = function(g, art)
                 if not ARTEN_ANIM[art] then return nil end
+                -- An den Aurenknopf übergeben (0.168.23): AddAnimations
+                -- ist dann ein verbotener Aspekt.
+                if g._uebergeben then
+                    error("CreateAnimation: die Gruppe ist an einen Aurenknopf übergeben")
+                end
                 local anim = {_art = art}
                 anim.SetFromAlpha = function(a, v) a._von = v end
                 anim.SetToAlpha = function(a, v) a._nach = v end
@@ -729,6 +788,17 @@ function Stube.Attrappe(art, name)
         -- Designers wäre im Trockenlauf nicht nachzurechnen -- also
         -- genau der Teil, der im Spiel am teuersten zu messen wäre.
         SetPoint = function(self, punkt, bezug, bezugPunkt, x, y)
+            -- Der Ankerpunkt muss einer der neun sein; die Kurzformen
+            -- SetPoint(punkt, x, y) und SetPoint(punkt, bezug) gibt es.
+            Stube.Streng(type(punkt) == "string" and Stube.PUNKTE[punkt] == true,
+                "SetPoint: unbekannter Ankerpunkt (" .. tostring(punkt) .. ")")
+            if type(bezugPunkt) == "string" then
+                Stube.Streng(Stube.PUNKTE[bezugPunkt] == true,
+                    "SetPoint: unbekannter Bezugspunkt (" .. tostring(bezugPunkt) .. ")")
+            end
+            for _, v in ipairs({bezug, bezugPunkt, x, y}) do
+                Stube.Streng(not Stube.IstGeheim(v), "SetPoint: Geheimwert als Argument")
+            end
             self._punkte[#self._punkte + 1] = {punkt, bezug, bezugPunkt, x, y}
             -- WORAN EIN GESCHUETZTER HAENGT, ist still geschützt.
             if type(bezug) == "table" and IstGeschuetzt(self) then
@@ -895,6 +965,16 @@ function Stube.Attrappe(art, name)
         -- und Kraftindikatoren nie und bliebe grün, auch wenn nichts
         -- gesetzt wird.
         SetFormattedText = function(self, f, ...)
+            -- Ein Geheimwert als Argument ist hier ERLAUBT (im Client
+            -- formatiert die Senke selbst); der Text ist dann geheim.
+            for i = 1, select("#", ...) do
+                local v = select(i, ...)
+                if v == "GEHEIM" or (Stube.GEHEIMZAHL ~= nil
+                    and (rawequal(v, Stube.GEHEIMZAHL) or rawequal(v, Stube.GEHEIMBOOL))) then
+                    self._text = "GEHEIM"
+                    return
+                end
+            end
             self._text = string.format(f, ...)
         end,
         UnregisterEvent = function(self, e) self._ereignisse[e] = nil end,
@@ -1463,7 +1543,11 @@ function Stube.Attrappe(art, name)
         end,
         GetParent = function(self) return self._eltern end,
         GetNumChildren = function(self) return #(self._kinder or {}) end,
-        SetFrameStrata = function(self, st) self._strata = st end,
+        SetFrameStrata = function(self, st)
+            Stube.Streng(type(st) == "string" and Stube.STRATA[st] == true,
+                "SetFrameStrata: unbekannte Schicht (" .. tostring(st) .. ")")
+            self._strata = st
+        end,
         GetFrameStrata = function(self) return self._strata end,
         -- SetToplevel und IsToplevel. Beides MUSS hier stehen: über
         -- den Mitschreiber gäbe IsToplevel die Attrappe selbst zurück
@@ -2579,7 +2663,7 @@ function Stube.Umgebung(welt)
                 if welt.kampf then
                     -- MITGESCHRIEBEN, seit 0.168.4: der Wurf allein
                     -- reichte nicht -- ein pcall im Addon schluckt ihn.
-                    Stube.verboten[#Stube.verboten + 1] = "AuraContainer im Kampf angelegt"
+                    Stube.Verboten("AuraContainer im Kampf angelegt")
                     error("AuraContainer darf im Kampf nicht entstehen")
                 end
                 local c = Stube.Attrappe(art, name)
@@ -2619,6 +2703,49 @@ function Stube.Umgebung(welt)
                 -- zu schlucken wäre die zweite Hälfte desselben
                 -- Fehlers.
                 -------------------------------------------------
+                -- DIE ANIMATIONEN DES AURENKNOPFS (0.168.23):
+                -- AddAuraShownAnimation und ClearAuraShownAnimations
+                -- (Blizzard_CustomAuraButton.lua:327-338). Die Gruppe
+                -- und jedes Ziel müssen UNTER dem Knopf hängen
+                -- (Blizzard_AuraContainerUtil.lua:367-392) -- sonst
+                -- wirft es, wie im Spiel. Nach der Übergabe lässt sich
+                -- keine Animation mehr hinzufügen (AddAnimations).
+                -- welt.ohneAurenAnimation: ein Client ohne die beiden.
+                local function Darunter(objekt, knopf)
+                    local o, tiefe = objekt, 0
+                    while type(o) == "table" and tiefe < 32 do
+                        if o == knopf then return true end
+                        o = rawget(o, "_eltern") or rawget(o, "_besitzer")
+                        tiefe = tiefe + 1
+                    end
+                    return false
+                end
+                local function Animationen(rahmen)
+                    if welt.ohneAurenAnimation then
+                        rahmen.AddAuraShownAnimation = false
+                        rahmen.ClearAuraShownAnimations = false
+                        return
+                    end
+                    rahmen._gezeigtAnim = {}
+                    rahmen.AddAuraShownAnimation = function(self, g)
+                        if type(g) ~= "table" or type(g._anims) ~= "table" then
+                            error("AddAuraShownAnimation: keine AnimationGroup")
+                        end
+                        if not Darunter(g._besitzer, self) then
+                            error("AddAuraShownAnimation: die Gruppe hängt nicht unter dem Aurenknopf")
+                        end
+                        if #g._anims == 0 then
+                            -- Erlaubt, aber sinnlos -- und danach lässt
+                            -- sich nichts mehr hinzufügen.
+                            self._leereAnim = (self._leereAnim or 0) + 1
+                        end
+                        g._uebergeben = true
+                        self._gezeigtAnim[#self._gezeigtAnim + 1] = g
+                    end
+                    rahmen.ClearAuraShownAnimations = function(self)
+                        self._gezeigtAnim = {}
+                    end
+                end
                 local function Ausstatten(rahmen, optionen)
                     if type(optionen) ~= "table" then return end
                     if type(optionen.initializeFrame) ~= "function" then
@@ -2635,6 +2762,7 @@ function Stube.Umgebung(welt)
                     local rahmen = Stube.Attrappe("AuraButton")
                     self._gruppen[schluessel] = {filter = filter,
                         optionen = optionen, rahmen = rahmen}
+                    Animationen(rahmen)
                     Ausstatten(rahmen, optionen)
                 end
                 -- Der Platzrahmen wird GEMERKT und nicht je Aufruf neu
@@ -2647,6 +2775,7 @@ function Stube.Umgebung(welt)
                     local rahmen = Stube.Attrappe("AuraButton")
                     self._plaetze[schluessel] = {filter = filter,
                         optionen = optionen, rahmen = rahmen}
+                    Animationen(rahmen)
                     Ausstatten(rahmen, optionen)
                     return rahmen
                 end
@@ -2926,10 +3055,68 @@ function Stube.Umgebung(welt)
             -- Ein Rahmen (0.168.14: das Feld dockt daran an), rechts
             -- im Bild wie im Spiel; welt.managerLinks stellt ihn um.
             local m = Stube.Attrappe("Frame", "EditModeManagerFrame")
-            m._links, m._breite, m._hoehe = welt.managerLinks or 1200, 600, 700
+            -- 510 BREIT UND MITTIG (0.168.19; EditModeManager.xml:4-10)
+            -- -- bis dahin 600 breit bei 1200, also rechts aus dem Bild
+            -- hinaus, und "passt das Feld daneben?" war nicht zu
+            -- stellen. welt.managerLinks: der Nutzer hat es verschoben.
+            m._breite, m._hoehe = 510, 700
+            m.GetLeft = function(self)
+                return welt.managerLinks or (u.UIParent:GetWidth() - self._breite) / 2
+            end
+            m.GetRight = function(self) return self:GetLeft() + self._breite end
+            m._skala = welt.managerSkala
             m._geloest = 0
-            m.ClearSelectedSystem = function(self) self._geloest = self._geloest + 1 end
+            -- IM KAMPF AUS ADDON-CODE UNGESCHIRMT
+            -- (EditModeManager.lua:766-772): das färbt Blizzards
+            -- Elemente ein. Mitgeschrieben wie eine gesperrte Handlung.
+            m.ClearSelectedSystem = function(self)
+                self._geloest = self._geloest + 1
+                if welt.kampf then
+                    Stube.Verboten("ClearSelectedSystem im Kampf aus Addon-Code (Taint)")
+                end
+            end
             m.SelectSystem = function(self, system) self._gewaehlt = system end
+            -- OEFFNEN, SCHLIESSEN UND DER SPERRZUSTAND (0.168.19), wie
+            -- EditModeManager.lua:130-161: OnShow/OnHide melden
+            -- "EditMode.Enter"/"EditMode.Exit" NUR ohne Sperre;
+            -- CheckHideAndLockEditMode versteckt das Fenster, ohne den
+            -- Modus zu beenden. Danach laufen die Haken (HookScript).
+            m._gezeigt = false
+            m.editModeActive = false
+            local function Haken(self, k)
+                local h = self._skripte[k .. "_haken"]
+                if type(h) == "function" then h(self) end
+            end
+            m.Show = function(self)
+                if self._gezeigt then return end
+                self._gezeigt = true
+                if self.editModeLockState == nil then
+                    self.editModeActive = true
+                    u.EventRegistry:TriggerEvent("EditMode.Enter")
+                end
+                self.editModeLockState = nil
+                Haken(self, "OnShow")
+            end
+            m.Hide = function(self)
+                if not self._gezeigt then return end
+                self._gezeigt = false
+                if self.editModeLockState == nil then
+                    self.editModeActive = false
+                    u.EventRegistry:TriggerEvent("EditMode.Exit")
+                end
+                Haken(self, "OnHide")
+            end
+            m.CheckHideAndLockEditMode = function(self, zustand)
+                if self.editModeActive then
+                    self:ClearSelectedSystem()
+                    self.editModeLockState = zustand or "hideSelections"
+                    self:Hide()
+                end
+            end
+            m.ShowIfActive = function(self)
+                if self.editModeActive then self:Show() return true end
+                return false
+            end
             return m
         end)() or nil,
         EventRegistry = (not welt.ohneRegistry) and {
@@ -3049,6 +3236,16 @@ function Stube.Umgebung(welt)
         -- echte Aufruf geschieht genauso.
         issecretvalue = function(v)
             welt.geheimfragen = (welt.geheimfragen or 0) + 1
+            -- GEHEIME ZAHL UND GEHEIMER WAHRHEITSWERT MIT RICHTIGEM TYP
+            -- (0.168.22; Stube.GEHEIMZAHL, Stube.GEHEIMBOOL, nur mit
+            -- geheimlua/lua5.1-geheim): type() nennt sie "number" und
+            -- "boolean", und in Addon-Code WERFEN Vergleich, Rechnen
+            -- und Wahrheitstest. Erst damit läuft ein Geheimwert
+            -- hinter einem type(x) == "number" in den Vergleich.
+            if Stube.GEHEIMZAHL ~= nil
+                and (rawequal(v, Stube.GEHEIMZAHL) or rawequal(v, Stube.GEHEIMBOOL)) then
+                return true
+            end
             -- UND WELCHE Werte gefragt wurden, nicht nur wie viele:
             -- "der Markerindex ging durch W.Lesbar" und "irgendetwas
             -- ging durch W.Lesbar" sind zwei verschiedene Aussagen,
@@ -3795,7 +3992,69 @@ function Stube.Umgebung(welt)
                 end
                 return {spellId = a.spellId, duration = a.duration, name = a.name}
             end,
+            -- PRIVATE AUREN (0.168.27; UnitAuraDocumentation.lua:40-53,
+            -- UnitConstantsDocumentation.lua:6-21 und :32-41). Die
+            -- Anker stehen in welt.privatAnker[id] = args. Geprüft
+            -- wird, was die Dokumentation als nicht-nil ausweist.
+            -- welt.ohnePrivat: ein Client ohne die Schnittstelle.
+            -- welt.privatAblehnen: der Client gibt nil (anchorID ist
+            -- Nilable).
+            AddPrivateAuraAnchor = (not welt.ohnePrivat) and function(args)
+                Stube.Streng(type(args) == "table", "AddPrivateAuraAnchor: keine Tabelle")
+                Stube.Streng(type(args.unitToken) == "string" and args.unitToken ~= "",
+                    "AddPrivateAuraAnchor: unitToken ist kein Text")
+                Stube.Streng(Stube.IstZahl(args.auraIndex) and args.auraIndex >= 1,
+                    "AddPrivateAuraAnchor: auraIndex ist keine Zahl ab 1")
+                Stube.Streng(type(args.parent) == "table" and type(args.parent.SetAllPoints) == "function"
+                    and type(args.parent.CreateTexture) == "function",
+                    "AddPrivateAuraAnchor: parent ist kein Frame")
+                local i = args.iconInfo
+                if i ~= nil then
+                    Stube.Streng(type(i) == "table" and Stube.IstZahl(i.iconWidth)
+                        and Stube.IstZahl(i.iconHeight) and i.iconWidth > 0 and i.iconHeight > 0,
+                        "AddPrivateAuraAnchor: iconInfo ohne Breite und Höhe")
+                    local b = i.iconAnchor
+                    Stube.Streng(type(b) == "table" and type(b.point) == "string"
+                        and type(b.relativeTo) == "table" and type(b.relativePoint) == "string"
+                        and Stube.IstZahl(b.offsetX) and Stube.IstZahl(b.offsetY),
+                        "AddPrivateAuraAnchor: iconAnchor unvollständig")
+                end
+                welt.privatGefragt = (welt.privatGefragt or 0) + 1
+                if welt.privatAblehnen then return nil end
+                welt.privatAnker = welt.privatAnker or {}
+                welt.privatNummer = (welt.privatNummer or 0) + 1
+                welt.privatAnker[welt.privatNummer] = args
+                return welt.privatNummer
+            end or nil,
+            RemovePrivateAuraAnchor = (not welt.ohnePrivat) and function(id)
+                Stube.Streng(Stube.IstZahl(id) and welt.privatAnker ~= nil
+                    and welt.privatAnker[id] ~= nil,
+                    "RemovePrivateAuraAnchor: diesen Anker gibt es nicht (" .. tostring(id) .. ")")
+                if welt.privatAnker then welt.privatAnker[id] = nil end
+            end or nil,
         },
+        -- KONTROLLVERLUST (0.168.26; LossOfControlDocumentation.lua).
+        -- welt.kontrolle[einheit] = {{locType, spellID, displayText,
+        -- iconTexture, priority}, ...}. Die Zählung trägt keine
+        -- Geheimmarke; bei welt.kontrolleGeheim sind die Felder geheim
+        -- -- AUSSER priority und displayType (NeverSecret).
+        -- welt.ohneKontrolle: ein Client ohne die Schnittstelle.
+        C_LossOfControl = (not welt.ohneKontrolle) and {
+            GetActiveLossOfControlDataCountByUnit = function(einheit)
+                local l = welt.kontrolle and welt.kontrolle[einheit]
+                return type(l) == "table" and #l or 0
+            end,
+            GetActiveLossOfControlDataByUnit = function(einheit, i)
+                local l = welt.kontrolle and welt.kontrolle[einheit]
+                local d = type(l) == "table" and l[i] or nil
+                if type(d) ~= "table" then return nil end
+                if not welt.kontrolleGeheim then return d end
+                return {locType = "GEHEIM", spellID = "GEHEIM", displayText = "GEHEIM",
+                    iconTexture = "GEHEIM", startTime = "GEHEIM", timeRemaining = "GEHEIM",
+                    duration = "GEHEIM", lockoutSchool = "GEHEIM",
+                    priority = d.priority, displayType = d.displayType or 0}
+            end,
+        } or nil,
         C_Secrets = {
             HasSecretRestrictions = function() return welt.geheimAn and true or false end,
             ShouldAurasBeSecret = function() return welt.kampf and true or false end,
@@ -3977,6 +4236,30 @@ function Stube.Umgebung(welt)
             if IdentGeheim(einheit) then return "GEHEIM" end
             return welt.anfuehrer and true or false
         end or nil,
+        -- DIE DREI KLEINEN ZEICHEN (0.168.28). welt.assistent[einheit],
+        -- welt.zuweisung[einheit] = "MAINTANK" | "MAINASSIST".
+        -- UnitIsGroupAssistant trägt die Marke des Anführers
+        -- (UnitDocumentation.lua:2023-2037); UnitIsDND die von
+        -- UnitIsAFK (ebd.:1900-1913) -- welt.dndGeheim stellt sie nach.
+        -- GetPartyAssignment gibt AUSSERHALB DES SCHLACHTZUGS NICHTS
+        -- (nachgestellt: welt.zuweisung ist nil; welt.ohneZuweisung: die Funktion fehlt ganz;
+        -- welt.zuweisungGeheim: der Wert ist geheim).
+        UnitIsGroupAssistant = (not welt.ohneAssistent) and function(einheit)
+            if IdentGeheim(einheit) then return "GEHEIM" end
+            return (welt.assistent and welt.assistent[einheit]) and true or false
+        end or nil,
+        GetPartyAssignment = (not welt.ohneZuweisung) and function(art, einheit)
+            Stube.Streng(art == "MAINTANK" or art == "MAINASSIST",
+                "GetPartyAssignment: unbekannte Zuweisung " .. tostring(art))
+            Stube.Streng(type(einheit) == "string", "GetPartyAssignment: keine Einheit")
+            if welt.zuweisung == nil then return nil end   -- kein Schlachtzug
+            if welt.zuweisungGeheim then return "GEHEIM" end
+            return (welt.zuweisung and welt.zuweisung[einheit] == art) and true or false
+        end or nil,
+        UnitIsDND = function(einheit)
+            if welt.dndGeheim then return "GEHEIM" end
+            return (welt.dnd and welt.dnd[einheit]) and true or false
+        end,
         -- Nilable = true: einen Token, den es nicht gibt, beantwortet
         -- das Spiel mit NICHTS. Darum keine erfundene Kennung --
         -- sonst zaehlte die Zielkarte Ziele, die es nicht gibt.

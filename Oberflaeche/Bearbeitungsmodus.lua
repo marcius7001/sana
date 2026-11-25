@@ -22,6 +22,11 @@ eigenes Feld daneben, aus denselben Vorlagen.
 WO ES STEHT: LINKS neben dem Fenster des Spiels, oben bündig -- und
 rechts, wenn links kein Platz ist. NICHT darunter: dort hängt bei
 diesem Nutzer schon das Feld eines anderen Addons.
+PASST ES ZWEISPALTIG AUF KEINE SEITE, WIRD ES EINSPALTIG (0.168.19,
+Revision 2, M5): das Fenster des Spiels ist 510 breit und steht mittig
+(EditModeManager.xml:4-10), bei 16:9 und der Oberflächenskala 1 bleiben
+je Seite 427 -- das Feld braucht zweispaltig 482. Und es ist ans Bild
+geklemmt, falls auch das nicht reicht.
 
 WAS GEMERKT WIRD: nur die AUSGEBLENDETEN, unter dem Namen des Griffs,
 in SanaDB["bearbeitungsmodus"]["aus"]. Ein neues Unitframe ist damit
@@ -43,7 +48,9 @@ local ZEILE = 32            -- fixedHeight der Vorlage
 local RAND = 16
 local KOPF = 26
 local LUFT = 4
-B.SPALTEN, B.SPALTE, B.ZEILE = SPALTEN, SPALTE, ZEILE
+B.SPALTEN, B.SPALTE, B.ZEILE, B.LUFT = SPALTEN, SPALTE, ZEILE, LUFT
+local function Breite(spalten) return 2 * RAND + spalten * SPALTE end
+B.Breite = Breite
 
 -------------------------------------------------
 -- Gemerkt
@@ -88,6 +95,7 @@ local function Bauen()
     f:SetFrameStrata("DIALOG")
     f:SetFrameLevel(100)
     f:EnableMouse(true)         -- Klicks neben die Haken fallen nicht durch
+    f:SetClampedToScreen(true)
     f:Hide()
     if not pcall(CreateFrame, "Frame", nil, f, "DialogBorderTranslucentTemplate") then
         kaputt = true
@@ -123,19 +131,60 @@ local function HakenFuer(eintrag)
     return cb
 end
 
--- Neben das Fenster des Spiels. LINKS, wenn dort Platz ist.
-local function Andocken()
+-- Wie viel Platz links und rechts neben dem Fenster des Spiels ist, in
+-- SEINEN Einheiten -- das Feld trägt dieselbe Skala (Skalieren, unten).
+local function Platz()
+    local M = _G.EditModeManagerFrame
+    if type(M) ~= "table" or type(M.GetLeft) ~= "function"
+        or type(M.GetRight) ~= "function" then return nil end
+    local links, rechts = M:GetLeft(), M:GetRight()
+    local bild = UIParent:GetWidth()
+    local sm, su = 1, 1
+    if type(M.GetEffectiveScale) == "function" then
+        sm, su = M:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    end
+    if type(links) ~= "number" or type(rechts) ~= "number" or type(bild) ~= "number"
+        or type(sm) ~= "number" or type(su) ~= "number" or sm <= 0 then
+        return nil
+    end
+    return links, bild * su / sm - rechts
+end
+
+-- Wie viele Spalten, und auf welcher Seite. Zwei links, sonst zwei
+-- rechts, sonst eine links, sonst eine rechts; reicht nichts, die
+-- Seite mit mehr Platz (das Feld ist ans Bild geklemmt).
+local function Wahl()
+    local links, rechts = Platz()
+    if not links then return SPALTEN, "links" end
+    for spalten = SPALTEN, 1, -1 do
+        local b = Breite(spalten) + LUFT
+        if links >= b then return spalten, "links" end
+        if rechts >= b then return spalten, "rechts" end
+    end
+    return 1, (rechts > links) and "rechts" or "links"
+end
+
+-- Die Skala des Fensters, an dem es hängt -- sonst passt es bei einer
+-- anderen Oberflächenskala nicht daneben. VOR dem Messen (0.168.19):
+-- bis dahin verglich Andocken, bevor B.Oeffnen die Skala setzte.
+local function Skalieren()
+    local M = _G.EditModeManagerFrame
+    if feld and type(M) == "table" and type(M.GetScale) == "function" then
+        local s = M:GetScale()
+        if type(s) == "number" and s > 0 then feld:SetScale(s) end
+    end
+end
+
+local function Andocken(seite)
     local M = _G.EditModeManagerFrame
     if not feld or type(M) ~= "table" or type(M.GetLeft) ~= "function" then return false end
     feld:ClearAllPoints()
-    local links = M:GetLeft()
-    if type(links) == "number" and links < feld:GetWidth() + LUFT then
+    if seite == "rechts" then
         feld:SetPoint("TOPLEFT", M, "TOPRIGHT", LUFT, 0)
-        feld.sanaSeite = "rechts"
     else
         feld:SetPoint("TOPRIGHT", M, "TOPLEFT", -LUFT, 0)
-        feld.sanaSeite = "links"
     end
+    feld.sanaSeite = seite
     return true
 end
 
@@ -144,6 +193,8 @@ end
 -- umbenannt worden sein.
 function B.Auffrischen()
     if not Bauen() then return 0 end
+    Skalieren()
+    local spalten, seite = Wahl()
     for _, cb in pairs(haken) do cb:Hide() end
     local n = 0
     for _, eintrag in ipairs(V.griffe) do
@@ -162,27 +213,21 @@ function B.Auffrischen()
         cb:SetControlChecked(B.Gezeigt(eintrag.name))
         cb:ClearAllPoints()
         cb:SetPoint("TOPLEFT", feld, "TOPLEFT",
-            RAND + (n % SPALTEN) * SPALTE,
-            -(RAND + KOPF + math.floor(n / SPALTEN) * ZEILE))
+            RAND + (n % spalten) * SPALTE,
+            -(RAND + KOPF + math.floor(n / spalten) * ZEILE))
         cb:Show()
         n = n + 1
     end
-    feld:SetSize(2 * RAND + SPALTEN * SPALTE,
-        2 * RAND + KOPF + math.ceil(n / SPALTEN) * ZEILE)
-    Andocken()
+    feld.sanaSpalten = spalten
+    feld:SetSize(Breite(spalten),
+        2 * RAND + KOPF + math.ceil(n / spalten) * ZEILE)
+    Andocken(seite)
     return n
 end
 
 function B.Oeffnen()
     local n = B.Auffrischen()
     if n == 0 or not feld then return false end
-    -- Die Skala des Fensters, an dem es hängt -- sonst passt es bei
-    -- einer anderen Oberflächenskala nicht daneben.
-    local M = _G.EditModeManagerFrame
-    if type(M) == "table" and type(M.GetScale) == "function" then
-        local s = M:GetScale()
-        if type(s) == "number" and s > 0 then feld:SetScale(s) end
-    end
     feld:Show()
     return true
 end
@@ -197,6 +242,22 @@ do
         pcall(R.RegisterCallback, R, "EditMode.Enter", function() B.Oeffnen() end, B)
         pcall(R.RegisterCallback, R, "EditMode.Exit", function() B.Schliessen() end, B)
     end
+end
+
+-- DER SPERRZUSTAND (0.168.19; Kern/Verschieben.lua, V.ModusRuhen):
+-- das Fenster des Spiels ist zu, der Modus aber nicht beendet -- dann
+-- geht auch das Feld, und es kommt mit dem Fenster wieder.
+V.beiRuhe = function(ruht)
+    if ruht then B.Schliessen() else B.Oeffnen() end
+end
+
+-- EIN GRIFF, DER BEI OFFENEM MODUS DAZUKOMMT (0.168.19, Revision 2,
+-- G1): er bekommt sofort seinen Haken. (V.BeiAnmeldung reicht beim
+-- Anmelden die schon vorhandenen nach -- da ist das Feld noch zu.)
+if type(V.BeiAnmeldung) == "function" then
+    V.BeiAnmeldung(function()
+        if feld and feld:IsShown() then B.Auffrischen() end
+    end)
 end
 
 -------------------------------------------------
@@ -231,7 +292,7 @@ local function T(text)
     return text
 end
 
-local DIALOG_BREITE = 2 * RAND + SPALTEN * SPALTE     -- so breit wie das Feld
+local DIALOG_BREITE = Breite(SPALTEN)       -- so breit wie das Feld, zweispaltig
 -- EIN HUNDERTSTEL wie auf Sanas eigener Seite (Sk.SCHRITT). Bis
 -- 0.168.15 waren es 5 % -- gemeldet: "der Regler und die Animation
 -- sind ziemlich ruckelig". Das Unitframe sprang in dreißig Stufen.
@@ -290,7 +351,7 @@ end
 local function Knopf(eltern, text, klick)
     local ok, k = pcall(CreateFrame, "Button", nil, eltern, "UIPanelButtonTemplate")
     if not ok or type(k) ~= "table" then return nil end
-    k:SetSize(DIALOG_BREITE - 2 * RAND, 24)
+    k:SetHeight(24)
     k:SetText(text)
     k:SetScript("OnClick", klick)
     return k
@@ -318,9 +379,9 @@ local function DialogBauen()
     if type(zu) == "table" then
         zu:SetPoint("TOPRIGHT", d, "TOPRIGHT", 0, 0)
         zu:SetScript("OnClick", function() V.AuswahlLoesen() end)
+        d.sanaZu = zu
     end
 
-    local y = -(RAND + 28)
     -- Die Skalierung: nur, wo es sie gibt und der Regler des Spiels da ist.
     if type(Sk) == "table" and type(Sk.EigenStellen) == "function" then
         local ok, r = pcall(CreateFrame, "Frame", nil, d, "MinimalSliderWithSteppersTemplate")
@@ -328,41 +389,67 @@ local function DialogBauen()
             and type(r.RegisterCallback) == "function" then
             local text = d:CreateFontString(nil, "OVERLAY")
             text:SetFontObject("GameFontHighlightMedium")
-            text:SetPoint("TOPLEFT", d, "TOPLEFT", RAND + 4, y - 8)
             text:SetText(T("Skalierung"))
-            r:SetSize(200, 32)
-            r:SetPoint("TOPLEFT", d, "TOPLEFT", RAND + 130, y)
+            d.sanaReglerText = text
             r:RegisterCallback("OnValueChanged", function(_, wert)
                 if d.sanaStellt or not dialogFuer then return end
                 Sk.EigenStellen(dialogFuer.name, wert, true)
                 TeileBald()
             end, d)
             d.sanaRegler = r
-            y = y - 38
         end
     end
 
     d.sanaMitte = Knopf(d, T("In die Bildmitte"), function()
         if dialogFuer then V.EinenZuruecksetzen(dialogFuer) end
     end)
-    if d.sanaMitte then
-        d.sanaMitte:SetPoint("TOP", d, "TOP", 0, y)
-        y = y - 28
-    end
     d.sanaFenster = Knopf(d, T("Einstellungen"), function()
         local F = S.oberflaeche.fenster
         if type(F) == "table" and type(F.Oeffnen) == "function" then
             F.Oeffnen("anordnen")
         end
     end)
-    if d.sanaFenster then
-        d.sanaFenster:SetPoint("TOP", d, "TOP", 0, y)
-        y = y - 28
-    end
 
-    d:SetSize(DIALOG_BREITE, -y + RAND)
     dialog = d
     return d
+end
+
+-- DIE TEILE DES DIALOGS FUER EINE BREITE LEGEN (0.168.19). Der Dialog
+-- ist so breit wie das Feld, unter dem er hängt. Zweispaltig wie bis
+-- 0.168.18: die Beschriftung links, der Regler daneben. Einspaltig
+-- (257) passt das nicht nebeneinander -- der Regler der Vorlage trägt
+-- seinen Wert RECHTS NEBEN sich (MinimalSlider.xml:73-76, 25 hinter
+-- dem Schieber) --, also die Beschriftung darüber.
+local function DialogOrdnen(d, breite)
+    if d.sanaBreite == breite then return false end
+    d.sanaBreite = breite
+    local y = -(RAND + 28)
+    local r, text = d.sanaRegler, d.sanaReglerText
+    if r and text then
+        r:ClearAllPoints()
+        text:ClearAllPoints()
+        if breite >= DIALOG_BREITE then
+            text:SetPoint("TOPLEFT", d, "TOPLEFT", RAND + 4, y - 8)
+            r:SetSize(200, 32)
+            r:SetPoint("TOPLEFT", d, "TOPLEFT", RAND + 130, y)
+            y = y - 38
+        else
+            text:SetPoint("TOPLEFT", d, "TOPLEFT", RAND + 4, y)
+            r:SetSize(breite - 2 * RAND - 50, 32)
+            r:SetPoint("TOPLEFT", d, "TOPLEFT", RAND, y - 18)
+            y = y - 56
+        end
+    end
+    for _, k in ipairs({d.sanaMitte or false, d.sanaFenster or false}) do
+        if k then
+            k:SetWidth(breite - 2 * RAND)
+            k:ClearAllPoints()
+            k:SetPoint("TOP", d, "TOP", 0, y)
+            y = y - 28
+        end
+    end
+    d:SetSize(breite, -y + RAND)
+    return true
 end
 
 -- Den Dialog für diesen Eintrag zeigen -- oder, mit nil, schließen.
@@ -390,12 +477,14 @@ function B.DialogZeigen(eintrag)
             Sk.MIN, Sk.MAX, stufen, formatierer)
         d.sanaStellt = false
     end
-    -- Unter dem Feld; ohne Feld in der Bildmitte.
+    -- Unter dem Feld und so breit wie es; ohne Feld in der Bildmitte.
     d:ClearAllPoints()
     if feld and feld:IsShown() then
         d:SetScale(feld:GetScale())
+        DialogOrdnen(d, feld:GetWidth())
         d:SetPoint("TOP", feld, "BOTTOM", 0, -LUFT)
     else
+        DialogOrdnen(d, DIALOG_BREITE)
         d:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     end
     d:Show()
@@ -404,3 +493,19 @@ end
 
 -- Kern/Verschieben meldet jeden Wechsel der Auswahl, auch auf "nichts".
 V.beiAuswahl = function(eintrag) B.DialogZeigen(eintrag) end
+
+-- DAS PROFIL HAT GEWECHSELT, und der Bearbeitungsmodus ist offen
+-- (0.168.19, Revision 2, G2): welche Unitframes ausgeblendet sind und
+-- ihre eigene Skalierung stehen im Profil. Bis dahin zeigten Haken,
+-- Rahmen und Regler den Stand des alten Profils, bis zum nächsten
+-- Öffnen. Gerufen aus Sana.lua, außerhalb des Kampfes.
+function B.ProfilGewechselt()
+    if not V.ImModus() then return false end
+    B.Oeffnen()
+    V.Aussehen("spiel")
+    -- Ist der gewählte im neuen Profil ausgeblendet, hat V.Aussehen
+    -- die Auswahl gelöst und der Dialog ist zu.
+    local e = V.Gewaehlt()
+    if e then B.DialogZeigen(e) end
+    return true
+end

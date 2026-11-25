@@ -187,6 +187,11 @@ local function Halter()
 end
 B.Halter = Halter
 
+-- Gespart wird nur auf dem Weg der Gruppenereignisse (0.168.22;
+-- K.GroesseMelden): der Lauscher unten setzt den Merker für die Dauer
+-- seines Aufrufs. Im Kampf vorgemerkt läuft das Aufbauen später OHNE
+-- ihn, also voll.
+local sparsam = false
 local function AuslegenJetzt()
     local e = Einstellung()
     local h = Halter()
@@ -209,7 +214,7 @@ local function AuslegenJetzt()
         knopf:ClearAllPoints()
         P.Punkt(knopf, "TOPLEFT", h, "TOPLEFT", x, y)
         P.Groesse(knopf, breite, hoehe)
-        K.Auffrischen(knopf, "groesse")
+        K.GroesseMelden(knopf, breite, hoehe, sparsam)
     end
     -- Der Halter (und mit ihm der Griff) umschliesst die VORHANDENEN:
     -- die Plaetze dahinter sind leer, bis im Kampf einer dazukommt.
@@ -254,6 +259,11 @@ local function AufbauenJetzt()
         end
         if knoepfe[i].zustand.charakter ~= einheiten[i] then
             K.Charakter(knoepfe[i], einheiten[i])
+        else
+            -- Derselbe Token: steht noch derselbe dahinter? Bis
+            -- 0.168.21 deckte das "groesse" des Auslegens einen
+            -- Personenwechsel mit ab -- das wird jetzt gespart.
+            K.Nachsehen(knoepfe[i])
         end
     end
     for i = #einheiten + 1, #knoepfe do
@@ -268,6 +278,12 @@ B.AufbauenJetzt = AufbauenJetzt
 -- GANZ durch Kern/Kampf: anlegen, zuweisen und verschieben sind auf
 -- geschuetzten Knoepfen im Kampf verboten.
 local function Aufbauen()
+    -- IM KAMPF WENIGSTENS ZEIGEN, WER DA STEHT (0.168.21): das Aufbauen
+    -- wartet bis nach dem Kampf, die Knöpfe behalten ihren Token --
+    -- aber hinter dem kann jetzt ein anderer stehen (K.Nachsehen).
+    if not Kampf.Frei() then
+        for _, knopf in ipairs(knoepfe) do K.Nachsehen(knopf) end
+    end
     return Kampf.Aufschieben("gruppenbegleiter:aufbauen", AufbauenJetzt)
 end
 B.Aufbauen = Aufbauen
@@ -309,7 +325,12 @@ end
 Anmelden("PLAYER_ENTERING_WORLD")
 Anmelden("GROUP_ROSTER_UPDATE")
 Anmelden("UNIT_PET")
-lauscher:SetScript("OnEvent", function() Aufbauen() end)
+lauscher:SetScript("OnEvent", function(_, ereignis)
+    -- Nach einem Ladebildschirm voll (wie die Gruppe, 0.168.18).
+    sparsam = (ereignis ~= "PLAYER_ENTERING_WORLD")
+    Aufbauen()
+    sparsam = false
+end)
 
 if S.kern.vorlage and S.kern.vorlage.Horchen then
     S.kern.vorlage.Horchen(function(art)

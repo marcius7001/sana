@@ -8,6 +8,8 @@ for toc in Sana.toc Sana_Camelot.toc; do
     if ! env TOC="$toc" $welt sh ./lauf.sh >/tmp/w.log 2>&1; then
       fehler=$((fehler+1)); echo "ROT:"; grep -i "fehler\|FEHLER" /tmp/w.log | head -20
     else
+      # Auch im grünen Fall zeigen, was laut gesagt wurde (0.168.22).
+      grep "^####" /tmp/w.log
       tail -1 /tmp/w.log
     fi
   done

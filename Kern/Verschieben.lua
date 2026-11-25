@@ -70,10 +70,50 @@ function V.ZugBeenden()
     return true
 end
 function V.Zieht() return zieht ~= nil end
+
+-------------------------------------------------
+-- IM KAMPF SIND DIE GRIFFE WEG (0.168.20, Revision 2, Prüfer 1,
+-- Nebenbefund zu Abschnitt 2, Beleg 08)
+--
+-- Wer "Verschieben" anließ und in den Kampf geriet, konnte nicht
+-- heilen: die Griffe liegen mausempfindlich in der Schicht HIGH über
+-- den Unitframes und nahmen jeden Klick -- und ziehen lässt sich im
+-- Kampf ohnehin nichts (V.ZiehenFrei). Darum verschwinden sie bei
+-- Kampfbeginn und stehen nach dem Kampf wieder da; V.offen bleibt,
+-- was der Nutzer gestellt hat. Die Griffe sind eigene, ungeschützte
+-- Flächen -- Zeigen und Verstecken ist im Kampf erlaubt.
+--
+-- EIN EIGENER MERKER UND InCombatLockdown: während
+-- PLAYER_REGEN_DISABLED sagt InCombatLockdown noch nein, und nach
+-- einem /reload im Kampf kommt das Ereignis gar nicht.
+-------------------------------------------------
+local imKampf = false
+local function Kampfzeit()
+    if imKampf then return true end
+    return type(InCombatLockdown) == "function" and InCombatLockdown() and true or false
+end
+V.Kampfzeit = Kampfzeit
 do
     local horcher = CreateFrame("Frame")
     horcher:RegisterEvent("PLAYER_REGEN_DISABLED")
-    horcher:SetScript("OnEvent", function() V.ZugBeenden() end)
+    horcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+    horcher:SetScript("OnEvent", function(_, ereignis)
+        if ereignis == "PLAYER_REGEN_ENABLED" then
+            imKampf = false
+            if V.offen and type(V.Aussehen) == "function" then
+                V.Aussehen(V.ImModus() and "spiel" or "sana")
+            end
+            return
+        end
+        imKampf = true
+        V.ZugBeenden()
+        -- Nichts mehr gewählt (der Dialog schließt), alle Griffe weg.
+        if type(V.AuswahlLoesen) == "function" then V.AuswahlLoesen() end
+        for _, eintrag in ipairs(V.griffe or {}) do
+            eintrag.griff:EnableMouse(false)
+            eintrag.griff:Hide()
+        end
+    end)
 end
 
 local zuletztGemeldet = nil
@@ -99,6 +139,13 @@ end
 
 local anmeldungen = {}
 V.anmeldungen = anmeldungen
+
+-- DER STAND IM BEARBEITUNGSMODUS DES SPIELS (unten, ab 0.168.12). Hier
+-- oben, weil V.Griff und V.Umschalten ihn lesen (0.168.19):
+--   imModus    der Bearbeitungsmodus des Spiels ist an
+--   vomModus   ER hat das Verschieben eingeschaltet, nicht der Nutzer
+--   ruht       an, aber sein Fenster ist gerade zu (Sperrzustand)
+local imModus, vomModus, ruht = false, false, false
 
 function V.BeiAnmeldung(fn)
     if type(fn) ~= "function" then return false end
@@ -239,6 +286,11 @@ function V.Griff(ziel, beschriftung, gespeichert, schluessel)
         and schluessel or beschriftung
     griffe[#griffe + 1] = eintrag
     for _, fn in ipairs(anmeldungen) do fn(eintrag) end
+    -- BEI OFFENEM BEARBEITUNGSMODUS ANGEMELDET (0.168.19, Revision 2,
+    -- G1): ein eigenes Fenster angelegt, Tanks oder Bosse eingeschaltet.
+    -- Bis dahin stand der neue Griff als blaue Fläche zwischen den
+    -- Auswahlrahmen des Spiels, bis zum nächsten Öffnen.
+    if imModus and not ruht then V.Aussehen("spiel") end
     return griff
 end
 
@@ -419,21 +471,29 @@ end
 function V.Umschalten(an)
     if an == nil then an = not V.offen end
     V.offen = an and true or false
+    -- WER VON HAND SCHALTET, HAT ENTSCHIEDEN (0.168.19, Revision 2, M4).
+    -- Bis dahin: Bearbeitungsmodus auf, von Hand aus, von Hand wieder
+    -- an -- und das Schließen schaltete aus, was der Nutzer gerade
+    -- eingeschaltet hatte. V.ModusBetreten und V.ModusRuhen setzen den
+    -- Merker NACH ihrem eigenen Aufruf wieder.
+    vomModus = false
 
+    -- Im Kampf eingeschaltet: gemerkt, zu sehen erst danach (oben,
+    -- "IM KAMPF SIND DIE GRIFFE WEG").
+    local zeigen = V.offen and not Kampfzeit()
     for _, eintrag in ipairs(griffe) do
-        if V.offen then
-            eintrag.griff:EnableMouse(true)
-            eintrag.griff:Show()
-        else
-            eintrag.griff:EnableMouse(false)
-            eintrag.griff:Hide()
-        end
+        eintrag.griff:EnableMouse(zeigen)
+        eintrag.griff:SetShown(zeigen)
     end
     -- Im Bearbeitungsmodus tragen die Griffe den Rahmen des Spiels;
     -- ein An- und Ausschalten von Hand ändert daran nichts.
-    if V.offen and type(V.ImModus) == "function" and V.ImModus() then
+    if V.offen and imModus and not ruht then
         V.Aussehen("spiel")
     end
+    -- AUS HEISST AUCH: NICHTS GEWAEHLT (0.168.19, M4). Sonst blieb der
+    -- Dialog zu einem Unitframe stehen, dessen Griff weg ist, und der
+    -- nächste Klick darauf tat nichts ("ist schon gewählt").
+    if not V.offen and type(V.AuswahlLoesen) == "function" then V.AuswahlLoesen() end
     return V.offen
 end
 
@@ -505,7 +565,7 @@ end
 -- (Blizzard_EditMode/Shared/EditModeManager.lua:107 und :126, forever).
 -- Blizzards eigene Rahmen hören genau so zu (TargetFrame.lua:117).
 -- TriggerEvent ruft jeden Hörer hinter securecallfunction
--- (CallbackRegistry.lua:201) -- ein Hörer aus einem Addon färbt den
+-- (Blizzard_SharedXMLBase/CallbackRegistry.lua:201) -- ein Hörer aus einem Addon färbt den
 -- Bearbeitungsmodus also nicht ein.
 --
 -- WER VORHER SCHON VERSCHIEBT, BEHAELT ES: nur was der
@@ -513,12 +573,14 @@ end
 -- wieder aus. Wer mittendrin von Hand ausschaltet, bekommt beim
 -- Schließen nichts wieder angeschaltet.
 --
--- IM KAMPF: das Spiel schließt den Bearbeitungsmodus bei Kampfbeginn
--- selbst (CheckHideAndLockEditMode). Die Griffe sind eigene,
--- ungeschützte Flächen -- sie zu verstecken ist dort erlaubt; ein
--- laufender Zug endet über V.ZugBeenden (oben).
+-- IM KAMPF: der Bearbeitungsmodus BLEIBT OFFEN -- das Spiel schließt
+-- ihn bei Kampfbeginn nicht (bis 0.168.18 stand hier das Gegenteil;
+-- CheckHideAndLockEditMode rufen nur die Schnelltasten, die
+-- Einstellungen und einzelne Dialoge, siehe "DER SPERRZUSTAND" unten).
+-- Die Griffe sind eigene, ungeschützte Flächen -- sie zu verstecken
+-- ist dort erlaubt; ein laufender Zug endet über V.ZugBeenden (oben);
+-- angeklickt wird im Kampf nichts (siehe OnMouseDown unten).
 -------------------------------------------------
-local vomModus = false
 
 -------------------------------------------------
 -- DER AUSWAHLRAHMEN DES SPIELS (0.168.13)
@@ -588,6 +650,15 @@ function V.AuswahlBauen(eintrag)
     sel:RegisterForDrag("LeftButton")
     sel:SetScript("OnMouseDown", function()
         if gewaehlt == eintrag then return end
+        -- IM KAMPF WIRD NICHT GEWAEHLT (0.168.19, Revision 2, M3).
+        -- ClearSelectedSystem läuft außerhalb des Kampfes über einen
+        -- sicheren Stellvertreter, im Kampf aber aus Addon-Code
+        -- ungeschirmt (EditModeManager.lua:766-772: "if issecure() or
+        -- not InCombatLockdown()") -- es schriebe dann von Sana aus in
+        -- Blizzards Elemente und färbte sie ein. Der Dialog hätte im
+        -- Kampf ohnehin nichts zu stellen: Skala und Lage der Halter
+        -- sind dort gesperrt.
+        if type(InCombatLockdown) == "function" and InCombatLockdown() then return end
         -- Blizzards eigene Auswahl lösen, sonst wären zwei Elemente
         -- zugleich gelb.
         local M = _G.EditModeManagerFrame
@@ -610,6 +681,7 @@ end
 -- tragen.
 function V.Aussehen(art)
     local n = 0
+    local kampf = Kampfzeit()       -- im Kampf steht kein Griff
     for _, eintrag in ipairs(griffe) do
         local griff = eintrag.griff
         local sel = (art == "spiel") and V.AuswahlBauen(eintrag) or nil
@@ -619,7 +691,7 @@ function V.Aussehen(art)
         -- steht dort gar kein Griff -- auch keine blaue Fläche.
         local weg = (art == "spiel") and type(V.verborgen) == "function"
             and V.verborgen(eintrag.name) and true or false
-        griff:SetShown(V.offen and not weg)
+        griff:SetShown(V.offen and not weg and not kampf)
         if weg and gewaehlt == eintrag then Waehlen(nil) end
         if sel then
             n = n + 1
@@ -627,38 +699,98 @@ function V.Aussehen(art)
             if griff.sanaText then griff.sanaText:Hide() end
             -- Der Rahmen nimmt die Maus, nicht der Griff darunter.
             griff:EnableMouse(false)
-            pcall(sel.ShowHighlighted, sel)
+            -- DER GEWAEHLTE BLEIBT GELB (0.168.19, Revision 2, M4).
+            -- Jeder Haken im Feld ruft diese Funktion; bis dahin wurde
+            -- dabei auch der gewählte blau -- gewählt war er weiter,
+            -- und ein Klick auf ihn tat darum nichts.
+            if gewaehlt == eintrag then
+                pcall(sel.ShowSelected, sel)
+            else
+                pcall(sel.ShowHighlighted, sel)
+            end
         else
             if eintrag.auswahl then eintrag.auswahl:Hide() end
             if griff.sanaFlaeche then griff.sanaFlaeche:Show() end
             if griff.sanaText then griff.sanaText:Show() end
-            griff:EnableMouse(V.offen and true or false)
+            griff:EnableMouse(V.offen and not kampf)
         end
     end
     if art ~= "spiel" then Waehlen(nil) end
     return n
 end
 
-local imModus = false
-function V.ImModus() return imModus end
+-- "Im Modus" heißt: an UND sein Fenster zu sehen. Im Sperrzustand
+-- (V.ModusRuhen) sieht Sana aus wie außerhalb.
+function V.ImModus() return imModus and not ruht end
+function V.Ruht() return ruht end
 
 function V.ModusBetreten()
-    imModus = true
-    vomModus = not V.offen
-    if vomModus then V.Umschalten(true) end
-    V.Aussehen("spiel")
+    imModus, ruht = true, false
+    local war = V.offen
+    if war then V.Aussehen("spiel") else V.Umschalten(true) end
+    vomModus = not war          -- NACH V.Umschalten, das ihn löscht
     return vomModus
 end
 
 function V.ModusVerlassen()
     if not imModus then return false end
-    imModus = false
+    imModus, ruht = false, false
     -- Wer beim Schließen noch einen Griff hält: erst die Lage merken.
     V.ZugBeenden()
     V.Aussehen("sana")
-    if not vomModus then return false end
+    local war = vomModus
     vomModus = false
+    if not war then return false end
     if V.offen then V.Umschalten(false) end
+    return true
+end
+
+-------------------------------------------------
+-- DER SPERRZUSTAND (0.168.19, Revision 2, M2)
+--
+-- Öffnet der Nutzer aus dem Bearbeitungsmodus heraus die Schnelltasten,
+-- die Einstellungen des Spiels oder die Abklingzeit-Einstellungen,
+-- versteckt das Spiel sein Fenster und seine Auswahlrahmen, BEENDET den
+-- Modus aber nicht (EditModeManagerFrameMixin:CheckHideAndLockEditMode,
+-- EditModeManager.lua:155-161; OnHide/OnShow ebd.:130-149). Dann kommt
+-- kein "EditMode.Exit" -- und Sanas Rahmen, Feld und Dialog standen
+-- über dem anderen Fenster weiter.
+--
+-- Darum hängen zwei Haken am Fenster selbst (HookScript läuft NACH dem
+-- Skript des Spiels und färbt es nicht ein):
+--   OnHide, und der Modus ist noch an  -> ruhen
+--   OnShow, und Sana ruht              -> fortsetzen
+-- Beim gewöhnlichen Schließen hat "EditMode.Exit" den Modus schon
+-- beendet, wenn der Haken läuft; beim gewöhnlichen Öffnen ruht nichts.
+--
+-- RUHEN sieht aus wie außerhalb des Modus: nichts gewählt, und die
+-- Griffe weg, wenn der Modus sie eingeschaltet hat. Wer vorher schon
+-- verschob, behält seine blauen Flächen -- wie nach dem Schließen.
+-- V.beiRuhe (gesetzt von Oberflaeche/Bearbeitungsmodus.lua) schließt
+-- und öffnet das Feld.
+-------------------------------------------------
+function V.ModusRuhen()
+    if not imModus or ruht then return false end
+    ruht = true
+    V.ZugBeenden()
+    V.Aussehen("sana")          -- löst auch die Auswahl
+    if vomModus then
+        if V.offen then V.Umschalten(false) end
+        vomModus = true         -- V.Umschalten hat ihn gelöscht
+    end
+    if type(V.beiRuhe) == "function" then pcall(V.beiRuhe, true) end
+    return true
+end
+
+function V.ModusFortsetzen()
+    if not imModus or not ruht then return false end
+    ruht = false
+    if vomModus then
+        if not V.offen then V.Umschalten(true) end
+        vomModus = true
+    end
+    V.Aussehen("spiel")
+    if type(V.beiRuhe) == "function" then pcall(V.beiRuhe, false) end
     return true
 end
 
@@ -676,5 +808,10 @@ do
     if type(M) == "table" and type(M.SelectSystem) == "function"
         and type(hooksecurefunc) == "function" then
         pcall(hooksecurefunc, M, "SelectSystem", function() AuswahlLoesen() end)
+    end
+    -- Der Sperrzustand (oben).
+    if type(M) == "table" and type(M.HookScript) == "function" then
+        pcall(M.HookScript, M, "OnHide", function() V.ModusRuhen() end)
+        pcall(M.HookScript, M, "OnShow", function() V.ModusFortsetzen() end)
     end
 end

@@ -256,6 +256,12 @@ H["designer"] = {
         "Zeigt Blutungen.",
     ["Raserei"] =
         "Zeigt Raserei-Effekte.",
+    ["Symbol blinkt"] =
+        "Lässt das Symbol blinken, solange ein entfernbarer Debuff anliegt. Im Designer nicht zu sehen: die Animation spielt das Spiel selbst, sobald ein Debuff da ist.",
+    ["Blinkdauer"] =
+        "Wie lange ein Blinken dauert, hin und zurück, in Zehntelsekunden: 9 sind 0,9 Sekunden. Kleiner blinkt schneller.",
+    ["Blinktiefe"] =
+        "Wie weit das Symbol beim Blinken verblasst, in Prozent: bei 85 bleibt es zu 15 % sichtbar, bei 100 verschwindet es jedes Mal ganz.",
     ["Unitframe einfärben"] =
         "Färbt das ganze Unitframe in der Farbe der Art, solange ein entfernbarer Debuff anliegt.",
     ["Stärke"] =

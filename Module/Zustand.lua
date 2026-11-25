@@ -31,6 +31,8 @@ neunmal dieselbe Zeile in der TOC.
   gruppennummer  die Schlachtzugsgruppe (1 bis 8)
   besitzer       zu wem ein Begleiter gehört (0.150.0)
   namebesitzer   Name des Begleiters mit Besitzer: "Wolf (Nolaf)"
+  kontrolle      Kontrollverlust: betäubt, in Furcht, verwandelt,
+                 zum Schweigen gebracht ... (0.168.26)
 
 Angemeldet wird wie in Module/Aggro.lua: I.QuelleAnmelden(name, ...).
 Wo ein Indikator sitzt, wie groß er ist und welche Art er hat, steht
@@ -130,6 +132,9 @@ local EREIGNISSE = {
                       "UNIT_AURA"},
     ["rolle"]      = {"PLAYER_ROLES_ASSIGNED", "GROUP_ROSTER_UPDATE"},
     ["anfuehrer"]  = {"PARTY_LEADER_CHANGED", "GROUP_ROSTER_UPDATE"},
+    ["assistent"]  = {"PARTY_LEADER_CHANGED", "GROUP_ROSTER_UPDATE"},
+    ["haupttank"]  = {"GROUP_ROSTER_UPDATE"},
+    ["hauptassistent"] = {"GROUP_ROSTER_UPDATE"},
     ["kampf"]      = {"UNIT_FLAGS", "PLAYER_REGEN_ENABLED",
                       "PLAYER_REGEN_DISABLED"},
     ["bereit"]     = {"READY_CHECK", "READY_CHECK_CONFIRM",
@@ -165,6 +170,11 @@ local EREIGNISSE = {
     -- geht (so ordnet auch Rahmen/Gruppenbegleiter neu).
     ["besitzer"]     = {"UNIT_NAME_UPDATE", "GROUP_ROSTER_UPDATE", "UNIT_PET"},
     ["namebesitzer"] = {"UNIT_NAME_UPDATE", "GROUP_ROSTER_UPDATE", "UNIT_PET"},
+    -- KONTROLLVERLUST (0.168.26). Beide tragen unitTarget
+    -- (LossOfControlDocumentation.lua:87-95 und :118-126); Blizzards
+    -- Arena-Rahmen meldet genau diese zwei an
+    -- (Blizzard_UnitFrame/Mainline/CompactArenaFrame.lua:414-417).
+    ["kontrolle"]    = {"LOSS_OF_CONTROL_UPDATE", "LOSS_OF_CONTROL_ADDED"},
 }
 
 -- WELCHE ARTEN TRAGEN DIESE QUELLE. Der Designer bietet nur die
@@ -179,6 +189,9 @@ local ARTEN = {
     ["status"]     = {text = true, symbol = true, kasten = true, rahmen = true},
     ["rolle"]      = {text = true, symbol = true},
     ["anfuehrer"]  = {symbol = true, kasten = true, rahmen = true},
+    ["assistent"]  = {symbol = true, kasten = true, rahmen = true},
+    ["haupttank"]  = {symbol = true, kasten = true, rahmen = true},
+    ["hauptassistent"] = {symbol = true, kasten = true, rahmen = true},
     ["kampf"]      = {text = true, symbol = true, kasten = true, rahmen = true},
     ["bereit"]     = {text = true, symbol = true},
     -- NUR SYMBOL: der Markerindex geht als Zellennummer in eine
@@ -198,6 +211,10 @@ local ARTEN = {
     ["beschwoerung"] = {text = true, symbol = true},
     ["pvp"]        = {text = true, symbol = true},
     ["gruppennummer"] = {text = true},
+    ["kontrolle"]  = {text = true, symbol = true, kasten = true, rahmen = true},
+    -- NUR SYMBOL: gezeichnet wird vom Spiel, und zwar ein Symbol.
+    ["privat"]     = {symbol = true},
+    ["privat2"]    = {symbol = true},
     ["besitzer"]     = {text = true},
     ["namebesitzer"] = {text = true},
 }
@@ -209,6 +226,9 @@ local BEISPIEL = {
     ["status"]     = "Offline",
     ["rolle"]      = "HEALER",
     ["anfuehrer"]  = "Anfuehrer",
+    ["assistent"]  = "Assistent",
+    ["haupttank"]  = "Haupttank",
+    ["hauptassistent"] = "Hauptassistent",
     ["kampf"]      = "Kampf",
     ["bereit"]     = "bereit",
     ["marker"]     = "Marker",
@@ -225,6 +245,9 @@ local BEISPIEL = {
     ["gruppennummer"] = "8",
     ["besitzer"]     = "Nolaf",
     ["namebesitzer"] = "Wolf (Nolaf)",
+    ["kontrolle"]    = "Betäubt",
+    ["privat"]       = "Private Aura",
+    ["privat2"]      = "Private Aura",
 }
 
 -------------------------------------------------
@@ -388,6 +411,13 @@ local RUF_JA = "Angenommen"
 local RUF_NEIN = "Abgelehnt"
 local ANDERSWO = "Andere Gruppe"
 local AFK = "AFK"
+-- "BITTE NICHT STOEREN" (0.168.28). Verlangt: "könnte DND nicht in
+-- die normale Statusleiste, wo auch AFK steht?" UnitIsDND trägt
+-- dieselbe Marke wie UnitIsAFK (UnitDocumentation.lua:1900-1913,
+-- SecretInChatMessagingLockdown) und kommt mit demselben Ereignis
+-- (PLAYER_FLAGS_CHANGED). Der LETZTE der leichten Zustände: wer nicht
+-- gestört werden will, ist da -- alles andere sagt dem Heiler mehr.
+local DND = "DND"
 
 -- TRINKEN (0.74.1). Kein Zustand der Einheit, sondern ein BUFF -- es
 -- gibt dafür keine Abfrage und kein Filterwort. Erkannt wird er am
@@ -497,7 +527,7 @@ end
 -- DIE RANGFOLGE: Offline, Geist, Tot -- und wer tot ist und gerade
 -- wiederbelebt wird, zeigt das statt "Tot" (für einen Heiler heißt
 -- es: hier nicht noch einmal wirken). Danach Beschwörung, andere
--- Gruppe, Trinkt, AFK. Die leichten kommen nur, wenn kein schwerer
+-- Gruppe, Trinkt, AFK, DND. Die leichten kommen nur, wenn kein schwerer
 -- gilt.
 local function StatusWort(charakter)
     local wort = Schwer(charakter)
@@ -523,6 +553,7 @@ local function StatusWort(charakter)
     -- Trinken und gilt AFK noch, steht wieder AFK da.
     if Trinkt(charakter) then return TRINKT, false end
     if W.Bool(W.Ruf(UnitIsAFK, charakter), false) then return AFK, false end
+    if W.Bool(W.Ruf(_G.UnitIsDND, charakter), false) then return DND, false end
     return "", false
 end
 M.StatusWort = StatusWort
@@ -581,10 +612,33 @@ local function Dauertext(sekunden)
 end
 M.Dauertext = Dauertext
 
+-- STAND DER TAKT SELBST, HAT NIEMAND WEGGESEHEN (0.168.22, zweite
+-- Revision, Prüfer 1, 3.7). Die Uhr verfällt, wenn DAUER_LUECKE lang
+-- niemand hinsah -- und hingesehen wird vom Sekundentakt. Steht der
+-- während eines Ladebildschirms länger, begann "Tot 3:20" danach bei
+-- 0:00, auch für jemanden, der die ganze Zeit im Rahmen stand. Darum:
+-- läuft der Takt (es gibt Texte mit Uhr) und liegt sein letzter Schlag
+-- länger zurück als die Lücke, gilt jede Uhr, die bei diesem Schlag
+-- noch angesehen wurde, als durchgehend angesehen.
+-- Dass der Takt beim Ladebildschirm ruht, ist nicht im Client
+-- gemessen; der Mechanismus hier ist es (Pruefung/zustand_dry.lua).
+local taktAn = false        -- es gibt Texte mit Uhr
+local schlag = nil          -- wann der Takt zuletzt schlug
+local function Bruecke(jetzt)
+    if not schlag then return false end     -- kein Takt: keine Brücke
+    if jetzt - schlag <= DAUER_LUECKE then return false end
+    for _, s in pairs(seit) do
+        if (s.zuletzt or s.ab) >= schlag - 1.5 then s.zuletzt = jetzt end
+    end
+    schlag = jetzt
+    return true
+end
+
 -- Wie lange dieser Zustand für diese Einheit schon gilt, in Sekunden --
 -- oder nil, wenn er keine Uhr hat. Führt die Merkliste dabei nach.
 local function Dauer(wort, charakter)
     local k = Wer(charakter)
+    Bruecke(Jetzt())
     if wort == BELEBUNG then
         local s = seit[k]
         if s then s.zuletzt = Jetzt() end      -- angesehen: bleibt
@@ -632,6 +686,11 @@ end
 local Ticken
 local function TaktStellen()
     local braucht = next(zeitTeile) ~= nil
+    -- Ohne Texte mit Uhr gibt es keinen Schlag, auf den sich eine
+    -- Brücke stützen könnte.
+    if braucht and not taktAn then schlag = Jetzt() end
+    if not braucht then schlag = nil end
+    taktAn = braucht
     if braucht and not takt then
         if type(C_Timer) == "table" and type(C_Timer.NewTicker) == "function" then
             takt = W.Ruf(C_Timer.NewTicker, 1, function() Ticken() end)
@@ -645,6 +704,9 @@ local function TaktStellen()
 end
 
 Ticken = function()
+    local jetzt = Jetzt()
+    Bruecke(jetzt)
+    schlag = jetzt
     for teil, d in pairs(zeitTeile) do
         local wort = StatusWort(d.charakter)
         local sekunden = (wort ~= BELEBUNG) and Dauer(wort, d.charakter) or nil
@@ -1761,6 +1823,295 @@ end
 -------------------------------------------------
 -- Anmelden
 -------------------------------------------------
+-------------------------------------------------
+-- 19. kontrolle -- Kontrollverlust (0.168.26)
+--
+-- Verlangt: "ja dann das noch mit einbauen bitte" -- nach der Frage,
+-- ob die beiden "Übernommen"-Indikatoren das nicht schon abdecken.
+-- Sie tun es nicht: UnitIsCharmed sagt "kämpft für den Gegner". Hier
+-- geht es um den, der zur Gruppe gehört und gerade nichts tun kann --
+-- betäubt, in Furcht, verwandelt, entwaffnet, zum Schweigen gebracht.
+--
+-- DIE SCHNITTSTELLE IST C_LossOfControl
+-- (Blizzard_APIDocumentationGenerated/LossOfControlDocumentation.lua):
+--   GetActiveLossOfControlDataCountByUnit(unit)   -> Zahl, OHNE
+--       Geheimmarke (:52-65). Daran hängt "zeigen oder nicht".
+--   GetActiveLossOfControlDataByUnit(unit, i)     -> LossOfControlData,
+--       SecretWhenLossOfControlInfoRestricted (:26-41). Die Felder
+--       können also geheim sein -- AUSSER priority und displayType,
+--       die tragen NeverSecret (:163-164). Gewählt wird darum nach
+--       priority, wie in Blizzards Arena-Rahmen
+--       (CompactArenaFrame.lua:475-480), und Symbol und Text gehen
+--       UNANGESEHEN in die Senken (SetTexture, SetFormattedText).
+--
+-- KEINE RESTZEIT. GetActiveLossOfControlDuration liefert ein
+-- Dauer-Objekt, und das nimmt nur Blizzards eigener Code
+-- (SetCooldownFromDurationObject, siehe Module/Auren.lua).
+--
+-- NICHT IM CLIENT GEMESSEN: ob die Zählung für Gruppenmitglieder im
+-- Kampf etwas liefert. Blizzard selbst nutzt die Schnittstelle nur in
+-- der Arena und schreibt dort "I don't think this will work any more"
+-- (ebd.:470-471). Liefert sie nichts, bleibt der Indikator leer --
+-- er wirft nicht. M.Kontrolle zählt für /sana, was gelesen wurde.
+-------------------------------------------------
+local KONTROLLE = "Kontrollverlust"
+local KONTROLLE_BILD = "Interface\\Icons\\Spell_Frost_Stun"
+M.kontrolle = {gefragt = 0, gezaehlt = 0, gelesen = 0, unlesbar = 0}
+
+-- nil: kein Kontrollverlust (oder nicht zu sagen). false: es gibt
+-- einen, aber kein Eintrag ist zu lesen. Sonst der mit der höchsten
+-- priority.
+local function KontrolleLesen(charakter)
+    local z = M.kontrolle
+    z.gefragt = z.gefragt + 1
+    local cl = _G.C_LossOfControl
+    if type(cl) ~= "table" then return nil end
+    local n = W.Zahl(W.Ruf(cl.GetActiveLossOfControlDataCountByUnit, charakter))
+    if not n or n < 1 then return nil end
+    z.gezaehlt = z.gezaehlt + 1
+    local bester, rang = nil, nil
+    for i = 1, math.min(n, 10) do
+        local d = W.Ruf(cl.GetActiveLossOfControlDataByUnit, charakter, i)
+        if W.Lesbar(d) and type(d) == "table" then
+            local p = W.Zahl(d.priority) or 0
+            if bester == nil or p > rang then bester, rang = d, p end
+        end
+    end
+    if bester == nil then z.unlesbar = z.unlesbar + 1 return false end
+    z.gelesen = z.gelesen + 1
+    return bester
+end
+M.KontrolleLesen = KontrolleLesen
+
+local function KontrolleFuellen(teil, eintrag, charakter)
+    local r, g, b, a = Farbe(eintrag)
+    Faerben(teil, r, g, b, a)
+    if charakter == nil then
+        -- Die Vorschau des Designers.
+        Loesen(teil)
+        if teil.art == "text" then Setzen(teil, BEISPIEL["kontrolle"]) end
+        if teil.art == "symbol" then
+            W.Gelingt(teil.region.SetTexture, teil.region, KONTROLLE_BILD)
+        end
+        return
+    end
+    local d = KontrolleLesen(charakter)
+    if teil.art == "text" then
+        Loesen(teil)
+        if d then
+            -- Der Text des Spiels ("Betäubt", "Furcht"), unangesehen.
+            W.Gelingt(teil.region.SetFormattedText, teil.region, "%s", d.displayText)
+        else
+            Setzen(teil, d == false and KONTROLLE or "")
+        end
+        return
+    end
+    if teil.art == "symbol" then
+        -- Das Symbol des Zaubers; ist nichts zu lesen, das feste Bild.
+        local bild = KONTROLLE_BILD
+        if d then bild = d.iconTexture end
+        if not W.Gelingt(teil.region.SetTexture, teil.region, bild) then
+            W.Gelingt(teil.region.SetTexture, teil.region, KONTROLLE_BILD)
+        end
+    end
+    Zeigen(teil, d ~= nil)
+end
+
+-------------------------------------------------
+-- 21. assistent, haupttank, hauptassistent (0.168.28)
+--
+-- Verlangt: "dann mach die kleinen Zeichen". Drei Zeichen nach dem
+-- Muster des Anführers -- die Grafik steht fest, der Wahrheitswert
+-- geht ungelesen in SetAlphaFromBoolean:
+--
+--   assistent        UnitIsGroupAssistant(unit)
+--                    (UnitDocumentation.lua:2023-2037,
+--                    SecretWhenUnitIdentityRestricted wie der
+--                    Anführer). Der Anführer selbst ist KEIN
+--                    Assistent -- beide Zeichen können denselben
+--                    Platz haben.
+--   haupttank        GetPartyAssignment("MAINTANK", unit)
+--   hauptassistent   GetPartyAssignment("MAINASSIST", unit)
+--                    in KEINER Dokudatei, aber von Blizzard gerufen
+--                    (SecureGroupHeaders.lua:306-308,
+--                    UnitPopupSharedButtonMixins.lua:1997). Die
+--                    Zuweisung gibt es nur im Schlachtzug.
+--
+-- Die Bilder sind die des Schlachtzugsfensters
+-- (Blizzard_RaidUI.lua:384, :391, :393).
+--
+-- NICHT IM CLIENT GEMESSEN -- vor allem nicht, ob GetPartyAssignment
+-- in Instanzen einen Geheimwert gibt. Gibt es einen, trägt ihn
+-- SetAlphaFromBoolean; fehlt die Funktion, bleibt das Zeichen aus.
+-------------------------------------------------
+local ZEICHEN = {
+    ["assistent"] = {datei = "Interface\\GroupFrame\\UI-Group-AssistantIcon",
+        frage = function(charakter)
+            return W.Ruf(_G.UnitIsGroupAssistant, charakter)
+        end},
+    ["haupttank"] = {datei = "Interface\\GroupFrame\\UI-Group-MainTankIcon",
+        frage = function(charakter)
+            return W.Ruf(_G.GetPartyAssignment, "MAINTANK", charakter)
+        end},
+    ["hauptassistent"] = {datei = "Interface\\GroupFrame\\UI-Group-MainAssistIcon",
+        frage = function(charakter)
+            return W.Ruf(_G.GetPartyAssignment, "MAINASSIST", charakter)
+        end},
+}
+M.ZEICHEN = ZEICHEN
+
+local function ZeichenFueller(name)
+    local z = ZEICHEN[name]
+    return function(teil, eintrag, charakter)
+        local r, g, b, a = Farbe(eintrag)
+        Faerben(teil, r, g, b, a)
+        if charakter == nil then
+            Loesen(teil)
+            if teil.art == "symbol" then
+                W.Gelingt(teil.region.SetTexture, teil.region, z.datei)
+            end
+            return
+        end
+        if teil.art == "symbol" then
+            -- Ein eigener Pfad des Nutzers geht vor (I.Stellen hat ihn
+            -- dann schon gesetzt) -- wie beim Anführer.
+            local pfad = eintrag.wert
+            if type(pfad) ~= "string" or pfad == "" then
+                W.Gelingt(teil.region.SetTexture, teil.region, z.datei)
+            end
+        end
+        local wert = z.frage(charakter)
+        -- NIL IST KEIN NEIN, das man hineinreichen dürfte: der
+        -- Wahrheitswert von SetAlphaFromBoolean ist nicht Nilable.
+        -- (GetPartyAssignment gibt ausserhalb des Schlachtzugs nichts.)
+        -- type() und nicht "== nil": ein Vergleich mit einem
+        -- Geheimwert wirft, type() darf ihn ansehen.
+        if type(wert) == "nil" then wert = false end
+        AlphaAus(teil, wert)
+    end
+end
+
+-------------------------------------------------
+-- 20. privat, privat2 -- private Auren (0.168.27)
+--
+-- Verlangt: "dann die privaten Auren jetzt". Private Auren sind die
+-- Schwächungszauber, die ein Addon nicht lesen darf (Bossmechaniken).
+-- Blizzard zeichnet sie selbst -- das Addon gibt nur den Platz her:
+--   C_UnitAuras.AddPrivateAuraAnchor(args) -> anchorID oder nil
+--       (UnitAuraDocumentation.lua:40-53; die Felder von args in
+--       UnitConstantsDocumentation.lua:6-21 und :32-41)
+--   C_UnitAuras.RemovePrivateAuraAnchor(anchorID)   (ebd.:541-549)
+-- So macht es Blizzards eigener Gruppenrahmen
+-- (CompactUnitFrame.lua, CompactUnitIndividualPrivateAuraAnchorMixin:
+-- AddPrivateAuraAnchor): parent ist ein Frame, das Symbol hängt mit
+-- iconAnchor daran, auraIndex zählt die privaten Auren der Einheit
+-- durch. Darum ZWEI Quellen: "privat" ist die erste, "privat2" die
+-- zweite -- ein eigenes Feld im Designer braucht es dafür nicht.
+--
+-- DER ANKER HAENGT AM TOKEN, NICHT AM KNOPF. Wechselt die Einheit des
+-- Knopfes, muss der alte Anker weg und ein neuer her; bleibt sie
+-- gleich, wird NICHT neu angelegt (wie Blizzard: SetPrivateAuraAnchorUnit
+-- kehrt bei gleicher Einheit um). Auch die Größe gehört zum Anker --
+-- ändert sie sich im Designer, wird neu angelegt.
+--
+-- DIE REGION SELBST TRAEGT KEIN BILD (Alpha 0); sie gibt nur Lage und
+-- Größe. Parent des Ankers ist ein eigener Frame über ihr: der
+-- Indikator ist eine Textur, verlangt ist ein Frame.
+--
+-- KEINE EREIGNISSE: das Spiel füllt und leert den Platz selbst.
+--
+-- NICHT IM CLIENT GEMESSEN. Und nachgelesen, nicht gemessen: der
+-- Aurenbehälter, mit dem Sana Buffs und Debuffs zeigt, bekommt die
+-- privaten Auren als zweite Quelle ohnehin
+-- (Blizzard_ManagedAuraContainer.lua:138-140 und :159-167, auf beiden
+-- Clients gleich). Ein Debuff-Indikator OHNE Kennungsliste kann sie
+-- also schon zeigen -- dann stünde dieselbe Aura zweimal da.
+-------------------------------------------------
+local PRIVAT_BILD = "Interface\\Icons\\INV_Misc_QuestionMark"
+M.privat = {angelegt = 0, entfernt = 0, abgelehnt = 0}
+
+local function PrivatAb(teil)
+    local id = teil.sanaPrivatAnker
+    teil.sanaPrivatAnker, teil.sanaPrivatSchluessel = nil, nil
+    if id == nil then return end
+    local ua = _G.C_UnitAuras
+    if type(ua) == "table" then
+        W.Gelingt(ua.RemovePrivateAuraAnchor, id)
+        M.privat.entfernt = M.privat.entfernt + 1
+    end
+end
+
+local function PrivatLoesen(teil)
+    PrivatAb(teil)
+    Loesen(teil)
+end
+
+-- Der Frame, an dem der Anker hängt. Ein fehlgeschlagener Bau wird
+-- gemerkt -- wie beim Zzz von "erholt".
+local function PrivatHalter(teil)
+    if teil.sanaPrivatHalter then return teil.sanaPrivatHalter end
+    if teil.sanaPrivatKein then return nil end
+    local region = teil.region
+    local eltern = W.Ruf(region.GetParent, region)
+    local h = type(eltern) == "table" and W.Ruf(_G.CreateFrame, "Frame", nil, eltern) or nil
+    if type(h) ~= "table" then
+        teil.sanaPrivatKein = true
+        return nil
+    end
+    W.Gelingt(h.SetAllPoints, h, region)
+    teil.sanaPrivatHalter = h
+    return h
+end
+
+local function PrivatFueller(nummer)
+    return function(teil, eintrag, charakter)
+        if teil.art ~= "symbol" then return end
+        if charakter == nil then
+            -- Die Vorschau des Designers: ein festes Bild, kein Anker.
+            PrivatAb(teil)
+            Loesen(teil)
+            W.Gelingt(teil.region.SetTexture, teil.region, PRIVAT_BILD)
+            return
+        end
+        W.Gelingt(teil.region.SetAlpha, teil.region, 0)
+        local breite = W.Zahl(eintrag.breite) or 22
+        local hoehe = W.Zahl(eintrag.hoehe) or 22
+        if breite < 1 then breite = 22 end
+        if hoehe < 1 then hoehe = 22 end
+        local schluessel = charakter .. "#" .. nummer .. "#" .. breite .. "#" .. hoehe
+        if teil.sanaPrivatAnker ~= nil and teil.sanaPrivatSchluessel == schluessel then
+            return
+        end
+        PrivatAb(teil)
+        local ua = _G.C_UnitAuras
+        if type(ua) ~= "table" or type(ua.AddPrivateAuraAnchor) ~= "function" then return end
+        local halter = PrivatHalter(teil)
+        if not halter then return end
+        local id = W.Zahl(W.Ruf(ua.AddPrivateAuraAnchor, {
+            unitToken = charakter,
+            auraIndex = nummer,
+            parent = halter,
+            showCooldownFrame = true,
+            showCooldownEdge = false,
+            showCountdownNumbers = false,
+            showDispelIcon = false,
+            isContainer = false,
+            iconInfo = {
+                iconAnchor = {point = "CENTER", relativeTo = halter,
+                    relativePoint = "CENTER", offsetX = 0, offsetY = 0},
+                iconWidth = breite,
+                iconHeight = hoehe,
+            },
+        }))
+        if id == nil then
+            M.privat.abgelehnt = M.privat.abgelehnt + 1
+            return
+        end
+        teil.sanaPrivatAnker, teil.sanaPrivatSchluessel = id, schluessel
+        M.privat.angelegt = M.privat.angelegt + 1
+    end
+end
+
 local FUELLEN = {
     ["status"]     = StatusFuellen,
     ["rolle"]      = RolleFuellen,
@@ -1781,6 +2132,12 @@ local FUELLEN = {
     ["gruppennummer"] = GruppennummerFuellen,
     ["besitzer"]     = BesitzerFuellen,
     ["namebesitzer"] = NameBesitzerFuellen,
+    ["kontrolle"]    = KontrolleFuellen,
+    ["privat"]       = PrivatFueller(1),
+    ["privat2"]      = PrivatFueller(2),
+    ["assistent"]      = ZeichenFueller("assistent"),
+    ["haupttank"]      = ZeichenFueller("haupttank"),
+    ["hauptassistent"] = ZeichenFueller("hauptassistent"),
 }
 M.FUELLEN = FUELLEN
 
@@ -1792,7 +2149,9 @@ local ORDNUNG = {"status", "rolle", "anfuehrer", "kampf", "bereit",
                  "marker", "stufe", "einstufung", "zielzahl", "erholt",
                  "meinziel", "uebernommen", "phase", "belebung",
                  "beschwoerung", "pvp",
-                 "gruppennummer", "besitzer", "namebesitzer"}
+                 "gruppennummer", "besitzer", "namebesitzer",
+                 "kontrolle", "privat", "privat2",
+                 "assistent", "haupttank", "hauptassistent"}
 M.ORDNUNG = ORDNUNG
 
 -- Welche Ereignisse dieser Client kennt. Fragen, nicht aus der Version
@@ -1833,7 +2192,9 @@ local function Anmelden()
                 -- "erholt" räumt mehr als das Alpha: sein Zzz ist ein
                 -- eigenes Bild neben der Region (die Vorratsfalle).
                 loesen = (name == "erholt") and ErholtLoesen
-                    or ((name == "status") and StatusLoesen or Loesen),
+                    or ((name == "status") and StatusLoesen
+                    or (((name == "privat" or name == "privat2") and PrivatLoesen)
+                    or Loesen)),
             }
             -- NUR zielzahl führt eine Karte, also trägt nur sie den
             -- Haken. Ein Haken an jeder Quelle wäre neun Aufrufe je

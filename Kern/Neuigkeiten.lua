@@ -36,6 +36,39 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.28", zeilen = {
+        "Drei neue Zeichen im Designer: Assistent, Haupttank und Hauptassistent. Und der Status zeigt jetzt auch „DND“ (Bitte nicht stören), nach AFK.",
+    }},
+    {version = "0.168.27", zeilen = {
+        "Neue Indikatoren „Private Aura 1“ und „Private Aura 2“: ein Platz am Unitframe, an den das Spiel die privaten Auren der Bosskämpfe selbst zeichnet. Im Designer unter den Vorgaben.",
+    }},
+    {version = "0.168.26", zeilen = {
+        "Neuer Indikator „Kontrollverlust“: zeigt, wenn jemand betäubt, in Furcht, verwandelt oder zum Schweigen gebracht ist -- als Symbol, Text oder Rand. Im Designer unter den Vorgaben.",
+    }},
+    {version = "0.168.25", zeilen = {
+        "Bannbare Debuffs: das Blinken des Symbols ist einstellbar -- zwei neue Regler im Designer, „Blinkdauer“ und „Blinktiefe“.",
+    }},
+    {version = "0.168.24", zeilen = {
+        "Wer beim Einladen außer Reichweite war, bekommt seine Klassenfarbe jetzt, sobald das Spiel seine Daten hat. Ein Buff, der einen fremden überschreibt, wird auch dann erkannt, wenn er neu ist.",
+    }},
+    {version = "0.168.23", zeilen = {
+        "Bannbare Debuffs: neuer Haken „Symbol blinkt“ im Designer -- das Symbol blinkt, solange ein entfernbarer Debuff anliegt.",
+    }},
+    {version = "0.168.22", zeilen = {
+        "Statustext mit Uhr: „Tot 3:20“ beginnt nach einem Ladebildschirm nicht mehr bei 0:00. Tanks, Begleiter und eigene Fenster arbeiten bei Gruppenereignissen ohne Änderung sparsamer.",
+    }},
+    {version = "0.168.21", zeilen = {
+        "Tanks, Begleiter und eigene Fenster: wechselt im Kampf, wer hinter einem Unitframe steht (anderer Dämon, Ersatztank), zeigt es sofort den Neuen statt bis zum Kampfende den Vorgänger.",
+    }},
+    {version = "0.168.20", zeilen = {
+        "Verschieben: im Kampf verschwinden die Griffe jetzt und nehmen keine Klicks mehr weg -- wer das Verschieben anließ, kann wieder heilen. Nach dem Kampf stehen sie wieder da.",
+    }},
+    {version = "0.168.19", zeilen = {
+        "Bearbeitungsmodus: öffnet man von dort Schnelltasten oder Einstellungen, gehen Auswahlrahmen und Feld jetzt mit. Passt das Feld nicht zweispaltig neben das Fenster des Spiels, wird es einspaltig.",
+    }},
+    {version = "0.168.18", zeilen = {
+        "Gruppe: geht im Kampf jemand und kommt im selben Kampf Ersatz, bleibt sein Unitframe danach nicht mehr leer. Nach einem Ladebildschirm werden alle Unitframes wieder ganz aufgefrischt.",
+    }},
     {version = "0.168.15", zeilen = {
         "Bearbeitungsmodus: ein angeklicktes Unitframe öffnet jetzt einen kleinen Dialog -- eigene Skalierung als Regler, „In die Bildmitte“ und ein Knopf zu den Einstellungen.",
     }},

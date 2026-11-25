@@ -998,7 +998,22 @@ end
 -- nicht nur behoben.
 -------------------------------------------------
 do
-    local S18 = Laden({leereFarbkurve = true})
+    local S18, _, welt18 = Laden({leereFarbkurve = true, gruppe = 5})
+    -- DIE GRUPPE AUFBAUEN (0.168.22). Bis dahin gab es hier keinen
+    -- Knopf, und der zweite Teil dieses Abschnitts -- "der Behälter
+    -- entsteht trotzdem", die Behauptung, auf die es ankommt -- lief
+    -- in keiner der sechs Welten (zweite Revision, Prüfer 3, 5).
+    if type(S18) == "table" then
+        for _, e in ipairs({"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD",
+            "GROUP_ROSTER_UPDATE"}) do
+            for _, f in ipairs(welt18.rahmen or {}) do
+                if f._ereignisse and f._ereignisse[e] and f._skripte and f._skripte.OnEvent then
+                    pcall(f._skripte.OnEvent, f, e, e == "ADDON_LOADED" and "Sana" or nil)
+                end
+            end
+        end
+        if S18.kern and S18.kern.kampf then S18.kern.kampf.Nachholen() end
+    end
     wahr("18 der Baum lädt nicht mit leerer Farbkurve", S18 ~= nil)
     if type(S18) == "table" then
         local AU = S18.module and S18.module.auren
@@ -1015,8 +1030,11 @@ do
         -- wahr, wenn sie gar nicht gerufen würde.
         local G18 = S18.rahmen and S18.rahmen.gruppe
         local knopf18 = G18 and G18.knoepfe and G18.knoepfe[1]
+        wahr("18 kein Gruppenknopf -- der Abschnitt prüfte nichts", knopf18 ~= nil)
         if type(AU) == "table" and knopf18 then
-            laeuft("18 Anwenden mit leerer Farbkurve", AU.Anwenden, knopf18)
+            -- ("laeuft" gab es nie -- der Abschnitt lief ja nicht.)
+            local okA, wieA = pcall(AU.Anwenden, knopf18)
+            wahr("18 Anwenden mit leerer Farbkurve wirft: " .. tostring(wieA), okA)
             local satz18 = AU.behaelter and AU.behaelter[knopf18]
             local n = 0
             for _ in pairs(satz18 or {}) do n = n + 1 end

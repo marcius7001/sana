@@ -1,6 +1,128 @@
---- lvm.c	2026-11-22 13:21:30.449720794 +0100
-+++ lvm.c	2026-11-22 13:47:14.766243902 +0100
-@@ -374,7 +374,54 @@
+diff --git lbaselib.c lbaselib.c
+index 2ab550b..6b3a1f2 100644
+--- lbaselib.c
++++ lbaselib.c
+@@ -22,6 +22,26 @@
+ 
+ 
+ 
++/* SANA 0.168.22: geheime Zahl, geheimer Wahrheitswert (siehe lvm.c). */
++#define SANA_ZAHL ((void *)0x5A4E41)
++#define SANA_BOOL ((void *)0x5A4E42)
++static int sana_art (lua_State *L, int idx) {
++  if (lua_type(L, idx) == LUA_TLIGHTUSERDATA) {
++    void *p = lua_touserdata(L, idx);
++    if (p == SANA_ZAHL) return 1;
++    if (p == SANA_BOOL) return 2;
++  }
++  return 0;
++}
++static int sana_geheimzahl (lua_State *L) {
++  lua_pushlightuserdata(L, SANA_ZAHL);
++  return 1;
++}
++static int sana_geheimbool (lua_State *L) {
++  lua_pushlightuserdata(L, SANA_BOOL);
++  return 1;
++}
++
+ /*
+ ** If your system does not support `stdout', you can just remove this function.
+ ** If you need, you can define your own `print' function, following this
+@@ -52,6 +72,10 @@ static int luaB_print (lua_State *L) {
+ 
+ static int luaB_tonumber (lua_State *L) {
+   int base = luaL_optint(L, 2, 10);
++  if (sana_art(L, 1) == 1) {  /* SANA: eine geheime Zahl bleibt eine */
++    lua_pushvalue(L, 1);
++    return 1;
++  }
+   if (base == 10) {  /* standard conversion */
+     luaL_checkany(L, 1);
+     if (lua_isnumber(L, 1)) {
+@@ -218,6 +242,10 @@ static int luaB_collectgarbage (lua_State *L) {
+ 
+ static int luaB_type (lua_State *L) {
+   luaL_checkany(L, 1);
++  if (sana_art(L, 1)) {
++    lua_pushstring(L, sana_art(L, 1) == 1 ? "number" : "boolean");
++    return 1;
++  }
+   lua_pushstring(L, luaL_typename(L, 1));
+   return 1;
+ }
+@@ -395,6 +423,10 @@ static int luaB_xpcall (lua_State *L) {
+ 
+ static int luaB_tostring (lua_State *L) {
+   luaL_checkany(L, 1);
++  if (sana_art(L, 1)) {  /* SANA: bleibt geheim */
++    lua_pushliteral(L, "GEHEIM");
++    return 1;
++  }
+   if (luaL_callmeta(L, 1, "__tostring"))  /* is there a metafield? */
+     return 1;  /* use its value */
+   switch (lua_type(L, 1)) {
+@@ -467,6 +499,8 @@ static const luaL_Reg base_funcs[] = {
+   {"tonumber", luaB_tonumber},
+   {"tostring", luaB_tostring},
+   {"type", luaB_type},
++  {"sana_geheimzahl", sana_geheimzahl},
++  {"sana_geheimbool", sana_geheimbool},
+   {"unpack", luaB_unpack},
+   {"xpcall", luaB_xpcall},
+   {NULL, NULL}
+diff --git lfunc.c lfunc.c
+index 813e88f..65a7141 100644
+--- lfunc.c
++++ lfunc.c
+@@ -127,6 +127,7 @@ Proto *luaF_newproto (lua_State *L) {
+   f->upvalues = NULL;
+   f->numparams = 0;
+   f->is_vararg = 0;
++  f->sana_wach = 0;
+   f->maxstacksize = 0;
+   f->lineinfo = NULL;
+   f->sizelocvars = 0;
+diff --git lobject.h lobject.h
+index f1e447e..f3bfa79 100644
+--- lobject.h
++++ lobject.h
+@@ -250,6 +250,7 @@ typedef struct Proto {
+   lu_byte numparams;
+   lu_byte is_vararg;
+   lu_byte maxstacksize;
++  lu_byte sana_wach;  /* 0 unbekannt, 1 Addon-Code, 2 Pruefcode */
+ } Proto;
+ 
+ 
+diff --git lvm.c lvm.c
+index e0a0cd8..5e95384 100644
+--- lvm.c
++++ lvm.c
+@@ -280,6 +280,14 @@ int luaV_equalval (lua_State *L, const TValue *t1, const TValue *t2) {
+ 
+ 
+ void luaV_concat (lua_State *L, int total, int last) {
++  { /* SANA: Verketten ist erlaubt; die Stellvertreter werden Text. */
++    int k;
++    for (k = 0; k < total; k++) {
++      StkId o = L->base + last - k;
++      if (ttislightuserdata(o) && (pvalue(o) == (void *)0x5A4E41 || pvalue(o) == (void *)0x5A4E42))
++        setsvalue2s(L, o, luaS_newliteral(L, "GEHEIM"));
++    }
++  }
+   do {
+     StkId top = L->base + last + 1;
+     int n = 2;  /* number of elements handled in this pass (at least 2) */
+@@ -364,6 +372,7 @@ static void Arith (lua_State *L, StkId ra, const TValue *rb,
+ #define arith_op(op,tm) { \
+         TValue *rb = RKB(i); \
+         TValue *rc = RKC(i); \
++        sana_pruef(sana_geheim(rb) || sana_geheim(rc), "attempt to perform arithmetic on a secret value (Rechnen mit Geheimwert)"); \
+         if (ttisnumber(rb) && ttisnumber(rc)) { \
+           lua_Number nb = nvalue(rb), nc = nvalue(rc); \
+           setnvalue(ra, op(nb, nc)); \
+@@ -374,7 +383,67 @@ static void Arith (lua_State *L, StkId ra, const TValue *rb,
  
  
  
@@ -13,7 +135,20 @@
 +** Die Attrappe und die Laeufe selbst (stube.lua, *_dry.lua) muessen
 +** die Marke ansehen duerfen.
 +*/
++/*
++** SANA 0.168.22: GEHEIME ZAHLEN UND WAHRHEITSWERTE. Im Client hat eine
++** geheime Zahl den Typ "number" -- als Zeichenkette faengt jedes
++** type(x) == "number" sie ab, und der Vergleich dahinter laeuft nie
++** mit einem Geheimwert. Darum zwei weitere Stellvertreter: leichte
++** Userdata mit festen Adressen. type() nennt sie "number" und
++** "boolean" (lbaselib.c), sana_geheimzahl() und sana_geheimbool()
++** liefern sie.
++*/
++#define SANA_ZAHL ((void *)0x5A4E41)
++#define SANA_BOOL ((void *)0x5A4E42)
 +static int sana_geheim (const TValue *o) {
++  if (ttislightuserdata(o))
++    return pvalue(o) == SANA_ZAHL || pvalue(o) == SANA_BOOL;
 +  return ttisstring(o) && tsvalue(o)->len == 6 &&
 +         memcmp(svalue(o), "GEHEIM", 6) == 0;
 +}
@@ -55,7 +190,7 @@
    LClosure *cl;
    StkId base;
    TValue *k;
-@@ -385,6 +432,7 @@
+@@ -385,6 +454,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
    cl = &clvalue(L->ci->func)->l;
    base = L->base;
    k = cl->p->k;
@@ -63,7 +198,7 @@
    /* main loop of interpreter */
    for (;;) {
      const Instruction i = *pc++;
-@@ -438,6 +486,8 @@
+@@ -438,6 +508,8 @@ void luaV_execute (lua_State *L, int nexeccalls) {
          continue;
        }
        case OP_GETTABLE: {
@@ -72,7 +207,7 @@
          Protect(luaV_gettable(L, RB(i), RKC(i), ra));
          continue;
        }
-@@ -455,6 +505,7 @@
+@@ -455,6 +527,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
          continue;
        }
        case OP_SETTABLE: {
@@ -80,7 +215,7 @@
          Protect(luaV_settable(L, ra, RKB(i), RKC(i)));
          continue;
        }
-@@ -467,6 +518,7 @@
+@@ -467,6 +540,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
        }
        case OP_SELF: {
          StkId rb = RB(i);
@@ -88,7 +223,15 @@
          setobjs2s(L, ra+1, rb);
          Protect(luaV_gettable(L, rb, RKC(i), ra));
          continue;
-@@ -507,7 +559,9 @@
+@@ -497,6 +571,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
+       }
+       case OP_UNM: {
+         TValue *rb = RB(i);
++        sana_pruef(sana_geheim(rb), "attempt to perform arithmetic on a secret value (Rechnen mit Geheimwert)");
+         if (ttisnumber(rb)) {
+           lua_Number nb = nvalue(rb);
+           setnvalue(ra, luai_numunm(nb));
+@@ -507,12 +582,15 @@ void luaV_execute (lua_State *L, int nexeccalls) {
          continue;
        }
        case OP_NOT: {
@@ -99,7 +242,13 @@
          setbvalue(ra, res);
          continue;
        }
-@@ -545,6 +599,7 @@
+       case OP_LEN: {
+         const TValue *rb = RB(i);
++        sana_pruef(sana_geheim(rb), "attempt to get length of a secret value (Laenge eines Geheimwerts)");
+         switch (ttype(rb)) {
+           case LUA_TTABLE: {
+             setnvalue(ra, cast_num(luaH_getn(hvalue(rb))));
+@@ -545,6 +623,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
        case OP_EQ: {
          TValue *rb = RKB(i);
          TValue *rc = RKC(i);
@@ -107,7 +256,7 @@
          Protect(
            if (equalobj(L, rb, rc) == GETARG_A(i))
              dojump(L, pc, GETARG_sBx(*pc));
-@@ -553,6 +608,7 @@
+@@ -553,6 +632,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
          continue;
        }
        case OP_LT: {
@@ -115,7 +264,7 @@
          Protect(
            if (luaV_lessthan(L, RKB(i), RKC(i)) == GETARG_A(i))
              dojump(L, pc, GETARG_sBx(*pc));
-@@ -561,6 +617,7 @@
+@@ -561,6 +641,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
          continue;
        }
        case OP_LE: {
@@ -123,7 +272,7 @@
          Protect(
            if (lessequal(L, RKB(i), RKC(i)) == GETARG_A(i))
              dojump(L, pc, GETARG_sBx(*pc));
-@@ -569,6 +626,7 @@
+@@ -569,6 +650,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
          continue;
        }
        case OP_TEST: {
@@ -131,7 +280,7 @@
          if (l_isfalse(ra) != GETARG_C(i))
            dojump(L, pc, GETARG_sBx(*pc));
          pc++;
-@@ -576,6 +634,7 @@
+@@ -576,6 +658,7 @@ void luaV_execute (lua_State *L, int nexeccalls) {
        }
        case OP_TESTSET: {
          TValue *rb = RB(i);
@@ -139,23 +288,3 @@
          if (l_isfalse(rb) != GETARG_C(i)) {
            setobjs2s(L, ra, rb);
            dojump(L, pc, GETARG_sBx(*pc));
---- lobject.h	2026-11-22 13:21:30.451925062 +0100
-+++ lobject.h	2026-11-22 13:21:30.512907310 +0100
-@@ -250,6 +250,7 @@
-   lu_byte numparams;
-   lu_byte is_vararg;
-   lu_byte maxstacksize;
-+  lu_byte sana_wach;  /* 0 unbekannt, 1 Addon-Code, 2 Pruefcode */
- } Proto;
- 
- 
---- lfunc.c	2026-11-22 13:21:30.453902170 +0100
-+++ lfunc.c	2026-11-22 13:21:30.513241352 +0100
-@@ -127,6 +127,7 @@
-   f->upvalues = NULL;
-   f->numparams = 0;
-   f->is_vararg = 0;
-+  f->sana_wach = 0;
-   f->maxstacksize = 0;
-   f->lineinfo = NULL;
-   f->sizelocvars = 0;

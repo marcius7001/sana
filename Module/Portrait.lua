@@ -552,6 +552,16 @@ local grauLauscher = CreateFrame("Frame")
 local grauAngemeldet = false
 grauLauscher:SetScript("OnEvent", function(_, _, einheit)
     local klar = W.Lesbar(einheit) and type(einheit) == "string"
+    -- EINE EINHEIT OHNE UNITFRAME GEHT NIEMANDEN AN (0.168.22, zweite
+    -- Revision, Prüfer 1, 3.10): UNIT_HEALTH feuert für alles in
+    -- Sichtweite, und bis dahin lief jedes davon über alle Portraits.
+    if klar then
+        local Kn = S.rahmen and S.rahmen.knopf
+        if type(Kn) == "table" and type(Kn.nachEinheit) == "table"
+            and Kn.nachEinheit[einheit] == nil then
+            return
+        end
+    end
     for teil, w in pairs(grauWach) do
         -- Eine unlesbare Einheit wird nicht verglichen: dann alle.
         if not klar or w.charakter == einheit then

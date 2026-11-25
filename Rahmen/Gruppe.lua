@@ -1016,8 +1016,10 @@ function G.Aufbauen()
     -- Überzählige nicht löschen, nur leeren: ein geschützter Knopf
     -- lässt sich nicht wegwerfen, und beim nächsten Beitritt ist er
     -- wieder da.
+    -- Auch hier jeder für sich (0.168.22): warf das Leeren eines
+    -- Knopfs, blieben die übrigen Überzähligen besetzt.
     for i = #charaktere + 1, #knoepfe do
-        K.Charakter(knoepfe[i], nil)
+        Kampf.Getrennt(K.Charakter, knoepfe[i], nil)
     end
 
     Auslegen()
@@ -1080,9 +1082,12 @@ G.Anmelden = Anmelden
 Anmelden("PLAYER_ENTERING_WORLD")
 Anmelden("GROUP_ROSTER_UPDATE")
 Anmelden("PLAYER_ROLES_ASSIGNED")
-lauscher:SetScript("OnEvent", function()
+lauscher:SetScript("OnEvent", function(_, ereignis)
     -- Wirft der Aufbau, darf der Merker nicht stehenbleiben.
-    sparsam = true
+    -- NICHT NACH EINEM LADEBILDSCHIRM (0.168.18): dort ist alles neu
+    -- zu lesen -- was sich währenddessen geändert hat, kam als
+    -- Ereignis nie an.
+    sparsam = (ereignis ~= "PLAYER_ENTERING_WORLD")
     local ok, wie = pcall(G.Aufbauen)
     sparsam = false
     if not ok then geterrorhandler()(wie) end
@@ -1093,6 +1098,16 @@ end)
 -- selbst: der Kern soll die Rahmenmodule nicht kennen.
 if S.kern.vorlage and S.kern.vorlage.Horchen then
     S.kern.vorlage.Horchen(function(art)
-        if art == "gruppe" then Auslegen() end
+        -- EINE VORLAGENAENDERUNG SPART NIE (0.168.18): wechselt das
+        -- Gruppenprofil DURCH ein Gruppenereignis (5 -> 10 Spieler),
+        -- läuft dieser Hörer mitten im sparsamen Aufbau -- und bei
+        -- gleicher Knopfgröße behielten die Balken die alte Geometrie.
+        if art == "gruppe" then
+            local alt = sparsam
+            sparsam = false
+            local ok, wie = pcall(Auslegen)
+            sparsam = alt
+            if not ok then geterrorhandler()(wie) end
+        end
     end)
 end

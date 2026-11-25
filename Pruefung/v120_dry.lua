@@ -296,7 +296,17 @@ do
     pruefe("3b Ergebnis 10 wurde nicht als abgelehnt gezählt", U.abgelehnt, ab + 1)
     pruefe("3b das letzte Ergebnis ist nicht gemerkt", U.letztes, 10)
     antwort = 0
+    -- Eine KURZE Sperre (0.168.22): zehn Sekunden, damit ein Kanal,
+    -- der dauerhaft absagt, nicht bei jedem Gruppenereignis gefragt
+    -- wird.
+    local rufeVor = #gesendet
     welt.zeit = 6601
+    pruefe("3b eine Sekunde nach der Absage wird schon wieder gefragt",
+        U.Senden("GUILD"), false)
+    pruefe("3b in der kurzen Sperre wurde SendAddonMessage gerufen", #gesendet, rufeVor)
+    welt.zeit = 6600 + U.ABSAGE_PAUSE - 0.5
+    pruefe("3b kurz vor Ablauf der kurzen Sperre", U.Senden("GUILD"), false)
+    welt.zeit = 6600 + U.ABSAGE_PAUSE
     pruefe("3b nach einer Absage ist der Kanal eine Minute gesperrt",
         U.Senden("GUILD"), true)
     -- 3 und 8: gedrosselt -- DAS sperrt.

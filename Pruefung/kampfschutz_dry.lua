@@ -86,7 +86,9 @@ wahr("0 INSTRUMENT: der Gruppenknopf ist nicht geschützt",
 -- Die Wache selbst: sie wirft und schreibt mit.
 do
     welt.kampf = true
+    Stube.verbotErwartet = true         -- bestellt: die Wache selbst
     local ok = pcall(knopf1.SetSize, knopf1, 10, 10)
+    Stube.verbotErwartet = nil
     pruefe("0 INSTRUMENT: SetSize im Kampf wirft nicht", ok, false)
     pruefe("0 INSTRUMENT: nichts mitgeschrieben", #Stube.verboten, 1)
     Stube.verboten = {}

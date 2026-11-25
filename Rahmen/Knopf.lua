@@ -216,8 +216,11 @@ function R.Anlegen(eltern, rahmen)
     knopf.ueber = ueber
 
 
+    -- JEDES MODUL FUER SICH (0.168.22, zweite Revision, Prüfer 1, 3.9):
+    -- warf eines beim Anlegen, bekamen die Module danach den Knopf nie
+    -- zu sehen -- und wer anlegte, bekam gar keinen Knopf zurück.
     for _, m in ipairs(module) do
-        if m.anlegen then m.anlegen(knopf) end
+        if m.anlegen then Kampf.Getrennt(m.anlegen, knopf) end
     end
 
     alleKnoepfe[knopf] = true
@@ -254,18 +257,16 @@ end
 
 local function Zuweisen(knopf, charakter)
     local vorher = knopf.zustand.charakter
-    -- DERSELBE TOKEN UND DERSELBE DAHINTER: NICHTS ZU TUN (0.168.9,
-    -- Revision Fund 4.2). Jedes GROUP_ROSTER_UPDATE und jedes
-    -- PLAYER_ROLES_ASSIGNED weist allen Knöpfen ihren Token neu zu,
-    -- und jede Zuweisung frischte den Knopf VOLL auf -- im
-    -- 40er-Schlachtzug 480 Moduldurchläufe je Ereignis, und diese
-    -- Ereignisse kommen in Salven. Verglichen wird die GUID: nur wenn
-    -- sie lesbar und dieselbe ist, entfällt das Auffrischen. Ist sie
-    -- nicht zu lesen, wird aufgefrischt wie bisher.
-    if charakter ~= nil and vorher == charakter then
-        local wer = Wer(charakter)
-        if wer ~= nil and knopf.zustand.wer == wer then return end
-    end
+    -- IMMER VOLL AUFFRISCHEN (wieder seit 0.168.18). 0.168.9 übersprang
+    -- das bei "gleicher Token, gleiche GUID", um im Schlachtzug Arbeit
+    -- zu sparen. Die zweite Revision hat gezeigt, was das kostet: nach
+    -- einem Ladebildschirm blieb der alte Stand stehen, und auch ein
+    -- bloßes Gruppenereignis ließ Tod und Verbindung stehen, wenn das
+    -- zugehörige Einzelereignis fehlte. Blizzards eigene Rahmen
+    -- frischen bei beiden voll auf (CompactUnitFrame.lua:77-78,
+    -- CompactRaidGroup.lua:47). Die Ersparnis war den Zweifel nicht
+    -- wert; geblieben ist die bei "groesse" (Rahmen/Gruppe,
+    -- GroesseMelden), die den größeren Teil ausmachte.
     if vorher then
         -- NUR DIESEN Knopf austragen, nicht den Eintrag leeren: auf
         -- demselben Token kann ein zweiter stehen.
@@ -309,11 +310,19 @@ local function Zuweisen(knopf, charakter)
         -- abgeblendet aus der Gruppe fliegt, bliebe mit einem
         -- Deckkraftwunsch im Register stehen.
         for _, m in ipairs(module) do
-            if m.abschalten then m.abschalten(knopf) end
+            if m.abschalten then Kampf.Getrennt(m.abschalten, knopf) end
         end
     end
     knopf.zustand.wer = Wer(charakter)
     R.Auffrischen(knopf)
+    -- WIEDER BESETZT (0.168.18): solange der Knopf leer war, lief
+    -- jede Vorlagenänderung an ihm vorbei -- R.Auffrischen kehrt ohne
+    -- Charakter um. Das volle Auffrischen oben baut die größenabhängigen
+    -- Teile nicht neu (Heilvorschau, Aurenbehälter); darum einmal
+    -- "groesse" hinterher.
+    if vorher == nil and charakter ~= nil then
+        R.Auffrischen(knopf, "groesse")
+    end
 end
 
 -- DERSELBE TOKEN, EIN ANDERER DAHINTER (0.168.8, Revision Fund 3.3).
@@ -323,19 +332,101 @@ end
 -- wurde auch das bis zum Kampfende aufgeschoben: Leben und Mana des
 -- Kriegers unter dem Namen des Priesters. Das Auffrischen ist nicht
 -- geschützt und läuft darum sofort.
-function R.Charakter(knopf, charakter)
-    if charakter ~= nil and knopf.zustand.charakter == charakter
-        and not Kampf.Frei() then
-        -- ... aber nur, wenn es wirklich ein anderer sein kann
-        -- (0.168.9): dieselbe lesbare GUID heißt derselbe.
-        local wer = Wer(charakter)
-        if wer == nil or knopf.zustand.wer ~= wer then
-            knopf.zustand.wer = wer
-            R.Auffrischen(knopf)
-        end
-        return false
+-- STEHT HINTER DEM TOKEN NOCH DERSELBE? (0.168.21) Wenn nicht -- oder
+-- wenn es nicht zu sagen ist --, den Knopf voll auffrischen. Fasst
+-- nichts Geschütztes an und gilt darum auch im Kampf. EINE Stelle für
+-- R.Charakter (unten) und für die Rahmenarten, die ihr ganzes Aufbauen
+-- im Kampf aufschieben (Tanks, Begleiter, eigene Fenster): die riefen
+-- im Kampf gar nichts, und der Knopf zeigte bis zum Kampfende den
+-- Vorgänger -- ein Hexenmeister ruft einen anderen Dämon, der
+-- Begleiterknopf nennt den alten (zweite Revision, Prüfer 1, 3.6).
+function R.Nachsehen(knopf)
+    local jetzt = knopf.zustand.charakter
+    if jetzt == nil then return false end
+    local wer = Wer(jetzt)
+    if wer ~= nil and knopf.zustand.wer == wer then return false end
+    knopf.zustand.wer = wer
+    R.Auffrischen(knopf)
+    return true
+end
+
+-- DIE KLASSE KOMMT SPAETER (0.168.24)
+--
+-- Gemeldet: "ein Gruppenmitglied, Paladin, das beim Einladen außerhalb
+-- meiner Reichweite war, wurde mit meiner Klassenfarbe gezeigt, nach
+-- /reload hat es gepasst".
+--
+-- Beim Einladen kennt der Client von jemandem außer Sichtweite erst
+-- nur den Token; Name und Klasse liefert der Server nach. Solange
+-- UnitClassBase nichts nennt, hat der Lebensbalken keine Klassenfarbe
+-- und nimmt seine eingestellte -- und dabei blieb es, bis das nächste
+-- Gruppenereignis den Knopf wieder voll auffrischte.
+--
+-- DAS ZEICHEN DAFUER IST UNIT_NAME_UPDATE. So macht es Blizzards
+-- eigener Schlachtzugsrahmen, mit genau dieser Begründung
+-- (Blizzard_UnitFrame/Shared/CompactUnitFrame.lua:125-127: "This may
+-- signify that we now have the unit's class (the name cache entry has
+-- been received)"). R.Nachsehen frischt nur auf, wenn der Knopf die
+-- Person noch nicht kannte oder eine andere dahinter steht -- bei
+-- einem bekannten Mitglied kostet das Ereignis zwei Client-Aufrufe.
+do
+    local horcher = CreateFrame("Frame")
+    W.Gelingt(horcher.RegisterEvent, horcher, "UNIT_NAME_UPDATE")
+    horcher:SetScript("OnEvent", function(_, _, einheit)
+        if not W.Lesbar(einheit) or type(einheit) ~= "string" then return end
+        local l = nachEinheit[einheit]
+        if type(l) ~= "table" then return end
+        -- Eine Kopie: das Auffrischen kann die Liste ändern.
+        local kopie = {}
+        for i = 1, #l do kopie[i] = l[i] end
+        for i = 1, #kopie do Kampf.Getrennt(R.Nachsehen, kopie[i]) end
+    end)
+end
+
+-- "groesse" NUR, WENN SICH DIE GROESSE GEAENDERT HAT -- für die
+-- Rahmenarten neben der Gruppe (0.168.22, zweite Revision, Prüfer 1,
+-- 3.8). Tanks, Begleiter und eigene Fenster meldeten bei jedem
+-- Gruppenereignis "groesse" an jeden Knopf, den teuren Weg, den
+-- 0.168.9 für die Gruppe abgestellt hat (Rahmen/Gruppe.lua,
+-- GroesseMelden -- dieselbe Regel, dort mit eigenem Merker).
+-- sparsam gibt NUR der Weg der Gruppenereignisse mit: jeder andere
+-- Aufruf meldet wie bisher, denn auf dieses "groesse" hin bauen
+-- Heilvorschau und Auren nach einer Vorlagenänderung neu. Ein wieder
+-- besetzter Knopf bekommt sein "groesse" in Zuweisen (0.168.18).
+function R.GroesseMelden(knopf, breite, hoehe, sparsam)
+    local z = knopf.zustand
+    if type(z) == "table" then
+        if sparsam and z.gemeldetB == breite and z.gemeldetH == hoehe then return false end
+        z.gemeldetB, z.gemeldetH = breite, hoehe
     end
-    return Kampf.Aufschieben("knopf:charakter:" .. tostring(knopf:GetName()),
+    R.Auffrischen(knopf, "groesse")
+    return true
+end
+
+function R.Charakter(knopf, charakter)
+    local schluessel = "knopf:charakter:" .. tostring(knopf:GetName())
+    local jetzt = knopf.zustand.charakter
+    if not Kampf.Frei() and jetzt ~= nil then
+        -- WER AUF DEM TOKEN STEHT, DEN DER KNOPF IM KAMPF BEHAELT
+        -- (0.168.18). Das Attribut "unit" lässt sich im Kampf nicht
+        -- ändern -- ein Klick trifft also den, der JETZT auf dem alten
+        -- Token steht, gleich welcher Token verlangt ist. Mit
+        -- Rollensortierung oder Titeln wird meist ein ANDERER Token
+        -- verlangt; bis 0.168.17 blieb dann der Name des Vorgängers
+        -- stehen, und der Klick heilte einen anderen.
+        R.Nachsehen(knopf)
+        if charakter == jetzt then
+            -- DERSELBE TOKEN: nach dem Kampf ist nichts zu tun -- und
+            -- eine ÄLTERE Vormerkung darf nicht stehenbleiben
+            -- (0.168.18, zweite Revision, schwerster Fund). Ging im
+            -- Kampf einer und kam im selben Kampf Ersatz auf seinen
+            -- Token, war "leeren" noch vorgemerkt: nach dem Kampf war
+            -- der besetzte Knopf leer und versteckt.
+            Kampf.Verwerfen(schluessel)
+            return false
+        end
+    end
+    return Kampf.Aufschieben(schluessel,
         function() Zuweisen(knopf, charakter) end)
 end
 

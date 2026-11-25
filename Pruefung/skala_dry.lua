@@ -465,7 +465,9 @@ do
     -- Addons merkt davon nichts: InCombatLockdown schließt über die
     -- richtige Welt.)
     Stube.welt.kampf = true
+    Stube.verbotErwartet = true         -- bestellt: die Wache selbst
     local ok = pcall(g.SetScale, g, 1.5)
+    Stube.verbotErwartet = nil
     Stube.welt.kampf = nil
     wahr("4 die Attrappe lässt SetScale im Kampf auf einem"
         .. " geschützten Rahmen durch", ok == false)

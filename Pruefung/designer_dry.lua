@@ -1092,6 +1092,8 @@ local NAMEN = {
     ["aggroStufe"] = {"Färbt ab Stufe", "Statusfarbe"},
     ["aggroStufeHinweis"] = {"Hinweis Aggrostufe"},
     ["aurenFlut"] = {"Unitframe einfärben", "Stärke"},
+    ["aurenBlinken"] = {"Symbol blinkt"},
+    ["aurenBlinkMasse"] = {"Blinkdauer", "Blinktiefe"},
     -- 0.65.0: die Spielart der Einfaerbung (Verlauf oder Flaeche) und
     -- der Durchschalter fuer die Art, die die Vorschau zeigt.
     ["aurenFlutArt"] = {"Einfärbung", "Reichweite"},
@@ -1177,7 +1179,7 @@ local NAMEN = {
     -- seit es mehr als einen geben kann.
     ["heilBalken"] = {"Auf welchem Balken", nil},
 }
-pruefe("5 Zahl der Reihen", #D.reihen, 94)  -- 94 seit 0.168.3: "aurenRandfarbe" weg (wirkte nie); 95 seit 0.168.0: Schriftfarbe je Klasse (zwei Reihen); 93 seit 0.167.0: Ablauf "Aussehen je Zauber" (drei Reihen dazu, "aurenUnterDazu" weg); 91 seit 0.166.0: "aurenFluss"; 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
+pruefe("5 Zahl der Reihen", #D.reihen, 96)  -- 96 seit 0.168.25: "aurenBlinkMasse"; 95 seit 0.168.23: "aurenBlinken"; 94 seit 0.168.3: "aurenRandfarbe" weg (wirkte nie); 95 seit 0.168.0: Schriftfarbe je Klasse (zwei Reihen); 93 seit 0.167.0: Ablauf "Aussehen je Zauber" (drei Reihen dazu, "aurenUnterDazu" weg); 91 seit 0.166.0: "aurenFluss"; 90 seit 0.143.1: zwei Grenzen der Manaampel;  -- 88 seit 0.124.1: "flaecheArt"; 87 seit 0.123.0: "warnSchwelle"; 86 seit 0.120.0: fünf Hinweiszeilen weg, "zustandDauer" dazu  -- 80 seit 0.103.0: Ausnahmen von "nur eigene"
 
 -- UND KEINE ZWEI REIHEN TRAGEN DIESELBE BESCHRIFTUNG (0.55.0).
 --
@@ -3075,7 +3077,7 @@ pruefe("12 der Katalog ist leer", #D.KATALOG > 0, true)
 -- 33 seit 0.75.0: das Erholt-Symbol. 34 seit 0.87.0 (Porträt 3D),
 -- 43 seit 0.88.0 (sechs Zustandsquellen in sieben Einträgen, zwei
 -- defensive Aurengruppen).
-pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 53)  -- 53 seit 0.162.0: Bedrohung (Prozent); 52 seit 0.161.0: Übernommen (Rand, Fläche); 50 seit 0.150.0: Besitzer des Begleiters, Name mit Besitzer; 48 seit 0.145.0: Boss-Debuffs; 47 seit 0.143.0: Manaampel;  -- 46 seit 0.123.0: Gesundheitswarnung
+pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 60)  -- 60 seit 0.168.28: Assistent, Haupttank, Hauptassistent; 57 seit 0.168.27: Private Aura 1 und 2; 55 seit 0.168.26: Kontrollverlust (Symbol, Rand); 53 seit 0.162.0: Bedrohung (Prozent); 52 seit 0.161.0: Übernommen (Rand, Fläche); 50 seit 0.150.0: Besitzer des Begleiters, Name mit Besitzer; 48 seit 0.145.0: Boss-Debuffs; 47 seit 0.143.0: Manaampel;  -- 46 seit 0.123.0: Gesundheitswarnung
 
 -- UND DER EINE EINTRAG, AUF DEN ES ANKOMMT (0.51.0): „Auren:
 -- Dauerbuffs“ ist nur dann einer, wenn er nurEigene = false

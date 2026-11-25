@@ -460,10 +460,14 @@ end
 -- DER PREIS, und er ist kein Versehen: der Regler schreibt auf jede
 -- Raste, also wird auf jede Raste gestellt. Blizzards eigener Regler
 -- für die Oberflaechenskala tut dasselbe --
--- MinimalSliderWithSteppers kennt nur OnValueChanged und keinen
--- Abschluss (Blizzard_SharedXML/Shared/Slider/MinimalSlider.lua, in
--- beiden Quellbaeumen; OnMouseUp setzt dort nur ein Merkzeichen), und
--- Blizzard skaliert daraufhin die GANZE Oberfläche neu. Ein eigener
+-- der hört dort nur auf OnValueChanged, und Blizzard skaliert
+-- daraufhin die GANZE Oberfläche neu. (BERICHTIGT 0.168.19: bis dahin
+-- stand hier, MinimalSliderWithSteppers kenne keinen Abschluss. Er
+-- kennt ihn -- OnInteractStart und OnInteractEnd,
+-- Blizzard_SharedXML/Shared/Slider/MinimalSlider.lua:35-41 und
+-- :144-158. Sanas eigene Seite benutzt ihren eigenen Regler, der
+-- keinen hat; der Dialog des Bearbeitungsmodus zieht die Teile
+-- verzögert nach, Oberflaeche/Bearbeitungsmodus.lua, TeileBald.) Ein eigener
 -- Entprell-Zeitgeber wäre eine zweite Aufschiebemechanik neben
 -- Kern/Kampf; C_Timer kommt im ganzen Addon nicht vor, und so soll
 -- es bleiben.

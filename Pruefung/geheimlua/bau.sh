@@ -9,11 +9,19 @@
 # von 0.168.1 fand sechs solche Stellen im Addon, die darum nie ein
 # Lauf gesehen hatte.
 #
-# WAS GEAENDERT IST (geheim.patch, rund 60 Zeilen in lvm.c): in
+# WAS GEAENDERT IST (geheim.patch, lvm.c und lbaselib.c): in
 # ADDON-Code wirft der Interpreter, wenn "GEHEIM"
 #   - verglichen wird (==, ~=, <, <=),
 #   - auf wahr geprüft wird (if, not, and, or),
 #   - Schlüssel eines Tabellenzugriffs ist oder selbst indiziert wird.
+#   - gerechnet wird (+, -, *, /, %, ^, Vorzeichen) oder mit # gemessen
+#     (0.168.22).
+# SEIT 0.168.22 AUCH MIT RICHTIGEM TYP: sana_geheimzahl() und
+# sana_geheimbool() liefern eine geheime Zahl und einen geheimen
+# Wahrheitswert -- type() nennt sie "number" und "boolean", tostring
+# gibt "GEHEIM", Verketten ist erlaubt. Erst damit läuft ein Geheimwert
+# hinter einem type(x) == "number" in den Vergleich
+# (Pruefung/geheimtyp_dry.lua).
 # Durchreichen, Speichern und type() bleiben erlaubt. Die Attrappe und
 # die Läufe selbst (stube.lua, *_dry.lua) dürfen die Marke ansehen --
 # erkannt am Namen der Quelle.

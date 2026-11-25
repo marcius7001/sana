@@ -76,6 +76,9 @@ do
 end
 M.letzter = nil             -- letzte gehörte Version, gleich welche
 local zuletzt = {}          -- Kanal -> GetTime() der letzten Sendung
+local abgesagt = {}         -- Kanal -> GetTime() der letzten Absage
+local ABSAGE_PAUSE = 10
+M.ABSAGE_PAUSE = ABSAGE_PAUSE
 local gemeldet = {}         -- Version -> true, in dieser Sitzung gemeldet
 
 -- "0.119.1" -> 0, 119, 1. Alles andere: nil.
@@ -152,6 +155,13 @@ function M.Senden(kanal)
     if type(kanal) ~= "string" or not M.Zahlen(M.Eigene()) then return false end
     local jetzt = Uhr()
     if zuletzt[kanal] and jetzt - zuletzt[kanal] < PAUSE then return false end
+    -- NACH EINER ABSAGE KURZ WARTEN (0.168.22, zweite Revision, Prüfer
+    -- 2, G3). Seit 0.168.17 sperrt eine Absage ohne Drossel nichts --
+    -- liefert ein Kanal aber dauerhaft eine (etwa "PARTY" in einer
+    -- reinen Instanzgruppe), fragte jedes Gruppenereignis von neuem:
+    -- im Beleg 40 Rufe bei 40 Ereignissen. Zehn Sekunden reichen, und
+    -- wer einer Gilde oder Gruppe beitritt, wartet nicht merklich.
+    if abgesagt[kanal] and jetzt - abgesagt[kanal] < ABSAGE_PAUSE then return false end
     if Gesperrt() then return false end
     -- DAS ERGEBNIS LESEN (0.168.17). SendAddonMessage wirft nicht, wenn
     -- es scheitert -- es gibt ein Ergebnis zurück
@@ -180,6 +190,7 @@ function M.Senden(kanal)
     if ergebnis == M.GEDROSSELT or ergebnis == M.KANAL_GEDROSSELT then
         zuletzt[kanal] = jetzt
     end
+    abgesagt[kanal] = jetzt
     M.abgelehnt = M.abgelehnt + 1
     return false
 end

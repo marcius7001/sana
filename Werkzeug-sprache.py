@@ -172,6 +172,10 @@ E("„Buff auch von anderen zeigen“ wirkt jetzt nur bei Charakteren, die den B
   ru="«Показывать бафф и от других» теперь действует только у персонажей, которые сами могут наложить этот бафф. Встроенный пресет больше не содержит списков баффов.")
 E("Übernommen", "Charmed", fr="Charmé", es="Hechizado", ru="Под контролем")
 E("Übernommen (Rand)", "Charmed (Border)", fr="Charmé (bordure)", es="Hechizado (borde)", ru="Под контролем (кайма)")
+E("Kontrollverlust", "Loss of Control", fr="Perte de contrôle", es="Pérdida de control", ru="Потеря контроля")
+E("Kontrollverlust-Symbol", "Loss of Control Icon", fr="Icône de perte de contrôle", es="Icono de pérdida de control", ru="Значок потери контроля")
+E("Kontrollverlust (Rand)", "Loss of Control (Border)", fr="Perte de contrôle (bordure)", es="Pérdida de control (borde)", ru="Потеря контроля (кайма)")
+E("Betäubt", "Stunned", fr="Étourdi", es="Aturdido", ru="Оглушён")
 E("Übernommen (Fläche)", "Charmed (Fill)", fr="Charmé (surface)", es="Hechizado (relleno)", ru="Под контролем (заливка)")
 E("Totgestellt", "Feigning", fr="Feint la mort", es="Finge muerte", ru="Притворяется")
 E("Neu im Katalog: „Übernommen“ als Rand oder Fläche -- markiert bezauberte Mitspieler lila, die Farbe ist frei wählbar. Der Statustext zeigt „Totgestellt“ statt „Tot“.",
@@ -347,6 +351,71 @@ E('Bearbeitungsmodus: ein angeklicktes Unitframe öffnet jetzt einen kleinen Dia
   fr="Mode Édition\xa0: cliquer sur un cadre d'unité ouvre désormais une petite fenêtre -- son échelle propre en curseur, «\xa0Au centre de l'écran\xa0» et un bouton vers les réglages.",
   es='Modo de edición: al pulsar un marco de unidad se abre ahora un pequeño diálogo -- su escala propia como deslizador, "Al centro de la pantalla" y un botón a los ajustes.',
   ru='Режим редактирования: щелчок по рамке теперь открывает небольшое окно -- собственный масштаб ползунком, «В центр экрана» и кнопка настроек.')
+E('Gruppe: geht im Kampf jemand und kommt im selben Kampf Ersatz, bleibt sein Unitframe danach nicht mehr leer. Nach einem Ladebildschirm werden alle Unitframes wieder ganz aufgefrischt.',
+  'Group: if someone leaves during combat and a replacement arrives in the same fight, their unit frame no longer ends up empty. After a loading screen all unit frames are fully refreshed again.',
+  fr="Groupe\xa0: si quelqu'un part en combat et qu'un remplaçant arrive pendant ce combat, son cadre d'unité ne reste plus vide. Après un écran de chargement, tous les cadres sont de nouveau actualisés.",
+  es='Grupo: si alguien se va en combate y llega un sustituto en el mismo combate, su marco de unidad ya no queda vacío. Tras una pantalla de carga, todos los marcos se actualizan de nuevo por completo.',
+  ru='Группа: если кто-то уходит в бою и в том же бою приходит замена, его рамка больше не остаётся пустой. После экрана загрузки все рамки снова обновляются полностью.')
+E('Bearbeitungsmodus: öffnet man von dort Schnelltasten oder Einstellungen, gehen Auswahlrahmen und Feld jetzt mit. Passt das Feld nicht zweispaltig neben das Fenster des Spiels, wird es einspaltig.',
+  'Edit Mode: opening keybindings or settings from there now hides the selection frames and the panel too. If the panel does not fit in two columns beside the Edit Mode window, it uses one.',
+  fr="Mode Édition\xa0: ouvrir les raccourcis ou les options depuis ce mode masque aussi les cadres de sélection et le panneau. S'il ne tient pas sur deux colonnes à côté de la fenêtre, il passe à une.",
+  es='Modo de edición: al abrir atajos u opciones desde ahí, los marcos de selección y el panel también se ocultan. Si el panel no cabe en dos columnas junto a la ventana, pasa a una.',
+  ru='Режим редактирования: при открытии назначения клавиш или настроек рамки выбора и панель теперь тоже скрываются. Если панель не помещается в две колонки рядом с окном, она становится одноколоночной.')
+E('Verschieben: im Kampf verschwinden die Griffe jetzt und nehmen keine Klicks mehr weg -- wer das Verschieben anließ, kann wieder heilen. Nach dem Kampf stehen sie wieder da.',
+  'Movers: they now disappear in combat and no longer swallow clicks -- if you left movers on, you can heal again. After combat they are back.',
+  fr="Déplacement\xa0: en combat, les poignées disparaissent désormais et n'interceptent plus les clics -- vous pouvez de nouveau soigner. Après le combat, elles reviennent.",
+  es='Mover: en combate los tiradores ahora desaparecen y ya no interceptan los clics -- si los dejaste activos, puedes volver a sanar. Tras el combate vuelven.',
+  ru='Перемещение: в бою захваты теперь исчезают и больше не перехватывают щелчки -- если перемещение осталось включённым, лечить снова можно. После боя они возвращаются.')
+E('Tanks, Begleiter und eigene Fenster: wechselt im Kampf, wer hinter einem Unitframe steht (anderer Dämon, Ersatztank), zeigt es sofort den Neuen statt bis zum Kampfende den Vorgänger.',
+  'Tanks, group pets and custom windows: if whoever is behind a unit frame changes in combat (another demon, a replacement tank), it shows the new one at once instead of the previous one until combat ends.',
+  fr="Tanks, familiers et fenêtres perso\xa0: si l'unité derrière un cadre change en combat (autre démon, tank remplaçant), il affiche aussitôt la nouvelle au lieu de l'ancienne jusqu'à la fin du combat.",
+  es='Tanques, mascotas y ventanas propias: si en combate cambia quién está tras un marco de unidad (otro demonio, tanque sustituto), muestra al nuevo al instante en vez del anterior hasta acabar el combate.',
+  ru='Танки, питомцы и свои окна: если в бою меняется тот, кто стоит за рамкой (другой демон, сменный танк), она сразу показывает нового, а не прежнего до конца боя.')
+E('Statustext mit Uhr: „Tot 3:20“ beginnt nach einem Ladebildschirm nicht mehr bei 0:00. Tanks, Begleiter und eigene Fenster arbeiten bei Gruppenereignissen ohne Änderung sparsamer.',
+  'Status text with timer: "Dead 3:20" no longer restarts at 0:00 after a loading screen. Tanks, group pets and custom windows do less work on group events that change nothing.',
+  fr="Texte d'état avec minuteur\xa0: «\xa0Mort 3:20\xa0» ne repart plus de 0:00 après un écran de chargement. Tanks, familiers et fenêtres perso travaillent moins lors d'événements de groupe sans changement.",
+  es='Texto de estado con reloj: "Muerto 3:20" ya no vuelve a 0:00 tras una pantalla de carga. Tanques, mascotas y ventanas propias trabajan menos en eventos de grupo sin cambios.',
+  ru='Текст состояния с таймером: «Мёртв 3:20» больше не начинается с 0:00 после экрана загрузки. Танки, питомцы и свои окна меньше работают при событиях группы без изменений.')
+E('Bannbare Debuffs: neuer Haken „Symbol blinkt“ im Designer -- das Symbol blinkt, solange ein entfernbarer Debuff anliegt.',
+  'Dispellable Debuffs: new option "Blinking Icon" in the designer -- the icon blinks while a dispellable debuff is present.',
+  fr="Affaiblissements dissipables\xa0: nouvelle option «\xa0Icône clignotante\xa0» dans le concepteur -- l'icône clignote tant qu'un affaiblissement dissipable est présent.",
+  es='Perjuicios disipables: nueva opción "Icono parpadeante" en el diseñador -- el icono parpadea mientras haya un perjuicio disipable.',
+  ru='Снимаемые дебаффы: новая опция «Мигающий значок» в конструкторе -- значок мигает, пока есть снимаемый дебафф.')
+E('Wer beim Einladen außer Reichweite war, bekommt seine Klassenfarbe jetzt, sobald das Spiel seine Daten hat. Ein Buff, der einen fremden überschreibt, wird auch dann erkannt, wenn er neu ist.',
+  "Someone invited while out of range now gets their class color as soon as the game has their data. A buff cast over someone else's is recognized even when it is new.",
+  fr="Un joueur invité hors de portée reçoit sa couleur de classe dès que le jeu a ses données. Une amélioration lancée par-dessus celle d'un autre est reconnue même si elle est nouvelle.",
+  es='Quien fue invitado fuera de alcance recibe su color de clase en cuanto el juego tiene sus datos. Un beneficio lanzado sobre el de otro se reconoce aunque sea nuevo.',
+  ru='Приглашённый вне зоны видимости получает цвет класса, как только игра получит его данные. Бафф, наложенный поверх чужого, распознаётся, даже если он новый.')
+E('Bannbare Debuffs: das Blinken des Symbols ist einstellbar -- zwei neue Regler im Designer, „Blinkdauer“ und „Blinktiefe“.',
+  'Dispellable Debuffs: the blinking icon is adjustable -- two new sliders in the designer, "Blink Duration" and "Blink Depth".',
+  fr="Affaiblissements dissipables\xa0: le clignotement de l'icône est réglable -- deux nouveaux curseurs dans le concepteur, «\xa0Durée du clignotement\xa0» et «\xa0Profondeur du clignotement\xa0».",
+  es='Perjuicios disipables: el parpadeo del icono es ajustable -- dos nuevos deslizadores en el diseñador, "Duración del parpadeo" y "Profundidad del parpadeo".',
+  ru='Снимаемые дебаффы: мигание значка настраивается -- два новых ползунка в конструкторе, «Длительность мигания» и «Глубина мигания».')
+E('Neuer Indikator „Kontrollverlust“: zeigt, wenn jemand betäubt, in Furcht, verwandelt oder zum Schweigen gebracht ist -- als Symbol, Text oder Rand. Im Designer unter den Vorgaben.',
+  'New indicator "Loss of Control": shows when someone is stunned, feared, polymorphed or silenced -- as icon, text or border. Find it among the designer presets.',
+  fr="Nouvel indicateur «\xa0Perte de contrôle\xa0»\xa0: montre quand quelqu'un est étourdi, apeuré, métamorphosé ou réduit au silence -- en icône, texte ou bordure. Dans les préréglages du concepteur.",
+  es='Nuevo indicador "Pérdida de control": muestra cuando alguien está aturdido, con miedo, polimorfado o silenciado -- como icono, texto o borde. En los ajustes predefinidos del diseñador.',
+  ru='Новый индикатор «Потеря контроля»: показывает, когда кто-то оглушён, в страхе, превращён или немой -- значком, текстом или каймой. В заготовках конструктора.')
+E("Private Aura", "Private Aura", fr="Aura privée", es="Aura privada", ru="Личная аура")
+E("Private Aura 1", "Private Aura 1", fr="Aura privée 1", es="Aura privada 1", ru="Личная аура 1")
+E("Private Aura 2", "Private Aura 2", fr="Aura privée 2", es="Aura privada 2", ru="Личная аура 2")
+E('Neue Indikatoren „Private Aura 1“ und „Private Aura 2“: ein Platz am Unitframe, an den das Spiel die privaten Auren der Bosskämpfe selbst zeichnet. Im Designer unter den Vorgaben.',
+  'New indicators "Private Aura 1" and "Private Aura 2": a spot on the unit frame where the game itself draws the private auras of boss encounters. In the designer under the presets.',
+  fr="Nouveaux indicateurs « Aura privée 1 » et « Aura privée 2 » : un emplacement sur le cadre d'unité où le jeu dessine lui-même les auras privées des combats de boss. Dans le designer, parmi les préréglages.",
+  es='Nuevos indicadores «Aura privada 1» y «Aura privada 2»: un lugar en el marco de unidad donde el propio juego dibuja las auras privadas de los jefes. En el diseñador, entre los ajustes predefinidos.',
+  ru='Новые индикаторы «Личная аура 1» и «Личная аура 2»: место на рамке, куда игра сама рисует личные ауры боссов. В конструкторе среди заготовок.')
+E("DND", "DND", fr="NPD", es="NM", ru="ДНД")
+E("Assistent", "Assistant", fr="Assistant", es="Ayudante", ru="Помощник")
+E("Haupttank", "Main Tank", fr="Tank principal", es="Tanque principal", ru="Главный танк")
+E("Hauptassistent", "Main Assist", fr="Soutien principal", es="Ayudante principal", ru="Главный помощник")
+E("Assistentensymbol", "Assistant Icon", fr="Icône d'assistant", es="Icono de ayudante", ru="Значок помощника")
+E("Haupttanksymbol", "Main Tank Icon", fr="Icône de tank principal", es="Icono de tanque principal", ru="Значок главного танка")
+E("Hauptassistentensymbol", "Main Assist Icon", fr="Icône de soutien principal", es="Icono de ayudante principal", ru="Значок главного помощника")
+E('Drei neue Zeichen im Designer: Assistent, Haupttank und Hauptassistent. Und der Status zeigt jetzt auch „DND“ (Bitte nicht stören), nach AFK.',
+  'Three new icons in the designer: Assistant, Main Tank and Main Assist. And the status now also shows "DND" (Do Not Disturb), after AFK.',
+  fr="Trois nouvelles icônes dans le designer : assistant, tank principal et soutien principal. Et le statut affiche désormais aussi « NPD » (ne pas déranger), après ABS.",
+  es='Tres iconos nuevos en el diseñador: ayudante, tanque principal y ayudante principal. Y el estado muestra ahora también «NM» (no molestar), después de Ausente.',
+  ru='Три новых значка в конструкторе: помощник, главный танк и главный помощник. Статус теперь показывает и «ДНД» (не беспокоить), после «Отсутствует».')
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",
@@ -1033,6 +1102,24 @@ E("Stapelzahl", "Stack Count")
 E("Dauerbuffs werden außerhalb des Kampfes von selbst gelernt.", "Long buffs are learned automatically while out of combat.")
 E("Nur Dauerbuffs (ab 5 Minuten)", "Long Buffs Only (5 Minutes or More)")
 E("Unitframe einfärben", "Tint Unit Frame")
+E("Blinkdauer", "Blink Duration", fr="Durée du clignotement", es="Duración del parpadeo", ru="Длительность мигания")
+E("Blinktiefe", "Blink Depth", fr="Profondeur du clignotement", es="Profundidad del parpadeo", ru="Глубина мигания")
+E('Wie lange ein Blinken dauert, hin und zurück, in Zehntelsekunden: 9 sind 0,9 Sekunden. Kleiner blinkt schneller.',
+  "How long one blink takes, there and back, in tenths of a second: 9 is 0.9 seconds. Lower blinks faster.",
+  fr="Durée d'un clignotement, aller et retour, en dixièmes de seconde\xa0: 9 vaut 0,9 seconde. Plus petit, il clignote plus vite.",
+  es="Cuánto dura un parpadeo, ida y vuelta, en décimas de segundo: 9 son 0,9 segundos. Menor parpadea más rápido.",
+  ru="Сколько длится одно мигание, туда и обратно, в десятых долях секунды: 9 — это 0,9 секунды. Меньше — мигает быстрее.")
+E('Wie weit das Symbol beim Blinken verblasst, in Prozent: bei 85 bleibt es zu 15 % sichtbar, bei 100 verschwindet es jedes Mal ganz.',
+  "How far the icon fades while blinking, in percent: at 85 it stays 15% visible, at 100 it disappears completely each time.",
+  fr="À quel point l'icône s'estompe en clignotant, en pour cent\xa0: à 85 elle reste visible à 15\xa0%, à 100 elle disparaît entièrement à chaque fois.",
+  es="Cuánto se desvanece el icono al parpadear, en porcentaje: con 85 queda visible al 15 %, con 100 desaparece del todo cada vez.",
+  ru="Насколько значок бледнеет при мигании, в процентах: при 85 он остаётся видимым на 15 %, при 100 каждый раз исчезает полностью.")
+E("Symbol blinkt", "Blinking Icon", fr="Icône clignotante", es="Icono parpadeante", ru="Мигающий значок")
+E("Lässt das Symbol blinken, solange ein entfernbarer Debuff anliegt. Im Designer nicht zu sehen: die Animation spielt das Spiel selbst, sobald ein Debuff da ist.",
+  "Makes the icon blink while a dispellable debuff is present. Not visible in the designer: the game itself plays the animation once a debuff is there.",
+  fr="Fait clignoter l'icône tant qu'un affaiblissement dissipable est présent. Invisible dans le concepteur\xa0: le jeu joue lui-même l'animation dès qu'un affaiblissement est là.",
+  es="Hace parpadear el icono mientras haya un perjuicio disipable. No se ve en el diseñador: el propio juego reproduce la animación en cuanto hay un perjuicio.",
+  ru="Значок мигает, пока есть снимаемый дебафф. В конструкторе не видно: анимацию проигрывает сама игра, как только появляется дебафф.")
 E("Artfarbe gewinnt. |cff66ccff/sana dispel|r", "The dispel type color wins. |cff66ccff/sana dispel|r")
 E("Magie", "Magic")
 E("Fluch", "Curse")

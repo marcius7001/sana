@@ -553,8 +553,13 @@ function M.Bericht()
             .. ", Animation " .. tostring(teil.sanaAggroAnim
                 and W.Ruf(teil.sanaAggroAnim.IsPlaying, teil.sanaAggroAnim) or false)
     end
-    local p = (type(UnitHealthPercent) == "function")
-        and W.Ruf(UnitHealthPercent, "player", false) or nil
+    -- KEIN "and ... or nil" (0.168.22): das ist ein Wahrheitstest auf
+    -- dem Prozentwert, und der ist im Kampf geheim. Gefunden vom
+    -- ersten Lauf mit einer geheimen ZAHL (Pruefung/geheimtyp_dry.lua).
+    local p = nil
+    if type(UnitHealthPercent) == "function" then
+        p = W.Ruf(UnitHealthPercent, "player", false)
+    end
     z[#z + 1] = "eigene Gesundheit (UnitHealthPercent): "
         .. (W.Lesbar(p) and tostring(p) or "GEHEIM")
     return z

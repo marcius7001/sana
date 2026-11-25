@@ -88,16 +88,19 @@ do
     Feuern("GROUP_ROSTER_UPDATE")
     Feuern("PLAYER_ROLES_ASSIGNED")
     Kampf.Nachholen()
-    pruefe("1 ein Gruppenereignis ohne Änderung frischt den Knopf voll auf",
-        Zahl(p1, "voll"), 0)
+    -- VOLL AUFGEFRISCHT WIRD WIEDER IMMER (0.168.18): das Überspringen
+    -- aus 0.168.9 ließ nach Ladebildschirm und Gruppenereignis alten
+    -- Stand stehen. Gespart wird nur noch "groesse".
+    wahr("1 ein Gruppenereignis frischt den Knopf nicht mehr voll auf",
+        Zahl(p1, "voll") > 0)
     pruefe("1 ein Gruppenereignis ohne Änderung meldet die Größe neu",
         Zahl(p1, "groesse"), 0)
     -- Über alle fünf: nichts.
-    local voll = 0
+    local groesse = 0
     for _, r in ipairs(rufe) do
-        if r.was == nil or r.was == "groesse" then voll = voll + 1 end
+        if r.was == "groesse" then groesse = groesse + 1 end
     end
-    pruefe("1 irgendein Knopf wurde voll aufgefrischt", voll, 0)
+    pruefe("1 irgendein Knopf bekam \"groesse\"", groesse, 0)
 end
 
 -------------------------------------------------
@@ -112,7 +115,7 @@ do
         Zahl(p1, "voll") > 0)
     pruefe("2 der Knopf kennt den Neuen nicht", p1.zustand.wer, "Player-1-NEU")
     local p2 = Knopf("party2")
-    pruefe("2 der Nachbar wurde mit aufgefrischt", Zahl(p2, "voll"), 0)
+    wahr("2 der Nachbar wurde nicht aufgefrischt", Zahl(p2, "voll") > 0)
 
     -- AUCH IM KAMPF: der Wechsel bei gleichem Token ist dort der
     -- Normalfall (0.168.8), und die Wache darf ihn nicht schlucken.
@@ -237,6 +240,84 @@ do
         pruefe("6 ausgeschaltet stößt UNIT_AURA den Tracker an", Laeuft(), false)
         if an then B.Umschalten(true) end
         print("    Bufftracker im Lauf: " .. (an and "an" or "aus"))
+    end
+end
+
+-------------------------------------------------
+-- 7. Zweite Revision (0.168.18)
+-------------------------------------------------
+do
+    -- a) NACH EINEM LADEBILDSCHIRM wird nichts gespart: auch "groesse".
+    rufe = {}
+    Feuern("PLAYER_ENTERING_WORLD", false, false)
+    Kampf.Nachholen()
+    wahr("7a nach dem Ladebildschirm kein volles Auffrischen", Zahl(p1, "voll") > 0)
+    wahr("7a nach dem Ladebildschirm kein \"groesse\"", Zahl(p1, "groesse") > 0)
+
+    -- b) DIE VERWAISTE VORMERKUNG. Im Kampf geht einer (der Knopf soll
+    -- geleert werden -- vorgemerkt), im selben Kampf kommt Ersatz auf
+    -- denselben Token. Nach dem Kampf darf der Knopf NICHT leer sein.
+    local letzter
+    for k in pairs(K.alle) do
+        if k.rahmen == "gruppe" and k.zustand.charakter == "party4" then letzter = k end
+    end
+    wahr("7b kein Knopf für party4", letzter ~= nil)
+    if letzter then
+        welt.kampf = true
+        welt.gruppe = 4
+        Feuern("GROUP_ROSTER_UPDATE")
+        welt.gruppe = 5
+        welt.guid.party4 = "Player-1-ERSATZ"
+        rufe = {}
+        Feuern("GROUP_ROSTER_UPDATE")
+        wahr("7b der Ersatz wurde im Kampf nicht aufgefrischt", Zahl(letzter, "voll") > 0)
+        welt.kampf = false
+        Feuern("PLAYER_REGEN_ENABLED")
+        Kampf.Nachholen()
+        pruefe("7b nach dem Kampf ist der besetzte Knopf leer",
+            letzter.zustand.charakter, "party4")
+        pruefe("7b nach dem Kampf ist der besetzte Knopf versteckt", letzter:IsShown(), true)
+        pruefe("7b das Attribut unit ist weg", letzter:GetAttribute("unit"), "party4")
+    end
+
+    -- c) EIN ANDERER TOKEN VERLANGT, im Kampf: der Knopf behält seinen
+    -- alten Token -- und zeigt, wer JETZT darauf steht.
+    local k1 = Knopf("party1")
+    if k1 then
+        welt.kampf = true
+        welt.guid.party1 = "Player-1-NACHRUECKER"
+        rufe = {}
+        K.Charakter(k1, "party2")       -- die Sortierung will ihn woanders
+        wahr("7c der Nachrücker auf dem alten Token wurde nicht aufgefrischt",
+            Zahl(k1, "voll") > 0)
+        pruefe("7c der Knopf hat im Kampf den Token gewechselt",
+            k1.zustand.charakter, "party1")
+        pruefe("7c der Knopf kennt den Nachrücker nicht", k1.zustand.wer, "Player-1-NACHRUECKER")
+        rufe = {}
+        K.Charakter(k1, "party2")
+        pruefe("7c ohne Wechsel wurde wieder aufgefrischt", Zahl(k1, "voll"), 0)
+        -- zurück: die Vormerkung auf party2 wird verworfen
+        K.Charakter(k1, "party1")
+        welt.kampf = false
+        Feuern("PLAYER_REGEN_ENABLED")
+        Kampf.Nachholen()
+        pruefe("7c nach dem Kampf steht der Knopf auf dem falschen Token",
+            k1.zustand.charakter, "party1")
+    end
+
+    -- d) WIEDER BESETZT: ein Knopf, der leer war, bekommt "groesse".
+    local frei
+    for k in pairs(K.alle) do
+        if k.rahmen == "gruppe" and k.zustand.charakter == "party4" then frei = k end
+    end
+    if frei then
+        welt.gruppe = 4
+        Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+        pruefe("7d der Knopf ist nicht leer", frei.zustand.charakter, nil)
+        welt.gruppe = 5
+        rufe = {}
+        Feuern("GROUP_ROSTER_UPDATE"); Kampf.Nachholen()
+        wahr("7d der wieder besetzte Knopf bekam kein \"groesse\"", Zahl(frei, "groesse") > 0)
     end
 end
 

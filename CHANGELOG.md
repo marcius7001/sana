@@ -17563,3 +17563,432 @@ Aus der Messung im Spiel (zweimal): `C_ChatInfo.SendAddonMessage(...,
 `v120_dry` 3b, sechs Gegenproben schlagen an.
 
 `/reload` genügt.
+
+## 0.168.18 -- Zweite Revision: die Folgefehler aus 0.168.8 und 0.168.9
+
+Zwei Prüfer haben unabhängig voneinander dieselben beiden schweren
+Funde gemeldet; beide kamen aus Reparaturen der ersten Revision. Die
+Berichte liegen unter `Revision2/`.
+
+- **Leeres Unitframe nach dem Kampf** (schwer, belegt). Ging im Kampf
+  einer und kam im selben Kampf Ersatz auf denselben Token, blieb das
+  vorgemerkte „leeren“ stehen: nach dem Kampf war der besetzte Knopf
+  leer und versteckt. `R.Charakter` verwirft die ältere Vormerkung
+  jetzt (`Kampf.Verwerfen`).
+- **Kein Auffrischen nach Ladebildschirm und Gruppenereignis** (schwer,
+  Mechanismus belegt). Das Überspringen bei „gleicher Token, gleiche
+  GUID“ aus 0.168.9 ist ZURUECKGENOMMEN: `Zuweisen` frischt wieder
+  immer voll auf, wie Blizzards eigene Rahmen (CompactUnitFrame.lua:
+  77-78, CompactRaidGroup.lua:47). Geblieben ist die Ersparnis bei
+  „groesse“ -- aber nicht mehr nach `PLAYER_ENTERING_WORLD`.
+- **Name des Vorgängers bei Rollensortierung** (mittel, belegt).
+  Verlangt die Sortierung im Kampf einen ANDEREN Token, behält der
+  Knopf seinen alten -- und zeigte weiter den Vorgänger, während ein
+  Klick den Nachrücker traf. Jetzt zeigt er sofort, wer auf seinem
+  Token steht.
+- **Alte Geometrie nach Profilwechsel** (mittel, belegt). Wechselte das
+  Gruppenprofil durch ein Gruppenereignis (5 -> 10 Spieler) bei
+  gleicher Knopfgröße, meldete das Auslegen kein „groesse“. Der
+  Vorlagen-Hörer spart jetzt nie.
+- **Wieder besetzter Knopf** (gering, belegt): bekommt einmal „groesse“
+  -- eine Vorlagenänderung, während er leer war, lief an ihm vorbei.
+
+Geprüft mit den Belegskripten der Prüfer (d1, d2, d3, beleg_01, 03,
+04, 05, 06: alle ohne Befund) und `last_dry` 7; fünf Gegenproben
+schlagen an. Der Fall „Profilwechsel“ hat noch keinen eigenen Lauf, nur
+den Beleg des Prüfers (mit Gegenprobe).
+
+Offen aus der zweiten Revision: die mittleren Funde im
+Bearbeitungsmodus (Sperrzustand des Spiels, Klick im Kampf, hängende
+Auswahl, Feld bei großer Oberflächenskala), Griffe im Kampf, Tanks und
+Begleiter bei Personenwechsel im Kampf, die geringen Funde. Der dritte
+Prüfer (Prüfgerüst) ist nicht fertig geworden.
+
+`/reload` genügt.
+
+## 0.168.19 -- Zweite Revision: der Bearbeitungsmodus
+
+Die mittleren Funde des zweiten Prüfers im neuen Code (0.168.12 bis
+0.168.16), dazu drei geringe und die Lücken, die der dritte Prüfer mit
+seinen Fehlerproben in genau diesen beiden Dateien fand.
+
+- **Sperrzustand des Spiels** (M2). Wer aus dem Bearbeitungsmodus die
+  Schnelltasten, die Einstellungen oder die Abklingzeit-Einstellungen
+  öffnet, bekommt kein „EditMode.Exit“: das Spiel versteckt Fenster und
+  Auswahlrahmen, beendet den Modus aber nicht
+  (EditModeManager.lua:130-161). Sanas Rahmen, Feld und Dialog standen
+  darum über dem anderen Fenster weiter. Jetzt hängen zwei Haken am
+  Fenster des Spiels (OnHide/OnShow): Sana „ruht“ und kommt mit dem
+  Fenster wieder (`V.ModusRuhen`, `V.ModusFortsetzen`).
+- **Klick im Kampf** (M3). Das Spiel schließt den Bearbeitungsmodus bei
+  Kampfbeginn NICHT (der Kommentar behauptete es). Ein Klick auf einen
+  Sana-Auswahlrahmen rief dort `ClearSelectedSystem` aus Addon-Code
+  ungeschirmt (ebd.:766-772) und konnte Blizzards Elemente einfärben.
+  Im Kampf wird jetzt nichts gewählt.
+- **Hängende Auswahl** (M4). Jeder Haken im Feld machte auch den
+  gewählten Rahmen blau -- gewählt blieb er, ein Klick tat nichts. Er
+  bleibt jetzt gelb. „Verschieben aus“ löst die Auswahl und schließt
+  den Dialog. Und wer im Modus von Hand aus- und wieder einschaltet,
+  behält es nach dem Schließen: wer von Hand schaltet, hat entschieden.
+- **Platz für das Feld** (M5). Das Fenster des Spiels ist 510 breit und
+  steht mittig; bei 16:9 und Oberflächenskala 1 bleiben je Seite 427,
+  das Feld brauchte 482 und ragte aus dem Bild. Jetzt: zweispaltig
+  links, sonst rechts, sonst EINSPALTIG (257); ans Bild geklemmt;
+  gemessen in den Einheiten des Fensters und nach dem Setzen der
+  Skala. Der Dialog ist so breit wie das Feld -- einspaltig steht die
+  Beschriftung über dem Regler.
+- **Griff bei offenem Modus angemeldet** (G1): hat sofort Rahmen und
+  Haken. **Profilwechsel bei offenem Modus** (G2): Haken, Rahmen und
+  Regler zeigen das neue Profil (neuer Schritt in `Sana.lua`).
+  **Kommentare** (G4): Kampf im Bearbeitungsmodus; der Regler des
+  Spiels kennt `OnInteractEnd`.
+
+Das Prüfgerüst: die Attrappe des Bearbeitungsmodus-Fensters ist jetzt
+510 breit und mittig, öffnet, schließt und sperrt wie
+EditModeManager.lua:130-161 und schreibt `ClearSelectedSystem` im Kampf
+als gesperrte Handlung mit. `bearbeitungsmodus_dry` 10 bis 15 neu;
+34 Gegenproben schlagen an, darunter die Kampfsperre von „In die
+Bildmitte“ (Probe 8 des dritten Prüfers) und sieben weitere seiner
+Proben, die bis dahin niemand bemerkte (10, 12, 18, 19, 26, 37, 39).
+
+Nicht geändert: „In die Bildmitte“ läuft weiter ohne die Nachträge
+(G6) -- die legen die Anfangsanordnung ALLER Unitframes.
+
+Von mir nicht im Client geprüft. `/reload` genügt.
+
+## 0.168.20 -- Im Kampf sind die Griffe weg
+
+Nebenbefund des ersten Prüfers zu Abschnitt 2 (Beleg 08), mittel,
+belegt: wer „Verschieben“ anließ und in den Kampf geriet, konnte nicht
+heilen -- die Griffe liegen mausempfindlich in der Schicht HIGH über
+den Unitframes und nahmen jeden Klick. Ziehen lässt sich im Kampf
+ohnehin nichts.
+
+- Bei Kampfbeginn (`PLAYER_REGEN_DISABLED`) verschwinden alle Griffe,
+  die Auswahl im Bearbeitungsmodus löst sich, der Dialog schließt.
+  Nach dem Kampf stehen sie wieder, wie der Nutzer sie gestellt hat --
+  `V.offen` bleibt unberührt, auch wer im Kampf umschaltet, bekommt
+  danach seinen Stand.
+- `V.Umschalten` und `V.Aussehen` zeigen im Kampf keinen Griff
+  (`V.Kampfzeit`: ein eigener Merker UND `InCombatLockdown` -- während
+  des Ereignisses sagt die Sperre noch nein, nach `/reload` im Kampf
+  kommt das Ereignis nicht).
+- Gilt auch im Bearbeitungsmodus des Spiels, der im Kampf offen bleibt.
+
+`bearbeitungsmodus_dry` 16 (in jeder Welt); neun Gegenproben schlagen
+an; der Beleg 08 des Prüfers meldet „in Ordnung“.
+
+Von mir nicht im Client geprüft. `/reload` genügt.
+
+## 0.168.21 -- Tanks, Begleiter, eigene Fenster: im Kampf kein Vorgänger
+
+Zweite Revision, Prüfer 1, Abschnitt 3.6 (gering bis mittel, belegt):
+diese drei Rahmenarten schieben ihr ganzes Aufbauen im Kampf auf.
+Wechselte im Kampf die Person hinter einem Token, geschah bis zum
+Kampfende nichts -- ein Hexenmeister ruft einen anderen Dämon, der
+Begleiterknopf nennt den alten; ein Tank geht, Ersatz kommt auf seinen
+Token, das Tankfenster zeigt den Gegangenen.
+
+- Neu `K.Nachsehen(knopf)`: steht hinter dem Token noch derselbe
+  (GUID)? Wenn nicht, oder wenn es nicht zu sagen ist, voll
+  auffrischen. Fasst nichts Geschütztes an. `K.Charakter` benutzt
+  dieselbe Stelle (bis dahin stand die Prüfung dort allein).
+- `Gruppentanks`, `Gruppenbegleiter` und `Eigen` rufen sie im Kampf für
+  jeden ihrer Knöpfe, bevor sie das Aufbauen vormerken -- bei
+  `GROUP_ROSTER_UPDATE`, den Rollenereignissen und `UNIT_PET`.
+- Dieselbe Person: zwei Client-Aufrufe je Knopf, kein Auffrischen.
+
+Außerhalb des Kampfes unverändert (dort frischt das Auslegen ohnehin
+auf). Neuer Lauf `vorgaenger_dry` (103 Läufe); sieben Gegenproben
+schlagen an; Beleg 16 des Prüfers meldet für den Kampf „in Ordnung“.
+
+Von mir nicht im Client geprüft. `/reload` genügt.
+
+## 0.168.22 -- Zweite Revision: das Prüfgerüst gehärtet, die geringen Funde
+
+Die Punkte 4 und 5 der Liste nach der zweiten Revision.
+
+### Das Prüfgerüst (Prüfer 3)
+
+- **Geheimwerte mit richtigem Typ** (2.1, 2.4). Bis dahin war ein
+  Geheimwert hier immer die Zeichenkette „GEHEIM“; im Client hat eine
+  geheime Zahl den Typ `number`, und jedes `type(x) == "number"` fing
+  den Stellvertreter ab. Der Interpreter (`geheimlua/geheim.patch`)
+  kennt jetzt eine geheime Zahl und einen geheimen Wahrheitswert
+  (`sana_geheimzahl()`, `sana_geheimbool()`; `Stube.GEHEIMZAHL`,
+  `Stube.GEHEIMBOOL`): `type()` nennt sie „number“/„boolean“, und in
+  Addon-Code werfen Vergleich, Wahrheitstest -- und NEU auch Rechnen
+  und `#`, auch für die Zeichenkette. Neuer Lauf `geheimtyp_dry`: ein
+  Kampf auf dem Preset, in Gruppe und Schlachtzug, mit und ohne
+  Kurven, in dem Leben, Kraft, Prozentwerte, Heilvorschau, Bedrohung
+  und Reichweite geheim UND typrichtig sind.
+  **Gefunden: eine Stelle** -- `Module/Warnung.lua`, Diagnose
+  (`... and W.Ruf(UnitHealthPercent, ...) or nil`, ein Wahrheitstest
+  auf dem Prozentwert); behoben. Sonst hält das Addon stand.
+- **Gesperrte Handlungen machen jeden Lauf rot** (2.7). 6 von 34
+  Läufen, die in den Kampf gehen, sahen `Stube.verboten` an. Jetzt
+  schreibt die Attrappe jede mit (`Stube.Verboten`, `SANA_VERBOTEN`),
+  auch die, die ein pcall schluckt, und `lauf.sh` wird davon rot. Wer
+  die Sperre selbst prüft, setzt `Stube.verbotErwartet`.
+- **Argumente werden geprüft** (2.3, 2.5). `SetSize`, `SetWidth`,
+  `SetHeight` verlangen Zahlen und nehmen keinen Geheimwert;
+  `SetPoint` verlangt einen der neun Ankerpunkte und nimmt keinen
+  Geheimwert; `SetFrameStrata` eine bekannte Schicht; `SetFrameLevel`
+  0 bis 10000. Ein Verstoß wirft und wird mitgeschrieben. Im Addon
+  nichts gefunden.
+- **Ohne den Interpreter ist `lauf.sh` rot** (3.4), nicht nur laut;
+  `SANA_GEHEIM_AUS=1` für den, der bewusst ohne fährt. `welten.sh`
+  zeigt die lauten Zeilen auch im grünen Fall.
+- **Unbemerkte Fehlerproben** (4): `luecken_dry` 6 bis 11 für die
+  Proben 62, 65, 68, 69, 70, 72, 93, 109, 110, 117; 87 bemerkt jetzt
+  `geheimtyp_dry`. 95, 96, 99, 104 bleiben unbemerkt: hinter ihnen
+  steht eine zweite Wache (`W.Zahl`, Probe 119 -- die wird jetzt von
+  zwei Läufen bemerkt), oder der Zweig ist im Sturm nicht erreicht
+  (Manaampel ist nicht im Preset, Bufftracker aus).
+- **Ein Test, der nichts prüfte** (5): `dispel_dry` 18 hatte keinen
+  Knopf und lief darum in keiner Welt -- und rief eine Funktion, die
+  es nie gab (`laeuft`). Jetzt baut er die Gruppe auf und prüft.
+
+Offen am Prüfgerüst: abgeleitete Geheimwerte verlieren weiter die
+Marke (2.2); eine Methodentabelle für alle Objektarten und unbekannte
+Vorlagennamen (2.5); Schutzvererbung über `SetAllPoints` (2.6);
+Schnipsel in voller Umgebung (2.9); die übrigen nie gelaufenen
+Abschnitte aus 5 (`modulseiten` 279, `dispel` 6, `voll` 7b1b,
+`vererbung` 865, `einkuerzen` 114, `zier` 285).
+
+### Die geringen Funde
+
+- **Uhr am Statustext** (Prüfer 1, 3.7): „Tot 3:20“ begann nach einem
+  Ladebildschirm bei 0:00, weil der Sekundentakt stand und damit
+  „niemand hinsah“. Stand der Takt selbst, gilt jede Uhr, die bei
+  seinem letzten Schlag noch angesehen wurde, als durchgehend
+  angesehen. Lauf `uhr_dry`. Dass der Takt beim Ladebildschirm ruht,
+  ist nicht im Client gemessen.
+- **Last bei Tanks, Begleitern, eigenen Fenstern** (3.8): ein
+  Gruppenereignis ohne Änderung meldet dort kein „groesse“ mehr
+  (`K.GroesseMelden`, dieselbe Regel wie in der Gruppe). Was dieses
+  „groesse“ mit abdeckte, bleibt: Personenwechsel (`K.Nachsehen`),
+  Vorlagenänderung, Ladebildschirm, Einstellungen -- `vorgaenger_dry`
+  6. Die Gruppenziele melden weiter immer.
+- **Fehlerschranke** (3.9): wirft ein Modul beim Anlegen oder
+  Abschalten eines Knopfs, laufen die übrigen, der Knopf entsteht und
+  die Überzähligen werden geleert.
+- **Portrait-Grau** (3.10): ein Ereignis für eine Einheit ohne
+  Unitframe läuft nicht mehr über alle Portraits.
+- **Versionsmeldung** (Prüfer 2, G3): nach einer Absage ohne Drossel
+  zehn Sekunden Pause je Kanal -- ein Kanal, der dauerhaft absagt,
+  wurde bei jedem Gruppenereignis neu gefragt.
+- **Kommentar** (G4): `CallbackRegistry.lua` liegt in
+  `Blizzard_SharedXMLBase`.
+
+Nicht geändert: G5 (Haken „Ziel“ an Rahmen, deren Token vom Ziel
+abhängt) braucht eine Messung im Spiel; G6 („In die Bildmitte“ ohne
+Nachträge) ist Absicht.
+
+105 Läufe; rund 45 Gegenproben schlagen an. Unwirksam blieb eine: die
+äußere Schranke in `G.Aufbauen` -- die innere fängt denselben Wurf.
+
+Von mir nicht im Client geprüft. `/reload` genügt.
+
+## 0.168.23 -- Bannbare Debuffs: das Symbol blinkt
+
+Verlangt: „bei den bannbaren Debuffs noch eine Blinkoption einbauen
+fürs Icon“.
+
+- Neuer Haken **„Symbol blinkt“** im Designer am Indikator „Bannbare
+  Debuffs“, unter „Unitframe einfärben“. Feld `blinken`, Vorgabe aus.
+- **Blizzard spielt die Animation, nicht Sana.** Am Aurenknopf gibt es
+  keine Skripte, und ob er etwas zeigt, ist nicht zu lesen -- Sana
+  könnte eine Animation weder starten noch anhalten. Der Knopf hat
+  dafür eine eigene Schnittstelle: `AddAuraShownAnimation`
+  (Blizzard_AuraContainer/Blizzard_CustomAuraButton.lua:327); Blizzard
+  spielt die Gruppe, solange eine Aura auf dem Knopf liegt
+  (ebd.:694-705). Sana baut sie beim Ausstatten und übergibt sie.
+- Die Gruppe hängt am Träger des Artzeichens (unter dem Aurenknopf, wie
+  `InitializeInboundAnimationGroup` es verlangt,
+  Blizzard_AuraContainerUtil.lua:367-392) -- nicht am Knopf selbst,
+  sonst blinkte die Einfärbung des Unitframes mit. Fällt der Platz auf
+  Blizzards Rand zurück, blinkt auch das Zaubersymbol.
+- Ein weiches Blinken: 1 -> 0,15 und zurück, je 0,45 s. Ganz auf 0 wäre
+  ein Symbol, das die halbe Zeit fehlt.
+- In der Vorschau des Designers blinkt nichts: die Animation spielt nur
+  das Spiel, sobald ein Debuff da ist. Der Hilfetext sagt es.
+- Ein Client ohne die Schnittstelle: kein Blinken, kein Fehler.
+
+Die Attrappe kennt `AddAuraShownAnimation` und
+`ClearAuraShownAnimations` und wirft wie das Spiel, wenn die Gruppe
+nicht unter dem Knopf hängt oder nach der Übergabe noch eine Animation
+dazukommt. Neuer Lauf `blinken_dry` (106 Läufe); elf Gegenproben
+schlagen an.
+
+Von mir nicht im Client geprüft -- insbesondere nicht, ob die
+Animation auf dem Träger so aussieht wie gedacht. `/reload` genügt.
+
+## 0.168.24 -- Zwei Beobachtungen: Klassenfarbe nach dem Einladen, überschriebener Buff
+
+Gemeldet: „ein Gruppenmitglied, Paladin, das beim Einladen außerhalb
+meiner Reichweite war, wurde mit meiner Klassenfarbe gezeigt, nach
+Reload hat es gepasst“ und „wenn ich einen fremden Ausdauerbuff
+überschreibe, wird er nicht angezeigt -- der alte müsste vorher beendet
+werden?“
+
+- **Die Klasse kommt später.** Beim Einladen kennt der Client von
+  jemandem außer Sichtweite erst nur den Token; Name und Klasse liefert
+  der Server nach. Solange `UnitClassBase` nichts nennt, hat der
+  Lebensbalken keine Klassenfarbe und nimmt seine eingestellte -- und
+  dabei blieb es bis zum nächsten Gruppenereignis. Das Zeichen für die
+  nachgelieferte Klasse ist `UNIT_NAME_UPDATE`; Blizzards eigener
+  Schlachtzugsrahmen frischt darauf die Farbe auf, mit dieser
+  Begründung (Blizzard_UnitFrame/Shared/CompactUnitFrame.lua:125-127).
+  `Rahmen/Knopf.lua` hört es jetzt und ruft `K.Nachsehen` für die
+  Knöpfe dieser Einheit: voll auffrischen, wenn die Person noch nicht
+  bekannt war; sonst zwei Client-Aufrufe.
+  Nicht geklärt ist, warum es gerade die EIGENE Klassenfarbe war -- der
+  Rückfall ist die eingestellte Farbe des Balkens.
+- **Was die Drossel verschluckt, wird nachgelesen.** Das Lernen der
+  Buffs liest je Einheit höchstens einmal je Sekunde. Beim
+  Überschreiben kommen zwei `UNIT_AURA` kurz nacheinander (der alte
+  geht, der neue kommt); das zweite fiel in die Sekunde und wurde
+  VERWORFEN. Ein Buff, dessen Kennung Sana noch nicht kannte, blieb
+  ungelernt und unsichtbar bis zum nächsten `UNIT_AURA` dieser Einheit.
+  Ohne den alten Buff kam nur ein Ereignis, und es ging. Jetzt merkt
+  sich die Drossel die Einheit und liest nach, sobald die Sekunde um
+  ist (ein OnUpdate nur für diese Zeit).
+  Das erklärt die Beobachtung nur, wenn der eigene Buff eine Kennung
+  hat, die Sana bis dahin nicht kannte (anderer Rang, Gruppen- statt
+  Einzelzauber). War sie schon gelernt, liegt es woanders -- Blizzards
+  Behälter prüft eine geänderte Aura selbst neu gegen den Filter
+  (Blizzard_AuraContainerGroups.lua:150-185).
+
+`vorgaenger_dry` 7, `luecken_dry` 3b; fünf Gegenproben schlagen an, zwei
+sind gleichwertig mit dem Original.
+
+Von mir nicht im Client geprüft. `/reload` genügt.
+
+## 0.168.25 -- Bannbare Debuffs: Blinkdauer und Blinktiefe einstellbar
+
+Verlangt: „das einstellbar machen“ (Tempo und Tiefe des Blinkens aus
+0.168.23).
+
+- Zwei Regler im Designer unter dem Haken „Symbol blinkt“:
+  **„Blinkdauer“** -- ein Blinken hin und zurück in Zehntelsekunden,
+  2 bis 30, Vorgabe 9 (0,9 s) -- und **„Blinktiefe“** -- wie weit das
+  Symbol verblasst in Prozent, 10 bis 100, Vorgabe 85 (bleibt zu 15 %
+  sichtbar; 100 = verschwindet ganz).
+- Felder `blinkDauer` und `blinkTiefe`; die Vorgabe ist genau das
+  Blinken aus 0.168.23. Beide sind Baufelder: die Animation lässt sich
+  nach der Übergabe an den Aurenknopf nicht mehr ändern, also wird der
+  Knopf neu gebaut. Werte außerhalb der Grenzen werden geklemmt
+  (`M.BlinkMasse`).
+
+`blinken_dry` 8; sieben Gegenproben schlagen an.
+
+Von mir nicht im Client geprüft. `/reload` genügt.
+
+## 0.168.26 -- Neuer Indikator: Kontrollverlust
+
+Verlangt: „ja dann das noch mit einbauen bitte“ -- nach der Frage, ob
+die beiden „Übernommen“-Indikatoren das nicht schon abdecken. Sie tun
+es nicht: `UnitIsCharmed` sagt „kämpft für den Gegner“. Hier geht es
+um den, der zur Gruppe gehört und gerade nichts tun kann -- betäubt,
+in Furcht, verwandelt, entwaffnet, zum Schweigen gebracht.
+
+- Neue Quelle **„Kontrollverlust“** (`kontrolle`) für die Arten Symbol,
+  Text, Kasten und Rahmen. Im Designer zwei Vorgaben:
+  „Kontrollverlust-Symbol“ (das Symbol des Zaubers, in der Mitte) und
+  „Kontrollverlust (Rand)“ (orange). Als Text steht, was das Spiel
+  dazu sagt („Betäubt“, „Furcht“).
+- Die Schnittstelle ist `C_LossOfControl`
+  (Blizzard_APIDocumentationGenerated/LossOfControlDocumentation.lua).
+  Die Zählung je Einheit trägt keine Geheimmarke -- daran hängt
+  „zeigen oder nicht“. Die Daten des Effekts können geheim sein, außer
+  `priority` (NeverSecret): gewählt wird nach `priority`, wie in
+  Blizzards Arena-Rahmen (CompactArenaFrame.lua:475-480); Symbol und
+  Text gehen unangesehen in die Senken.
+- Ereignisse `LOSS_OF_CONTROL_UPDATE` und `LOSS_OF_CONTROL_ADDED`.
+- Keine Restzeit: das Dauer-Objekt nimmt nur Blizzards eigener Code.
+- Ein Client ohne die Schnittstelle: der Indikator bleibt leer.
+
+**Nicht im Client gemessen:** ob die Zählung für Gruppenmitglieder
+etwas liefert. Blizzard selbst nutzt die Schnittstelle nur in der Arena
+und schreibt dort „I don't think this will work any more“
+(CompactArenaFrame.lua:470-471). Liefert sie nichts, bleibt der
+Indikator leer -- er wirft nicht. `S.module.zustand.kontrolle` zählt,
+was gefragt, gezählt, gelesen und unlesbar war.
+
+Die Attrappe kennt `C_LossOfControl` (`welt.kontrolle`,
+`welt.kontrolleGeheim`, `welt.ohneKontrolle`). Neuer Lauf
+`kontrolle_dry` (107 Läufe); elf Gegenproben schlagen an.
+
+`/reload` genügt.
+
+## 0.168.27 -- Neue Indikatoren: Private Aura 1 und 2
+
+**Neue Indikatoren „Private Aura 1“ und „Private Aura 2“.** Verlangt:
+„dann die privaten Auren jetzt“.
+
+Private Auren sind die Schwächungszauber der Bosskämpfe, die ein Addon
+nicht lesen darf. Das Spiel zeichnet sie selbst; das Addon gibt nur
+den Platz her: `C_UnitAuras.AddPrivateAuraAnchor`
+(UnitAuraDocumentation.lua:40-53, die Felder in
+UnitConstantsDocumentation.lua:6-21 und :32-41), so wie Blizzards
+eigener Gruppenrahmen (CompactUnitFrame.lua,
+`CompactUnitIndividualPrivateAuraAnchorMixin`).
+
+- Zwei Quellen der Art Symbol, `privat` und `privat2`: die erste und
+  die zweite private Aura der Einheit (`auraIndex`). Lage und Größe
+  sind die des Indikators, die Abklingspirale ist an.
+- Der Anker hängt am Token. Wechselt die Einheit des Knopfes oder die
+  Größe, wird er entfernt und neu angelegt; sonst bleibt er stehen.
+  Wird der Indikator entfernt, geht der Anker mit.
+- Der Indikator selbst zeigt kein Bild; im Designer steht ein
+  Fragezeichen als Platzhalter.
+- Zwei Vorgaben im Designer, nebeneinander über der Mitte.
+
+**Nachgelesen, nicht gemessen:** der Aurenbehälter, mit dem Sana
+Debuffs zeigt, bekommt die privaten Auren auf beiden Clients als
+zweite Quelle ohnehin (Blizzard_ManagedAuraContainer.lua:138-140 und
+:159-167). Ein Debuff-Indikator ohne Kennungsliste kann sie also schon
+zeigen -- mit dem neuen Indikator stünde dieselbe Aura dann zweimal
+da. **Nicht im Client geprüft**; `S.module.zustand.privat` zählt, was
+angelegt, entfernt und abgelehnt wurde.
+
+Die Attrappe kennt die beiden Ankerfunktionen (`welt.privatAnker`,
+`welt.ohnePrivat`, `welt.privatAblehnen`) und prüft die Argumente.
+Neuer Lauf `privat_dry` (108 Läufe).
+
+`/reload` genügt.
+
+## 0.168.28 -- Drei kleine Zeichen: Assistent, Haupttank, Hauptassistent; DND im Status
+
+Verlangt: „dann mach die kleinen Zeichen, könnte DND nicht in die
+normale Statusleiste, wo auch AFK steht?“
+
+- **Assistent** (`UnitIsGroupAssistant`, UnitDocumentation.lua:2023-2037),
+  **Haupttank** und **Hauptassistent** (`GetPartyAssignment("MAINTANK" /
+  "MAINASSIST", unit)`, in keiner Dokudatei, aber von Blizzard gerufen:
+  SecureGroupHeaders.lua:306-308). Drei Quellen nach dem Muster des
+  Anführers: Symbol, Kasten oder Rahmen; die Bilder sind die des
+  Schlachtzugsfensters (Blizzard_RaidUI.lua:384, :391, :393), ein
+  eigener Texturpfad geht vor. Der Wahrheitswert geht ungelesen in
+  `SetAlphaFromBoolean`.
+- Drei Vorgaben im Designer. Der Assistent sitzt auf dem Platz des
+  Anführers (niemand ist beides), Haupttank und Hauptassistent teilen
+  sich den Platz links daneben.
+- **DND im Status**, als letzter der leichten Zustände nach AFK
+  (`UnitIsDND`, ebd.:1900-1913; dasselbe Ereignis
+  PLAYER_FLAGS_CHANGED). In Instanzen ist der Wert wie AFK geheim --
+  dann schweigt die Anzeige.
+
+Der Prüfinterpreter fand beim Bau einen Fehler: `wert == nil` an einem
+geheimen Rückgabewert wirft; dort steht jetzt `type(wert) == "nil"`.
+
+**Nicht im Client gemessen** -- vor allem nicht, ob
+`GetPartyAssignment` in Instanzen einen Geheimwert gibt (dann trägt
+ihn `SetAlphaFromBoolean`). Sana schreibt „DND“ wie „AFK“ als Kürzel.
+
+Die Attrappe kennt `UnitIsGroupAssistant`, `GetPartyAssignment`
+(`welt.zuweisung`, nil = kein Schlachtzug) und `UnitIsDND`. Neuer Lauf
+`zeichen_dry` (109 Läufe); elf Gegenproben schlagen an.
+
+`/reload` genügt.

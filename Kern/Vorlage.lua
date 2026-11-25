@@ -326,6 +326,14 @@ V.FELDER = {
     -- Farbe in die Karte (Module/Dispelbilder.FlutFarben) und
     -- multipliziert dort die Rampe aus der Datei.
     {name = "flut",        art = "auswahl", werte = {true, false}},
+    -- DAS SYMBOL BLINKT (0.168.23), am Platz "Entfernbar"
+    -- (Module/Auren.lua, BlinkGruppe). Steht ausdrücklich auf false,
+    -- wie "flut" -- Regel 9.
+    {name = "blinken",     art = "auswahl", werte = {true, false}},
+    -- Einstellbar seit 0.168.25: ein Blinken hin und zurück in
+    -- Zehntelsekunden, und wie weit das Symbol verblasst in Prozent.
+    {name = "blinkDauer",  art = "zahl", min = 2, max = 30},
+    {name = "blinkTiefe",  art = "zahl", min = 10, max = 100},
     {name = "flutStaerke", art = "zahl", min = 0, max = 100},
     -- DIE SPIELART DER FLUT (0.65.0): "verlauf" wie seit 0.40.0 oder
     -- "flach" -- ganzer Knopf in einer Farbe, Deckung aus
@@ -754,7 +762,7 @@ local function NeuerEintrag(kennung)
         -- Deckung, und volle Farbe darauf deckt den Lebensbalken am
         -- unteren Rand zu. 70 färbt deutlich und lässt ihn stehen --
         -- wer mehr will, zieht den Regler auf.
-        flut = false, flutStaerke = 70, flutArt = "verlauf",
+        flut = false, blinken = false, blinkDauer = 9, blinkTiefe = 85, flutStaerke = 70, flutArt = "verlauf",
         flutHoehe = 0,
         -- 0.66.0: die Aggroanimation. "aus" ist die Vorgabe (Regel 9).
         aggroEffekt = "aus", aggroTempo = 100, aggroGleichtakt = true,

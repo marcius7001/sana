@@ -345,6 +345,9 @@ local function Bau(e)
     return b
 end
 
+-- Gespart wird nur auf dem Weg der Gruppenereignisse (0.168.22;
+-- K.GroesseMelden) -- der Lauscher unten setzt den Merker.
+local sparsam = false
 local function Auslegen(e, b)
     local k = e["kennung"]
     local jeBlock = math.max(1, W.Zahl(e["jeBlock"]) or 5)
@@ -366,7 +369,7 @@ local function Auslegen(e, b)
         knopf:ClearAllPoints()
         P.Punkt(knopf, "TOPLEFT", b.halter, "TOPLEFT", x, y)
         P.Groesse(knopf, breite, hoehe)
-        K.Auffrischen(knopf, "groesse")
+        K.GroesseMelden(knopf, breite, hoehe, sparsam)
     end
     local gezaehlt = math.max(1, b.vorhanden)
     local imBlock = math.min(jeBlock, gezaehlt)
@@ -413,6 +416,9 @@ local function AufbauenJetzt()
                     end
                     if b.knoepfe[i].zustand.charakter ~= einheiten[i] then
                         K.Charakter(b.knoepfe[i], einheiten[i])
+                    else
+                        -- Derselbe Token: noch derselbe dahinter?
+                        K.Nachsehen(b.knoepfe[i])
                     end
                 end
                 for i = #einheiten + 1, #b.knoepfe do
@@ -435,6 +441,13 @@ end
 E.AufbauenJetzt = AufbauenJetzt
 
 local function Aufbauen()
+    -- Im Kampf wenigstens zeigen, wer da steht (0.168.21; wie
+    -- Rahmen/Gruppentanks.lua, K.Nachsehen).
+    if not Kampf.Frei() then
+        for _, b in pairs(bau) do
+            for _, knopf in ipairs(b.knoepfe or {}) do K.Nachsehen(knopf) end
+        end
+    end
     return Kampf.Aufschieben("eigen:aufbauen", AufbauenJetzt)
 end
 E.Aufbauen = Aufbauen
@@ -722,11 +735,13 @@ Hoeren("PLAYER_ENTERING_WORLD")
 Hoeren("GROUP_ROSTER_UPDATE")
 Hoeren("PLAYER_ROLES_ASSIGNED")
 Hoeren("ROLE_CHANGED_INFORM")
-lauscher:SetScript("OnEvent", function()
+lauscher:SetScript("OnEvent", function(_, ereignis)
     -- Die Namen stehen erst zur Verfuegung, wenn die Oberflaeche
     -- geladen ist -- die Anmeldung nach Sp.Laden kann davor liegen.
     E.Anmelden()
+    sparsam = (ereignis ~= "PLAYER_ENTERING_WORLD")
     Aufbauen()
+    sparsam = false
 end)
 
 if S.kern.vorlage and S.kern.vorlage.Horchen then

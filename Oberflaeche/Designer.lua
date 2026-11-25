@@ -425,6 +425,8 @@ local QUELLE_NAME = {
     -- hier fehlt, zeigt sich selbst (Wort()).
     ["status"] = "Zustand (tot, offline, AFK ...)",
     ["rolle"] = "Rolle", ["anfuehrer"] = "Anführer",
+    ["assistent"] = "Assistent", ["haupttank"] = "Haupttank",
+    ["hauptassistent"] = "Hauptassistent",
     ["kampf"] = "Im Kampf",
     ["bereit"] = W.Clienttext("READY_CHECK", "Bereitschaft"),
     ["marker"] = "Zielmarkierungssymbol", ["stufe"] = "Stufe und Art",
@@ -443,6 +445,9 @@ local QUELLE_NAME = {
     ["meinziel"] = "Mein Ziel", ["phase"] = "Andere Phase",
     ["uebernommen"] = "Übernommen",
     ["belebung"] = "Wiederbelebung", ["beschwoerung"] = "Beschwörung",
+    ["kontrolle"] = "Kontrollverlust",
+    ["privat"] = "Private Aura 1",
+    ["privat2"] = "Private Aura 2",
     ["pvp"] = "PvP", ["gruppennummer"] = "Gruppennummer",
     ["besitzer"] = "Besitzer des Begleiters",
     ["namebesitzer"] = "Name mit Besitzer",
@@ -625,6 +630,18 @@ local KATALOG = {
     {name = "Anführersymbol", vorgabe = {kennung = "anfuehrer",
         art = "symbol", quelle = "anfuehrer", anker = "TOPRIGHT",
         x = -18, y = -2, breite = 12, hoehe = 12}},
+    -- DREI KLEINE ZEICHEN (0.168.28). Der Assistent sitzt auf dem
+    -- Platz des Anführers -- niemand ist beides. Haupttank und
+    -- Hauptassistent teilen sich den Platz links daneben.
+    {name = "Assistentensymbol", vorgabe = {kennung = "assistent",
+        art = "symbol", quelle = "assistent", anker = "TOPRIGHT",
+        x = -18, y = -2, breite = 12, hoehe = 12}},
+    {name = "Haupttanksymbol", vorgabe = {kennung = "haupttank",
+        art = "symbol", quelle = "haupttank", anker = "TOPRIGHT",
+        x = -34, y = -2, breite = 12, hoehe = 12}},
+    {name = "Hauptassistentensymbol", vorgabe = {kennung = "hauptassistent",
+        art = "symbol", quelle = "hauptassistent", anker = "TOPRIGHT",
+        x = -34, y = -2, breite = 12, hoehe = 12}},
     {name = "Kampfsymbol", vorgabe = {kennung = "kampf",
         art = "symbol", quelle = "kampf", anker = "BOTTOM",
         x = 0, y = 2, breite = 12, hoehe = 12}},
@@ -824,6 +841,26 @@ local KATALOG = {
         farbe = {1, 1, 1, 0},
         kastenRadius = 4, randAn = true, randDicke = 3,
         randFarbe = {0.64, 0.21, 0.93, 1},
+        schatten = false, schattenStaerke = 100}},
+    -- KONTROLLVERLUST (0.168.26): betäubt, in Furcht, verwandelt ...
+    -- Das Symbol des Zaubers in der Mitte, oder ein Rand in Orange.
+    {name = "Kontrollverlust-Symbol", vorgabe = {kennung = "kontrolle",
+        art = "symbol", quelle = "kontrolle", anker = "CENTER",
+        x = 0, y = 0, breite = 22, hoehe = 22}},
+    -- PRIVATE AUREN (0.168.27): das Spiel zeichnet sie selbst an den
+    -- Platz des Indikators. Zwei Plätze nebeneinander über der Mitte.
+    {name = "Private Aura 1", vorgabe = {kennung = "privat",
+        art = "symbol", quelle = "privat", anker = "CENTER",
+        x = -13, y = 10, breite = 24, hoehe = 24}},
+    {name = "Private Aura 2", vorgabe = {kennung = "privat2",
+        art = "symbol", quelle = "privat2", anker = "CENTER",
+        x = 13, y = 10, breite = 24, hoehe = 24}},
+    {name = "Kontrollverlust (Rand)", vorgabe = {kennung = "kontrollerand",
+        art = "kasten", quelle = "kontrolle", anker = "TOPLEFT",
+        x = 0, y = 0, breite = 0, hoehe = 0,
+        farbe = {1, 1, 1, 0},
+        kastenRadius = 4, randAn = true, randDicke = 3,
+        randFarbe = {1.00, 0.55, 0.10, 1},
         schatten = false, schattenStaerke = 100}},
     {name = "Übernommen (Fläche)", vorgabe = {kennung = "uebernommenflaeche",
         art = "kasten", quelle = "uebernommen", ebene = "flaeche",
@@ -5991,7 +6028,9 @@ local function RechtsBauen()
         rechtsGilt = Und(Oder(Oder(IstRessourcenart, IstFaehigkeiten),
             IstLebensbalken), function() return Lesen("randZier", "") == "" end)})
 
-    D.OHNE_PFAD = {status = true, rolle = true, bereit = true, pvp = true}
+    -- "kontrolle" seit 0.168.26: das Bild ist das Symbol des Zaubers.
+    D.OHNE_PFAD = {status = true, rolle = true, bereit = true, pvp = true,
+        kontrolle = true, privat = true, privat2 = true}
     function D.SymbolMitPfad()
         local e = Eintrag()
         return e ~= nil and e.art == "symbol" and not D.OHNE_PFAD[e.quelle]
@@ -6862,6 +6901,25 @@ local function RechtsBauen()
             ProbeNachziehen),
         linksGilt = nurEntfernbar,
         rechts = ZahlRegler(rechtsFach, "Stärke", "flutStaerke", Halb, 70,
+            ProbeNachziehen),
+        rechtsGilt = nurEntfernbar})
+
+    -- DAS SYMBOL BLINKT (0.168.23): "bei den bannbaren Debuffs noch
+    -- eine Blinkoption einbauen fürs Icon". Eine eigene Reihe unter
+    -- der Einfärbung; gespielt wird die Animation von Blizzard
+    -- (Module/Auren.lua, BlinkGruppe).
+    Reihe("aurenBlinken", {hoehe = 24,
+        links = HakenFeld(rechtsFach, "Symbol blinkt", "blinken", Halb,
+            ProbeNachziehen),
+        linksGilt = nurEntfernbar})
+
+    -- TEMPO UND TIEFE DES BLINKENS (0.168.25: "das einstellbar
+    -- machen"). Zwei Regler nebeneinander unter dem Haken.
+    Reihe("aurenBlinkMasse", {hoehe = 46,
+        links = ZahlRegler(rechtsFach, "Blinkdauer", "blinkDauer", Halb, 9,
+            ProbeNachziehen),
+        linksGilt = nurEntfernbar,
+        rechts = ZahlRegler(rechtsFach, "Blinktiefe", "blinkTiefe", Halb, 85,
             ProbeNachziehen),
         rechtsGilt = nurEntfernbar})
 
