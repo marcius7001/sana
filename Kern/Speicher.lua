@@ -1145,6 +1145,73 @@ local function KlickVorgabe(r)
 end
 Sp.KlickVorgabe = KlickVorgabe
 
+-------------------------------------------------
+-- DAS KLICK-ERBE, DAS DAS PRESET VERLOREN HAT (0.168.31)
+--
+-- Gemeldet: "das Vererben der Klickzauber von Gruppe auf Begleiter
+-- scheint nicht zu funktionieren". Gemessen am Client: die Knöpfe von
+-- "gruppenbegleiter" trugen auf Links "target", die der Gruppe das
+-- Makro. Und gelesen in den gespeicherten Einstellungen: bei
+-- "gruppenbegleiter" stand der Merker "klickGelegt", aber KEINE
+-- Vererbung.
+--
+-- DER GRUND WAR DAS PRESET. Beim Schreiben eines Presets flog mit der
+-- Klickbelegung (zu Recht: sie nennt Zauber einer Klasse) auch die
+-- Klick-VERERBUNG hinaus -- die Merker "klickGelegt" und
+-- "erbeGelegt" aber blieben. Wer das Preset lud, bekam also Fenster,
+-- die sich für fertig eingerichtet hielten und doch nichts erbten:
+-- Begleiter, Tanks und eigene Fenster mit zwei Vorgabezeilen statt
+-- der Belegung der Gruppe. Seit 0.168.31 bleibt die Vererbung im
+-- Preset; dies hier repariert die Datenbanken, die es schon geladen
+-- haben.
+--
+-- EINMAL (Merker "klickErbeGeheilt"), und NUR, wo nichts dagegen
+-- spricht: das Fenster ist eines, dem Sana die Vererbung von sich aus
+-- legt (Rahmen/Gruppenbegleiter.lua, Gruppentanks.lua, Eigen.lua),
+-- es gilt als eingerichtet, es erbt den Klick gerade nicht, UND seine
+-- eigene Liste ist noch genau die zwei Vorgabezeilen. Wer das Erbe
+-- gelöst und sich eine eigene Belegung gebaut hat, behält sie.
+-------------------------------------------------
+local function KlickUnberuehrt(k)
+    if type(k) ~= "table" or type(k["liste"]) ~= "table" then return false end
+    local liste = k["liste"]
+    if #liste ~= #KLICK_VORGABEZEILEN then return false end
+    for i = 1, #KLICK_VORGABEZEILEN do
+        local soll, ist = KLICK_VORGABEZEILEN[i], liste[i]
+        if type(ist) ~= "table" then return false end
+        for _, feld in ipairs({"taste", "vorsatz", "art"}) do
+            if tostring(ist[feld]) ~= tostring(soll[feld]) then return false end
+        end
+    end
+    return true
+end
+
+local function KlickErbeHeilen(db)
+    if type(db) ~= "table" or db["klickErbeGeheilt"] == true then return 0 end
+    db["klickErbeGeheilt"] = true
+    local alle = db["rahmen"]
+    if type(alle) ~= "table" or type(alle["gruppe"]) ~= "table" then return 0 end
+    local function Gelegt(abschnitt, merker)
+        return type(db[abschnitt]) == "table" and db[abschnitt][merker] == true
+    end
+    local geheilt = 0
+    for name, r in pairs(alle) do
+        local gemeint = type(name) == "string" and type(r) == "table" and (
+            (name == "gruppenbegleiter" and Gelegt("gruppenbegleiter", "klickGelegt"))
+            or (name == "gruppentanks" and Gelegt("gruppentanks", "erbeGelegt"))
+            or string.match(name, "^eigen%d+$") ~= nil)
+        if gemeint and KlickUnberuehrt(r["klick"]) then
+            if type(r[ERBT]) ~= "table" then r[ERBT] = {} end
+            if r[ERBT]["klick"] == nil then
+                r[ERBT]["klick"] = "gruppe"
+                geheilt = geheilt + 1
+            end
+        end
+    end
+    return geheilt
+end
+Sp.KlickErbeHeilen = KlickErbeHeilen
+
 -- Die vier Bereiche je Rahmen auffüllen.
 --
 -- UEBER Sp.BEREICHE UND NICHT UEBER pairs(JE_RAHMEN), seit 0.16.0:
@@ -1560,6 +1627,9 @@ function Sp.Laden()
     Wandern(_G.SanaDB)
     Auffuellen(_G.SanaDB, VORGABEN)
     RahmenAuffuellen(_G.SanaDB)
+    -- NACH dem Auffüllen: erst dann stehen die Klicklisten da, an
+    -- denen KlickErbeHeilen "unberührt" erkennt.
+    KlickErbeHeilen(_G.SanaDB)
     Sp.db = _G.SanaDB
     for i = 1, #nachLaden do pcall(nachLaden[i], Sp.db) end
     return Sp.db

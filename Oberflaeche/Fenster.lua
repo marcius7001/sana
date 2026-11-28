@@ -3417,6 +3417,10 @@ end
 -- zwei Schichten tiefer in Blizzards Innereien.
 local AUSWAHL_PFEIL = 10        -- Größe des Pfeils rechts im Feld
 local AUSWAHL_LUFT = 6          -- Abstand zu den Raendern
+-- Ab dieser Höhe rollt ein Untermenü. 20 Zeilen zu etwa 20 --
+-- auch auf einem Bildschirm mit 768 Einheiten Höhe bleibt Luft.
+local ROLLHOEHE = 400
+F.ROLLHOEHE = ROLLHOEHE
 
 -- ÜBERSCHRIFTEN IM MENÜ (0.13.0). Ein Eintrag mit dem Feld "kopf" ist
 -- kein Wert, sondern eine Gliederung: Trennstrich und darüber ein
@@ -3571,7 +3575,13 @@ local function AuswahlBauen(halter, breite, Eintraege, Lesen, Schreiben)
     local function Waehlbare(mitGesperrten)
         local alle, nur = Eintraege(), {}
         for _, e in ipairs(alle) do
-            if e.kopf == nil and (mitGesperrten or not e.aus) then
+            if type(e.unter) == "table" then
+                -- Ein Untermenü (0.168.29) ist selbst kein Wert --
+                -- wählbar ist, was darin steht.
+                for _, u in ipairs(e.unter) do
+                    if mitGesperrten or not u.aus then nur[#nur + 1] = u end
+                end
+            elseif e.kopf == nil and (mitGesperrten or not e.aus) then
                 nur[#nur + 1] = e
             end
         end
@@ -3616,6 +3626,32 @@ local function AuswahlBauen(halter, breite, Eintraege, Lesen, Schreiben)
                 if etwas then W.Gelingt(wurzel.CreateDivider, wurzel) end
                 if e.kopf ~= "" then
                     W.Gelingt(wurzel.CreateTitle, wurzel, Lz(e.kopf))
+                end
+            elseif type(e.unter) == "table" then
+                -- EIN UNTERMENUE (0.168.29). Ein Eintrag mit dem Feld
+                -- "unter" (eine Liste gewöhnlicher Einträge) ist kein
+                -- Wert, sondern eine Gruppe, die zur Seite aufklappt.
+                -- Blizzards Leitfaden
+                -- (11_0_0_MenuImplementationGuide.lua:27-32): eine
+                -- Elementbeschreibung, der man Elemente gibt, WIRD ein
+                -- Untermenü -- CreateButton ohne Rückruf, darauf
+                -- CreateRadio.
+                --
+                -- MIT ROLLGRENZE (ebd.:345-351; SetScrollMode liegt
+                -- auf BaseMenuDescriptionMixin, Menu.lua:227, und
+                -- davon erben Wurzel UND Element, :469 und :503):
+                -- gerollt wird erst, wenn der Inhalt höher ist
+                -- (Menu.lua:1449-1456). Ein Untermenü wird nie in den
+                -- Bildschirm geschoben (Leitfaden :360) -- die Grenze
+                -- ist also die Sicherung für eine Gruppe, die wächst.
+                local gruppe = wurzel:CreateButton(Lz(e.text))
+                W.Gelingt(gruppe.SetScrollMode, gruppe, ROLLHOEHE)
+                for _, u in ipairs(e.unter) do
+                    local eintrag = gruppe:CreateRadio(Lz(u.text),
+                        function(wert) return wert == Lesen() end,
+                        function(wert) Schreiben(wert) Zeigen() end,
+                        u.wert)
+                    if u.aus then Sperren(eintrag) end
                 end
             elseif e.symbol ~= nil then
                 -- EIN EINTRAG MIT SYMBOL IST EIN KNOPF, KEIN

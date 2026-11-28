@@ -152,7 +152,29 @@ function R.Anlegen(eltern, rahmen)
     local name = S.PRAEFIX .. "Knopf" .. naechsteNummer
     naechsteNummer = naechsteNummer + 1
 
-    local knopf = CreateFrame("Button", name, eltern, S.VORLAGE)
+    -- PINGS (0.168.32): mit Blizzards Vorlage wird der Knopf ein
+    -- Ping-Ziel -- wer ihn anpingt, pingt die Einheit. Die Vorlage
+    -- setzt das Attribut "ping-receiver" und mischt
+    -- PingableType_UnitFrameMixin ein (Blizzard_SharedXML/
+    -- PingAttributes.xml:17); dessen GetTargetInfo liest
+    -- self:GetAttribute("unit") (PingableType.lua:34-40). So nehmen es
+    -- Blizzards eigene Unitframes (CompactUnitFrame.xml:3) und ein
+    -- laufendes Addon (oUF, ouf.lua:848). ALS VORLAGE und nicht von
+    -- Hand: das Attribut steht dann schon beim Bau, auch im Kampf.
+    -- Gefragt wird nach dem Mixin -- es kommt aus derselben
+    -- Bibliothek wie die Vorlage.
+    --
+    -- WIRFT DER BAU MIT DER VORLAGE (ein Client, der das Mixin hat und
+    -- die Vorlage nicht), entsteht der Knopf wie bisher: ohne Knopf
+    -- gäbe es kein Unitframe, ohne Ping fehlt nur der Ping.
+    local knopf = nil
+    if type(_G.PingableType_UnitFrameMixin) == "table" then
+        knopf = W.Ruf(CreateFrame, "Button", name, eltern,
+            S.VORLAGE .. ", PingableUnitFrameTemplate")
+    end
+    if type(knopf) ~= "table" then
+        knopf = CreateFrame("Button", name, eltern, S.VORLAGE)
+    end
     -- WELCHER der sechs Rahmen. Daran hängen die Einstellungen
     -- (Kern/Speicher.lua) und die Vorlage (Kern/Vorlage.lua).
     knopf.rahmen = RahmenZu(rahmen)
@@ -214,6 +236,27 @@ function R.Anlegen(eltern, rahmen)
     ueber:SetAllPoints(knopf)
     EbeneLegen(ueber, knopf, "ueber")
     knopf.ueber = ueber
+
+    -- DAS PING-ZEICHEN (0.168.32): Blizzards eigenes Bild, wenn die
+    -- Einheit angepingt wird (UnitPingIconFrameTemplate,
+    -- Blizzard_PingUI.xml:248; es hört selbst auf UNIT_PING_PIN_ADDED
+    -- und _REMOVED, Blizzard_PingUI.lua:470-491). Sana sagt nur, ob
+    -- die GUID die dieses Knopfes ist -- wie CompactUnitFrame.lua:
+    -- 1990-1992. Eine GUID, die nicht lesbar ist, passt nie.
+    if type(_G.UnitPingIconFrameMixin) == "table" then
+        local ping = W.Ruf(CreateFrame, "Frame", nil, ueber, "UnitPingIconFrameTemplate")
+        if type(ping) == "table" then
+            W.Gelingt(ping.SetPoint, ping, "CENTER", ueber, "CENTER", 0, 0)
+            W.Gelingt(ping.SetGUIDMatch, ping, function(guid)
+                local charakter = knopf.zustand.charakter
+                if charakter == nil or not W.Lesbar(guid) then return false end
+                local eigene = W.Ruf(_G.UnitGUID, charakter)
+                if not W.Lesbar(eigene) or type(eigene) ~= "string" then return false end
+                return guid == eigene
+            end)
+            knopf.ping = ping
+        end
+    end
 
 
     -- JEDES MODUL FUER SICH (0.168.22, zweite Revision, Prüfer 1, 3.9):

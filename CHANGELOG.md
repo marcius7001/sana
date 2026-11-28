@@ -17992,3 +17992,209 @@ Die Attrappe kennt `UnitIsGroupAssistant`, `GetPartyAssignment`
 `zeichen_dry` (109 Läufe); elf Gegenproben schlagen an.
 
 `/reload` genügt.
+
+## 0.168.29 -- Designer: der Katalog in Untermenüs
+
+Gemeldet mit Bild: „der Katalog ist inzwischen sehr gross geworden,
+der Screenshot ist WQHD, in FHD wird das nicht mehr gut darstellbar“.
+60 Einträge untereinander sind höher als ein Full-HD-Bildschirm.
+Gewählt aus drei Vorschlägen: Untermenüs.
+
+- Der Katalog zeigt sieben Gruppen, jede klappt zur Seite auf: Texte,
+  Leisten, Auren, Gruppe und Rollen, Zustand, Hervorhebung, Aussehen.
+  Innerhalb der Gruppe bleibt es beim Alphabet.
+- Die Gruppe steht am Katalogeintrag (Feld `gruppe`), die Reihenfolge
+  in `D.KATALOG_GRUPPEN`. Ein Eintrag ohne bekannte Gruppe landet in
+  „Weitere“, statt zu verschwinden.
+- `F.Liste` kennt dafür Einträge mit dem Feld `unter` (eine Liste
+  gewöhnlicher Einträge). Blizzards Weg, aus dem Leitfaden des Menüs
+  (11_0_0_MenuImplementationGuide.lua:27-32): eine Elementbeschreibung,
+  der man Elemente gibt, wird ein Untermenü.
+- Als Sicherung rollt ein Untermenü ab 400 Einheiten Höhe
+  (`SetScrollMode`, Menu.lua:227; gerollt wird erst, wenn der Inhalt
+  höher ist, :1449-1456). Heute hat die größte Gruppe zwölf Einträge.
+
+Die Menü-Attrappe kennt Untermenüs (`art = "gruppe"`, Kinder mit
+`gruppe = Name`, `rollhoehe`). `designer_dry` 12b prüft das Alphabet
+je Gruppe, neu 12c: Reihenfolge der Gruppen, keine leer, jede mit
+Rollgrenze, keine höher als die Grenze, jeder Katalogeintrag mit
+bekannter Gruppe.
+
+**Nicht im Client geprüft.** `/reload` genügt.
+
+## 0.168.30 -- Angetippte Gegner grau; alternative Kraft in der Ressourcenleiste
+
+Verlangt: „gut mach das“ zu den zwei nächsten offenen Indikatoren.
+
+**Angetippte Gegner.** Ein Gegner, den ein anderer zuerst getroffen
+hat, wird grau -- überall, wo „Reaktionsfarbe (NPC)“ angehakt ist, und
+VOR Gesinnung und Bedrohungsregel. Blizzards Regel
+(CompactUnitFrame.lua:561-563 und :675, TargetFrame.lua:326-327):
+`not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)`, das Grau
+0.5 des Zielfensters. Kein eigener Haken. Die Klassenfarbe geht weiter
+vor; ein Client ohne eine der beiden Abfragen färbt nie grau.
+
+**Alternative Kraft.** Die Sonderleiste mancher Bosskämpfe erscheint
+an der Stelle der gewöhnlichen Ressource, nach Blizzards Regel für den
+Gruppenrahmen (CompactUnitFrame.lua:741-748):
+`barInfo and barInfo.showOnRaid and (UnitInParty or UnitInRaid)`.
+Dann fragt der Balken Typ 10 (`ALTERNATE_POWER_INDEX`,
+UnitPowerBarAlt.lua:1) und trägt Blizzards Farbe 0.7/0.7/0.6
+(CompactUnitFrame.lua:773-775) -- vor Klassen- und Eigenfarbe, damit
+man den Wechsel sieht. Neue Ereignisse UNIT_POWER_BAR_SHOW und
+UNIT_POWER_BAR_HIDE. Der Ressourcentext bleibt bei der gewöhnlichen
+Ressource.
+
+**Nicht im Client gemessen.**
+
+Die Attrappe kennt `GetUnitPowerBarInfo` (`welt.altKraft`,
+`welt.ohneAltKraft`), `UnitInParty`, `UnitInRaid` und merkt den
+gefragten Krafttyp. Neuer Lauf `altkraft_dry`, `reaktion_dry`
+Abschnitt 9 (110 Läufe).
+
+`/reload` genügt.
+
+## 0.168.31 -- Behoben: Begleiter, Tanks und eigene Fenster erbten nach dem Preset den Klickzauber nicht
+
+Gemeldet: „das Vererben der Klickzauber von Gruppe auf Begleiter
+scheint nicht zu funktionieren, es wird zwar angezeigt, was vererbt
+wurde, aber die Klickzauber funktionieren nicht“.
+
+**Gemessen am Client:** die fünf Knöpfe von „gruppenbegleiter“ trugen
+auf Links `target`, die der Gruppe das Makro. **Gelesen in den
+gespeicherten Einstellungen:** bei „gruppenbegleiter“ der Merker
+`klickGelegt`, aber keine Vererbung; bei „gruppentanks“ `erbeGelegt`
+mit Aussehen und Vorlage, ohne Klick; bei „eigen1“ eine leere
+Erbtabelle. Das aktive Profil war das mitgelieferte Preset.
+
+**Der Grund:** beim Schreiben eines Presets flog mit der Klickbelegung
+(zu Recht, sie nennt Zauber einer Klasse) auch die Klick-VERERBUNG
+hinaus (`P.PresetSchreiben`, `Werkzeug-preset.lua`). Die Merker
+blieben. Wer das Preset lud, hatte Fenster, die sich für eingerichtet
+hielten und doch nur die zwei Vorgabezeilen trugen. Im Prüfgerüst mit
+den echten Einstellungen nachgestellt.
+
+- Presets behalten die Klick-Vererbung; nur die Belegung bleibt
+  draußen.
+- Das mitgelieferte Preset (`Kern/Preset.lua`) trägt sie für
+  „gruppenbegleiter“, „gruppentanks“ und „eigen1“ -- von Hand
+  nachgetragen, die Datei ist sonst erzeugt.
+- `Sp.KlickErbeHeilen` repariert beim Laden EINMAL (Merker
+  `klickErbeGeheilt`), und nur, wo nichts dagegen spricht: das Fenster
+  ist eines, dem Sana die Vererbung von sich aus legt, es gilt als
+  eingerichtet, es erbt den Klick nicht, und seine eigene Liste ist
+  noch genau die zwei Vorgabezeilen. Eine eigene Belegung bleibt; wer
+  das Erbe danach löst, bekommt es nicht zurück.
+- Der einzelne Unitframe „Begleiter“ erbt den Klick nicht von selbst
+  und wird nicht angefasst -- das stellt man auf der Seite Vererbung
+  ein.
+
+`profil_dry` 13d und 14b prüfen jetzt, dass die Vererbung im Preset
+STEHT. Neuer Lauf `klickerbe_dry` (111 Läufe).
+
+**Nicht im Client geprüft.** `/reload` genügt.
+
+## 0.168.32 -- Die Indikatoren komplettiert: Totems, Sprachchat, Ehrenstufe, Kampfzahlen, Fahrzeugzeichen, Pings
+
+Verlangt: „dann bitte jetzt die Indikatoren komplettieren“.
+
+**Vier neue Arten von Quellen** (Module/Zustand.lua, Abschnitt 22),
+mit sieben Vorgaben im Designer:
+
+- **Totem 1 bis 4** (Symbol): `GetTotemInfo(slot)`
+  (TotemDocumentation.lua:59-80), wie Blizzards eigene Leiste
+  (TotemFrame.lua:29-31), die am Spielerfenster hängt und mit ihm
+  verschwindet. Nur am eigenen Charakter. Bild und Wahrheitswert gehen
+  ungelesen durch. **Ohne Restzeit**: die Zahl wäre im Kampf geheim,
+  und eine Abklinguhr aus einem Dauerobjekt darf nur Blizzards eigener
+  Code stellen.
+- **Sprachchat-Symbol** (Symbol, Kasten, Rahmen): wer gerade spricht.
+  `VOICE_CHAT_CHANNEL_MEMBER_SPEAKING_STATE_CHANGED` nennt Mitglied und
+  Kanal; `C_VoiceChat.GetMemberGUID` (VoiceChatDocumentation.lua:
+  261-275) führt zur Einheit. Was nicht lesbar ist, wird nicht gemerkt.
+- **Ehrenstufe** (Text): `UnitHonorLevel`; 0 ist leer, ein Geheimwert
+  geht ungelesen in den Text.
+- **Kampfzahlen** (Text): Schaden, Heilung, „Verfehlt“ ... kurz
+  eingeblendet, Farben und Wörter wie Blizzards Zahlen am Porträt
+  (CombatFeedback.lua:24-95, `UNIT_COMBAT`). Ausgeblendet mit einer
+  Animation, nicht mit einer Uhr; ohne Animationsgruppe wird nichts
+  gezeigt.
+
+**Fahrzeug.** Die Rolle hört jetzt auf UNIT_ENTERED_VEHICLE und
+UNIT_EXITED_VEHICLE: Blizzards Auskunft gibt im Fahrzeug das
+Fahrzeugzeichen statt der Rolle (UnitFrameUtil.lua:243-244); bis dahin
+blieb die Rolle stehen, bis sich die Gruppe änderte. **Nicht gebaut:**
+dass das Unitframe im Fahrzeug Gesundheit und Kraft des FAHRZEUGS
+zeigt -- dafür müsste jeder Knopf eine Anzeige-Einheit neben seiner
+Klick-Einheit führen.
+
+**Pings.** Der Knopf entsteht zusätzlich aus Blizzards
+`PingableUnitFrameTemplate` (PingAttributes.xml:17) und ist damit
+Ping-Ziel -- wie Blizzards eigene Unitframes und oUF (ouf.lua:848).
+Dazu Blizzards Ping-Zeichen (`UnitPingIconFrameTemplate`), das selbst
+auf die Ping-Ereignisse hört; Sana sagt nur, ob die GUID passt. Wirft
+der Bau mit der Vorlage, entsteht der Knopf wie bisher.
+
+**Nicht gebaut: die Stufen aufgeladener Zauber.** Sanas Zauberbalken
+kennt aufgeladene Zauber noch gar nicht (keine EMPOWER-Ereignisse);
+die Stufenmarken brauchten ausserdem Rechnung mit Zeiten, die geheim
+sein dürfen. Das ist ein eigener Umbau am Zauberbalken und nur mit
+einem Rufer auf Midnight zu prüfen.
+
+Der Prüfinterpreter fand beim Bau wieder einen Fehler: `a and b or c`
+auf einer GUID, die geheim sein darf.
+
+Die Attrappe: `GetTotemInfo`, `UnitHonorLevel`, `C_VoiceChat`,
+`CombatFeedbackText`, die zwei Ping-Vorlagen (`welt.ping`) -- und
+Vorlagenlisten mit Komma zählen jetzt je Vorlage. Neue Läufe
+`rest_dry` und `ping_dry` (113 Läufe).
+
+**Nicht im Client geprüft.** Neue Dateien gibt es nicht; `/reload`
+genügt.
+
+## 0.168.33 -- Zauberleiste: aufgeladene Zauber mit Stufenmarken
+
+Verlangt: „naja wir deployen ja auch für Midnight“ -- zu den zwei
+Indikatoren, die nach 0.168.32 offen waren. Dies ist der erste.
+
+Bis hierher kannte die Zauberleiste aufgeladene Zauber nicht: keines
+der drei EMPOWER-Ereignisse war angemeldet, der Wächter fand den
+Zauber erst nach bis zu einer Sekunde und zeigte ihn als Kanal, der
+sich LEERT.
+
+- **Ereignisse:** UNIT_SPELLCAST_EMPOWER_START, _UPDATE, _STOP. Sie
+  kommen wie ein Kanal -- Blizzard liest aufgeladene Zauber über
+  `UnitChannelInfo` (CastingBarFrame.lua:365-366).
+- **Erkannt** an `numEmpowerStages`, der zehnten Rückgabe, NeverSecret
+  (UnitDocumentation.lua:891).
+- **Das Dauerobjekt** ist `UnitEmpoweredChannelDuration(unit, true)`
+  -- mit der Haltezeit am Ende, wie Blizzards Balken sie aufschlägt
+  (CastingBarFrame.lua:378-381).
+- **Gefüllt, nicht geleert** (Blizzard: reverseChanneling).
+- **Stufenmarken** an den Grenzen der Stufen, aus
+  `UnitEmpoweredStagePercentages` (UnitDocumentation.lua:1174-1190).
+  OHNE BREITENRECHNUNG: je Marke trägt ein unsichtbarer StatusBar den
+  Anteil, der Strich hängt am rechten Rand seiner Fülltextur. Der
+  Massstab steht nicht in der Doku, darum ist das Maximum die Summe
+  aller Anteile. Sind die Anteile nicht zu rechnen (geheim), läuft
+  der Balken ohne Marken.
+  Gefragt wird VOR dem Rechnen (`W.Lesbar`): der erste Entwurf fing
+  den Wurf mit einem pcall, und das Prüfgerüst hat ihn zu Recht rot
+  gemeldet -- angefasst ist ein Geheimwert auch dann.
+
+**Nicht im Client geprüft** -- vor allem nicht, in welche Richtung das
+Dauerobjekt den Balken führt. Auf Forever gibt es keine aufgeladenen
+Zauber; dort ändert sich nichts.
+
+**Weiter offen: die Fahrzeug-Anzeige.** Blizzards Gruppenrahmen setzt
+im Fahrzeug das Attribut „unit“ auf das Fahrzeug
+(CompactUnitFrame.lua:505-509) -- das darf ein Addon im Kampf nicht.
+Bliebe die reine Anzeige; dafür müsste auch der Aurenbehälter mitten
+im Kampf die Einheit wechseln (`SetUnit`), und ob das geht, ist nicht
+belegt.
+
+Die Attrappe kennt die zwei Funktionen (`welt.aufgeladen`,
+`welt.ohneAufgeladen`, `welt.anteileGeheim`). Neuer Lauf
+`aufgeladen_dry` (114 Läufe).
+
+`/reload` genügt.

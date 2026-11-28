@@ -843,8 +843,24 @@ local function AufBedrohungsliste(charakter)
     return status ~= nil
 end
 
+-- ANGETIPPT (0.168.30): ein Gegner, den ein anderer zuerst getroffen
+-- hat und der mir nichts mehr gibt, ist GRAU. So macht es Blizzard,
+-- und zwar VOR der Gesinnung (CompactUnitFrame.lua:561-563 und :675,
+-- TargetFrame.lua:326-327 -- dort das Grau 0.5, das hier steht):
+--   not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)
+-- Beide geben einen gewöhnlichen Wahrheitswert (UnitDocumentation.lua
+-- :2365-2378 und :2667-2680, keine Geheimmarke an der Rückgabe).
+-- Kein eigener Haken: wer die Reaktionsfarbe will, will diese Regel.
+local GRAU = 0.5
+local function Angetippt(charakter)
+    if W.Bool(W.Ruf(_G.UnitPlayerControlled, charakter), true) then return false end
+    return W.Bool(W.Ruf(_G.UnitIsTapDenied, charakter), false)
+end
+I.Angetippt = Angetippt
+
 local function Reaktionsfarbe(charakter)
     if not charakter then return nil end
+    if Angetippt(charakter) then return GRAU, GRAU, GRAU end
 
     -- DIE BEDROHUNGSREGEL ZUERST. Andernfalls gewinnt bei einem
     -- neutralen Mob, der gerade kaempft, das Gelb der Gesinnung.

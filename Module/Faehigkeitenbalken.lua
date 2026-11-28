@@ -96,6 +96,11 @@ local BEGINNT = {
     ["UNIT_SPELLCAST_DELAYED"] = false,
     ["UNIT_SPELLCAST_CHANNEL_START"] = true,
     ["UNIT_SPELLCAST_CHANNEL_UPDATE"] = true,
+    -- AUFGELADENE ZAUBER (0.168.33) kommen wie ein Kanal: Blizzard
+    -- liest sie über UnitChannelInfo (CastingBarFrame.lua:365-366).
+    -- Dass es einer ist, sagt dort numEmpowerStages -- siehe Starten.
+    ["UNIT_SPELLCAST_EMPOWER_START"] = true,
+    ["UNIT_SPELLCAST_EMPOWER_UPDATE"] = true,
 }
 
 local EREIGNISSE = {
@@ -107,6 +112,9 @@ local EREIGNISSE = {
     "UNIT_SPELLCAST_CHANNEL_STOP",
     "UNIT_SPELLCAST_INTERRUPTED",
     "UNIT_SPELLCAST_FAILED",
+    "UNIT_SPELLCAST_EMPOWER_START",
+    "UNIT_SPELLCAST_EMPOWER_UPDATE",
+    "UNIT_SPELLCAST_EMPOWER_STOP",
 }
 
 -- Nicht jeder Client kennt jedes Ereignis, und RegisterUnitEvent wirft
@@ -233,8 +241,102 @@ local function Sichtbar(b, an)
     b.sichtbar = an and true or false
 end
 
+-------------------------------------------------
+-- AUFGELADENE ZAUBER: DIE STUFENMARKEN (0.168.33)
+--
+-- Verlangt: die Stufen aufgeladener Zauber ("wir deployen ja auch für
+-- Midnight"). Ein Rufer hält die Taste, der Balken füllt sich, und an
+-- festen Stellen beginnt die nächste Stufe -- dort sitzt bei Blizzard
+-- ein Strich (CastingBarMixin:AddStages, CastingBarFrame.lua:1129-1187).
+--
+-- OHNE BREITENRECHNUNG. Blizzard rechnet Bildpunkte aus Stufendauer
+-- und Balkenbreite; hier trägt je Marke ein unsichtbarer StatusBar
+-- ("Lineal") den Anteil, und der Strich hängt am rechten Rand seiner
+-- Fülltextur. So stimmt die Lage bei jeder Breite, und der Anteil
+-- geht als Wert in ein Widget.
+--
+--   UnitEmpoweredStagePercentages(unit, includeHoldAtMaxTime)
+--       -> Liste der Anteile, die Haltezeit als letzter Eintrag
+--       (UnitDocumentation.lua:1174-1190)
+--
+-- Der Massstab steht nicht in der Doku (0..1 oder 0..100) -- darum
+-- ist das Maximum des Lineals die SUMME aller Anteile. Summiert wird
+-- nur, was lesbar ist: ist ein Anteil geheim, gibt es keine Marken,
+-- und der Balken läuft trotzdem.
+--
+-- NICHT IM CLIENT GEPRUEFT.
+-------------------------------------------------
+local MARKEN_MAX = 6
+
+local function MarkenAus(b)
+    for _, m in ipairs(b.marken or {}) do
+        W.Gelingt(m.strich.SetAlpha, m.strich, 0)
+    end
+end
+
+local function Marke(b, i)
+    b.marken = b.marken or {}
+    if b.marken[i] then return b.marken[i] end
+    local lineal = W.Ruf(CreateFrame, "StatusBar", nil, b.leiste)
+    if type(lineal) ~= "table" then return nil end
+    W.Gelingt(lineal.SetAllPoints, lineal, b.leiste)
+    -- Eine Fülltextur braucht es, damit es einen rechten Rand gibt --
+    -- zu sehen ist sie nicht.
+    -- Der Pfad steht EINMAL, in Kern/Aussehen.lua.
+    W.Gelingt(lineal.SetStatusBarTexture, lineal, S.kern.aussehen.WEISS)
+    local fuell = W.Ruf(lineal.GetStatusBarTexture, lineal)
+    if type(fuell) ~= "table" then return nil end
+    W.Gelingt(fuell.SetAlpha, fuell, 0)
+    local strich = W.Ruf(b.leiste.CreateTexture, b.leiste, nil, "OVERLAY")
+    if type(strich) ~= "table" then return nil end
+    W.Gelingt(strich.SetColorTexture, strich, 1, 1, 1, 0.85)
+    W.Gelingt(strich.SetWidth, strich, 2)
+    W.Gelingt(strich.SetPoint, strich, "TOP", fuell, "TOPRIGHT", 0, 0)
+    W.Gelingt(strich.SetPoint, strich, "BOTTOM", fuell, "BOTTOMRIGHT", 0, 0)
+    W.Gelingt(strich.SetAlpha, strich, 0)
+    b.marken[i] = {lineal = lineal, strich = strich}
+    return b.marken[i]
+end
+
+-- Die Marken für "stufen" Stufen stellen. Gibt die Zahl der gezeigten
+-- zurück.
+local function MarkenStellen(b, charakter, stufen)
+    MarkenAus(b)
+    if type(stufen) ~= "number" or stufen < 1 then return 0 end
+    if type(_G.UnitEmpoweredStagePercentages) ~= "function" then return 0 end
+    local ok, anteile = pcall(_G.UnitEmpoweredStagePercentages, charakter, true)
+    if not ok or type(anteile) ~= "table" then return 0 end
+    -- Die Grenzen: nach Stufe 1, nach Stufe 2 ... Die letzte Grenze
+    -- ist der Beginn der Haltezeit.
+    --
+    -- ERST FRAGEN, DANN RECHNEN: ein pcall um die Summe finge den Wurf,
+    -- aber angefasst wäre der Geheimwert trotzdem. Ist auch nur ein
+    -- Anteil nicht lesbar, gibt es keine Marken.
+    local grenzen, summe = {}, 0
+    for i = 1, #anteile do
+        local a = anteile[i]
+        if not W.Lesbar(a) or type(a) ~= "number" then return 0 end
+        summe = summe + a
+        grenzen[i] = summe
+    end
+    if summe <= 0 then return 0 end
+    local n = 0
+    for i = 1, math.min(stufen, #grenzen - 1, MARKEN_MAX) do
+        local m = Marke(b, i)
+        if m then
+            W.Gelingt(m.lineal.SetMinMaxValues, m.lineal, 0, summe)
+            W.Gelingt(m.lineal.SetValue, m.lineal, grenzen[i])
+            W.Gelingt(m.strich.SetAlpha, m.strich, 1)
+            n = n + 1
+        end
+    end
+    return n
+end
+M.MarkenStellen = MarkenStellen
+
 local function Beenden(b)
     b.lauf = nil
+    MarkenAus(b)
     Sichtbar(b, false)
 end
 
@@ -445,8 +547,16 @@ local function Lesen(charakter, kanal)
     return {a, b2, c, d, e, f, g, h, i, j}
 end
 
-local function DauerObjekt(charakter, kanal)
+local function DauerObjekt(charakter, kanal, aufgeladen)
     local fn = kanal and UnitChannelDuration or UnitCastingDuration
+    -- Aufgeladen: das Dauerobjekt MIT der Haltezeit am Ende -- wie
+    -- Blizzards Balken, der sie auf das Ende aufschlägt
+    -- (CastingBarFrame.lua:378-381). UnitEmpoweredChannelDuration,
+    -- UnitDocumentation.lua:1139-1155.
+    if aufgeladen and type(_G.UnitEmpoweredChannelDuration) == "function" then
+        local ok, dauer = pcall(_G.UnitEmpoweredChannelDuration, charakter, true)
+        if ok and type(dauer) ~= "nil" then return dauer end
+    end
     if type(fn) ~= "function" then return nil end
     local ok, dauer = pcall(fn, charakter)
     if ok then return dauer end
@@ -496,10 +606,21 @@ local function Starten(b, charakter, kanal, erzwingen)
     local fest
     if kanal then fest = info[7] else fest = info[8] end
 
+    -- AUFGELADEN (0.168.33): die Zahl der Stufen steht beim Kanal an
+    -- zehnter Stelle und ist NeverSecret (UnitDocumentation.lua:891);
+    -- Blizzard fragt genau so (CastingBarFrame.lua:378). Trotzdem über
+    -- W.Lesbar -- eine Doku ist kein Client.
+    local stufen = 0
+    if kanal and W.Lesbar(info[10]) and type(info[10]) == "number" then
+        stufen = info[10]
+    end
+    local aufgeladen = stufen > 0
+
     b.lauf = {
         kanal = kanal,
+        aufgeladen = aufgeladen,
         ende = info[5],
-        dauer = DauerObjekt(charakter, kanal),
+        dauer = DauerObjekt(charakter, kanal, aufgeladen),
         fest = fest,
         engine = false,
     }
@@ -519,7 +640,14 @@ local function Starten(b, charakter, kanal, erzwingen)
     if not b.lauf.engine then
         b.leiste:SetMinMaxValues(info[4], info[5])
         b.leiste:SetValue(Jetzt())
-        b.leiste:SetReverseFill(kanal and true or false)
+        -- Ein aufgeladener Zauber FUELLT sich, anders als ein Kanal
+        -- (Blizzard: reverseChanneling, CastingBarFrame.lua:411-414).
+        b.leiste:SetReverseFill((kanal and not aufgeladen) and true or false)
+    end
+    if aufgeladen then
+        MarkenStellen(b, charakter, stufen)
+    else
+        MarkenAus(b)
     end
 
     b.name:SetText(info[1])

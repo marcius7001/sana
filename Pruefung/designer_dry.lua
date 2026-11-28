@@ -3077,7 +3077,7 @@ pruefe("12 der Katalog ist leer", #D.KATALOG > 0, true)
 -- 33 seit 0.75.0: das Erholt-Symbol. 34 seit 0.87.0 (Porträt 3D),
 -- 43 seit 0.88.0 (sechs Zustandsquellen in sieben Einträgen, zwei
 -- defensive Aurengruppen).
-pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 60)  -- 60 seit 0.168.28: Assistent, Haupttank, Hauptassistent; 57 seit 0.168.27: Private Aura 1 und 2; 55 seit 0.168.26: Kontrollverlust (Symbol, Rand); 53 seit 0.162.0: Bedrohung (Prozent); 52 seit 0.161.0: Übernommen (Rand, Fläche); 50 seit 0.150.0: Besitzer des Begleiters, Name mit Besitzer; 48 seit 0.145.0: Boss-Debuffs; 47 seit 0.143.0: Manaampel;  -- 46 seit 0.123.0: Gesundheitswarnung
+pruefe("12 Zahl der Katalogeinträge", #D.KATALOG, 67)  -- 67 seit 0.168.32: Totem 1-4, Sprachchat, Ehrenstufe, Kampfzahlen; 60 seit 0.168.28: Assistent, Haupttank, Hauptassistent; 57 seit 0.168.27: Private Aura 1 und 2; 55 seit 0.168.26: Kontrollverlust (Symbol, Rand); 53 seit 0.162.0: Bedrohung (Prozent); 52 seit 0.161.0: Übernommen (Rand, Fläche); 50 seit 0.150.0: Besitzer des Begleiters, Name mit Besitzer; 48 seit 0.145.0: Boss-Debuffs; 47 seit 0.143.0: Manaampel;  -- 46 seit 0.123.0: Gesundheitswarnung
 
 -- UND DER EINE EINTRAG, AUF DEN ES ANKOMMT (0.51.0): „Auren:
 -- Dauerbuffs“ ist nur dann einer, wenn er nurEigene = false
@@ -3286,15 +3286,82 @@ if not KARG then
             pruefe("12b die Sortierung verliert Eintraege",
                 #liste, taugen)
 
-            local voriger = nil
-            for _, e in ipairs(liste) do
-                local jetzt = D.Sortierschluessel(e.wert)
-                if voriger and jetzt < voriger then
-                    melde("12b die Katalogliste ist nicht sortiert: \""
-                        .. tostring(e.wert) .. "\" steht hinter \""
-                        .. tostring(voriger) .. "\"")
+            -- JE GRUPPE SORTIERT, seit 0.168.29: der Katalog steht in
+            -- Untermenüs, und das Alphabet gilt innerhalb einer Gruppe.
+            -- Je Gruppe die Einträge in der Reihenfolge des Aufbaus.
+            local function Gruppiert(aufbau)
+                local namen, fach = {}, {}
+                for _, e in ipairs(aufbau) do
+                    if e.art == "gruppe" then
+                        namen[#namen + 1] = e.text
+                        fach[e.text] = {rollhoehe = e.rollhoehe}
+                    elseif e.art == "eintrag" then
+                        local g = e.gruppe or "?"
+                        fach[g] = fach[g] or {}
+                        fach[g][#fach[g] + 1] = e
+                    end
                 end
-                voriger = jetzt
+                return namen, fach
+            end
+            local namen, fach = Gruppiert(kat:Aufbau())
+            for _, g in ipairs(namen) do
+                local voriger = nil
+                for _, e in ipairs(fach[g]) do
+                    local jetzt = D.Sortierschluessel(e.wert)
+                    if voriger and jetzt < voriger then
+                        melde("12b die Gruppe " .. g .. " ist nicht sortiert: \""
+                            .. tostring(e.wert) .. "\" steht hinter \""
+                            .. tostring(voriger) .. "\"")
+                    end
+                    voriger = jetzt
+                end
+            end
+
+            -- 12c. UNTERMENUES (0.168.29). Gemeldet mit Bild: der
+            -- Katalog war höher als ein FHD-Bildschirm.
+            pruefe("12c ein Eintrag steht ausserhalb jeder Gruppe",
+                fach["?"], nil)
+            wahr("12c der Katalog hat keine Untermenüs", #namen >= 2)
+            local stelle = 0
+            for _, g in ipairs(namen) do
+                -- Die Reihenfolge ist die von D.KATALOG_GRUPPEN.
+                local gefunden = nil
+                for i, soll in ipairs(D.KATALOG_GRUPPEN) do
+                    if soll == g then gefunden = i end
+                end
+                wahr("12c unbekannte Gruppe im Menü: " .. tostring(g), gefunden ~= nil)
+                if gefunden then
+                    wahr("12c die Gruppe " .. g .. " steht nicht in der Reihenfolge",
+                        gefunden > stelle)
+                    stelle = gefunden
+                end
+                wahr("12c die Gruppe " .. g .. " ist leer", #fach[g] > 0)
+                pruefe("12c die Gruppe " .. g .. " rollt nicht",
+                    fach[g].rollhoehe, F.ROLLHOEHE)
+                -- DER GRUND DER GANZEN SACHE: keine Gruppe ist höher
+                -- als die Rollgrenze. 20 je Zeile ist Blizzards Mass.
+                wahr("12c die Gruppe " .. g .. " hat " .. #fach[g]
+                    .. " Einträge -- mehr, als ohne Rollen passen",
+                    #fach[g] * 20 <= F.ROLLHOEHE)
+            end
+            -- JEDER KATALOGEINTRAG NENNT EINE BEKANNTE GRUPPE.
+            local bekannt = {}
+            for _, g in ipairs(D.KATALOG_GRUPPEN) do bekannt[g] = true end
+            for _, e in ipairs(D.KATALOG) do
+                wahr("12c " .. tostring(e.name) .. " hat keine bekannte Gruppe ("
+                    .. tostring(e.gruppe) .. ")", bekannt[e.gruppe] == true)
+            end
+            -- UND EINER OHNE GRUPPE VERSCHWINDET NICHT.
+            do
+                D.KATALOG[#D.KATALOG + 1] = {name = "Ohne Gruppe",
+                    vorgabe = {kennung = "probeohne", art = "text", quelle = "name"}}
+                local n2, f2 = Gruppiert(kat:Aufbau())
+                D.KATALOG[#D.KATALOG] = nil
+                local da = false
+                for _, e in ipairs(f2["Weitere"] or {}) do
+                    if e.wert == "Ohne Gruppe" then da = true end
+                end
+                wahr("12c ein Eintrag ohne Gruppe ist aus dem Menü verschwunden", da)
             end
 
             -- UND SIE IST WIRKLICH UMGEORDNET: stuende die Liste noch
@@ -3346,11 +3413,13 @@ if not KARG then
             -- hinter allem, nach DIN zwischen "Stufe" und
             -- "Zielzaehler".
             do
-                local probe = {name = "Überschrift",
+                local probe = {name = "Überschrift", gruppe = "Texte",
                     vorgabe = {kennung = "probeumlaut", art = "text",
                                quelle = "name"}}
                 D.KATALOG[#D.KATALOG + 1] = probe
-                local mit = kat:Angebot()
+                -- NUR DIE GRUPPE, in der er steht (0.168.29).
+                local _, f3 = Gruppiert(kat:Aufbau())
+                local mit = f3["Texte"] or {}
                 D.KATALOG[#D.KATALOG] = nil
 
                 local platz = nil

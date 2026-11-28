@@ -910,10 +910,21 @@ do
         for r, t in pairs(pr.rahmen or {}) do
             pruefe("13d im Preset steht die Klickbelegung von " .. tostring(r),
                 type(t) == "table" and t.klick or nil, nil)
-            pruefe("13d im Preset steht eine Klick-Vererbung bei " .. tostring(r),
-                type(t) == "table" and type(t.erbt) == "table"
-                    and t.erbt.klick or nil, nil)
         end
+        -- DIE KLICK-VERERBUNG STEHT DRIN (0.168.31), und zwar für
+        -- genau die Fenster, denen Sana sie von sich aus legt. Bis
+        -- 0.168.30 fehlte sie, die Merker "klickGelegt" und
+        -- "erbeGelegt" aber standen da -- wer das Preset lud, hatte
+        -- Begleiter und Tanks ohne die Belegung der Gruppe.
+        for _, r in ipairs({"gruppenbegleiter", "gruppentanks", "eigen1"}) do
+            local t = pr.rahmen and pr.rahmen[r]
+            if type(t) == "table" then
+                pruefe("13d im Preset erbt " .. r .. " den Klick nicht von der Gruppe",
+                    type(t.erbt) == "table" and t.erbt.klick or nil, "gruppe")
+            end
+        end
+        wahr("13d das Preset kennt gruppenbegleiter nicht -- nichts geprüft",
+            type(pr.rahmen) == "table" and type(pr.rahmen.gruppenbegleiter) == "table")
         pruefe("13d im Preset steht die Zauberwahl der Reichweite",
             type(pr.reichweite) == "table" and pr.reichweite.zauber or nil, nil)
 
@@ -1139,7 +1150,10 @@ do
         end
         for k, r in pairs(e.daten.rahmen or {}) do
             pruefe("14b Klickbelegung von " .. tostring(k), r.klick, nil)
-            pruefe("14b Klick-Vererbung bei " .. tostring(k), r.erbt and r.erbt.klick, nil)
+            -- Die Vererbung bleibt (0.168.31): wer von wem erbt, ist
+            -- Aufbau und nennt keinen Zauber.
+            pruefe("14b die Klick-Vererbung fehlt bei " .. tostring(k),
+                r.erbt and r.erbt.klick, "spieler")
         end
         pruefe("14b die Zauberwahl der Reichweite", e.daten.reichweite.zauber, nil)
         -- DAS AKTIVE PROFIL BLEIBT GANZ.

@@ -81,8 +81,9 @@ end
 daten = Kopie(daten)
 for _, r in pairs(daten.rahmen or {}) do
     if type(r) == "table" then
+        -- Nur die Belegung, nicht ihre Vererbung (0.168.31; der Grund
+        -- steht in Kern/Profil.lua, P.PresetSchreiben).
         r.klick = nil
-        if type(r.erbt) == "table" then r.erbt.klick = nil end
     end
 end
 if type(daten.reichweite) == "table" then daten.reichweite.zauber = nil end

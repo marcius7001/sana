@@ -416,6 +416,57 @@ E('Drei neue Zeichen im Designer: Assistent, Haupttank und Hauptassistent. Und d
   fr="Trois nouvelles icônes dans le designer : assistant, tank principal et soutien principal. Et le statut affiche désormais aussi « NPD » (ne pas déranger), après ABS.",
   es='Tres iconos nuevos en el diseñador: ayudante, tanque principal y ayudante principal. Y el estado muestra ahora también «NM» (no molestar), después de Ausente.',
   ru='Три новых значка в конструкторе: помощник, главный танк и главный помощник. Статус теперь показывает и «ДНД» (не беспокоить), после «Отсутствует».')
+E("Texte", "Texts", fr="Textes", es="Textos", ru="Тексты")
+E("Leisten", "Bars", fr="Barres", es="Barras", ru="Полосы")
+E("Gruppe und Rollen", "Group and Roles", fr="Groupe et rôles", es="Grupo y funciones", ru="Группа и роли")
+E("Zustand", "State", fr="État", es="Estado", ru="Состояние")
+E("Hervorhebung", "Highlights", fr="Mise en évidence", es="Resaltado", ru="Выделение")
+E("Weitere", "More", fr="Autres", es="Otros", ru="Прочее")
+E('Der Katalog im Designer ist jetzt nach Gruppen geteilt (Texte, Leisten, Auren, Gruppe und Rollen, Zustand, Hervorhebung, Aussehen) und klappt zur Seite auf – er passt damit auch auf Full HD.',
+  'The catalog in the designer is now split into groups (Texts, Bars, Auras, Group and Roles, State, Highlights, Appearance) that open to the side, so it fits on Full HD as well.',
+  fr="Le catalogue du designer est désormais divisé en groupes (textes, barres, auras, groupe et rôles, état, mise en évidence, apparence) qui s'ouvrent sur le côté ; il tient ainsi aussi en Full HD.",
+  es='El catálogo del diseñador está ahora dividido en grupos (textos, barras, auras, grupo y funciones, estado, resaltado, aspecto) que se abren hacia un lado; así cabe también en Full HD.',
+  ru='Каталог в конструкторе теперь разделён на группы (тексты, полосы, ауры, группа и роли, состояние, выделение, вид), которые раскрываются вбок, и помещается на Full HD.')
+E('Angetippte Gegner sind grau: Wo „Reaktionsfarbe (NPC)“ angehakt ist, wird ein Gegner grau, den ein anderer zuerst getroffen hat.',
+  'Tapped enemies are gray: wherever "Reaction Color (NPC)" is checked, an enemy that someone else hit first turns gray.',
+  fr="Les ennemis déjà engagés sont gris : là où « Couleur de réaction (PNJ) » est cochée, un ennemi touché d'abord par un autre devient gris.",
+  es='Los enemigos ya marcados son grises: donde esté activado «Color de reacción (PNJ)», un enemigo golpeado antes por otro se vuelve gris.',
+  ru='Чужие противники серые: где отмечен «Цвет отношения (НИП)», противник, которого первым ударил другой игрок, становится серым.')
+E('Die Ressourcenleiste zeigt in Bosskämpfen mit Sonderleiste die alternative Kraft eines Gruppenmitglieds (in Graubeige), wie Blizzards Schlachtzugsfenster.',
+  "In boss encounters with a special bar, the resource bar shows a group member's alternate power (in gray-beige), like Blizzard's raid frames.",
+  fr="Dans les combats de boss avec une barre spéciale, la barre de ressource affiche la puissance alternative d'un membre du groupe (en gris-beige), comme les cadres de raid de Blizzard.",
+  es='En los combates contra jefes con barra especial, la barra de recursos muestra el poder alternativo de un miembro del grupo (en gris beige), como los marcos de banda de Blizzard.',
+  ru='В боях с боссами с особой полосой полоса ресурса показывает альтернативную энергию участника группы (серо-бежевым), как рамки рейда Blizzard.')
+E('Behoben: Nach dem Laden des Presets erbten Gruppenbegleiter, Tanks und eigene Fenster den Klickzauber der Gruppe nicht. Das wird beim Anmelden einmal nachgeholt.',
+  'Fixed: after loading the preset, group pets, tanks and custom windows did not inherit the Click Casting of the group. This is made up for once at login.',
+  fr="Corrigé : après le chargement du préréglage, les familiers du groupe, les tanks et les fenêtres personnalisées n'héritaient pas des sorts au clic du groupe. C'est rattrapé une fois à la connexion.",
+  es='Corregido: tras cargar el ajuste predefinido, las mascotas del grupo, los tanques y las ventanas propias no heredaban los hechizos por clic del grupo. Se recupera una vez al iniciar sesión.',
+  ru='Исправлено: после загрузки заготовки питомцы группы, танки и свои окна не наследовали заклинания по клику от группы. Это один раз исправляется при входе.')
+E("Totem", "Totem", fr="Totem", es="Tótem", ru="Тотем")
+E("Totem 1", "Totem 1", fr="Totem 1", es="Tótem 1", ru="Тотем 1")
+E("Totem 2", "Totem 2", fr="Totem 2", es="Tótem 2", ru="Тотем 2")
+E("Totem 3", "Totem 3", fr="Totem 3", es="Tótem 3", ru="Тотем 3")
+E("Totem 4", "Totem 4", fr="Totem 4", es="Tótem 4", ru="Тотем 4")
+E("Spricht", "Speaking", fr="Parle", es="Habla", ru="Говорит")
+E("Spricht (Sprachchat)", "Speaking (Voice Chat)", fr="Parle (chat vocal)", es="Habla (chat de voz)", ru="Говорит (голосовой чат)")
+E("Sprachchat-Symbol", "Voice Chat Icon", fr="Icône de chat vocal", es="Icono de chat de voz", ru="Значок голосового чата")
+E("Ehrenstufe", "Honor Level", fr="Niveau d'honneur", es="Nivel de honor", ru="Уровень чести")
+E("Kampfzahlen", "Combat Numbers", fr="Chiffres de combat", es="Números de combate", ru="Числа боя")
+E('Neue Indikatoren im Designer: Totem 1 bis 4 (am eigenen Charakter), Sprachchat-Symbol, Ehrenstufe und Kampfzahlen. Die Rolle zeigt im Fahrzeug sofort das Fahrzeugzeichen.',
+  'New indicators in the designer: Totem 1 to 4 (on your own character), Voice Chat Icon, Honor Level and Combat Numbers. In a vehicle, the role shows the vehicle icon right away.',
+  fr="Nouveaux indicateurs dans le designer : totems 1 à 4 (sur votre personnage), icône de chat vocal, niveau d'honneur et chiffres de combat. En véhicule, le rôle affiche aussitôt l'icône de véhicule.",
+  es='Nuevos indicadores en el diseñador: tótems 1 a 4 (en tu personaje), icono de chat de voz, nivel de honor y números de combate. En un vehículo, la función muestra enseguida el icono de vehículo.',
+  ru='Новые индикаторы в конструкторе: тотемы 1–4 (на своём персонаже), значок голосового чата, уровень чести и числа боя. В транспорте роль сразу показывает значок транспорта.')
+E('Die Unitframes nehmen jetzt Pings an: Wer ein Unitframe anpingt, pingt den Charakter, und ein angepingter Charakter trägt das Ping-Zeichen.',
+  "The unit frames now accept pings: pinging a unit frame pings the character, and a pinged character carries the ping icon.",
+  fr="Les cadres d'unité acceptent maintenant les pings : pinger un cadre pingue le personnage, et un personnage pingué porte l'icône de ping.",
+  es='Los marcos de unidad aceptan ahora pings: hacer ping a un marco hace ping al personaje, y un personaje con ping lleva el icono de ping.',
+  ru='Рамки теперь принимают метки: метка на рамке ставится на персонажа, а отмеченный персонаж показывает значок метки.')
+E('Die Zauberleiste kennt jetzt aufgeladene Zauber (Rufer): Der Balken füllt sich, statt sich zu leeren, und wo die nächste Stufe beginnt, sitzt eine Marke.',
+  'The cast bar now knows empowered spells (Evoker): the bar fills instead of draining, and a mark sits where the next stage begins.',
+  fr="La barre d'incantation connaît maintenant les sorts surpuissants (évocateur) : la barre se remplit au lieu de se vider, et une marque indique où commence le palier suivant.",
+  es='La barra de lanzamiento conoce ahora los hechizos potenciados (evocador): la barra se llena en lugar de vaciarse, y una marca señala dónde empieza la siguiente fase.',
+  ru='Полоса заклинаний теперь знает усиливаемые заклинания (пробудитель): полоса заполняется, а не убывает, и метка показывает, где начинается следующая ступень.')
 E("Ausgang", "Outcome", fr="Résultat", es="Resultado", ru="Исход")
 E("Die Aktionsliste hat ein neues Fenster: Titelleiste, Kopfzeile mit Spalten, und am Griff rechts unten lässt es sich in Breite und Höhe ziehen.",
   "The action log has a new window: title bar, header row with columns, and a grip at the bottom right to resize it in width and height.",

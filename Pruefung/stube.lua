@@ -304,6 +304,18 @@ local function Beschreibung()
         end
     end
     d.IsEnabled = function(self) return self._aktiv end
+    -- EIN UNTERMENUE (0.168.29). Eine Elementbeschreibung, der man
+    -- Elemente gibt, wird eines (11_0_0_MenuImplementationGuide.lua:
+    -- 27-32); SetScrollMode liegt auf BaseMenuDescriptionMixin
+    -- (Menu.lua:227, mit assert auf eine Zahl), von dem Wurzel und
+    -- Element erben. Die drei Leser (Klicken, Angebot, Aufbau) geben
+    -- ihre eigenen Bauer mit Stube.Untermenue(d, wurzel, name) hinein:
+    -- die Kinder landen so in DERSELBEN flachen Liste, tragen aber
+    -- den Namen ihrer Gruppe.
+    d.SetScrollMode = function(self, hoehe)
+        if type(hoehe) ~= "number" then error("SetScrollMode: keine Zahl") end
+        self._rollhoehe = hoehe
+    end
     -- AddInitializer (0.77.0). Menu.lua:443 sammelt die Funktionen,
     -- Menu.lua:1034 ruft jede beim Zeigen mit (Rahmen, Beschreibung,
     -- Menue) und nimmt Breite und Hoehe zurueck. Hier werden sie nur
@@ -1750,8 +1762,16 @@ function Stube.Attrappe(art, name)
                 -- und Wert sich unterscheiden -- ein Zauber mit Symbol
                 -- im Text und einer Kennung als Wert --, wäre damit
                 -- nie richtig geprüft worden.
-                CreateButton = function(_, text, fn, daten)
+                CreateButton = function(w, text, fn, daten)
                     local d = Beschreibung()
+                    -- OHNE RUECKRUF UND OHNE DATEN: eine Gruppe. Die
+                    -- ist kein Wert und nimmt keinen Klick -- ihre
+                    -- Kinder schon.
+                    if fn == nil and daten == nil then
+                        d.CreateRadio = function(_, ...) return w.CreateRadio(w, ...) end
+                        d.CreateButton = function(_, ...) return w.CreateButton(w, ...) end
+                        return d
+                    end
                     if treffer == nil and (daten == wert or text == wert) then
                         treffer = {d = d, fn = fn, daten = daten}
                     end
@@ -1765,6 +1785,7 @@ function Stube.Attrappe(art, name)
                     return d
                 end,
                 CreateCheckbox = function() return Beschreibung() end,
+                SetScrollMode = function() end,
             }
             erzeuger(self, wurzel)
             if not treffer then return false end
@@ -1795,12 +1816,21 @@ function Stube.Attrappe(art, name)
                 CreateTitle = function() end,
                 CreateDivider = function() end,
                 CreateSpacer = function() end,
-                CreateButton = function(_, text, fn, daten)
+                CreateButton = function(w, text, fn, daten)
+                    -- Eine Gruppe (ohne Rückruf, ohne Daten) ist kein
+                    -- Angebot; was in ihr steht, schon.
+                    if fn == nil and daten == nil then
+                        local d = Beschreibung()
+                        d.CreateRadio = function(_, ...) return w.CreateRadio(w, ...) end
+                        d.CreateButton = function(_, ...) return w.CreateButton(w, ...) end
+                        return d
+                    end
                     -- Dieselbe Treue wie oben: der Wert sind die
                     -- DATEN, und nur ohne Daten der Text.
                     Merken(text, daten ~= nil and daten or text)
                     return Beschreibung()
                 end,
+                SetScrollMode = function() end,
                 CreateRadio = function(_, text, istGewaehlt, setzen, daten)
                     Merken(text, daten)
                     return Beschreibung()
@@ -1843,25 +1873,41 @@ function Stube.Attrappe(art, name)
                 -- Zauber als KNOPF (mit Symbol, ohne Auswahlpunkt) im
                 -- Menü steht oder als Auswahlpunkt -- und genau das
                 -- ist der Unterschied, den der Nutzer sieht.
-                CreateButton = function(_, text, _, daten)
+                -- EINE GRUPPE (0.168.29) ist art = "gruppe"; ihre
+                -- Kinder sind gewöhnliche Einträge mit dem Feld
+                -- gruppe = Name. rollhoehe steht nach dem Aufbau an
+                -- der Gruppe (nil = SetScrollMode nie gerufen).
+                CreateButton = function(w, text, fn, daten, inGruppe)
                     local d = Beschreibung()
+                    if fn == nil and daten == nil then
+                        liste[#liste + 1] = {art = "gruppe", text = text, _d = d}
+                        d.CreateRadio = function(_, t2, a2, b2, d2)
+                            return w.CreateRadio(w, t2, a2, b2, d2, text)
+                        end
+                        d.CreateButton = function(_, t2, f2, d2)
+                            return w.CreateButton(w, t2, f2, d2, text)
+                        end
+                        return d
+                    end
                     liste[#liste + 1] = {art = "eintrag", sorte = "knopf",
-                                         text = text, _d = d,
+                                         text = text, _d = d, gruppe = inGruppe,
                                          wert = daten ~= nil and daten or text}
                     return d
                 end,
-                CreateRadio = function(_, text, _, _, daten)
+                CreateRadio = function(_, text, _, _, daten, inGruppe)
                     local d = Beschreibung()
                     liste[#liste + 1] = {art = "eintrag", sorte = "punkt",
-                                         text = text, _d = d,
+                                         text = text, _d = d, gruppe = inGruppe,
                                          wert = daten}
                     return d
                 end,
+                SetScrollMode = function() end,
                 CreateCheckbox = function() return Beschreibung() end,
             }
             erzeuger(self, wurzel)
             for _, e in ipairs(liste) do
                 e.gesperrt = not e._d:IsEnabled()
+                e.rollhoehe = e._d._rollhoehe
                 -- Die Initialisierer laufen, wie das Spiel sie beim
                 -- Zeigen ruft; was sie anhaengen und zurueckgeben,
                 -- steht danach am Element. OHNE pcall: ein werfender
@@ -2943,8 +2989,39 @@ function Stube.Umgebung(welt)
             -- aus "SanaKnopfVorlage", und die erbt von
             -- SecureUnitButtonTemplate (Rahmen/Knopf.xml). Gelesen aus
             -- der XML, nicht hier abgeschrieben.
-            if type(vorlage) == "string" and (vorlage:find("Secure", 1, true)
-                or Stube.sichereVorlagen[vorlage]) then
+            -- EINE LISTE VON VORLAGEN, durch Komma getrennt (0.168.32):
+            -- jede zählt für sich. Bis dahin wurde die ganze
+            -- Zeichenkette nachgeschlagen -- "SanaKnopfVorlage,
+            -- PingableUnitFrameTemplate" wäre kein geschützter Knopf
+            -- gewesen. Und die zwei Ping-Vorlagen gibt es nur mit
+            -- welt.ping: eine unbekannte Vorlage wirft im Spiel.
+            local sicher = false
+            if type(vorlage) == "string" then
+                for eine in vorlage:gmatch("[^,%s]+") do
+                    if Stube.sichereVorlagen[eine] or eine:find("Secure", 1, true) then
+                        sicher = true
+                    end
+                    if eine == "PingableUnitFrameTemplate" then
+                        -- welt.pingVorlageFehlt: das Mixin ist da, die
+                        -- Vorlage nicht.
+                        if not welt.ping or welt.pingVorlageFehlt then
+                            -- Gezählt: wer ohne das Mixin gar nicht
+                            -- erst fragt, kommt hier nie an.
+                            welt.pingAbgelehnt = (welt.pingAbgelehnt or 0) + 1
+                            error("CreateFrame: unbekannte Vorlage " .. eine)
+                        end
+                        f._attribute["ping-receiver"] = true
+                        f._pingbar = true
+                    elseif eine == "UnitPingIconFrameTemplate" then
+                        if not welt.ping then error("CreateFrame: unbekannte Vorlage " .. eine) end
+                        f.SetGUIDMatch = function(self, fn) self.isMatch = fn end
+                        f.IsGUIDMatch = function(self, guid)
+                            return self.isMatch and self.isMatch(guid)
+                        end
+                    end
+                end
+            end
+            if sicher then
                 f._geschuetzt = true
                 -- DIE WELT DES RAHMENS, nicht Stube.welt: ein Lauf mit
                 -- zwei Welten (profil_dry 13e) hat nur EINE im Kampf,
@@ -3343,6 +3420,28 @@ function Stube.Umgebung(welt)
             if not (w[einheit] or w.alle) then return nil end
             return welt.dauerObjekt or Stube.Dauer(2.5)
         end,
+        -- AUFGELADENE ZAUBER (0.168.33; UnitDocumentation.lua:1139-1190).
+        -- welt.aufgeladen[einheit] = {Anteile ..., Haltezeit zuletzt};
+        -- die Dauer ist ein EIGENES Objekt (welt.aufDauer), damit ein
+        -- Lauf sieht, welches der Balken bekam. welt.ohneAufgeladen:
+        -- ein Client ohne beide Funktionen. welt.anteileGeheim: die
+        -- Anteile sind nicht zu rechnen.
+        UnitEmpoweredChannelDuration = (not welt.ohneAufgeladen) and function(einheit, mitHalten)
+            local w = welt.aufgeladen
+            if type(w) ~= "table" or not w[einheit] then return end
+            welt.aufMitHalten = mitHalten
+            welt.aufDauer = welt.aufDauer or Stube.Dauer(3)
+            return welt.aufDauer
+        end or nil,
+        UnitEmpoweredStagePercentages = (not welt.ohneAufgeladen) and function(einheit, mitHalten)
+            local w = welt.aufgeladen
+            if type(w) ~= "table" or not w[einheit] then return end
+            local liste = {}
+            for i, v in ipairs(w[einheit]) do
+                liste[i] = welt.anteileGeheim and Stube.GEHEIMZAHL or v
+            end
+            return liste
+        end or nil,
         UnitChannelDuration = welt.keineDauer and nil or function(einheit)
             local w = welt.kanalisiert
             if type(w) ~= "table" then return nil end
@@ -4520,6 +4619,43 @@ function Stube.Umgebung(welt)
         -- Reichweite" war nicht zu prüfen. welt.identitaet ordnet
         -- einem Token ein anderes zu; ohne Eintrag ist ein Token mit
         -- sich selbst identisch.
+        -- DER REST VON BLIZZARDS UNITFRAMES (0.168.32).
+        -- GetTotemInfo: welt.totems[platz] = {name, bild}; ohne Eintrag
+        -- haveTotem = false (TotemDocumentation.lua:59-80).
+        -- welt.totemGeheim: haveTotem und icon sind geheim
+        -- (SecretWhenTotemSlotSecret). welt.ohneTotems: fehlt ganz.
+        GetTotemInfo = (not welt.ohneTotems) and function(platz)
+            Stube.Streng(Stube.IstZahl(platz) and platz >= 1, "GetTotemInfo: kein Platz")
+            if welt.totemGeheim then return "GEHEIM", "GEHEIM", 0, 0, "GEHEIM", 1, 0 end
+            local tt = welt.totems and welt.totems[platz]
+            if not tt then return false, "", 0, 0, 0, 1, 0 end
+            return true, tt[1], 100, 120, tt[2], 1, 0
+        end or nil,
+        -- UnitHonorLevel: welt.ehre[einheit], sonst 0; mit geheimer
+        -- Identität geheim (SecretWhenUnitIdentityRestricted).
+        UnitHonorLevel = (not welt.ohneEhre) and function(einheit)
+            if IdentGeheim(einheit) then return Stube.GEHEIMZAHL end
+            return (welt.ehre and welt.ehre[einheit]) or 0
+        end or nil,
+        -- C_VoiceChat.GetMemberGUID: welt.stimme[mitglied] = GUID
+        -- (VoiceChatDocumentation.lua:261-275); welt.stimmeGeheim.
+        C_VoiceChat = (not welt.ohneStimme) and {
+            GetMemberGUID = function(mitglied, kanal)
+                Stube.Streng(Stube.IstZahl(mitglied) and Stube.IstZahl(kanal),
+                    "GetMemberGUID: Mitglied und Kanal sind Zahlen")
+                if welt.stimmeGeheim then return "GEHEIM" end
+                return welt.stimme and welt.stimme[mitglied] or nil
+            end,
+        } or nil,
+        -- Blizzards Worttabelle der Kampfzahlen (CombatFeedback.lua:7-19).
+        CombatFeedbackText = {MISS = "Verfehlt", DODGE = "Ausgewichen",
+            PARRY = "Pariert", BLOCK = "Geblockt", ABSORB = "Absorbiert",
+            RESIST = "Widerstanden", IMMUNE = "Immun"},
+        -- PINGS (0.168.32): die zwei Tabellen, nach denen Sana fragt,
+        -- bevor es Blizzards Vorlagen nimmt (PingableType.lua:32,
+        -- Blizzard_PingUI.lua:468). Nur mit welt.ping.
+        PingableType_UnitFrameMixin = welt.ping and {} or nil,
+        UnitPingIconFrameMixin = welt.ping and {} or nil,
         UnitIsUnit = function(a, b)
             if IdentGeheim(a) or IdentGeheim(b) then return "GEHEIM" end
             local t = welt.identitaet or {}
@@ -4782,8 +4918,35 @@ function Stube.Umgebung(welt)
             end
             return welt.prozent or 0.7
         end,
-        UnitPower = function() return welt.kraft or 50 end,
+        -- DIE ALTERNATIVE KRAFT (0.168.30). welt.altKraft[einheit] =
+        -- {wert, max, showOnRaid}; ohne Eintrag gibt
+        -- GetUnitPowerBarInfo NICHTS (MayReturnNothing,
+        -- UnitDocumentation.lua:213-215). Typ 10 ist
+        -- ALTERNATE_POWER_INDEX. welt.kraftGefragt merkt den zuletzt
+        -- gefragten Typ je Einheit.
+        -- welt.nichtInGruppe[einheit]: diese Einheit gehört nicht zur
+        -- Gruppe (ein Ziel, ein Fokus).
+        UnitInParty = function(einheit)
+            return not (welt.nichtInGruppe and welt.nichtInGruppe[einheit])
+        end,
+        UnitInRaid = function(einheit) return nil end,
+        GetUnitPowerBarInfo = (not welt.ohneAltKraft) and function(einheit)
+            local a = welt.altKraft and welt.altKraft[einheit]
+            if not a then return end
+            return {ID = 1, barType = 0, minPower = 0, showOnRaid = a[3] and true or false}
+        end or nil,
+        UnitPower = function(einheit, typ)
+            welt.kraftGefragt = welt.kraftGefragt or {}
+            if einheit ~= nil then welt.kraftGefragt[einheit] = typ or "keiner" end
+            if typ == 10 and welt.altKraft and welt.altKraft[einheit] then
+                return welt.altKraft[einheit][1]
+            end
+            return welt.kraft or 50
+        end,
         UnitPowerMax = function(charakter, typ)
+            if typ == 10 and welt.altKraft and welt.altKraft[charakter] then
+                return welt.altKraft[charakter][2]
+            end
             if welt.kraftMax then return welt.kraftMax[typ or 0] or 0 end
             if typ == nil or typ == 0 then return 100 end
             return 0

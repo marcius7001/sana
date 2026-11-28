@@ -222,6 +222,7 @@ S.kern.preset = {
                         radius = 4,
                     },
                     erbt = {
+                        klick = "gruppe",
                     },
                 },
                 fokus = {
@@ -254,6 +255,7 @@ S.kern.preset = {
                         radius = 4,
                     },
                     erbt = {
+                        klick = "gruppe",
                     },
                 },
                 gruppentanks = {
@@ -266,6 +268,7 @@ S.kern.preset = {
                     },
                     erbt = {
                         aussehen = "gruppe",
+                        klick = "gruppe",
                         vorlage = "gruppe",
                     },
                 },

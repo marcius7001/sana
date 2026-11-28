@@ -130,7 +130,18 @@ local EREIGNISSE = {
                       -- Vergleich aus. Blizzards Gruppenrahmen meldet
                       -- es genauso an (CompactUnitFrame.lua:349).
                       "UNIT_AURA"},
-    ["rolle"]      = {"PLAYER_ROLES_ASSIGNED", "GROUP_ROSTER_UPDATE"},
+    -- MIT DEN FAHRZEUG-EREIGNISSEN (0.168.32): im Fahrzeug gibt
+    -- Blizzards Auskunft das Fahrzeugzeichen statt der Rolle
+    -- (UnitFrameUtil.lua:243-244), und der Gruppenrahmen frischt bei
+    -- beiden auf (CompactUnitFrame.lua). Ohne sie blieb die Rolle
+    -- stehen, bis sich die Gruppe änderte.
+    ["rolle"]      = {"PLAYER_ROLES_ASSIGNED", "GROUP_ROSTER_UPDATE",
+                      "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE"},
+    ["totem1"]     = {"PLAYER_TOTEM_UPDATE"},
+    ["totem2"]     = {"PLAYER_TOTEM_UPDATE"},
+    ["totem3"]     = {"PLAYER_TOTEM_UPDATE"},
+    ["totem4"]     = {"PLAYER_TOTEM_UPDATE"},
+    ["ehre"]       = {"HONOR_LEVEL_UPDATE"},
     ["anfuehrer"]  = {"PARTY_LEADER_CHANGED", "GROUP_ROSTER_UPDATE"},
     ["assistent"]  = {"PARTY_LEADER_CHANGED", "GROUP_ROSTER_UPDATE"},
     ["haupttank"]  = {"GROUP_ROSTER_UPDATE"},
@@ -188,6 +199,13 @@ local EREIGNISSE = {
 local ARTEN = {
     ["status"]     = {text = true, symbol = true, kasten = true, rahmen = true},
     ["rolle"]      = {text = true, symbol = true},
+    ["totem1"]     = {symbol = true},
+    ["totem2"]     = {symbol = true},
+    ["totem3"]     = {symbol = true},
+    ["totem4"]     = {symbol = true},
+    ["spricht"]    = {symbol = true, kasten = true, rahmen = true},
+    ["ehre"]       = {text = true},
+    ["kampfzahl"]  = {text = true},
     ["anfuehrer"]  = {symbol = true, kasten = true, rahmen = true},
     ["assistent"]  = {symbol = true, kasten = true, rahmen = true},
     ["haupttank"]  = {symbol = true, kasten = true, rahmen = true},
@@ -225,6 +243,11 @@ local ARTEN = {
 local BEISPIEL = {
     ["status"]     = "Offline",
     ["rolle"]      = "HEALER",
+    ["totem1"]     = "Totem", ["totem2"] = "Totem",
+    ["totem3"]     = "Totem", ["totem4"] = "Totem",
+    ["spricht"]    = "Spricht",
+    ["ehre"]       = "12",
+    ["kampfzahl"]  = "1234",
     ["anfuehrer"]  = "Anfuehrer",
     ["assistent"]  = "Assistent",
     ["haupttank"]  = "Haupttank",
@@ -2112,6 +2135,244 @@ local function PrivatFueller(nummer)
     end
 end
 
+-------------------------------------------------
+-- 22. totem1..4, spricht, ehre, kampfzahl (0.168.32)
+--
+-- Verlangt: "dann bitte jetzt die Indikatoren komplettieren". Was
+-- Blizzards Unitframes noch zeigen und Sana nicht hatte.
+--
+-- EINE TABELLE STATT VIELER LOKALER: die Datei steht nahe an Luas
+-- Grenze von 200.
+-------------------------------------------------
+local Rest = {}
+M.rest = Rest
+
+-- TOTEMS. GetTotemInfo(slot) -> haveTotem, totemName, startTime,
+-- duration, icon, ... (TotemDocumentation.lua:59-80; MayReturnNothing
+-- und SecretWhenTotemSlotSecret). Blizzards eigene Leiste liest genau
+-- so (TotemFrame.lua:29-31) und hängt am Spielerfenster -- wer das
+-- ausblendet, hat sie nicht mehr. Vier Plätze (MAX_TOTEMS), darum
+-- vier Quellen wie bei den privaten Auren.
+--
+-- NUR AM EIGENEN CHARAKTER: Totems gibt es für niemanden sonst zu
+-- lesen. Das Bild und der Wahrheitswert gehen ungelesen durch
+-- (SetTexture, SetAlphaFromBoolean). OHNE RESTZEIT -- die Zahl wäre im
+-- Kampf geheim, und eine Abklinguhr aus einem DurationObject darf nur
+-- Blizzards eigener Code stellen.
+Rest.TOTEM_BILD = "Interface\\Icons\\Spell_Nature_StoneSkinTotem"
+function Rest.TotemFueller(platz)
+    return function(teil, eintrag, charakter)
+        if teil.art ~= "symbol" then return end
+        if charakter == nil then
+            Loesen(teil)
+            W.Gelingt(teil.region.SetTexture, teil.region, Rest.TOTEM_BILD)
+            return
+        end
+        if not W.Bool(W.Ruf(_G.UnitIsUnit, charakter, "player"), false)
+            or type(_G.GetTotemInfo) ~= "function" then
+            Zeigen(teil, false)
+            return
+        end
+        -- pcall und nicht W.Ruf: das Bild ist die FUENFTE Rückgabe.
+        local ok, hat, _, _, _, bild = pcall(_G.GetTotemInfo, platz)
+        if not ok or type(hat) == "nil" then
+            Zeigen(teil, false)
+            return
+        end
+        if type(bild) ~= "nil" then
+            W.Gelingt(teil.region.SetTexture, teil.region, bild)
+        end
+        AlphaAus(teil, hat)
+    end
+end
+
+-- WER SPRICHT. Das Ereignis nennt Mitglied und Kanal, keine Einheit:
+--   VOICE_CHAT_CHANNEL_MEMBER_SPEAKING_STATE_CHANGED(memberID,
+--       channelID, isSpeaking)   (VoiceChatDocumentation.lua:1047-1055)
+--   C_VoiceChat.GetMemberGUID(memberID, channelID)   (ebd.:261-275)
+-- Blizzard hängt seine Anzeige ebenfalls über die GUID an das
+-- Gruppenfenster (PartyMemberFrame.lua:347-349). Gemerkt wird je GUID;
+-- beide Werte tragen SecretInChatMessagingLockdown -- was nicht lesbar
+-- ist, wird nicht gemerkt, und die Anzeige bleibt aus.
+Rest.SPRICHT_ATLAS = "voicechat-icon-speaker"
+Rest.spricht = {}           -- GUID -> true
+Rest.sprichtTeile = {}      -- teil -> {eintrag, charakter}
+function Rest.SprichtFuellen(teil, eintrag, charakter)
+    local r, g, b, a = Farbe(eintrag)
+    Faerben(teil, r, g, b, a)
+    local eigen = type(eintrag.wert) == "string" and eintrag.wert ~= ""
+    if teil.art == "symbol" and (charakter == nil or not eigen) then
+        W.Gelingt(teil.region.SetAtlas, teil.region, Rest.SPRICHT_ATLAS)
+    end
+    if charakter == nil then
+        Rest.sprichtTeile[teil] = nil
+        Loesen(teil)
+        return
+    end
+    Rest.sprichtTeile[teil] = {eintrag, charakter}
+    local wer = W.Ruf(_G.UnitGUID, charakter)
+    Zeigen(teil, W.Lesbar(wer) and type(wer) == "string" and Rest.spricht[wer] == true)
+end
+function Rest.SprichtLoesen(teil)
+    Rest.sprichtTeile[teil] = nil
+    Loesen(teil)
+end
+function Rest.SprichtEreignis(mitglied, kanal, an)
+    local vc = _G.C_VoiceChat
+    -- KEIN "a and b or c": das wäre ein Wahrheitstest auf einer GUID,
+    -- die geheim sein darf.
+    local wer = nil
+    if type(vc) == "table" then wer = W.Ruf(vc.GetMemberGUID, mitglied, kanal) end
+    if not W.Lesbar(wer) or type(wer) ~= "string" or wer == "" then return false end
+    Rest.spricht[wer] = W.Bool(an, false) or nil
+    for teil, d in pairs(Rest.sprichtTeile) do
+        Rest.SprichtFuellen(teil, d[1], d[2])
+    end
+    return true
+end
+
+-- DIE EHRENSTUFE. UnitHonorLevel(unit) -> number
+-- (UnitDocumentation.lua, SecretWhenUnitIdentityRestricted). Als Text;
+-- die Zahl geht ungelesen in SetFormattedText. Ist sie lesbar und 0,
+-- steht nichts da.
+function Rest.EhreFuellen(teil, eintrag, charakter)
+    if teil.art ~= "text" then return end
+    if charakter == nil then
+        Loesen(teil)
+        W.Gelingt(teil.region.SetFormattedText, teil.region, "%s", "12")
+        return
+    end
+    local stufe = W.Ruf(_G.UnitHonorLevel, charakter)
+    if type(stufe) == "nil" or (W.Lesbar(stufe) and (type(stufe) ~= "number" or stufe <= 0)) then
+        W.Gelingt(teil.region.SetFormattedText, teil.region, "%s", "")
+        return
+    end
+    W.Gelingt(teil.region.SetFormattedText, teil.region, "%d", stufe)
+end
+
+-- KAMPFZAHLEN: was die Einheit gerade trifft, kurz eingeblendet --
+-- Blizzards Zahlen am Porträt (CombatFeedback.lua:24-95).
+--   UNIT_COMBAT(unitTarget, event, flagText, amount, schoolMask)
+--       (UnitDocumentation.lua:4153-4165)
+-- Farben und Wörter wie dort: Schaden weiss, nichtkörperlich gelb,
+-- Heilung grün, Energie blau; "Verfehlt", "Ausgewichen" ... aus
+-- Blizzards Tabelle CombatFeedbackText. Die Schriftgröße bleibt die
+-- des Indikators (Blizzard vergrössert bei kritischen Treffern).
+--
+-- AUSGEBLENDET WIRD MIT EINER ANIMATION, nicht mit einer Uhr: stehen,
+-- dann verblassen (COMBATFEEDBACK_HOLDTIME 0.7, FADEOUTTIME 0.3).
+-- Ohne Animationsgruppe wird nichts gezeigt -- eine Zahl, die stehen
+-- bleibt, wäre falsch.
+Rest.kampfTeile = {}        -- teil -> charakter
+Rest.KAMPF_STEHT, Rest.KAMPF_BLASST = 0.9, 0.3
+function Rest.KampfGruppe(teil)
+    if teil.sanaKampfAnim ~= nil then return teil.sanaKampfAnim or nil end
+    teil.sanaKampfAnim = false
+    local region = teil.region
+    local g = W.Ruf(region.CreateAnimationGroup, region)
+    if type(g) ~= "table" then return nil end
+    local al = W.Ruf(g.CreateAnimation, g, "Alpha")
+    if type(al) ~= "table" then return nil end
+    W.Gelingt(al.SetFromAlpha, al, 1)
+    W.Gelingt(al.SetToAlpha, al, 0)
+    W.Gelingt(al.SetStartDelay, al, Rest.KAMPF_STEHT)
+    W.Gelingt(al.SetDuration, al, Rest.KAMPF_BLASST)
+    W.Gelingt(g.SetToFinalAlpha, g, true)
+    teil.sanaKampfAnim = g
+    return g
+end
+function Rest.KampfFuellen(teil, eintrag, charakter)
+    if teil.art ~= "text" then return end
+    if charakter == nil then
+        Rest.kampfTeile[teil] = nil
+        Loesen(teil)
+        W.Gelingt(teil.region.SetFormattedText, teil.region, "%s", "1234")
+        return
+    end
+    Rest.kampfTeile[teil] = charakter
+    -- Eine laufende Einblendung bleibt stehen; sonst ist der Text aus.
+    local g = teil.sanaKampfAnim
+    if not (type(g) == "table" and W.Bool(W.Ruf(g.IsPlaying, g), false)) then
+        Zeigen(teil, false)
+    end
+end
+function Rest.KampfLoesen(teil)
+    Rest.kampfTeile[teil] = nil
+    local g = teil.sanaKampfAnim
+    if type(g) == "table" then W.Gelingt(g.Stop, g) end
+    Loesen(teil)
+end
+function Rest.KampfZeigen(teil, art, merkmal, betrag, schule)
+    local g = Rest.KampfGruppe(teil)
+    if not g then return false end
+    local region = teil.region
+    local worte = type(_G.CombatFeedbackText) == "table" and _G.CombatFeedbackText or {}
+    local r, gr, b = 1, 1, 1
+    local wort, zahl = nil, false
+    local nichts = W.Lesbar(betrag) and betrag == 0
+    if art == "WOUND" then
+        if not nichts then
+            zahl = true
+            local koerperlich = _G.Enum and _G.Enum.Damageclass
+                and _G.Enum.Damageclass.MaskPhysical or 1
+            if W.Lesbar(schule) and schule ~= koerperlich then r, gr, b = 1, 1, 0 end
+        elseif merkmal == "ABSORB" or merkmal == "BLOCK" or merkmal == "RESIST" then
+            wort = worte[merkmal] or merkmal
+        else
+            wort = worte["MISS"] or "MISS"
+        end
+    elseif art == "HEAL" then
+        zahl, r, gr, b = true, 0, 1, 0
+    elseif art == "ENERGIZE" then
+        zahl, r, gr, b = true, 0.41, 0.8, 0.94
+    else
+        wort = worte[art] or (type(art) == "string" and art or "")
+    end
+    if zahl then
+        W.Gelingt(region.SetFormattedText, region, "%d", betrag)
+    else
+        W.Gelingt(region.SetFormattedText, region, "%s", wort)
+    end
+    W.Gelingt(region.SetTextColor, region, r, gr, b)
+    W.Gelingt(g.Stop, g)
+    W.Gelingt(region.SetAlpha, region, 1)
+    W.Gelingt(g.Play, g)
+    return true
+end
+function Rest.KampfEreignis(einheit, art, merkmal, betrag, schule)
+    if type(einheit) ~= "string" then return 0 end
+    local n = 0
+    for teil, charakter in pairs(Rest.kampfTeile) do
+        if charakter == einheit and Rest.KampfZeigen(teil, art, merkmal, betrag, schule) then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+-- DER HORCHER für die zwei Ereignisse, die ihre Nutzlast brauchen
+-- (die Quellen selbst bekommen beim Füllen keine).
+Rest.horcher = W.Ruf(_G.CreateFrame, "Frame")
+if type(Rest.horcher) == "table" then
+    W.Gelingt(Rest.horcher.RegisterEvent, Rest.horcher, "UNIT_COMBAT")
+    W.Gelingt(Rest.horcher.RegisterEvent, Rest.horcher,
+        "VOICE_CHAT_CHANNEL_MEMBER_SPEAKING_STATE_CHANGED")
+    W.Gelingt(Rest.horcher.SetScript, Rest.horcher, "OnEvent", function(_, ereignis, ...)
+        if ereignis == "UNIT_COMBAT" then
+            Rest.KampfEreignis(...)
+        else
+            Rest.SprichtEreignis(...)
+        end
+    end)
+end
+
+-- Wer mehr räumt als das Alpha.
+Rest.LOESEN = {
+    ["erholt"] = ErholtLoesen, ["status"] = StatusLoesen,
+    ["privat"] = PrivatLoesen, ["privat2"] = PrivatLoesen,
+    ["spricht"] = Rest.SprichtLoesen, ["kampfzahl"] = Rest.KampfLoesen,
+}
+
 local FUELLEN = {
     ["status"]     = StatusFuellen,
     ["rolle"]      = RolleFuellen,
@@ -2138,6 +2399,13 @@ local FUELLEN = {
     ["assistent"]      = ZeichenFueller("assistent"),
     ["haupttank"]      = ZeichenFueller("haupttank"),
     ["hauptassistent"] = ZeichenFueller("hauptassistent"),
+    ["totem1"]    = Rest.TotemFueller(1),
+    ["totem2"]    = Rest.TotemFueller(2),
+    ["totem3"]    = Rest.TotemFueller(3),
+    ["totem4"]    = Rest.TotemFueller(4),
+    ["spricht"]   = Rest.SprichtFuellen,
+    ["ehre"]      = Rest.EhreFuellen,
+    ["kampfzahl"] = Rest.KampfFuellen,
 }
 M.FUELLEN = FUELLEN
 
@@ -2151,7 +2419,9 @@ local ORDNUNG = {"status", "rolle", "anfuehrer", "kampf", "bereit",
                  "beschwoerung", "pvp",
                  "gruppennummer", "besitzer", "namebesitzer",
                  "kontrolle", "privat", "privat2",
-                 "assistent", "haupttank", "hauptassistent"}
+                 "assistent", "haupttank", "hauptassistent",
+                 "totem1", "totem2", "totem3", "totem4",
+                 "spricht", "ehre", "kampfzahl"}
 M.ORDNUNG = ORDNUNG
 
 -- Welche Ereignisse dieser Client kennt. Fragen, nicht aus der Version
@@ -2191,10 +2461,7 @@ local function Anmelden()
                 arten = ARTEN[name],
                 -- "erholt" räumt mehr als das Alpha: sein Zzz ist ein
                 -- eigenes Bild neben der Region (die Vorratsfalle).
-                loesen = (name == "erholt") and ErholtLoesen
-                    or ((name == "status") and StatusLoesen
-                    or (((name == "privat" or name == "privat2") and PrivatLoesen)
-                    or Loesen)),
+                loesen = Rest.LOESEN[name] or Loesen,
             }
             -- NUR zielzahl führt eine Karte, also trägt nur sie den
             -- Haken. Ein Haken an jeder Quelle wäre neun Aufrufe je

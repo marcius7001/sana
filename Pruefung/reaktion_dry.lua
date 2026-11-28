@@ -376,6 +376,45 @@ do
     pruefe("8 ohne Charakter trotzdem gerufen", zaehler.auswahl, 0)
 end
 
+-------------------------------------------------
+-- 9. ANGETIPPT (0.168.30): ein Gegner, den ein anderer zuerst
+-- getroffen hat, ist grau -- vor Gesinnung UND Bedrohungsregel
+-- (CompactUnitFrame.lua:561-563, TargetFrame.lua:326-327).
+-------------------------------------------------
+do
+    local lage = {gesteuert = false, angetippt = true}
+    u.UnitPlayerControlled = function() return lage.gesteuert end
+    u.UnitIsTapDenied = function() return lage.angetippt end
+    welt.auswahlfarbe = {1, 0, 0, 1}
+    welt.freund, welt.status, welt.keineBedrohung = false, 3, false
+    Farbe("9 angetippt ist nicht grau", "target", Eintrag(false, true), 0.5, 0.5, 0.5)
+    -- Ohne den Haken bleibt es bei der eigenen Farbe.
+    Farbe("9 angetippt färbt ohne den Haken", "target", Eintrag(false, false),
+        FEST[1], FEST[2], FEST[3])
+    -- Nicht angetippt: die Bedrohungsregel gilt wieder.
+    lage.angetippt = false
+    Farbe("9 nicht angetippt und doch grau", "target", Eintrag(false, true), 1, 0, 0)
+    -- Von einem Spieler gesteuert (ein Begleiter): nie grau.
+    lage.angetippt, lage.gesteuert = true, true
+    Farbe("9 ein gesteuerter Begleiter wird grau", "target", Eintrag(false, true), 1, 0, 0)
+    -- Die Klasse geht weiter vor.
+    lage.gesteuert = false
+    local kr, kg, kb = Fuellen(Eintrag(true, true), "party1")
+    wahr("9 ein angetippter Spieler verliert die Klassenfarbe",
+        not (Nah(kr, 0.5) and Nah(kg, 0.5) and Nah(kb, 0.5)))
+    -- Ein Client ohne die beiden Abfragen: nie grau, kein Fehler.
+    u.UnitPlayerControlled, u.UnitIsTapDenied = nil, nil
+    Farbe("9 ohne die Abfragen grau", "target", Eintrag(false, true), 1, 0, 0)
+    -- Nur eine fehlt: ebenfalls nie grau.
+    u.UnitIsTapDenied = function() return true end
+    Farbe("9 ohne UnitPlayerControlled grau", "target", Eintrag(false, true), 1, 0, 0)
+    -- Und umgekehrt: UnitIsTapDenied fehlt.
+    u.UnitPlayerControlled = function() return false end
+    u.UnitIsTapDenied = nil
+    Farbe("9 ohne UnitIsTapDenied grau", "target", Eintrag(false, true), 1, 0, 0)
+    u.UnitPlayerControlled = nil
+end
+
 print("---- reaktion_dry: " .. (fehler == 0 and "alles gut"
     or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)

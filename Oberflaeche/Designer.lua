@@ -427,6 +427,10 @@ local QUELLE_NAME = {
     ["rolle"] = "Rolle", ["anfuehrer"] = "Anführer",
     ["assistent"] = "Assistent", ["haupttank"] = "Haupttank",
     ["hauptassistent"] = "Hauptassistent",
+    ["totem1"] = "Totem 1", ["totem2"] = "Totem 2",
+    ["totem3"] = "Totem 3", ["totem4"] = "Totem 4",
+    ["spricht"] = "Spricht (Sprachchat)", ["ehre"] = "Ehrenstufe",
+    ["kampfzahl"] = "Kampfzahlen",
     ["kampf"] = "Im Kampf",
     ["bereit"] = W.Clienttext("READY_CHECK", "Bereitschaft"),
     ["marker"] = "Zielmarkierungssymbol", ["stufe"] = "Stufe und Art",
@@ -597,7 +601,8 @@ end
 local TOTENKOPF = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8"
 
 local KATALOG = {
-    {name = "Leerer Text", vorgabe = {kennung = "text",
+    {name = "Leerer Text", gruppe = "Texte",
+        vorgabe = {kennung = "text",
         art = "text", quelle = "fest", wert = "",
         anker = "TOPLEFT", x = 3, y = -2}},
     -- DER NAMENSTEXT KUERZT AB WERK EIN (0.72.0). Die FELDvorgabe in
@@ -609,91 +614,142 @@ local KATALOG = {
     -- schon in einer Vorlage steht, behaelt seinen Stand -- eine
     -- Wanderung, die bestehende Einstellungen umstellt, waere ein
     -- Eingriff in die Arbeit des Nutzers.
-    {name = "Namenstext", vorgabe = {kennung = "name",
+    {name = "Namenstext", gruppe = "Texte",
+        vorgabe = {kennung = "name",
         art = "text", quelle = "name", anker = "TOPLEFT", x = 3, y = -2,
         klassenfarbe = true, einkuerzen = true}},
-    {name = "Statustext", vorgabe = {kennung = "status",
+    {name = "Statustext", gruppe = "Texte",
+        vorgabe = {kennung = "status",
         art = "text", quelle = "status", anker = "CENTER", x = 0, y = 0,
         ausrichtung = "CENTER", farbe = {1, 0.35, 0.35, 1}}},
-    {name = "Gesundheitstext", vorgabe = {kennung = "leben",
+    {name = "Gesundheitstext", gruppe = "Texte",
+        vorgabe = {kennung = "leben",
         art = "text", quelle = "leben", anker = "BOTTOMRIGHT",
         x = -3, y = 2, ausrichtung = "RIGHT"}},
-    {name = "Ressourcentext", vorgabe = {kennung = "kraft",
+    {name = "Ressourcentext", gruppe = "Texte",
+        vorgabe = {kennung = "kraft",
         art = "text", quelle = "kraft", anker = "BOTTOMLEFT",
         x = 3, y = 2, ausrichtung = "LEFT"}},
-    {name = "Statussymbol", vorgabe = {kennung = "statussymbol",
+    {name = "Statussymbol", gruppe = "Zustand",
+        vorgabe = {kennung = "statussymbol",
         art = "symbol", quelle = "status", wert = TOTENKOPF,
         anker = "CENTER", x = 0, y = 0, breite = 16, hoehe = 16}},
-    {name = "Rollensymbol", vorgabe = {kennung = "rolle",
+    {name = "Rollensymbol", gruppe = "Gruppe und Rollen",
+        vorgabe = {kennung = "rolle",
         art = "symbol", quelle = "rolle", anker = "TOPRIGHT",
         x = -2, y = -2, breite = 12, hoehe = 12}},
-    {name = "Anführersymbol", vorgabe = {kennung = "anfuehrer",
+    {name = "Anführersymbol", gruppe = "Gruppe und Rollen",
+        vorgabe = {kennung = "anfuehrer",
         art = "symbol", quelle = "anfuehrer", anker = "TOPRIGHT",
         x = -18, y = -2, breite = 12, hoehe = 12}},
     -- DREI KLEINE ZEICHEN (0.168.28). Der Assistent sitzt auf dem
     -- Platz des Anführers -- niemand ist beides. Haupttank und
     -- Hauptassistent teilen sich den Platz links daneben.
-    {name = "Assistentensymbol", vorgabe = {kennung = "assistent",
+    {name = "Assistentensymbol", gruppe = "Gruppe und Rollen",
+        vorgabe = {kennung = "assistent",
         art = "symbol", quelle = "assistent", anker = "TOPRIGHT",
         x = -18, y = -2, breite = 12, hoehe = 12}},
-    {name = "Haupttanksymbol", vorgabe = {kennung = "haupttank",
+    {name = "Haupttanksymbol", gruppe = "Gruppe und Rollen",
+        vorgabe = {kennung = "haupttank",
         art = "symbol", quelle = "haupttank", anker = "TOPRIGHT",
         x = -34, y = -2, breite = 12, hoehe = 12}},
-    {name = "Hauptassistentensymbol", vorgabe = {kennung = "hauptassistent",
+    {name = "Hauptassistentensymbol", gruppe = "Gruppe und Rollen",
+        vorgabe = {kennung = "hauptassistent",
         art = "symbol", quelle = "hauptassistent", anker = "TOPRIGHT",
         x = -34, y = -2, breite = 12, hoehe = 12}},
-    {name = "Kampfsymbol", vorgabe = {kennung = "kampf",
+    -- DER REST VON BLIZZARDS UNITFRAMES (0.168.32). Die Totems
+    -- gehören an den eigenen Charakter; vier Plätze nebeneinander
+    -- unten links IM Unitframe. Nicht darunter: was übersteht, lässt
+    -- den Kasten der Vorschau wachsen und liegt über dem nächsten
+    -- Unitframe.
+    {name = "Totem 1", gruppe = "Zustand",
+        vorgabe = {kennung = "totem1", art = "symbol", quelle = "totem1",
+        anker = "BOTTOMLEFT", x = 2, y = 2, breite = 16, hoehe = 16}},
+    {name = "Totem 2", gruppe = "Zustand",
+        vorgabe = {kennung = "totem2", art = "symbol", quelle = "totem2",
+        anker = "BOTTOMLEFT", x = 20, y = 2, breite = 16, hoehe = 16}},
+    {name = "Totem 3", gruppe = "Zustand",
+        vorgabe = {kennung = "totem3", art = "symbol", quelle = "totem3",
+        anker = "BOTTOMLEFT", x = 38, y = 2, breite = 16, hoehe = 16}},
+    {name = "Totem 4", gruppe = "Zustand",
+        vorgabe = {kennung = "totem4", art = "symbol", quelle = "totem4",
+        anker = "BOTTOMLEFT", x = 56, y = 2, breite = 16, hoehe = 16}},
+    {name = "Sprachchat-Symbol", gruppe = "Gruppe und Rollen",
+        vorgabe = {kennung = "spricht", art = "symbol", quelle = "spricht",
+        anker = "TOPLEFT", x = 2, y = -2, breite = 14, hoehe = 14}},
+    {name = "Ehrenstufe", gruppe = "Texte",
+        vorgabe = {kennung = "ehre", art = "text", quelle = "ehre",
+        anker = "BOTTOMRIGHT", x = -2, y = 2}},
+    {name = "Kampfzahlen", gruppe = "Texte",
+        vorgabe = {kennung = "kampfzahl", art = "text", quelle = "kampfzahl",
+        anker = "CENTER", x = 0, y = 0}},
+    {name = "Kampfsymbol", gruppe = "Zustand",
+        vorgabe = {kennung = "kampf",
         art = "symbol", quelle = "kampf", anker = "BOTTOM",
         x = 0, y = 2, breite = 12, hoehe = 12}},
     -- NUR AM EIGENEN CHARAKTER (0.75.0): IsResting nimmt keine
     -- Einheit. 20 x 20 ist der Rahmen, in dem Blizzards Zzz am
     -- Spielerrahmen sitzt (PlayerFrame.xml:395-396).
-    {name = "Erholt-Symbol", vorgabe = {kennung = "erholt",
+    {name = "Erholt-Symbol", gruppe = "Zustand",
+        vorgabe = {kennung = "erholt",
         art = "symbol", quelle = "erholt", anker = "TOPLEFT",
         x = 2, y = -2, breite = 20, hoehe = 20}},
-    {name = W.Clienttext("READY_CHECK", "Bereitschaft"), vorgabe = {kennung = "bereit",
+    {name = W.Clienttext("READY_CHECK", "Bereitschaft"),
+        gruppe = "Gruppe und Rollen", vorgabe = {kennung = "bereit",
         art = "symbol", quelle = "bereit", anker = "CENTER",
         x = 0, y = 0, breite = 16, hoehe = 16}},
-    {name = "Zielmarkierungssymbol (Spieler)", vorgabe = {kennung = "marker",
+    {name = "Zielmarkierungssymbol (Spieler)", gruppe = "Gruppe und Rollen",
+        vorgabe = {kennung = "marker",
         art = "symbol", quelle = "marker", anker = "CENTER",
         x = 0, y = 0, breite = 16, hoehe = 16}},
-    {name = "Zielmarkierungssymbol (Ziel)", vorgabe = {kennung = "markerziel",
+    {name = "Zielmarkierungssymbol (Ziel)", gruppe = "Gruppe und Rollen",
+        vorgabe = {kennung = "markerziel",
         art = "symbol", quelle = "marker", anker = "LEFT",
         x = 2, y = 0, breite = 10, hoehe = 10}},
-    {name = "Stufe und Art", vorgabe = {kennung = "stufe",
+    {name = "Stufe und Art", gruppe = "Texte",
+        vorgabe = {kennung = "stufe",
         art = "text", quelle = "stufe", anker = "LEFT",
         x = 3, y = 0, ausrichtung = "LEFT"}},
-    {name = "Elite/Selten", vorgabe = {kennung = "einstufung",
+    {name = "Elite/Selten", gruppe = "Texte",
+        vorgabe = {kennung = "einstufung",
         art = "text", quelle = "einstufung", anker = "BOTTOM",
         x = 0, y = 2, ausrichtung = "CENTER"}},
-    {name = "Zielzähler", vorgabe = {kennung = "zielzahl",
+    {name = "Zielzähler", gruppe = "Texte",
+        vorgabe = {kennung = "zielzahl",
         art = "text", quelle = "zielzahl", anker = "RIGHT",
         x = -3, y = 0, ausrichtung = "RIGHT"}},
     -- DIE SECHS AUS 0.88.0 (Module/Zustand.lua). Die drei Symbole
     -- liegen in der Mitte, wo sie Blizzards Schlachtzugsrahmen zeigt
     -- (centerStatusIcon); wer zwei davon zugleich will, rückt sie.
-    {name = "Phasen-Symbol", vorgabe = {kennung = "phase",
+    {name = "Phasen-Symbol", gruppe = "Zustand",
+        vorgabe = {kennung = "phase",
         art = "symbol", quelle = "phase", anker = "CENTER",
         x = 0, y = 0, breite = 18, hoehe = 18}},
-    {name = "Wiederbelebungs-Symbol", vorgabe = {kennung = "belebung",
+    {name = "Wiederbelebungs-Symbol", gruppe = "Zustand",
+        vorgabe = {kennung = "belebung",
         art = "symbol", quelle = "belebung", anker = "CENTER",
         x = 0, y = 0, breite = 18, hoehe = 18}},
-    {name = "Beschwörungs-Symbol", vorgabe = {kennung = "beschwoerung",
+    {name = "Beschwörungs-Symbol", gruppe = "Zustand",
+        vorgabe = {kennung = "beschwoerung",
         art = "symbol", quelle = "beschwoerung", anker = "CENTER",
         x = 0, y = 0, breite = 18, hoehe = 18}},
-    {name = "PvP-Symbol", vorgabe = {kennung = "pvp",
+    {name = "PvP-Symbol", gruppe = "Zustand",
+        vorgabe = {kennung = "pvp",
         art = "symbol", quelle = "pvp", anker = "TOPLEFT",
         x = 2, y = -2, breite = 16, hoehe = 16}},
-    {name = "Gruppennummer", vorgabe = {kennung = "gruppennummer",
+    {name = "Gruppennummer", gruppe = "Texte",
+        vorgabe = {kennung = "gruppennummer",
         art = "text", quelle = "gruppennummer", anker = "BOTTOMRIGHT",
         x = -3, y = 3, ausrichtung = "RIGHT"}},
     -- ZU WEM EIN BEGLEITER GEHÖRT (0.150.0). Zwei Einträge für zwei
     -- Wünsche: der Besitzer allein, klein unter dem Namen -- oder beides
     -- in einem Text, als Ersatz für den Namenstext.
-    {name = "Besitzer des Begleiters", vorgabe = {kennung = "besitzer",
+    {name = "Besitzer des Begleiters", gruppe = "Texte",
+        vorgabe = {kennung = "besitzer",
         art = "text", quelle = "besitzer", anker = "BOTTOM",
         x = 0, y = 3, ausrichtung = "CENTER"}},
-    {name = "Name mit Besitzer", vorgabe = {kennung = "namebesitzer",
+    {name = "Name mit Besitzer", gruppe = "Texte",
+        vorgabe = {kennung = "namebesitzer",
         art = "text", quelle = "namebesitzer", anker = "CENTER",
         x = 0, y = 0, ausrichtung = "CENTER"}},
     -- DIE ZWEI PORTRAITS, seit 0.22.0. Verlangt war genau das: "es
@@ -723,16 +779,19 @@ local KATALOG = {
     --     (Module/Portrait.lua). Ein zweites Mal hier wäre die
     --     zweite Wahrheit -- derselbe Grund wie bei Marker und
     --     Anführer.
-    {name = "Porträt (Charakter)", vorgabe = {kennung = "portrait",
+    {name = "Porträt (Charakter)", gruppe = "Aussehen",
+        vorgabe = {kennung = "portrait",
         art = "symbol", quelle = "portrait", anker = "TOPLEFT",
         x = 2, y = -2, breite = 26, hoehe = 26}},
-    {name = "Porträt (Klasse)", vorgabe = {kennung = "portraitklasse",
+    {name = "Porträt (Klasse)", gruppe = "Aussehen",
+        vorgabe = {kennung = "portraitklasse",
         art = "symbol", quelle = "portraitKlasse", anker = "TOPLEFT",
         x = 2, y = -2, breite = 26, hoehe = 26}},
     -- 0.87.0: "mit dem 3D animierten Bild des Charakters (Kopf)".
     -- Größer als die flachen: bei 26 ist von einem Kopf nichts zu
     -- erkennen. Begründung und Grenzen in Module/Portrait3D.lua.
-    {name = "Porträt (3D)", vorgabe = {kennung = "portrait3d",
+    {name = "Porträt (3D)", gruppe = "Aussehen",
+        vorgabe = {kennung = "portrait3d",
         art = "symbol", quelle = "portrait3d", anker = "TOPLEFT",
         x = 2, y = -2, breite = 40, hoehe = 40,
         -- 0.156.0: ein neues 3D-Portrait wird bei Tod schwarzweiß;
@@ -745,11 +804,13 @@ local KATALOG = {
     -- eines. Man haette Art und Inhalt von Hand umstellen muessen.
     -- "fest" ist die Quelle ohne Modul; "ueber" legt ihn auf die
     -- Leisten. Kennung ohne Umlaut wie alle.
-    {name = "Zierrahmen", vorgabe = {kennung = "zierrahmen",
+    {name = "Zierrahmen", gruppe = "Aussehen",
+        vorgabe = {kennung = "zierrahmen",
         art = "rahmen", quelle = "fest", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0, ebene = "ueber",
         farbe = {1, 1, 1, 1}, zierrahmen = "Stahl"}},
-    {name = "Bedrohung (Rand)", vorgabe = {kennung = "aggro",
+    {name = "Bedrohung (Rand)", gruppe = "Hervorhebung",
+        vorgabe = {kennung = "aggro",
         art = "rahmen", quelle = "aggro", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0, farbe = {1, 0.1, 0.1, 1}}},
     -- DIE BREITE IST 0 UND NICHT MEHR 100 (0.28.0). Die 100 war eine
@@ -759,22 +820,26 @@ local KATALOG = {
     -- DIE GESUNDHEITSWARNUNG (0.123.0, Module/Warnung): erscheint unter
     -- der Schwelle. Pulsierend in der Vorgabe -- eine Warnung, die
     -- stillsteht, übersieht man. Nur im Katalog, keine Werksvorgabe.
-    {name = "Gesundheitswarnung (Rand)", vorgabe = {kennung = "warnung",
+    {name = "Gesundheitswarnung (Rand)", gruppe = "Hervorhebung",
+        vorgabe = {kennung = "warnung",
         art = "rahmen", quelle = "warnung", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0, farbe = {1, 0.1, 0.1, 1},
         warnSchwelle = 35, aggroEffekt = "pulsieren"}},
     -- DIE MANAAMPEL (0.143.0, Module/Manaampel): ein runder Punkt am
     -- rechten Rand, gruen, gelb oder rot nach dem Mana eines Heilers.
     -- Nur im Katalog, keine Werksvorgabe.
-    {name = "Manaampel (Heiler)", vorgabe = {kennung = "manaampel",
+    {name = "Manaampel (Heiler)", gruppe = "Leisten",
+        vorgabe = {kennung = "manaampel",
         art = "kasten", quelle = "manaampel", anker = "RIGHT",
         x = -4, y = 0, breite = 10, hoehe = 10, kastenRadius = 5,
         ebene = "ueber", farbe = {1, 1, 1, 1}}},
-    {name = "Bedrohung (Leiste)", vorgabe = {kennung = "aggroleiste",
+    {name = "Bedrohung (Leiste)", gruppe = "Leisten",
+        vorgabe = {kennung = "aggroleiste",
         art = "kasten", quelle = "aggro", anker = "TOP",
         x = 0, y = 0, breite = 0, hoehe = 3, farbe = {1, 0.1, 0.1, 1}}},
     -- 0.162.0: die Zahl dazu.
-    {name = "Bedrohung (Prozent)", vorgabe = {kennung = "aggroprozent",
+    {name = "Bedrohung (Prozent)", gruppe = "Texte",
+        vorgabe = {kennung = "aggroprozent",
         art = "text", quelle = "aggroprozent", anker = "TOPRIGHT",
         x = -2, y = -2, breite = 36, hoehe = 11, ausrichtung = "RIGHT",
         farbe = {1, 0.35, 0.35, 1}}},
@@ -805,7 +870,8 @@ local KATALOG = {
     -- Knoepfe anders rundet, stellt kastenRadius im Designer nach --
     -- ein Feld, das dem Knopf von selbst folgt, gibt es fuer keinen
     -- Indikator, und ein Sonderweg nur hier waere eine zweite Wahrheit.
-    {name = "Mouseover (Rand)", vorgabe = {kennung = "mouseoverrand",
+    {name = "Mouseover (Rand)", gruppe = "Hervorhebung",
+        vorgabe = {kennung = "mouseoverrand",
         art = "kasten", quelle = "mouseover", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0,
         -- DIE FLAECHE BLEIBT UNSICHTBAR (Alpha 0): zu sehen sein soll
@@ -819,14 +885,16 @@ local KATALOG = {
     -- MEIN ZIEL (0.88.0): dasselbe wie Mouseover, nur für den, den
     -- ich im Ziel habe -- gelb statt weiß, damit beides zugleich zu
     -- unterscheiden ist.
-    {name = "Mein Ziel (Rand)", vorgabe = {kennung = "meinzielrand",
+    {name = "Mein Ziel (Rand)", gruppe = "Hervorhebung",
+        vorgabe = {kennung = "meinzielrand",
         art = "kasten", quelle = "meinziel", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0,
         farbe = {1, 1, 1, 0},
         kastenRadius = 4, randAn = true, randDicke = 2,
         randFarbe = {1, 0.82, 0, 1},
         schatten = false, schattenStaerke = 100}},
-    {name = "Mein Ziel (Fläche)", vorgabe = {kennung = "meinzielflaeche",
+    {name = "Mein Ziel (Fläche)", gruppe = "Hervorhebung",
+        vorgabe = {kennung = "meinzielflaeche",
         art = "kasten", quelle = "meinziel", ebene = "flaeche",
         anker = "TOPLEFT", x = 0, y = 0, breite = 0, hoehe = 0,
         farbe = {1, 0.82, 0, 0.2},
@@ -835,7 +903,8 @@ local KATALOG = {
         schatten = false, schattenStaerke = 100}},
     -- UEBERNOMMEN (0.161.0): lila, wie eine Dispel-Marke -- Rand oder
     -- Fläche. Die Farbe ist die des Indikators und frei wählbar.
-    {name = "Übernommen (Rand)", vorgabe = {kennung = "uebernommenrand",
+    {name = "Übernommen (Rand)", gruppe = "Hervorhebung",
+        vorgabe = {kennung = "uebernommenrand",
         art = "kasten", quelle = "uebernommen", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0,
         farbe = {1, 1, 1, 0},
@@ -844,25 +913,30 @@ local KATALOG = {
         schatten = false, schattenStaerke = 100}},
     -- KONTROLLVERLUST (0.168.26): betäubt, in Furcht, verwandelt ...
     -- Das Symbol des Zaubers in der Mitte, oder ein Rand in Orange.
-    {name = "Kontrollverlust-Symbol", vorgabe = {kennung = "kontrolle",
+    {name = "Kontrollverlust-Symbol", gruppe = "Zustand",
+        vorgabe = {kennung = "kontrolle",
         art = "symbol", quelle = "kontrolle", anker = "CENTER",
         x = 0, y = 0, breite = 22, hoehe = 22}},
     -- PRIVATE AUREN (0.168.27): das Spiel zeichnet sie selbst an den
     -- Platz des Indikators. Zwei Plätze nebeneinander über der Mitte.
-    {name = "Private Aura 1", vorgabe = {kennung = "privat",
+    {name = "Private Aura 1", gruppe = "Auren",
+        vorgabe = {kennung = "privat",
         art = "symbol", quelle = "privat", anker = "CENTER",
         x = -13, y = 10, breite = 24, hoehe = 24}},
-    {name = "Private Aura 2", vorgabe = {kennung = "privat2",
+    {name = "Private Aura 2", gruppe = "Auren",
+        vorgabe = {kennung = "privat2",
         art = "symbol", quelle = "privat2", anker = "CENTER",
         x = 13, y = 10, breite = 24, hoehe = 24}},
-    {name = "Kontrollverlust (Rand)", vorgabe = {kennung = "kontrollerand",
+    {name = "Kontrollverlust (Rand)", gruppe = "Zustand",
+        vorgabe = {kennung = "kontrollerand",
         art = "kasten", quelle = "kontrolle", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0,
         farbe = {1, 1, 1, 0},
         kastenRadius = 4, randAn = true, randDicke = 3,
         randFarbe = {1.00, 0.55, 0.10, 1},
         schatten = false, schattenStaerke = 100}},
-    {name = "Übernommen (Fläche)", vorgabe = {kennung = "uebernommenflaeche",
+    {name = "Übernommen (Fläche)", gruppe = "Hervorhebung",
+        vorgabe = {kennung = "uebernommenflaeche",
         art = "kasten", quelle = "uebernommen", ebene = "flaeche",
         anker = "TOPLEFT", x = 0, y = 0, breite = 0, hoehe = 0,
         farbe = {0.64, 0.21, 0.93, 0.45},
@@ -875,7 +949,8 @@ local KATALOG = {
     -- steht nicht in I.ARTEN -- was den Hintergrund ausmacht, sind
     -- FELDER an einem Kasten (0.63.0), keine Art. Die Ebene liegt unter
     -- den Texten; eine Aufhellung darueber machte den Namen unlesbar.
-    {name = "Mouseover (Fläche)", vorgabe = {kennung = "mouseoverflaeche",
+    {name = "Mouseover (Fläche)", gruppe = "Hervorhebung",
+        vorgabe = {kennung = "mouseoverflaeche",
         art = "kasten", quelle = "mouseover", ebene = "flaeche",
         anker = "TOPLEFT", x = 0, y = 0, breite = 0, hoehe = 0,
         farbe = {1, 1, 1, 0.18},
@@ -909,7 +984,8 @@ local KATALOG = {
     -- bestehende Vorlagen nicht umsortieren, und niemand soll nach
     -- einem Neuladen ploetzlich einen schwarzen Streifen haben. Die
     -- Entscheidung ist die des Nutzers.
-    {name = "Kopfleiste", vorgabe = {kennung = "kopfleiste",
+    {name = "Kopfleiste", gruppe = "Aussehen",
+        vorgabe = {kennung = "kopfleiste",
         art = "kasten", quelle = "fest", anker = "TOP",
         x = 0, y = 0, breite = 0, hoehe = 14,
         farbe = {0, 0, 0, 0.8}, ebene = "mitte"}},
@@ -945,7 +1021,8 @@ local KATALOG = {
     -- KEINE WERKSVORGABE, nur der Katalog -- derselbe Grund wie bei
     -- allen Arten seit der Kopfleiste: niemand soll nach einem
     -- Neuladen eine zweite Flaeche auf seinen Knoepfen finden.
-    {name = "Hintergrund", vorgabe = {kennung = "hintergrund",
+    {name = "Hintergrund", gruppe = "Aussehen",
+        vorgabe = {kennung = "hintergrund",
         art = "kasten", quelle = "fest", anker = "TOPLEFT",
         x = 0, y = 0, breite = 0, hoehe = 0, ebene = "flaeche",
         farbe = {0.08, 0.08, 0.08, 0.9},
@@ -967,28 +1044,34 @@ local KATALOG = {
     -- sie eindeutig ("aurenbuffs2"). Dieselbe Kennung wäre dabei kein
     -- Fehler -- sie steht hier anders, damit im Bericht zu sehen ist,
     -- woher ein Eintrag kam.
-    {name = "Buffs", vorgabe = {kennung = "aurenbuffs",
+    {name = "Buffs", gruppe = "Auren",
+        vorgabe = {kennung = "aurenbuffs",
         art = "auren", quelle = "aurenBuffs", anker = "TOPLEFT",
         x = 2, y = -14, symbolGroesse = 18, abstand = 2}},
-    {name = "Debuffs", vorgabe = {kennung = "aurendebuffs",
+    {name = "Debuffs", gruppe = "Auren",
+        vorgabe = {kennung = "aurendebuffs",
         art = "auren", quelle = "aurenDebuffs", anker = "TOPLEFT",
         x = 2, y = -34, symbolGroesse = 18, abstand = 2}},
-    {name = "Bannbare Debuffs", vorgabe = {kennung = "aurenentfernbar",
+    {name = "Bannbare Debuffs", gruppe = "Auren",
+        vorgabe = {kennung = "aurenentfernbar",
         art = "auren", quelle = "aurenEntfernbar", anker = "CENTER",
         x = 0, y = 0, symbolGroesse = 22}},
     -- DIE ZWEI DEFENSIVEN (0.88.0), größer als die Buffs: darum geht
     -- es -- eine Schadensreduktion soll nicht zwischen Ausdauer und
     -- Machtwort untergehen. Begründung in Module/Auren.lua (SORTE).
-    {name = "Defensive Cooldowns", vorgabe = {kennung = "aurendefensiv",
+    {name = "Defensive Cooldowns", gruppe = "Auren",
+        vorgabe = {kennung = "aurendefensiv",
         art = "auren", quelle = "aurenDefensiv", anker = "RIGHT",
         x = -2, y = 0, symbolGroesse = 24, abstand = 2}},
-    {name = "Externe Defensive", vorgabe = {kennung = "aurenextern",
+    {name = "Externe Defensive", gruppe = "Auren",
+        vorgabe = {kennung = "aurenextern",
         art = "auren", quelle = "aurenExtern", anker = "LEFT",
         x = 2, y = 0, symbolGroesse = 24, abstand = 2}},
     -- BOSS-DEBUFFS (0.145.0), gross und in der Mitte unten: was ein
     -- Boss auf ein Mitglied legt, soll nicht in der Debuffreihe
     -- untergehen. Begründung in Module/Auren.lua (SORTE).
-    {name = "Boss-Debuffs", vorgabe = {kennung = "aurenboss",
+    {name = "Boss-Debuffs", gruppe = "Auren",
+        vorgabe = {kennung = "aurenboss",
         art = "auren", quelle = "aurenBoss", anker = "BOTTOM",
         x = 0, y = 2, symbolGroesse = 26, abstand = 2, maxZahl = 2}},
     -- AUREN: DAUERBUFFS, seit 0.51.0.
@@ -1033,7 +1116,8 @@ local KATALOG = {
     -- „Klassenbuffs“ die Tabelle des eigenen Buff-Trackers -- den gibt
     -- es hier nicht. Der Nutzer trägt sie einmal ein; die Seite sagt
     -- ihm daneben, wofuer.
-    {name = "Dauerbuffs", vorgabe = {kennung = "aurendauerbuffs",
+    {name = "Dauerbuffs", gruppe = "Auren",
+        vorgabe = {kennung = "aurendauerbuffs",
         art = "auren", quelle = "aurenBuffs", anker = "BOTTOMLEFT",
         x = 2, y = 2, symbolGroesse = 14, abstand = 2,
         nurEigene = false, laufzeit = false, dauerbuffs = true}},
@@ -1043,7 +1127,8 @@ local KATALOG = {
     -- zeigt er den ersten eigenen Buff. Mehrere davon in mehreren
     -- Ecken: mehrmals anlegen. ("Marker" heisst er nicht: das Wort
     -- gehoert den Zielmarkierungen.)
-    {name = "Buff (Farbform)", vorgabe = {kennung = "aurenform",
+    {name = "Buff (Farbform)", gruppe = "Auren",
+        vorgabe = {kennung = "aurenform",
         art = "auren", quelle = "aurenBuffs", anker = "TOPRIGHT",
         x = -2, y = -2, symbolGroesse = 10, abstand = 1, maxZahl = 1,
         laufzeit = false, stapel = false, wischer = false,
@@ -1066,7 +1151,8 @@ local KATALOG = {
     -- der Kopfleiste: niemand soll nach einem Neuladen ploetzlich
     -- einen Balken auf jedem Knopf haben. Die Entscheidung ist die
     -- des Nutzers.
-    {name = "Zauberleiste", vorgabe = {kennung = "faehigkeiten",
+    {name = "Zauberleiste", gruppe = "Leisten",
+        vorgabe = {kennung = "faehigkeiten",
         art = "faehigkeiten", quelle = "faehigkeiten",
         anker = "BOTTOMLEFT", x = 0, y = 0, breite = 0, hoehe = 14,
         ebene = "ueber"}},
@@ -1078,7 +1164,8 @@ local KATALOG = {
     --
     -- KEINE WERKSVORGABE, nur der Katalog -- derselbe Grund wie bei
     -- der Kopfleiste und dem Faehigkeitenbalken.
-    {name = "Eintreffende Heilung", vorgabe = {kennung = "heilvorschau",
+    {name = "Eintreffende Heilung", gruppe = "Leisten",
+        vorgabe = {kennung = "heilvorschau",
         art = "heilvorschau", quelle = "heilvorschau"}},
     -- DIE ZWEI RESSOURCENARTEN, seit 0.53.0. Bis 0.52.1 war der
     -- Balken eine Eigenschaft des Rahmens (Abschnitt "ressourcen",
@@ -1098,7 +1185,8 @@ local KATALOG = {
     --
     -- KEINE WERKSVORGABE, nur der Katalog -- derselbe Grund wie bei
     -- der Kopfleiste, dem Faehigkeitenbalken und der Heilvorschau.
-    {name = "Ressourcenleiste", vorgabe = {kennung = "ressourcen",
+    {name = "Ressourcenleiste", gruppe = "Leisten",
+        vorgabe = {kennung = "ressourcen",
         art = "ressourcen", quelle = "ressourcen",
         anker = "BOTTOMLEFT", x = 0, y = 0, breite = 0, hoehe = 4,
         ebene = "flaeche"}},
@@ -1108,7 +1196,8 @@ local KATALOG = {
     --
     -- Y = 4 bei den Punkten: sie sitzen über dem Balken, so wie
     -- vorher auch. Wer den Balken woanders hinlegt, zieht sie nach.
-    {name = "Klassenressourcen", vorgabe = {kennung = "punkte",
+    {name = "Klassenressourcen", gruppe = "Leisten",
+        vorgabe = {kennung = "punkte",
         art = "punkte", quelle = "punkte",
         anker = "BOTTOMLEFT", x = 0, y = 4, breite = 0, hoehe = 6,
         abstand = 2, ebene = "flaeche"}},
@@ -1126,7 +1215,8 @@ local KATALOG = {
     -- sonst: ohne Eintrag ist die Knopffläche leer. Das ist der Preis
     -- dafür, dass nichts ungefragt entsteht, und er steht so im
     -- Changelog.
-    {name = "Gesundheitsleiste", vorgabe = {kennung = "lebensbalken",
+    {name = "Gesundheitsleiste", gruppe = "Leisten",
+        vorgabe = {kennung = "lebensbalken",
         art = "lebensbalken", quelle = "lebensbalken",
         anker = "TOPLEFT", x = 0, y = 0, breite = 0, hoehe = 0,
         ebene = "flaeche"}},
@@ -1644,6 +1734,42 @@ local function KatalogEintraege()
 end
 D.SchonAngelegt = SchonAngelegt
 D.KatalogEintraege = KatalogEintraege
+
+-- NACH GRUPPEN, IN UNTERMENUES (0.168.29). Gemeldet mit Bild: "der
+-- Katalog ist inzwischen sehr gross geworden ... in FHD wird das
+-- nicht mehr gut darstellbar". 60 Zeilen zu 20 sind höher als der
+-- Bildschirm. Gewählt hat der Nutzer die Untermenüs.
+--
+-- DIE GRUPPE STEHT AM KATALOGEINTRAG (Feld "gruppe"), die REIHENFOLGE
+-- der Gruppen hier. Innerhalb der Gruppe bleibt es beim Alphabet --
+-- KatalogEintraege() sortiert, und hier wird nur verteilt. Eine
+-- Gruppe ohne brauchbaren Eintrag erscheint nicht; ein Eintrag ohne
+-- bekannte Gruppe landet in "Weitere", statt zu verschwinden.
+--
+-- OHNE EIGENE LOKALE: die Datei steht an Luas Grenze von 200.
+D.KATALOG_GRUPPEN = {"Texte", "Leisten", "Auren", "Gruppe und Rollen",
+                     "Zustand", "Hervorhebung", "Aussehen"}
+
+function D.KatalogMenue()
+    local KATALOG_GRUPPEN, WEITERE = D.KATALOG_GRUPPEN, "Weitere"
+    local gruppeVon, fach, bekannt = {}, {}, {}
+    for _, e in ipairs(KATALOG) do gruppeVon[e.name] = e.gruppe end
+    for _, g in ipairs(KATALOG_GRUPPEN) do bekannt[g] = true end
+    for _, e in ipairs(KatalogEintraege()) do
+        local g = gruppeVon[e.wert]
+        if not bekannt[g] then g = WEITERE end
+        fach[g] = fach[g] or {}
+        fach[g][#fach[g] + 1] = e
+    end
+    local liste = {}
+    for _, g in ipairs(KATALOG_GRUPPEN) do
+        if fach[g] then liste[#liste + 1] = {text = g, unter = fach[g]} end
+    end
+    if fach[WEITERE] then
+        liste[#liste + 1] = {text = WEITERE, unter = fach[WEITERE]}
+    end
+    return liste
+end
 
 -- Legt den Eintrag an und wählt ihn. Der Rückgabewert ist der NEUE
 -- Eintrag, damit der Trockenlauf nachsehen kann, was wirklich
@@ -4532,7 +4658,8 @@ local function LinksBauen()
     -- schmaler -- diese Liste sitzt aber direkt im linksFach und hat
     -- keinen Balken neben sich. Sie war damit 180 statt 200 breit und
     -- endete 20 Einheiten vor den Knoepfen darunter.
-    local katalogHalter = F.Liste(linksFach, nil, KatalogEintraege,
+    -- KatalogMenue seit 0.168.29: nach Gruppen, in Untermenüs.
+    local katalogHalter = F.Liste(linksFach, nil, D.KatalogMenue,
         function() return "Anlegen: aus Katalog" end,
         function(wert) AusKatalog(wert) end,
         LINKS_BREITE)
@@ -6030,7 +6157,8 @@ local function RechtsBauen()
 
     -- "kontrolle" seit 0.168.26: das Bild ist das Symbol des Zaubers.
     D.OHNE_PFAD = {status = true, rolle = true, bereit = true, pvp = true,
-        kontrolle = true, privat = true, privat2 = true}
+        kontrolle = true, privat = true, privat2 = true,
+        totem1 = true, totem2 = true, totem3 = true, totem4 = true}
     function D.SymbolMitPfad()
         local e = Eintrag()
         return e ~= nil and e.art == "symbol" and not D.OHNE_PFAD[e.quelle]

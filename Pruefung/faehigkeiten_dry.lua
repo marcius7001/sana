@@ -529,8 +529,10 @@ do
     local MN = SN.module.faehigkeiten
     wahr("8 das Modul fehlt in der Nebenwelt", MN ~= nil)
     if MN then
+        -- 11 Ereignisse seit 0.168.33 (drei für aufgeladene Zauber), zwei
+        -- davon unbekannt.
         pruefe("8 die unbekannten Ereignisse wurden nicht ausgesiebt",
-            #MN.Gueltige(), 6)
+            #MN.Gueltige(), 9)
         for _, e in ipairs(MN.Gueltige()) do
             wahr("8 ein unbekanntes Ereignis blieb in der Liste: " .. e,
                 e ~= "UNIT_SPELLCAST_CHANNEL_UPDATE"

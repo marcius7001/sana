@@ -36,6 +36,23 @@ S.kern.neuigkeiten = N
 N.HOECHSTENS = 5
 
 N.LISTE = {
+    {version = "0.168.33", zeilen = {
+        "Die Zauberleiste kennt jetzt aufgeladene Zauber (Rufer): Der Balken füllt sich, statt sich zu leeren, und wo die nächste Stufe beginnt, sitzt eine Marke.",
+    }},
+    {version = "0.168.32", zeilen = {
+        "Neue Indikatoren im Designer: Totem 1 bis 4 (am eigenen Charakter), Sprachchat-Symbol, Ehrenstufe und Kampfzahlen. Die Rolle zeigt im Fahrzeug sofort das Fahrzeugzeichen.",
+        "Die Unitframes nehmen jetzt Pings an: Wer ein Unitframe anpingt, pingt den Charakter, und ein angepingter Charakter trägt das Ping-Zeichen.",
+    }},
+    {version = "0.168.31", zeilen = {
+        "Behoben: Nach dem Laden des Presets erbten Gruppenbegleiter, Tanks und eigene Fenster den Klickzauber der Gruppe nicht. Das wird beim Anmelden einmal nachgeholt.",
+    }},
+    {version = "0.168.30", zeilen = {
+        "Angetippte Gegner sind grau: Wo „Reaktionsfarbe (NPC)“ angehakt ist, wird ein Gegner grau, den ein anderer zuerst getroffen hat.",
+        "Die Ressourcenleiste zeigt in Bosskämpfen mit Sonderleiste die alternative Kraft eines Gruppenmitglieds (in Graubeige), wie Blizzards Schlachtzugsfenster.",
+    }},
+    {version = "0.168.29", zeilen = {
+        "Der Katalog im Designer ist jetzt nach Gruppen geteilt (Texte, Leisten, Auren, Gruppe und Rollen, Zustand, Hervorhebung, Aussehen) und klappt zur Seite auf – er passt damit auch auf Full HD.",
+    }},
     {version = "0.168.28", zeilen = {
         "Drei neue Zeichen im Designer: Assistent, Haupttank und Hauptassistent. Und der Status zeigt jetzt auch „DND“ (Bitte nicht stören), nach AFK.",
     }},

@@ -346,9 +346,38 @@ function M.Eigenfarbe(e)
         W.Zahl(f[4]) or 1
 end
 
+-- DIE ALTERNATIVE KRAFT (0.168.30): die Sonderleiste mancher
+-- Bosskämpfe. Blizzards Gruppenrahmen zeigt sie AN DER STELLE der
+-- gewöhnlichen Ressource, und genau die Regel steht hier
+-- (CompactUnitFrame.lua:741-748, CompactUnitFrame_GetDisplayedPowerID):
+--   barInfo and barInfo.showOnRaid and (UnitInParty or UnitInRaid)
+-- GetUnitPowerBarInfo darf nichts zurückgeben (UnitDocumentation.lua
+-- :213-215, MayReturnNothing) -- das ist der gewöhnliche Fall. Der
+-- Typ ist ALTERNATE_POWER_INDEX = 10 (UnitPowerBarAlt.lua:1), die
+-- Farbe Blizzards 0.7/0.7/0.6 (CompactUnitFrame.lua:773-775). Sie
+-- geht VOR Klassen- und Eigenfarbe: der Balken zeigt dann etwas
+-- anderes als sonst, und das soll man sehen.
+-- NICHT IM CLIENT GEMESSEN.
+local ALTERNATIV = 10
+local ALT_FARBE = {0.7, 0.7, 0.6}
+local function Alternativ(charakter)
+    local info = W.Ruf(_G.GetUnitPowerBarInfo, charakter)
+    if type(info) ~= "table" then return false end
+    if not W.Bool(info.showOnRaid, false) then return false end
+    return W.Bool(W.Ruf(_G.UnitInParty, charakter), false)
+        or W.Bool(W.Ruf(_G.UnitInRaid, charakter), false)
+end
+M.Alternativ = Alternativ
+
 local function BalkenFarbe(knopf, charakter)
     local satz = knopf.teile[NAME]
     if type(satz) ~= "table" then return end
+    if Alternativ(charakter) then
+        for _, balken in pairs(satz) do
+            balken:SetStatusBarColor(ALT_FARBE[1], ALT_FARBE[2], ALT_FARBE[3])
+        end
+        return
+    end
     local typ, token = TypVon(charakter)
     local r, g, b = FarbeZu(token, typ)
     for _, balken in pairs(satz) do
@@ -377,8 +406,10 @@ local function BalkenWert(knopf, charakter)
     -- Beide Werte dürfen geheim sein: nicht vergleichen, nicht
     -- rechnen, nur weiterreichen -- und darum EINMAL fragen und an
     -- alle Balken desselben Knopfes geben.
-    local max = UnitPowerMax(charakter)
-    local wert = UnitPower(charakter)
+    -- Mit alternativer Kraft deren Typ (0.168.30), sonst weiter nil.
+    local typ = Alternativ(charakter) and ALTERNATIV or nil
+    local max = UnitPowerMax(charakter, typ)
+    local wert = UnitPower(charakter, typ)
     -- Tot oder Geist: leer (0.157.1). Angestoßen vom Lebenslauscher.
     if W.Tot(charakter) then wert = 0 end
     for _, balken in pairs(satz) do
@@ -1132,6 +1163,8 @@ Anmelden("UNIT_POWER_UPDATE")
 Anmelden("UNIT_POWER_FREQUENT")
 Anmelden("UNIT_MAXPOWER")
 Anmelden("UNIT_DISPLAYPOWER")
+Anmelden("UNIT_POWER_BAR_SHOW")
+Anmelden("UNIT_POWER_BAR_HIDE")
 Anmelden("RUNE_POWER_UPDATE")
 Anmelden("RUNE_TYPE_UPDATE")
 Anmelden("PLAYER_SPECIALIZATION_CHANGED")
@@ -1191,6 +1224,7 @@ lauscher:SetScript("OnEvent", function(_, ereignis, charakter)
 
     if ereignis == "UNIT_POWER_UPDATE" or ereignis == "UNIT_MAXPOWER"
         or ereignis == "UNIT_DISPLAYPOWER" or ereignis == "UNIT_POWER_FREQUENT"
+        or ereignis == "UNIT_POWER_BAR_SHOW" or ereignis == "UNIT_POWER_BAR_HIDE"
     then
         -- Ob ein Charaktertoken in einer Nutzlast geheim sein kann,
         -- ist nicht belegt. Darum erst fragen: ein Geheimwert als
@@ -1217,6 +1251,11 @@ lauscher:SetScript("OnEvent", function(_, ereignis, charakter)
             -- also auch die Farbe.
             for i = 1, #liste do BalkenFarbe(liste[i], charakter) end
             if charakter == "player" then LeisteNeu() end
+        elseif ereignis == "UNIT_POWER_BAR_SHOW" or ereignis == "UNIT_POWER_BAR_HIDE" then
+            -- Die alternative Kraft kommt oder geht (0.168.30;
+            -- CompactUnitFrame.lua:121 behandelt beide wie
+            -- UNIT_DISPLAYPOWER).
+            for i = 1, #liste do BalkenFarbe(liste[i], charakter) end
         end
         K.EinheitAuffrischen(charakter, "ressource")
         return

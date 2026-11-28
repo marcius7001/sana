@@ -647,8 +647,14 @@ function P.PresetSchreiben()
     for _, k in ipairs(P.PRESET_TEILE) do daten[k] = Tief(db[k]) end
     for _, r in pairs(type(daten.rahmen) == "table" and daten.rahmen or {}) do
         if type(r) == "table" then
+            -- NUR DIE BELEGUNG, NICHT IHRE VERERBUNG (0.168.31). Bis
+            -- 0.168.30 flog "erbt.klick" mit hinaus, die Merker
+            -- "klickGelegt" und "erbeGelegt" aber blieben -- wer das
+            -- Preset lud, hatte Begleiter, Tanks und eigene Fenster
+            -- ohne das Erbe der Gruppe (Kern/Speicher.lua,
+            -- KlickErbeHeilen). Wer von wem erbt, ist Aufbau und
+            -- nennt keinen Zauber.
             r.klick = nil
-            if type(r.erbt) == "table" then r.erbt.klick = nil end
         end
     end
     if type(daten.reichweite) == "table" then daten.reichweite.zauber = nil end

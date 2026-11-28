@@ -109,7 +109,7 @@ do
     wahr("1 die Vorgabe Private Aura 1 fehlt", t:find('{name = "Private Aura 1"', 1, true) ~= nil)
     wahr("1 die Vorgabe Private Aura 2 fehlt", t:find('{name = "Private Aura 2"', 1, true) ~= nil)
     wahr("1 der Texturpfad wird angeboten (D.OHNE_PFAD)",
-        t:find("privat = true, privat2 = true}", 1, true) ~= nil)
+        t:find("privat = true, privat2 = true,", 1, true) ~= nil)
 end
 
 local a1, e1 = Teil(1, "privat")
